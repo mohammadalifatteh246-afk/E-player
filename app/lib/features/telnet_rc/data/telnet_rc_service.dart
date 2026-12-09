@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:flutter/foundation.dart';
+
 import '../domain/telnet_rc_models.dart';
 
 /// Full-featured Telnet / TCP Socket CLI Remote Control Server (VLC rc.c parity).
@@ -63,7 +65,9 @@ class TelnetRcService extends ChangeNotifier {
   }) async {
     if (_status.isRunning) return true;
 
-    final bindAddress = loopbackOnly ? InternetAddress.loopbackIPv4 : InternetAddress.anyIPv4;
+    final bindAddress = loopbackOnly
+        ? InternetAddress.loopbackIPv4
+        : InternetAddress.anyIPv4;
     int currentPort = preferredPort;
     ServerSocket? server;
 
@@ -72,13 +76,17 @@ class TelnetRcService extends ChangeNotifier {
         server = await ServerSocket.bind(bindAddress, currentPort);
         break;
       } catch (e) {
-        debugPrint('[TelnetRcService] Port $currentPort occupied, trying next: $e');
+        debugPrint(
+          '[TelnetRcService] Port $currentPort occupied, trying next: $e',
+        );
         currentPort++;
       }
     }
 
     if (server == null) {
-      debugPrint('[TelnetRcService] Failed to bind any port starting from $preferredPort');
+      debugPrint(
+        '[TelnetRcService] Failed to bind any port starting from $preferredPort',
+      );
       _addLog(
         TelnetLogDirection.system,
         'Failed to bind Telnet server on port $preferredPort',
@@ -102,7 +110,7 @@ class TelnetRcService extends ChangeNotifier {
 
     server.listen(
       _handleNewClient,
-      onError: (err) {
+      onError: (Object err) {
         _addLog(TelnetLogDirection.system, 'Server socket error: $err');
       },
       onDone: () {
@@ -117,10 +125,7 @@ class TelnetRcService extends ChangeNotifier {
   Future<void> stop() async {
     if (!_status.isRunning && _server == null) return;
 
-    _status = _status.copyWith(
-      isRunning: false,
-      activeClients: 0,
-    );
+    _status = _status.copyWith(isRunning: false, activeClients: 0);
 
     for (final client in List<Socket>.from(_activeClients)) {
       try {
@@ -152,7 +157,11 @@ class TelnetRcService extends ChangeNotifier {
     final clientEp = '${client.remoteAddress.address}:${client.remotePort}';
 
     _status = _status.copyWith(activeClients: _activeClients.length);
-    _addLog(TelnetLogDirection.system, 'Client connected from $clientEp', clientAddress: clientEp);
+    _addLog(
+      TelnetLogDirection.system,
+      'Client connected from $clientEp',
+      clientAddress: clientEp,
+    );
     _safeNotifyListeners();
 
     // Send welcome banner
@@ -170,8 +179,12 @@ class TelnetRcService extends ChangeNotifier {
               return;
             }
 
-            final reply = await executeCommand(trimmed, clientAddress: clientEp);
-            if (trimmed.toLowerCase() == 'quit' || trimmed.toLowerCase() == 'logout') {
+            final reply = await executeCommand(
+              trimmed,
+              clientAddress: clientEp,
+            );
+            if (trimmed.toLowerCase() == 'quit' ||
+                trimmed.toLowerCase() == 'logout') {
               client.write('Bye!\r\n');
               await client.flush();
               client.destroy();
@@ -187,9 +200,12 @@ class TelnetRcService extends ChangeNotifier {
 
             client.write('$reply\r\n> ');
           },
-          onError: (err) {
-            _addLog(TelnetLogDirection.system, 'Client error ($clientEp): $err',
-                clientAddress: clientEp);
+          onError: (Object err) {
+            _addLog(
+              TelnetLogDirection.system,
+              'Client error ($clientEp): $err',
+              clientAddress: clientEp,
+            );
             _removeClient(client, clientEp);
           },
           onDone: () {
@@ -202,13 +218,20 @@ class TelnetRcService extends ChangeNotifier {
   void _removeClient(Socket client, String clientEp) {
     _activeClients.remove(client);
     _status = _status.copyWith(activeClients: _activeClients.length);
-    _addLog(TelnetLogDirection.system, 'Client disconnected ($clientEp)', clientAddress: clientEp);
+    _addLog(
+      TelnetLogDirection.system,
+      'Client disconnected ($clientEp)',
+      clientAddress: clientEp,
+    );
     _safeNotifyListeners();
   }
 
   /// Executes a single command string and returns the terminal reply text.
   /// Also callable directly from the UI without an open TCP socket.
-  Future<String> executeCommand(String rawCommand, {String? clientAddress}) async {
+  Future<String> executeCommand(
+    String rawCommand, {
+    String? clientAddress,
+  }) async {
     final trimmed = rawCommand.trim();
     if (trimmed.isEmpty) return '';
 
@@ -239,7 +262,8 @@ class TelnetRcService extends ChangeNotifier {
   }
 
   Future<String> _dispatchCommand(String cmd, List<String> args) async {
-    final snapshot = statusProvider?.call() ??
+    final snapshot =
+        statusProvider?.call() ??
         const TelnetPlayerSnapshot(
           isPlaying: false,
           title: 'Idle',
@@ -281,14 +305,19 @@ class TelnetRcService extends ChangeNotifier {
         return snapshot.title;
 
       case 'seek':
-        if (args.isEmpty) return 'Error: seek requires seconds, relative offset (+10/-10) or percentage (50%)';
+        if (args.isEmpty) {
+          return 'Error: seek requires seconds, relative offset (+10/-10) or percentage (50%)';
+        }
         final seekArg = args.first;
         Duration target = snapshot.position;
 
         if (seekArg.endsWith('%')) {
           final pct = double.tryParse(seekArg.replaceAll('%', ''));
           if (pct != null && snapshot.duration > Duration.zero) {
-            target = Duration(milliseconds: ((pct / 100.0) * snapshot.duration.inMilliseconds).round());
+            target = Duration(
+              milliseconds: ((pct / 100.0) * snapshot.duration.inMilliseconds)
+                  .round(),
+            );
           }
         } else if (seekArg.startsWith('+')) {
           final deltaSec = int.tryParse(seekArg.substring(1)) ?? 0;
@@ -329,13 +358,17 @@ class TelnetRcService extends ChangeNotifier {
         return 'Error: volume must be a number between 0 and 300';
 
       case 'volup':
-        final step = args.isNotEmpty ? (double.tryParse(args.first) ?? 5.0) : 5.0;
+        final step = args.isNotEmpty
+            ? (double.tryParse(args.first) ?? 5.0)
+            : 5.0;
         final newVol = (snapshot.volume + step).clamp(0.0, 300.0);
         onSetVolume?.call(newVol);
         return 'volume: ${newVol.round()}%';
 
       case 'voldown':
-        final step = args.isNotEmpty ? (double.tryParse(args.first) ?? 5.0) : 5.0;
+        final step = args.isNotEmpty
+            ? (double.tryParse(args.first) ?? 5.0)
+            : 5.0;
         final newVol = (snapshot.volume - step).clamp(0.0, 300.0);
         onSetVolume?.call(newVol);
         return 'volume: ${newVol.round()}%';
@@ -427,7 +460,11 @@ class TelnetRcService extends ChangeNotifier {
     }
   }
 
-  void _addLog(TelnetLogDirection direction, String text, {String? clientAddress}) {
+  void _addLog(
+    TelnetLogDirection direction,
+    String text, {
+    String? clientAddress,
+  }) {
     if (_isDisposed) return;
     final entry = TelnetCommandLog(
       timestamp: DateTime.now(),

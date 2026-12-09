@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../../core/models/media_library_models.dart';
 import '../../../../theme/e_player_colors.dart';
 
@@ -70,7 +71,9 @@ class FolderListTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final subtitleText = node.isDirectory
-        ? (node.childMediaCount > 0 ? '${node.childMediaCount} media items' : 'Folder')
+        ? (node.childMediaCount > 0
+              ? '${node.childMediaCount} media items'
+              : 'Folder')
         : _formatBytes(node.sizeBytes);
 
     return ListTile(
@@ -131,8 +134,12 @@ class FolderListTile extends StatelessWidget {
           if (node.isDirectory && onToggleMonitor != null)
             IconButton(
               icon: Icon(
-                isMonitored ? Icons.folder_special : Icons.create_new_folder_outlined,
-                color: isMonitored ? EPlayerColors.primary : EPlayerColors.textMuted,
+                isMonitored
+                    ? Icons.folder_special
+                    : Icons.create_new_folder_outlined,
+                color: isMonitored
+                    ? EPlayerColors.primary
+                    : EPlayerColors.textMuted,
                 size: 20,
               ),
               tooltip: isMonitored ? 'Monitored in Library' : 'Add to Library',

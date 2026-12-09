@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:path/path.dart' as p;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
@@ -16,7 +17,8 @@ class MediaLibraryDatabase {
   MediaLibraryDatabase._init();
 
   /// Visible for testing to inject custom database paths or in-memory databases.
-  MediaLibraryDatabase.withCustomPath(String customPath) : _customPath = customPath;
+  MediaLibraryDatabase.withCustomPath(String customPath)
+    : _customPath = customPath;
 
   /// Ensure FFI factory is initialized on desktop platforms.
   static void ensurePlatformInitialized() {
@@ -201,11 +203,21 @@ class MediaLibraryDatabase {
       ''');
 
       // 7. High-Performance Indices
-      await txn.execute('CREATE INDEX IF NOT EXISTS idx_file_folder ON File(folder_id);');
-      await txn.execute('CREATE INDEX IF NOT EXISTS idx_file_mrl ON File(mrl);');
-      await txn.execute('CREATE INDEX IF NOT EXISTS idx_media_type_present ON Media(type, is_present);');
-      await txn.execute('CREATE INDEX IF NOT EXISTS idx_folder_path ON Folder(path);');
-      await txn.execute('CREATE INDEX IF NOT EXISTS idx_task_step ON Task(step);');
+      await txn.execute(
+        'CREATE INDEX IF NOT EXISTS idx_file_folder ON File(folder_id);',
+      );
+      await txn.execute(
+        'CREATE INDEX IF NOT EXISTS idx_file_mrl ON File(mrl);',
+      );
+      await txn.execute(
+        'CREATE INDEX IF NOT EXISTS idx_media_type_present ON Media(type, is_present);',
+      );
+      await txn.execute(
+        'CREATE INDEX IF NOT EXISTS idx_folder_path ON Folder(path);',
+      );
+      await txn.execute(
+        'CREATE INDEX IF NOT EXISTS idx_task_step ON Task(step);',
+      );
 
       // 8. FTS5 Virtual Search Table
       try {
@@ -271,15 +283,20 @@ class MediaLibraryDatabase {
     await db.transaction((txn) async {
       // 1. Ensure default local device exists
       final now = DateTime.now().millisecondsSinceEpoch;
-      await txn.rawInsert('''
+      await txn.rawInsert(
+        '''
         INSERT OR IGNORE INTO Device (uuid, scheme, is_removable, is_present, last_seen)
         VALUES ('local_fixed_volume', 'file://', 0, 1, ?)
-      ''', [now]);
+      ''',
+        [now],
+      );
 
       final devRows = await txn.rawQuery(
         "SELECT id_device FROM Device WHERE uuid = 'local_fixed_volume';",
       );
-      final deviceId = devRows.isNotEmpty ? devRows.first['id_device'] as int : 1;
+      final deviceId = devRows.isNotEmpty
+          ? devRows.first['id_device'] as int
+          : 1;
 
       // 2. Query legacy items
       final legacyRows = await txn.rawQuery('SELECT * FROM media_items');
@@ -296,32 +313,54 @@ class MediaLibraryDatabase {
         final isFavorite = (row['isFavorite'] as int? ?? 0) == 1;
 
         // Upsert Folder
-        await txn.rawInsert('''
+        await txn.rawInsert(
+          '''
           INSERT OR IGNORE INTO Folder (path, name, device_id, mtime, is_present)
           VALUES (?, ?, ?, ?, 1)
-        ''', [parentFolder, p.basename(parentFolder), deviceId, now]);
+        ''',
+          [parentFolder, p.basename(parentFolder), deviceId, now],
+        );
 
         final folderResult = await txn.rawQuery(
           'SELECT id_folder FROM Folder WHERE path = ?',
           [parentFolder],
         );
-        final folderId = folderResult.isNotEmpty ? folderResult.first['id_folder'] as int : null;
+        final folderId = folderResult.isNotEmpty
+            ? folderResult.first['id_folder'] as int
+            : null;
 
         // Check if file already migrated
-        final existingFile = await txn.rawQuery('SELECT id_file FROM File WHERE mrl = ?', [path]);
+        final existingFile = await txn.rawQuery(
+          'SELECT id_file FROM File WHERE mrl = ?',
+          [path],
+        );
         if (existingFile.isNotEmpty) continue;
 
         // Insert Media
-        final mediaId = await txn.rawInsert('''
+        final mediaId = await txn.rawInsert(
+          '''
           INSERT INTO Media (type, title, duration, last_position, last_played_date, insertion_date, is_favorite, is_present)
           VALUES (?, ?, ?, ?, ?, ?, ?, 1)
-        ''', [1, name, durationMs, lastPositionMs, lastPlayed, now, isFavorite ? 1 : 0]);
+        ''',
+          [
+            1,
+            name,
+            durationMs,
+            lastPositionMs,
+            lastPlayed,
+            now,
+            isFavorite ? 1 : 0,
+          ],
+        );
 
         // Insert File
-        await txn.rawInsert('''
+        await txn.rawInsert(
+          '''
           INSERT OR IGNORE INTO File (media_id, folder_id, mrl, type, mtime, size, is_present)
           VALUES (?, ?, ?, 1, ?, ?, 1)
-        ''', [mediaId, folderId, path, now, sizeBytes]);
+        ''',
+          [mediaId, folderId, path, now, sizeBytes],
+        );
       }
     });
   }
@@ -339,7 +378,9 @@ class MediaLibraryDatabase {
     await close();
     final path = _customPath ?? 'eplayer_media_library.db';
     if (path != inMemoryDatabasePath && path != ':memory:') {
-      final fullPath = p.isAbsolute(path) ? path : p.join(await getDatabasesPath(), path);
+      final fullPath = p.isAbsolute(path)
+          ? path
+          : p.join(await getDatabasesPath(), path);
       final file = File(fullPath);
       if (await file.exists()) {
         await file.delete();

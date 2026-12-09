@@ -1,8 +1,10 @@
 import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
+
 import '../../../ui/theme/e_design_tokens.dart';
 import '../../library/domain/library_provider.dart';
 import '../domain/vault_service.dart';
@@ -25,7 +27,8 @@ class VaultScreen extends StatefulWidget {
   State<VaultScreen> createState() => _VaultScreenState();
 }
 
-class _VaultScreenState extends State<VaultScreen> with SingleTickerProviderStateMixin {
+class _VaultScreenState extends State<VaultScreen>
+    with SingleTickerProviderStateMixin {
   bool _isLoading = false;
   List<File> _vaultItems = [];
   String _searchQuery = '';
@@ -65,7 +68,7 @@ class _VaultScreenState extends State<VaultScreen> with SingleTickerProviderStat
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _loadItems();
+      if (mounted) _loadItems();
     });
   }
 
@@ -76,15 +79,19 @@ class _VaultScreenState extends State<VaultScreen> with SingleTickerProviderStat
   }
 
   Future<void> _loadItems() async {
-    final service = context.read<VaultService>();
-    await service.initialize();
-    if (service.isUnlocked && !service.isDecoyMode) {
-      final items = await service.getVaultItems();
-      if (mounted) {
-        setState(() {
-          _vaultItems = items;
-        });
+    try {
+      final service = context.read<VaultService>();
+      await service.initialize();
+      if (service.isUnlocked && !service.isDecoyMode) {
+        final items = await service.getVaultItems();
+        if (mounted) {
+          setState(() {
+            _vaultItems = items;
+          });
+        }
       }
+    } catch (e) {
+      debugPrint('[VaultScreen] Failed to initialize vault view: $e');
     }
   }
 
@@ -181,10 +188,16 @@ class _VaultScreenState extends State<VaultScreen> with SingleTickerProviderStat
         }
       }
     } catch (e) {
+      debugPrint('[VaultScreen] Import failed: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Vault import failed: $e'),
+            content: Text(
+              EDesign.friendlyErrorMessage(
+                e,
+                fallbackAction: 'Could not encrypt media into Vault.',
+              ),
+            ),
             backgroundColor: EDesign.danger,
           ),
         );
@@ -200,18 +213,24 @@ class _VaultScreenState extends State<VaultScreen> with SingleTickerProviderStat
     try {
       final tempPath = await service.decryptToTemp(encryptedFile);
       if (!mounted) return;
-      await Navigator.push(
+      await Navigator.push<void>(
         context,
-        MaterialPageRoute(
+        MaterialPageRoute<void>(
           builder: (_) => PlayerScreen(mediaPath: tempPath),
         ),
       );
       await service.cleanupTempFiles();
     } catch (e) {
+      debugPrint('[VaultScreen] Decrypt failed: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to decrypt media: $e'),
+            content: Text(
+              EDesign.friendlyErrorMessage(
+                e,
+                fallbackAction: 'Could not unlock this media file.',
+              ),
+            ),
             backgroundColor: EDesign.danger,
           ),
         );
@@ -249,10 +268,16 @@ class _VaultScreenState extends State<VaultScreen> with SingleTickerProviderStat
         );
       }
     } catch (e) {
+      debugPrint('[VaultScreen] Restore failed: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to restore: $e'),
+            content: Text(
+              EDesign.friendlyErrorMessage(
+                e,
+                fallbackAction: 'Could not restore media from Vault.',
+              ),
+            ),
             backgroundColor: EDesign.danger,
           ),
         );
@@ -262,7 +287,10 @@ class _VaultScreenState extends State<VaultScreen> with SingleTickerProviderStat
     }
   }
 
-  Future<void> _confirmDeleteVaultItem(File encryptedFile, String displayName) async {
+  Future<void> _confirmDeleteVaultItem(
+    File encryptedFile,
+    String displayName,
+  ) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -279,7 +307,10 @@ class _VaultScreenState extends State<VaultScreen> with SingleTickerProviderStat
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel', style: TextStyle(color: EDesign.textSecondary)),
+            child: const Text(
+              'Cancel',
+              style: TextStyle(color: EDesign.textSecondary),
+            ),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -295,6 +326,7 @@ class _VaultScreenState extends State<VaultScreen> with SingleTickerProviderStat
 
     if (confirmed == true && mounted) {
       await context.read<VaultService>().deleteVaultFile(encryptedFile);
+      if (!mounted) return;
       await _loadItems();
     }
   }
@@ -329,10 +361,10 @@ class _VaultScreenState extends State<VaultScreen> with SingleTickerProviderStat
               child: CircularProgressIndicator(color: EDesign.primary),
             )
           : !vaultService.isUnlocked
-              ? _buildLockedPinView(vaultService)
-              : vaultService.isDecoyMode
-                  ? _buildDecoyModeView(vaultService)
-                  : _buildUnlockedVaultView(vaultService),
+          ? _buildLockedPinView(vaultService)
+          : vaultService.isDecoyMode
+          ? _buildDecoyModeView(vaultService)
+          : _buildUnlockedVaultView(vaultService),
     );
   }
 
@@ -350,7 +382,10 @@ class _VaultScreenState extends State<VaultScreen> with SingleTickerProviderStat
   }
 
   // --- 1. APP BAR ---
-  PreferredSizeWidget _buildAppBar(BuildContext context, VaultService vaultService) {
+  PreferredSizeWidget _buildAppBar(
+    BuildContext context,
+    VaultService vaultService,
+  ) {
     String title = 'Secret Vault';
     if (vaultService.isUnlocked) {
       title = vaultService.isDecoyMode ? 'Safe Storage' : 'Private Vault';
@@ -365,13 +400,24 @@ class _VaultScreenState extends State<VaultScreen> with SingleTickerProviderStat
         children: [
           Icon(
             vaultService.isUnlocked
-                ? (vaultService.isDecoyMode ? Icons.folder_shared : Icons.lock_open_rounded)
+                ? (vaultService.isDecoyMode
+                      ? Icons.folder_shared
+                      : Icons.lock_open_rounded)
                 : Icons.lock_outline_rounded,
-            color: vaultService.isDecoyMode ? EDesign.textSecondary : EDesign.primary,
+            color: vaultService.isDecoyMode
+                ? EDesign.textSecondary
+                : EDesign.primary,
             size: 20,
           ),
           const SizedBox(width: 8),
-          Text(title, style: EDesign.h2),
+          Flexible(
+            child: Text(
+              title,
+              style: EDesign.h2,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
         ],
       ),
       actions: [
@@ -438,7 +484,9 @@ class _VaultScreenState extends State<VaultScreen> with SingleTickerProviderStat
                   ],
                 ),
                 child: Icon(
-                  _isPinError ? Icons.lock_reset_rounded : Icons.shield_outlined,
+                  _isPinError
+                      ? Icons.lock_reset_rounded
+                      : Icons.shield_outlined,
                   size: 38,
                   color: _isPinError ? EDesign.danger : EDesign.primary,
                 ),
@@ -460,7 +508,9 @@ class _VaultScreenState extends State<VaultScreen> with SingleTickerProviderStat
                     ? 'Too many failed attempts. Wait ${service.remainingLockoutSeconds}s.'
                     : 'PBKDF2-HMAC-SHA256 Authenticated · AES-256-GCM',
                 style: TextStyle(
-                  color: service.isLockedOut ? EDesign.danger : EDesign.textMuted,
+                  color: service.isLockedOut
+                      ? EDesign.danger
+                      : EDesign.textMuted,
                   fontSize: 12,
                 ),
                 textAlign: TextAlign.center,
@@ -504,8 +554,11 @@ class _VaultScreenState extends State<VaultScreen> with SingleTickerProviderStat
                       boxShadow: isFilled
                           ? [
                               BoxShadow(
-                                color: (_isPinError ? EDesign.danger : EDesign.primary)
-                                    .withValues(alpha: 0.6),
+                                color:
+                                    (_isPinError
+                                            ? EDesign.danger
+                                            : EDesign.primary)
+                                        .withValues(alpha: 0.6),
                                 blurRadius: 10,
                                 spreadRadius: 1,
                               ),
@@ -699,7 +752,11 @@ class _VaultScreenState extends State<VaultScreen> with SingleTickerProviderStat
                   color: EDesign.textSecondary.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(EDesign.r10),
                 ),
-                child: const Icon(Icons.security, color: EDesign.textSecondary, size: 22),
+                child: const Icon(
+                  Icons.security,
+                  color: EDesign.textSecondary,
+                  size: 22,
+                ),
               ),
               const SizedBox(width: 12),
               const Expanded(
@@ -746,13 +803,19 @@ class _VaultScreenState extends State<VaultScreen> with SingleTickerProviderStat
               border: Border.all(color: EDesign.border, width: 0.8),
             ),
             child: ListTile(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 4,
+              ),
               leading: ClipRRect(
                 borderRadius: BorderRadius.circular(EDesign.r8),
                 child: SizedBox(
                   width: 64,
                   height: 44,
-                  child: Image.asset(item['thumb'] as String, fit: BoxFit.cover),
+                  child: Image.asset(
+                    item['thumb'] as String,
+                    fit: BoxFit.cover,
+                  ),
                 ),
               ),
               title: Text(
@@ -769,10 +832,16 @@ class _VaultScreenState extends State<VaultScreen> with SingleTickerProviderStat
                 '${item["format"]} · ${item["size"]} · ${item["duration"]}',
                 style: const TextStyle(color: EDesign.textMuted, fontSize: 11),
               ),
-              trailing: const Icon(Icons.play_circle_fill_rounded, color: EDesign.primary, size: 28),
+              trailing: const Icon(
+                Icons.play_circle_fill_rounded,
+                color: EDesign.primary,
+                size: 28,
+              ),
               onTap: () {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('Playing decoy item: ${item["title"]}')),
+                  SnackBar(
+                    content: Text('Playing decoy item: ${item["title"]}'),
+                  ),
                 );
               },
             ),
@@ -827,24 +896,39 @@ class _VaultScreenState extends State<VaultScreen> with SingleTickerProviderStat
                         color: EDesign.success.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(EDesign.r12),
                       ),
-                      child: const Icon(Icons.verified_user, color: EDesign.success, size: 24),
+                      child: const Icon(
+                        Icons.verified_user,
+                        color: EDesign.success,
+                        size: 24,
+                      ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 4,
+                            crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
-                              const Text('Master Vault Unlocked', style: EDesign.h3),
-                              const SizedBox(width: 8),
-                              EDesign.buildBadge('AES-GCM', color: EDesign.primary),
+                              const Text(
+                                'Master Vault Unlocked',
+                                style: EDesign.h3,
+                              ),
+                              EDesign.buildBadge(
+                                'AES-GCM',
+                                color: EDesign.primary,
+                              ),
                             ],
                           ),
                           const SizedBox(height: 3),
                           Text(
                             '${_vaultItems.length} protected media items · ${EDesign.formatBytes(totalEncryptedBytes)}',
-                            style: const TextStyle(color: EDesign.textSecondary, fontSize: 12),
+                            style: const TextStyle(
+                              color: EDesign.textSecondary,
+                              fontSize: 12,
+                            ),
                           ),
                         ],
                       ),
@@ -857,16 +941,30 @@ class _VaultScreenState extends State<VaultScreen> with SingleTickerProviderStat
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Row(
-                      children: [
-                        Icon(Icons.timer_outlined, size: 16, color: EDesign.textSecondary),
-                        SizedBox(width: 6),
-                        Text(
-                          'Auto-lock when leaving Vault',
-                          style: TextStyle(color: EDesign.textSecondary, fontSize: 12),
-                        ),
-                      ],
+                    const Expanded(
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.timer_outlined,
+                            size: 16,
+                            color: EDesign.textSecondary,
+                          ),
+                          SizedBox(width: 6),
+                          Flexible(
+                            child: Text(
+                              'Auto-lock when leaving Vault',
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: EDesign.textSecondary,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
+                    const SizedBox(width: 8),
                     Switch(
                       value: vaultService.autoLockOnExit,
                       activeThumbColor: EDesign.primary,
@@ -884,8 +982,11 @@ class _VaultScreenState extends State<VaultScreen> with SingleTickerProviderStat
                     padding: const EdgeInsets.symmetric(vertical: 6),
                     child: Row(
                       children: [
-                        const Icon(Icons.storage_rounded,
-                            size: 16, color: EDesign.primaryCyan),
+                        const Icon(
+                          Icons.storage_rounded,
+                          size: 16,
+                          color: EDesign.primaryCyan,
+                        ),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Column(
@@ -913,8 +1014,11 @@ class _VaultScreenState extends State<VaultScreen> with SingleTickerProviderStat
                             ],
                           ),
                         ),
-                        const Icon(Icons.arrow_forward_ios_rounded,
-                            size: 13, color: EDesign.primaryCyan),
+                        const Icon(
+                          Icons.arrow_forward_ios_rounded,
+                          size: 13,
+                          color: EDesign.primaryCyan,
+                        ),
                       ],
                     ),
                   ),
@@ -941,14 +1045,28 @@ class _VaultScreenState extends State<VaultScreen> with SingleTickerProviderStat
               ),
               child: TextField(
                 controller: _searchController,
-                style: const TextStyle(color: EDesign.textPrimary, fontSize: 13),
+                style: const TextStyle(
+                  color: EDesign.textPrimary,
+                  fontSize: 13,
+                ),
                 decoration: InputDecoration(
                   hintText: 'Search encrypted media by name...',
-                  hintStyle: const TextStyle(color: EDesign.textMuted, fontSize: 12),
-                  prefixIcon: const Icon(Icons.search, color: EDesign.textSecondary, size: 18),
+                  hintStyle: const TextStyle(
+                    color: EDesign.textMuted,
+                    fontSize: 12,
+                  ),
+                  prefixIcon: const Icon(
+                    Icons.search,
+                    color: EDesign.textSecondary,
+                    size: 18,
+                  ),
                   suffixIcon: _searchQuery.isNotEmpty
                       ? IconButton(
-                          icon: const Icon(Icons.clear, color: EDesign.textSecondary, size: 16),
+                          icon: const Icon(
+                            Icons.clear,
+                            color: EDesign.textSecondary,
+                            size: 16,
+                          ),
                           onPressed: () {
                             _searchController.clear();
                             setState(() => _searchQuery = '');
@@ -968,27 +1086,41 @@ class _VaultScreenState extends State<VaultScreen> with SingleTickerProviderStat
         Expanded(
           child: filteredItems.isEmpty
               ? Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.lock_clock_outlined,
-                        size: 60,
-                        color: EDesign.primary.withValues(alpha: 0.2),
-                      ),
-                      const SizedBox(height: 14),
-                      Text(
-                        _vaultItems.isEmpty
-                            ? 'Your Private Vault is Empty'
-                            : 'No matching encrypted files',
-                        style: EDesign.h3.copyWith(color: EDesign.textSecondary),
-                      ),
-                      const SizedBox(height: 8),
-                      const Text(
-                        'Tap "Import Media" below to encrypt and protect sensitive videos.',
-                        style: TextStyle(color: EDesign.textMuted, fontSize: 12),
-                      ),
-                    ],
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 24,
+                      vertical: 12,
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.lock_clock_outlined,
+                          size: 56,
+                          color: EDesign.primary.withValues(alpha: 0.2),
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          _vaultItems.isEmpty
+                              ? 'Your Private Vault is Empty'
+                              : 'No matching encrypted files',
+                          textAlign: TextAlign.center,
+                          style: EDesign.h3.copyWith(
+                            color: EDesign.textSecondary,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        const Text(
+                          'Tap "Import Media" below to encrypt and protect sensitive videos.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: EDesign.textMuted,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 )
               : ListView.builder(
@@ -998,7 +1130,10 @@ class _VaultScreenState extends State<VaultScreen> with SingleTickerProviderStat
                   itemBuilder: (context, index) {
                     final file = filteredItems[index];
                     final displayName = _extractDisplayName(file);
-                    final ext = p.extension(displayName).replaceAll('.', '').toUpperCase();
+                    final ext = p
+                        .extension(displayName)
+                        .replaceAll('.', '')
+                        .toUpperCase();
                     int sizeBytes = 0;
                     try {
                       sizeBytes = file.lengthSync();
@@ -1012,7 +1147,10 @@ class _VaultScreenState extends State<VaultScreen> with SingleTickerProviderStat
                         border: Border.all(color: EDesign.border, width: 0.8),
                       ),
                       child: ListTile(
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 6,
+                        ),
                         leading: Container(
                           width: 44,
                           height: 44,
@@ -1020,7 +1158,11 @@ class _VaultScreenState extends State<VaultScreen> with SingleTickerProviderStat
                             color: EDesign.primary.withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(EDesign.r10),
                           ),
-                          child: const Icon(Icons.lock_rounded, color: EDesign.primary, size: 22),
+                          child: const Icon(
+                            Icons.lock_rounded,
+                            color: EDesign.primary,
+                            size: 22,
+                          ),
                         ),
                         title: Text(
                           displayName,
@@ -1043,7 +1185,10 @@ class _VaultScreenState extends State<VaultScreen> with SingleTickerProviderStat
                               const SizedBox(width: 8),
                               Text(
                                 EDesign.formatBytes(sizeBytes),
-                                style: const TextStyle(color: EDesign.textMuted, fontSize: 11),
+                                style: const TextStyle(
+                                  color: EDesign.textMuted,
+                                  fontSize: 11,
+                                ),
                               ),
                             ],
                           ),
@@ -1052,19 +1197,33 @@ class _VaultScreenState extends State<VaultScreen> with SingleTickerProviderStat
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             IconButton(
-                              icon: const Icon(Icons.play_circle_fill, color: EDesign.primary, size: 26),
+                              icon: const Icon(
+                                Icons.play_circle_fill,
+                                color: EDesign.primary,
+                                size: 26,
+                              ),
                               tooltip: 'Decrypt & Play',
                               onPressed: () => _playVaultItem(file),
                             ),
                             IconButton(
-                              icon: const Icon(Icons.restore_page_outlined, color: EDesign.success, size: 20),
+                              icon: const Icon(
+                                Icons.restore_page_outlined,
+                                color: EDesign.success,
+                                size: 20,
+                              ),
                               tooltip: 'Restore from Vault',
-                              onPressed: () => _restoreVaultItem(file, displayName),
+                              onPressed: () =>
+                                  _restoreVaultItem(file, displayName),
                             ),
                             IconButton(
-                              icon: const Icon(Icons.delete_outline, color: EDesign.danger, size: 20),
+                              icon: const Icon(
+                                Icons.delete_outline,
+                                color: EDesign.danger,
+                                size: 20,
+                              ),
                               tooltip: 'Shred Permanently',
-                              onPressed: () => _confirmDeleteVaultItem(file, displayName),
+                              onPressed: () =>
+                                  _confirmDeleteVaultItem(file, displayName),
                             ),
                           ],
                         ),
@@ -1123,7 +1282,10 @@ class _VaultScreenState extends State<VaultScreen> with SingleTickerProviderStat
               onTap: () => setState(() => _selectedFolderCategory = title),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 160),
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 10,
+                ),
                 decoration: BoxDecoration(
                   color: isSelected
                       ? color.withValues(alpha: 0.16)
@@ -1143,12 +1305,17 @@ class _VaultScreenState extends State<VaultScreen> with SingleTickerProviderStat
                       style: TextStyle(
                         color: isSelected ? color : EDesign.textPrimary,
                         fontSize: 12,
-                        fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                        fontWeight: isSelected
+                            ? FontWeight.bold
+                            : FontWeight.w500,
                       ),
                     ),
                     const SizedBox(width: 6),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 5,
+                        vertical: 1.5,
+                      ),
                       decoration: BoxDecoration(
                         color: color.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(8),

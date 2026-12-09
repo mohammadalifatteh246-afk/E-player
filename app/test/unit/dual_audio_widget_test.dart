@@ -13,46 +13,46 @@ void main() {
   });
 
   group('DualAudioSheet UI Widget Tests (VLC Parity)', () {
-    testWidgets('1. Displays Dual Audio Studio Sheet and toggles master switch', (tester) async {
-      final service = DualAudioService();
+    testWidgets(
+      '1. Displays Dual Audio Studio Sheet and toggles master switch',
+      (tester) async {
+        final service = DualAudioService();
 
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: DualAudioSheet(
-              service: service,
-            ),
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(body: DualAudioSheet(service: service)),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.text('Dual Audio & Dubbing Studio'), findsOneWidget);
-      expect(find.text('Enable Dual Audio Output'), findsOneWidget);
+        expect(find.text('Dual Audio & Dubbing Studio'), findsOneWidget);
+        expect(find.text('Enable Dual Audio Output'), findsOneWidget);
 
-      // Routing mode chips hidden when disabled
-      expect(find.byKey(const Key('dual_audio_mode_mirror')), findsNothing);
+        // Routing mode chips hidden when disabled
+        expect(find.byKey(const Key('dual_audio_mode_mirror')), findsNothing);
 
-      // Toggle enable
-      final enableSwitch = find.byKey(const Key('dual_audio_enable_switch'));
-      await tester.tap(enableSwitch);
-      await tester.pumpAndSettle();
+        // Toggle enable
+        final enableSwitch = find.byKey(const Key('dual_audio_enable_switch'));
+        await tester.tap(enableSwitch);
+        await tester.pumpAndSettle();
 
-      expect(service.config.enabled, isTrue);
-      expect(find.byKey(const Key('dual_audio_mode_mirror')), findsOneWidget);
-      expect(find.byKey(const Key('dual_audio_mode_dubbing')), findsOneWidget);
-    });
+        expect(service.config.enabled, isTrue);
+        expect(find.byKey(const Key('dual_audio_mode_mirror')), findsOneWidget);
+        expect(
+          find.byKey(const Key('dual_audio_mode_dubbing')),
+          findsOneWidget,
+        );
+      },
+    );
 
-    testWidgets('2. Switching routing mode chips updates service routingMode', (tester) async {
+    testWidgets('2. Switching routing mode chips updates service routingMode', (
+      tester,
+    ) async {
       final service = DualAudioService()..toggleEnabled();
 
       await tester.pumpWidget(
         MaterialApp(
-          home: Scaffold(
-            body: DualAudioSheet(
-              service: service,
-            ),
-          ),
+          home: Scaffold(body: DualAudioSheet(service: service)),
         ),
       );
       await tester.pumpAndSettle();
@@ -62,24 +62,27 @@ void main() {
       await tester.tap(dubbingChip);
       await tester.pumpAndSettle();
 
-      expect(service.config.routingMode, equals(DualAudioRoutingMode.dualTrackDubbing));
+      expect(
+        service.config.routingMode,
+        equals(DualAudioRoutingMode.dualTrackDubbing),
+      );
     });
 
-    testWidgets('3. Toggling secondary mute button updates isSecondaryMuted', (tester) async {
+    testWidgets('3. Toggling secondary mute button updates isSecondaryMuted', (
+      tester,
+    ) async {
       final service = DualAudioService()..toggleEnabled();
 
       await tester.pumpWidget(
         MaterialApp(
-          home: Scaffold(
-            body: DualAudioSheet(
-              service: service,
-            ),
-          ),
+          home: Scaffold(body: DualAudioSheet(service: service)),
         ),
       );
       await tester.pumpAndSettle();
 
-      final muteButton = find.byKey(const Key('dual_audio_secondary_mute_button'));
+      final muteButton = find.byKey(
+        const Key('dual_audio_secondary_mute_button'),
+      );
       expect(muteButton, findsOneWidget);
       await tester.ensureVisible(muteButton);
       await tester.tap(muteButton);
@@ -95,11 +98,7 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
-          home: Scaffold(
-            body: DualAudioSheet(
-              service: service,
-            ),
-          ),
+          home: Scaffold(body: DualAudioSheet(service: service)),
         ),
       );
       await tester.pumpAndSettle();

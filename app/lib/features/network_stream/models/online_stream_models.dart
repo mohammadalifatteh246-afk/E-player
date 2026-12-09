@@ -17,13 +17,13 @@ class StreamFormat {
   });
 
   Map<String, dynamic> toJson() => {
-        'qualityLabel': qualityLabel,
-        'resolution': resolution,
-        'mimeType': mimeType,
-        'url': url,
-        'isAudioOnly': isAudioOnly,
-        'bitrate': bitrate,
-      };
+    'qualityLabel': qualityLabel,
+    'resolution': resolution,
+    'mimeType': mimeType,
+    'url': url,
+    'isAudioOnly': isAudioOnly,
+    'bitrate': bitrate,
+  };
 
   factory StreamFormat.fromJson(Map<String, dynamic> json) {
     return StreamFormat(
@@ -107,12 +107,12 @@ class RecentStreamEntry {
   });
 
   Map<String, dynamic> toJson() => {
-        'url': url,
-        'title': title,
-        'author': author,
-        'thumbnailUrl': thumbnailUrl,
-        'timestamp': timestamp.toIso8601String(),
-      };
+    'url': url,
+    'title': title,
+    'author': author,
+    'thumbnailUrl': thumbnailUrl,
+    'timestamp': timestamp.toIso8601String(),
+  };
 
   factory RecentStreamEntry.fromJson(Map<String, dynamic> json) {
     return RecentStreamEntry(

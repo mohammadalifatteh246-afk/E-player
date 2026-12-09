@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:app/features/bookmarks/data/bookmark_service.dart';
@@ -40,34 +41,37 @@ void main() {
       expect(find.textContaining('Mark Current Time'), findsOneWidget);
     });
 
-    testWidgets('Renders bookmarks list with timestamp chips and handles seek', (tester) async {
-      await bookmarkService.addBookmark(
-        mediaId: 'test-media-2',
-        position: const Duration(minutes: 3, seconds: 15),
-        label: 'Guitar Solo',
-      );
+    testWidgets(
+      'Renders bookmarks list with timestamp chips and handles seek',
+      (tester) async {
+        await bookmarkService.addBookmark(
+          mediaId: 'test-media-2',
+          position: const Duration(minutes: 3, seconds: 15),
+          label: 'Guitar Solo',
+        );
 
-      Duration? seekTarget;
+        Duration? seekTarget;
 
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: BookmarksSheet(
-              currentPosition: Duration.zero,
-              onSeek: (pos) => seekTarget = pos,
-              mediaId: 'test-media-2',
-              bookmarkService: bookmarkService,
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: BookmarksSheet(
+                currentPosition: Duration.zero,
+                onSeek: (pos) => seekTarget = pos,
+                mediaId: 'test-media-2',
+                bookmarkService: bookmarkService,
+              ),
             ),
           ),
-        ),
-      );
+        );
 
-      expect(find.text('Guitar Solo'), findsOneWidget);
-      expect(find.text('03:15'), findsOneWidget);
-      expect(find.text('1 Pips'), findsOneWidget);
+        expect(find.text('Guitar Solo'), findsOneWidget);
+        expect(find.text('03:15'), findsOneWidget);
+        expect(find.text('1 Pips'), findsOneWidget);
 
-      await tester.tap(find.text('Guitar Solo'));
-      expect(seekTarget, const Duration(minutes: 3, seconds: 15));
-    });
+        await tester.tap(find.text('Guitar Solo'));
+        expect(seekTarget, const Duration(minutes: 3, seconds: 15));
+      },
+    );
   });
 }

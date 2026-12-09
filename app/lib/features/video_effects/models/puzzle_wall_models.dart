@@ -100,12 +100,7 @@ class PuzzleGameState {
     final blankIndex = count - 1;
     return List.generate(count, (i) {
       final isBlank = (mode == PuzzleGameMode.sliding && i == blankIndex);
-      return PuzzleTile(
-        id: i,
-        currentIndex: i,
-        rotation: 0,
-        isBlank: isBlank,
-      );
+      return PuzzleTile(id: i, currentIndex: i, rotation: 0, isBlank: isBlank);
     });
   }
 

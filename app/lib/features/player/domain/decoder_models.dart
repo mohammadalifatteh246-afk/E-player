@@ -64,7 +64,11 @@ enum DecoderMode {
   /// Parse a string into a [DecoderMode].
   static DecoderMode fromString(String? value) {
     if (value == null) return DecoderMode.auto;
-    final normalized = value.trim().toLowerCase().replaceAll('-', '').replaceAll(' ', '');
+    final normalized = value
+        .trim()
+        .toLowerCase()
+        .replaceAll('-', '')
+        .replaceAll(' ', '');
     switch (normalized) {
       case 'hw':
       case 'hardware':
@@ -193,16 +197,16 @@ class DecoderTelemetry {
 
   @override
   int get hashCode => Object.hash(
-        requestedMode,
-        activeDecoder,
-        codec,
-        droppedFrames,
-        fps,
-        bitrate,
-        width,
-        height,
-        fallbackReason,
-      );
+    requestedMode,
+    activeDecoder,
+    codec,
+    droppedFrames,
+    fps,
+    bitrate,
+    width,
+    height,
+    fallbackReason,
+  );
 
   @override
   String toString() {

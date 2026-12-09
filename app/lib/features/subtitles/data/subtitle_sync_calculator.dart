@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+
 import '../models/subtitle_sync_models.dart';
 
 /// Clean-room mathematical engine for 2-Point Subtitle Synchronization (VLC subsync paradigm).
@@ -10,7 +11,7 @@ class SubtitleSyncCalculator {
   static const double minSpeedFactor = 0.5;
   static const double maxSpeedFactor = 2.0;
   static const double minDelaySeconds = -300.0; // -5 minutes
-  static const double maxDelaySeconds = 300.0;  // +5 minutes
+  static const double maxDelaySeconds = 300.0; // +5 minutes
 
   /// Computes the subtitle sync result using 1 or 2 reference points.
   ///
@@ -61,7 +62,8 @@ class SubtitleSyncCalculator {
         delaySeconds: delay,
         speedFactor: 1.0,
         hasDriftCorrection: false,
-        summary: 'Degenerate points: fallback to 1-point offset ${_formatDelay(delay)}',
+        summary:
+            'Degenerate points: fallback to 1-point offset ${_formatDelay(delay)}',
       );
     }
 
@@ -77,7 +79,8 @@ class SubtitleSyncCalculator {
       delaySeconds: delay,
       speedFactor: speed,
       hasDriftCorrection: true,
-      summary: '2-Point Auto-Sync: ${_formatDelay(delay)}, Speed: ${speed.toStringAsFixed(4)}x',
+      summary:
+          '2-Point Auto-Sync: ${_formatDelay(delay)}, Speed: ${speed.toStringAsFixed(4)}x',
     );
   }
 
@@ -88,7 +91,8 @@ class SubtitleSyncCalculator {
     required SubtitleSyncResult syncResult,
   }) {
     final subSeconds = subtitleTime.inMicroseconds / 1e6;
-    final videoSeconds = (subSeconds * syncResult.speedFactor) + syncResult.delaySeconds;
+    final videoSeconds =
+        (subSeconds * syncResult.speedFactor) + syncResult.delaySeconds;
     final clampedMicros = math.max(0, (videoSeconds * 1e6).round());
     return Duration(microseconds: clampedMicros);
   }

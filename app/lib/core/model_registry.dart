@@ -30,19 +30,39 @@ class ModelMetadata {
   });
 
   factory ModelMetadata.fromJson(Map<String, dynamic> json) {
+    int parseInt(Object? raw, int fallback) {
+      if (raw is int) return raw;
+      if (raw is num) return raw.toInt();
+      if (raw is String) return int.tryParse(raw) ?? fallback;
+      return fallback;
+    }
+
+    List<int> parseIntList(Object? raw) {
+      if (raw is! Iterable<dynamic>) return const <int>[];
+      return raw
+          .map((e) => e is num ? e.toInt() : int.tryParse(e.toString()))
+          .whereType<int>()
+          .toList();
+    }
+
+    List<String> parseStringList(Object? raw) {
+      if (raw is! Iterable<dynamic>) return const <String>[];
+      return raw.where((e) => e != null).map((e) => e.toString()).toList();
+    }
+
     return ModelMetadata(
-      id: json['id'] as String,
-      version: json['version'] as String,
-      purpose: json['purpose'] as String,
-      inputShape: List<int>.from(json['inputShape'] ?? []),
-      outputScale: json['outputScale'] as int? ?? 1,
-      supportedProviders: List<String>.from(json['supportedProviders'] ?? []),
-      quantization: json['quantization'] as String,
-      expectedMemoryBytes: json['expectedMemoryBytes'] as int,
-      minimumCapabilityTier: json['minimumCapabilityTier'] as String,
-      license: json['license'] as String,
-      checksum: json['checksum'] as String,
-      enabledFeatures: List<String>.from(json['enabledFeatures'] ?? []),
+      id: json['id']?.toString() ?? '',
+      version: json['version']?.toString() ?? '',
+      purpose: json['purpose']?.toString() ?? '',
+      inputShape: parseIntList(json['inputShape']),
+      outputScale: parseInt(json['outputScale'], 1),
+      supportedProviders: parseStringList(json['supportedProviders']),
+      quantization: json['quantization']?.toString() ?? '',
+      expectedMemoryBytes: parseInt(json['expectedMemoryBytes'], 0),
+      minimumCapabilityTier: json['minimumCapabilityTier']?.toString() ?? '',
+      license: json['license']?.toString() ?? '',
+      checksum: json['checksum']?.toString() ?? '',
+      enabledFeatures: parseStringList(json['enabledFeatures']),
     );
   }
 }

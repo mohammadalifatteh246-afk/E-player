@@ -35,7 +35,9 @@ class JumpToTimeParser {
       final sign = input.startsWith('-') ? -1 : 1;
       final rest = input.substring(1).trim().toLowerCase();
 
-      final relRegex = RegExp(r'^(\d+(?:\.\d+)?)\s*(h|hr|hours?|m|min|minutes?|s|sec|seconds?)?$');
+      final relRegex = RegExp(
+        r'^(\d+(?:\.\d+)?)\s*(h|hr|hours?|m|min|minutes?|s|sec|seconds?)?$',
+      );
       final match = relRegex.firstMatch(rest);
       if (match != null) {
         final val = double.tryParse(match.group(1) ?? '');
@@ -50,7 +52,8 @@ class JumpToTimeParser {
             addedMs = (val * 1000).round();
           }
 
-          final target = currentPosition + Duration(milliseconds: sign * addedMs);
+          final target =
+              currentPosition + Duration(milliseconds: sign * addedMs);
           return _clamp(target, totalDuration);
         }
       }
@@ -71,26 +74,48 @@ class JumpToTimeParser {
         final h = int.tryParse(segments[0]);
         final m = int.tryParse(segments[1]);
         final s = int.tryParse(segments[2]);
-        if (h != null && m != null && s != null && h >= 0 && m >= 0 && m < 60 && s >= 0 && s < 60) {
-          return _clamp(Duration(hours: h, minutes: m, seconds: s), totalDuration);
+        if (h != null &&
+            m != null &&
+            s != null &&
+            h >= 0 &&
+            m >= 0 &&
+            m < 60 &&
+            s >= 0 &&
+            s < 60) {
+          return _clamp(
+            Duration(hours: h, minutes: m, seconds: s),
+            totalDuration,
+          );
         }
       }
       return null;
     }
 
     // 4. Plain seconds / minutes suffix (e.g. "120", "45s", "10m")
-    final suffixRegex = RegExp(r'^(\d+(?:\.\d+)?)\s*(h|m|s)?$', caseSensitive: false);
+    final suffixRegex = RegExp(
+      r'^(\d+(?:\.\d+)?)\s*(h|m|s)?$',
+      caseSensitive: false,
+    );
     final match = suffixRegex.firstMatch(input);
     if (match != null) {
       final val = double.tryParse(match.group(1) ?? '');
       final unit = match.group(2)?.toLowerCase();
       if (val != null) {
         if (unit == 'h') {
-          return _clamp(Duration(milliseconds: (val * 3600 * 1000).round()), totalDuration);
+          return _clamp(
+            Duration(milliseconds: (val * 3600 * 1000).round()),
+            totalDuration,
+          );
         } else if (unit == 'm') {
-          return _clamp(Duration(milliseconds: (val * 60 * 1000).round()), totalDuration);
+          return _clamp(
+            Duration(milliseconds: (val * 60 * 1000).round()),
+            totalDuration,
+          );
         } else {
-          return _clamp(Duration(milliseconds: (val * 1000).round()), totalDuration);
+          return _clamp(
+            Duration(milliseconds: (val * 1000).round()),
+            totalDuration,
+          );
         }
       }
     }

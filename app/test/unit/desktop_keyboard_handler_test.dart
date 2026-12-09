@@ -16,12 +16,12 @@ class FakePlayer extends Fake implements Player {
     Duration position = Duration.zero,
     Duration duration = const Duration(minutes: 10),
   }) : _state = PlayerState(
-          playing: playing,
-          volume: volume,
-          rate: rate,
-          position: position,
-          duration: duration,
-        );
+         playing: playing,
+         volume: volume,
+         rate: rate,
+         position: position,
+         duration: duration,
+       );
 
   @override
   PlayerState get state => _state;
@@ -117,7 +117,7 @@ void main() {
           onCycleSubtitleTrack: () => cycleSubtitleTrackCount++,
           onNudgeAudioDelay: (offset) => audioDelayOffset += offset,
           onNudgeSubtitleDelay: (offset) => subtitleDelayOffset += offset,
-          onShowOsd: (msg, icon, [color]) {
+          onShowOsd: (String msg, IconData icon, [Color? color]) {
             osdMessages.add(msg);
             osdIcons.add(icon);
             osdColors.add(color);
@@ -132,39 +132,44 @@ void main() {
   }
 
   group('DesktopKeyboardHandler - 4-Tier Seek Physics', () {
-    testWidgets('Shift + ArrowRight triggers Tier 1 (3s) Dialogue Jump forward',
-        (tester) async {
-      player.updateState(position: const Duration(seconds: 10));
-      await tester.pumpWidget(buildTestWidget());
-      await tester.pumpAndSettle();
+    testWidgets(
+      'Shift + ArrowRight triggers Tier 1 (3s) Dialogue Jump forward',
+      (tester) async {
+        player.updateState(position: const Duration(seconds: 10));
+        await tester.pumpWidget(buildTestWidget());
+        await tester.pumpAndSettle();
 
-      await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
-      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
-      await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
-      await tester.pump();
+        await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+        await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+        await tester.pump();
 
-      expect(player.state.position, const Duration(seconds: 13));
-      expect(osdMessages.last, contains('+3s (Dialogue Jump (3s))'));
-      expect(userActivityCount, 1);
-    });
+        expect(player.state.position, const Duration(seconds: 13));
+        expect(osdMessages.last, contains('+3s (Dialogue Jump (3s))'));
+        expect(userActivityCount, 1);
+      },
+    );
 
-    testWidgets('Shift + ArrowLeft triggers Tier 1 (3s) Dialogue Jump backward',
-        (tester) async {
-      player.updateState(position: const Duration(seconds: 10));
-      await tester.pumpWidget(buildTestWidget());
-      await tester.pumpAndSettle();
+    testWidgets(
+      'Shift + ArrowLeft triggers Tier 1 (3s) Dialogue Jump backward',
+      (tester) async {
+        player.updateState(position: const Duration(seconds: 10));
+        await tester.pumpWidget(buildTestWidget());
+        await tester.pumpAndSettle();
 
-      await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
-      await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
-      await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
-      await tester.pump();
+        await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+        await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+        await tester.pump();
 
-      expect(player.state.position, const Duration(seconds: 7));
-      expect(osdMessages.last, contains('-3s (Dialogue Jump (3s))'));
-    });
+        expect(player.state.position, const Duration(seconds: 7));
+        expect(osdMessages.last, contains('-3s (Dialogue Jump (3s))'));
+      },
+    );
 
-    testWidgets('Alt + ArrowRight triggers Tier 2 (10s) Short Jump forward',
-        (tester) async {
+    testWidgets('Alt + ArrowRight triggers Tier 2 (10s) Short Jump forward', (
+      tester,
+    ) async {
       player.updateState(position: const Duration(seconds: 10));
       await tester.pumpWidget(buildTestWidget());
       await tester.pumpAndSettle();
@@ -178,8 +183,9 @@ void main() {
       expect(osdMessages.last, contains('+10s (Short Jump (10s))'));
     });
 
-    testWidgets('Alt + ArrowLeft triggers Tier 2 (10s) Short Jump backward',
-        (tester) async {
+    testWidgets('Alt + ArrowLeft triggers Tier 2 (10s) Short Jump backward', (
+      tester,
+    ) async {
       player.updateState(position: const Duration(seconds: 20));
       await tester.pumpWidget(buildTestWidget());
       await tester.pumpAndSettle();
@@ -193,8 +199,9 @@ void main() {
       expect(osdMessages.last, contains('-10s (Short Jump (10s))'));
     });
 
-    testWidgets('Ctrl + ArrowRight triggers Tier 3 (60s) Medium Jump forward',
-        (tester) async {
+    testWidgets('Ctrl + ArrowRight triggers Tier 3 (60s) Medium Jump forward', (
+      tester,
+    ) async {
       player.updateState(position: const Duration(seconds: 10));
       await tester.pumpWidget(buildTestWidget());
       await tester.pumpAndSettle();
@@ -208,8 +215,9 @@ void main() {
       expect(osdMessages.last, contains('+60s (Medium Jump (1m))'));
     });
 
-    testWidgets('Ctrl + ArrowLeft triggers Tier 3 (60s) Medium Jump backward',
-        (tester) async {
+    testWidgets('Ctrl + ArrowLeft triggers Tier 3 (60s) Medium Jump backward', (
+      tester,
+    ) async {
       player.updateState(position: const Duration(seconds: 100));
       await tester.pumpWidget(buildTestWidget());
       await tester.pumpAndSettle();
@@ -223,8 +231,9 @@ void main() {
       expect(osdMessages.last, contains('-60s (Medium Jump (1m))'));
     });
 
-    testWidgets('Meta (macOS Cmd) + ArrowRight triggers Tier 3 (60s)',
-        (tester) async {
+    testWidgets('Meta (macOS Cmd) + ArrowRight triggers Tier 3 (60s)', (
+      tester,
+    ) async {
       player.updateState(position: const Duration(seconds: 10));
       await tester.pumpWidget(buildTestWidget());
       await tester.pumpAndSettle();
@@ -238,8 +247,9 @@ void main() {
       expect(osdMessages.last, contains('+60s (Medium Jump (1m))'));
     });
 
-    testWidgets('Ctrl + Alt + ArrowRight triggers Tier 4 (300s) Long Jump',
-        (tester) async {
+    testWidgets('Ctrl + Alt + ArrowRight triggers Tier 4 (300s) Long Jump', (
+      tester,
+    ) async {
       player.updateState(position: const Duration(seconds: 10));
       await tester.pumpWidget(buildTestWidget());
       await tester.pumpAndSettle();
@@ -255,25 +265,28 @@ void main() {
       expect(osdMessages.last, contains('+300s (Long Jump (5m))'));
     });
 
-    testWidgets('Ctrl + Alt + ArrowLeft triggers Tier 4 (300s) Long Jump backward',
-        (tester) async {
-      player.updateState(position: const Duration(seconds: 400));
-      await tester.pumpWidget(buildTestWidget());
-      await tester.pumpAndSettle();
+    testWidgets(
+      'Ctrl + Alt + ArrowLeft triggers Tier 4 (300s) Long Jump backward',
+      (tester) async {
+        player.updateState(position: const Duration(seconds: 400));
+        await tester.pumpWidget(buildTestWidget());
+        await tester.pumpAndSettle();
 
-      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
-      await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
-      await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
-      await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
-      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
-      await tester.pump();
+        await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+        await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+        await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
+        await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+        await tester.pump();
 
-      expect(player.state.position, const Duration(seconds: 100));
-      expect(osdMessages.last, contains('-300s (Long Jump (5m))'));
-    });
+        expect(player.state.position, const Duration(seconds: 100));
+        expect(osdMessages.last, contains('-300s (Long Jump (5m))'));
+      },
+    );
 
-    testWidgets('Bare Arrow Right and Left trigger Default 10s seek',
-        (tester) async {
+    testWidgets('Bare Arrow Right and Left trigger Default 10s seek', (
+      tester,
+    ) async {
       player.updateState(position: const Duration(seconds: 30));
       await tester.pumpWidget(buildTestWidget());
       await tester.pumpAndSettle();
@@ -289,27 +302,30 @@ void main() {
       expect(osdMessages.last, contains('-10s (Seek (10s))'));
     });
 
-    testWidgets('Modifier precedence: Ctrl + Alt + Shift triggers Tier 4 (300s)',
-        (tester) async {
-      player.updateState(position: const Duration(seconds: 10));
-      await tester.pumpWidget(buildTestWidget());
-      await tester.pumpAndSettle();
+    testWidgets(
+      'Modifier precedence: Ctrl + Alt + Shift triggers Tier 4 (300s)',
+      (tester) async {
+        player.updateState(position: const Duration(seconds: 10));
+        await tester.pumpWidget(buildTestWidget());
+        await tester.pumpAndSettle();
 
-      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
-      await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
-      await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
-      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
-      await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
-      await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
-      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
-      await tester.pump();
+        await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+        await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
+        await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+        await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+        await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
+        await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+        await tester.pump();
 
-      expect(player.state.position, const Duration(seconds: 310));
-      expect(osdMessages.last, contains('300s (Long Jump (5m))'));
-    });
+        expect(player.state.position, const Duration(seconds: 310));
+        expect(osdMessages.last, contains('300s (Long Jump (5m))'));
+      },
+    );
 
-    testWidgets('Modifier precedence: Ctrl + Shift triggers Tier 3 (60s)',
-        (tester) async {
+    testWidgets('Modifier precedence: Ctrl + Shift triggers Tier 3 (60s)', (
+      tester,
+    ) async {
       player.updateState(position: const Duration(seconds: 10));
       await tester.pumpWidget(buildTestWidget());
       await tester.pumpAndSettle();
@@ -327,8 +343,9 @@ void main() {
   });
 
   group('DesktopKeyboardHandler - Boundary Clamping & Edge Cases', () {
-    testWidgets('Backward seek clamps strictly to Duration.zero on underflow',
-        (tester) async {
+    testWidgets('Backward seek clamps strictly to Duration.zero on underflow', (
+      tester,
+    ) async {
       player.updateState(position: const Duration(seconds: 2));
       await tester.pumpWidget(buildTestWidget());
       await tester.pumpAndSettle();
@@ -355,8 +372,9 @@ void main() {
       expect(player.state.position, const Duration(minutes: 10));
     });
 
-    testWidgets('Zero duration stream does not truncate forward seek to zero',
-        (tester) async {
+    testWidgets('Zero duration stream does not truncate forward seek to zero', (
+      tester,
+    ) async {
       player.updateState(
         position: const Duration(seconds: 15),
         duration: Duration.zero,
@@ -370,8 +388,9 @@ void main() {
       expect(player.state.position, const Duration(seconds: 25));
     });
 
-    testWidgets('Repeated backward seek at Duration.zero remains zero',
-        (tester) async {
+    testWidgets('Repeated backward seek at Duration.zero remains zero', (
+      tester,
+    ) async {
       player.updateState(position: Duration.zero);
       await tester.pumpWidget(buildTestWidget());
       await tester.pumpAndSettle();
@@ -424,8 +443,9 @@ void main() {
       expect(cycleAspectRatioCount, 1);
     });
 
-    testWidgets('b cycles audio track and v cycles subtitle track',
-        (tester) async {
+    testWidgets('b cycles audio track and v cycles subtitle track', (
+      tester,
+    ) async {
       await tester.pumpWidget(buildTestWidget());
       await tester.pumpAndSettle();
 
@@ -466,8 +486,9 @@ void main() {
   });
 
   group('DesktopKeyboardHandler - Playback Speed Controls', () {
-    testWidgets('+ / numpadAdd / Shift+= increase speed by 0.25x',
-        (tester) async {
+    testWidgets('+ / numpadAdd / Shift+= increase speed by 0.25x', (
+      tester,
+    ) async {
       player.updateState(rate: 1.0);
       await tester.pumpWidget(buildTestWidget());
       await tester.pumpAndSettle();
@@ -557,8 +578,9 @@ void main() {
   });
 
   group('DesktopKeyboardHandler - Volume & Mute Controls', () {
-    testWidgets('ArrowUp and ArrowDown adjust volume in 5% increments',
-        (tester) async {
+    testWidgets('ArrowUp and ArrowDown adjust volume in 5% increments', (
+      tester,
+    ) async {
       player.updateState(volume: 50.0);
       await tester.pumpWidget(buildTestWidget());
       await tester.pumpAndSettle();
@@ -590,7 +612,9 @@ void main() {
       expect(osdMessages.last, 'Mute');
     });
 
-    testWidgets('Key m toggles mute and restores cached volume', (tester) async {
+    testWidgets('Key m toggles mute and restores cached volume', (
+      tester,
+    ) async {
       player.updateState(volume: 75.0);
       await tester.pumpWidget(buildTestWidget());
       await tester.pumpAndSettle();
@@ -606,7 +630,9 @@ void main() {
       expect(osdMessages.last, 'Volume: 75%');
     });
 
-    testWidgets('Key m restores 100% if initial volume was 0.0', (tester) async {
+    testWidgets('Key m restores 100% if initial volume was 0.0', (
+      tester,
+    ) async {
       player.updateState(volume: 0.0);
       await tester.pumpWidget(buildTestWidget());
       await tester.pumpAndSettle();
@@ -621,9 +647,9 @@ void main() {
   group('DesktopKeyboardHandler - Callbacks & Delegation', () {
     testWidgets('onBeforeSeek is called prior to player.seek', (tester) async {
       player.updateState(position: const Duration(seconds: 10));
-      await tester.pumpWidget(buildTestWidget(
-        onBeforeSeek: () => beforeSeekCount++,
-      ));
+      await tester.pumpWidget(
+        buildTestWidget(onBeforeSeek: () => beforeSeekCount++),
+      );
       await tester.pumpAndSettle();
 
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
@@ -633,26 +659,31 @@ void main() {
       expect(player.state.position, const Duration(seconds: 20));
     });
 
-    testWidgets('onSeek interceptor overrides direct player.seek when provided',
-        (tester) async {
-      player.updateState(position: const Duration(seconds: 10));
-      await tester.pumpWidget(buildTestWidget(
-        onSeek: (target) {
-          lastCustomSeekTarget = target;
-        },
-      ));
-      await tester.pumpAndSettle();
+    testWidgets(
+      'onSeek interceptor overrides direct player.seek when provided',
+      (tester) async {
+        player.updateState(position: const Duration(seconds: 10));
+        await tester.pumpWidget(
+          buildTestWidget(
+            onSeek: (target) {
+              lastCustomSeekTarget = target;
+            },
+          ),
+        );
+        await tester.pumpAndSettle();
 
-      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
-      await tester.pump();
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+        await tester.pump();
 
-      expect(lastCustomSeekTarget, const Duration(seconds: 20));
-      // Custom onSeek didn't update player.state.position directly
-      expect(player.state.position, const Duration(seconds: 10));
-    });
+        expect(lastCustomSeekTarget, const Duration(seconds: 20));
+        // Custom onSeek didn't update player.state.position directly
+        expect(player.state.position, const Duration(seconds: 10));
+      },
+    );
 
-    testWidgets('Unmapped keys are ignored and do not trigger activity',
-        (tester) async {
+    testWidgets('Unmapped keys are ignored and do not trigger activity', (
+      tester,
+    ) async {
       await tester.pumpWidget(buildTestWidget());
       await tester.pumpAndSettle();
 

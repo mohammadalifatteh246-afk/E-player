@@ -6,41 +6,72 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('Watermark / Logo Overlay Tests (VLC logo.c Parity)', () {
-    test('1. Default configuration has watermark disabled and standard defaults', () {
-      final config = VideoEffectsConfig();
-      expect(config.logoEnabled, isFalse);
-      expect(config.logoPath, isNull);
-      expect(config.logoText, isNull);
-      expect(config.logoPosition, equals(VideoOverlayPosition.topRight));
-      expect(config.logoOpacity, equals(0.85));
-      expect(config.logoScale, equals(1.0));
-      expect(config.logoOffsetX, equals(16));
-      expect(config.logoOffsetY, equals(16));
-    });
+    test(
+      '1. Default configuration has watermark disabled and standard defaults',
+      () {
+        final config = VideoEffectsConfig();
+        expect(config.logoEnabled, isFalse);
+        expect(config.logoPath, isNull);
+        expect(config.logoText, isNull);
+        expect(config.logoPosition, equals(VideoOverlayPosition.topRight));
+        expect(config.logoOpacity, equals(0.85));
+        expect(config.logoScale, equals(1.0));
+        expect(config.logoOffsetX, equals(16));
+        expect(config.logoOffsetY, equals(16));
+      },
+    );
 
-    test('2. 9-point grid alignment matches expected Alignment coordinates', () {
-      expect(VideoOverlayPosition.topLeft.alignment, equals(Alignment.topLeft));
-      expect(VideoOverlayPosition.topCenter.alignment, equals(Alignment.topCenter));
-      expect(VideoOverlayPosition.topRight.alignment, equals(Alignment.topRight));
-      expect(VideoOverlayPosition.centerLeft.alignment, equals(Alignment.centerLeft));
-      expect(VideoOverlayPosition.center.alignment, equals(Alignment.center));
-      expect(VideoOverlayPosition.centerRight.alignment, equals(Alignment.centerRight));
-      expect(VideoOverlayPosition.bottomLeft.alignment, equals(Alignment.bottomLeft));
-      expect(VideoOverlayPosition.bottomCenter.alignment, equals(Alignment.bottomCenter));
-      expect(VideoOverlayPosition.bottomRight.alignment, equals(Alignment.bottomRight));
-    });
+    test(
+      '2. 9-point grid alignment matches expected Alignment coordinates',
+      () {
+        expect(
+          VideoOverlayPosition.topLeft.alignment,
+          equals(Alignment.topLeft),
+        );
+        expect(
+          VideoOverlayPosition.topCenter.alignment,
+          equals(Alignment.topCenter),
+        );
+        expect(
+          VideoOverlayPosition.topRight.alignment,
+          equals(Alignment.topRight),
+        );
+        expect(
+          VideoOverlayPosition.centerLeft.alignment,
+          equals(Alignment.centerLeft),
+        );
+        expect(VideoOverlayPosition.center.alignment, equals(Alignment.center));
+        expect(
+          VideoOverlayPosition.centerRight.alignment,
+          equals(Alignment.centerRight),
+        );
+        expect(
+          VideoOverlayPosition.bottomLeft.alignment,
+          equals(Alignment.bottomLeft),
+        );
+        expect(
+          VideoOverlayPosition.bottomCenter.alignment,
+          equals(Alignment.bottomCenter),
+        );
+        expect(
+          VideoOverlayPosition.bottomRight.alignment,
+          equals(Alignment.bottomRight),
+        );
+      },
+    );
 
     test('3. Serialization round-trip preserves all watermark properties', () {
-      final config = VideoEffectsConfig(
-        logoEnabled: true,
-        logoPath: 'C:/Logos/brand.png',
-        logoText: 'CONFIDENTIAL',
-        logoPosition: VideoOverlayPosition.bottomCenter,
-      )
-        ..logoOpacity = 0.65
-        ..logoScale = 1.8
-        ..logoOffsetX = 45
-        ..logoOffsetY = 60;
+      final config =
+          VideoEffectsConfig(
+              logoEnabled: true,
+              logoPath: 'C:/Logos/brand.png',
+              logoText: 'CONFIDENTIAL',
+              logoPosition: VideoOverlayPosition.bottomCenter,
+            )
+            ..logoOpacity = 0.65
+            ..logoScale = 1.8
+            ..logoOffsetX = 45
+            ..logoOffsetY = 60;
 
       final json = config.toJson();
       expect(json['logoEnabled'], isTrue);

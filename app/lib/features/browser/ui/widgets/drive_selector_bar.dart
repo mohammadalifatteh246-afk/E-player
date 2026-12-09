@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../../theme/e_player_colors.dart';
 
 /// Horizontal drive selector bar for switching root logical drives.
@@ -35,7 +36,8 @@ class DriveSelectorBar extends StatelessWidget {
         separatorBuilder: (_, _) => const SizedBox(width: 8),
         itemBuilder: (context, index) {
           final drive = drives[index];
-          final isSelected = drive.toLowerCase() == activeRoot.toLowerCase() ||
+          final isSelected =
+              drive.toLowerCase() == activeRoot.toLowerCase() ||
               activeRoot.toLowerCase().startsWith(drive.toLowerCase());
 
           return ChoiceChip(
@@ -45,7 +47,9 @@ class DriveSelectorBar extends StatelessWidget {
                 Icon(
                   Icons.storage_rounded,
                   size: 14,
-                  color: isSelected ? EPlayerColors.background : EPlayerColors.primary,
+                  color: isSelected
+                      ? EPlayerColors.background
+                      : EPlayerColors.primary,
                 ),
                 const SizedBox(width: 6),
                 Text(drive),
@@ -58,12 +62,16 @@ class DriveSelectorBar extends StatelessWidget {
             labelStyle: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
-              color: isSelected ? EPlayerColors.background : EPlayerColors.textPrimary,
+              color: isSelected
+                  ? EPlayerColors.background
+                  : EPlayerColors.textPrimary,
             ),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(8),
               side: BorderSide(
-                color: isSelected ? EPlayerColors.primary : EPlayerColors.border,
+                color: isSelected
+                    ? EPlayerColors.primary
+                    : EPlayerColors.border,
                 width: 1,
               ),
             ),

@@ -17,7 +17,10 @@ class E2ESubtitlesHttpClient implements SubtitlesHttpClient {
   final Map<String, SubtitlesHttpResponse> postRoutes = {};
 
   @override
-  Future<SubtitlesHttpResponse> get(Uri uri, {Map<String, String>? headers}) async {
+  Future<SubtitlesHttpResponse> get(
+    Uri uri, {
+    Map<String, String>? headers,
+  }) async {
     final pathWithQuery = uri.hasQuery ? '${uri.path}?${uri.query}' : uri.path;
 
     for (final entry in getRoutes.entries) {
@@ -26,14 +29,15 @@ class E2ESubtitlesHttpClient implements SubtitlesHttpClient {
       }
     }
 
-    return const SubtitlesHttpResponse(
-      statusCode: 200,
-      body: '{"data": []}',
-    );
+    return const SubtitlesHttpResponse(statusCode: 200, body: '{"data": []}');
   }
 
   @override
-  Future<SubtitlesHttpResponse> post(Uri uri, {Map<String, String>? headers, String? body}) async {
+  Future<SubtitlesHttpResponse> post(
+    Uri uri, {
+    Map<String, String>? headers,
+    String? body,
+  }) async {
     for (final entry in postRoutes.entries) {
       if (uri.path.contains(entry.key)) {
         return entry.value;
@@ -54,7 +58,9 @@ class E2ENetworkTransport implements NetworkMediaTransport {
 
   @override
   Future<String> fetchXml(Uri uri) async {
-    return xmlEndpoints[uri.path] ?? xmlEndpoints['default'] ?? '<DIDL-Lite></DIDL-Lite>';
+    return xmlEndpoints[uri.path] ??
+        xmlEndpoints['default'] ??
+        '<DIDL-Lite></DIDL-Lite>';
   }
 
   @override
@@ -69,7 +75,8 @@ class E2ECastSocketTransport implements CastSocketTransport {
   bool isBound = false;
   bool isClosed = false;
   final List<Uint8List> transmittedPackets = [];
-  final StreamController<RawSocketEventData> _eventController = StreamController<RawSocketEventData>.broadcast();
+  final StreamController<RawSocketEventData> _eventController =
+      StreamController<RawSocketEventData>.broadcast();
 
   @override
   Future<void> bind() async {
@@ -77,19 +84,29 @@ class E2ECastSocketTransport implements CastSocketTransport {
   }
 
   @override
-  Future<void> sendQuery(Uint8List packet, InternetAddress address, int port) async {
+  Future<void> sendQuery(
+    Uint8List packet,
+    InternetAddress address,
+    int port,
+  ) async {
     transmittedPackets.add(packet);
   }
 
   @override
   Stream<RawSocketEventData> get incomingEvents => _eventController.stream;
 
-  void injectPacket(Uint8List packet, {String senderIp = '192.168.1.50', int senderPort = 5353}) {
-    _eventController.add(RawSocketEventData(
-      data: packet,
-      senderAddress: InternetAddress(senderIp),
-      senderPort: senderPort,
-    ));
+  void injectPacket(
+    Uint8List packet, {
+    String senderIp = '192.168.1.50',
+    int senderPort = 5353,
+  }) {
+    _eventController.add(
+      RawSocketEventData(
+        data: packet,
+        senderAddress: InternetAddress(senderIp),
+        senderPort: senderPort,
+      ),
+    );
   }
 
   @override
@@ -104,7 +121,9 @@ void main() {
     late Directory tempSuiteDir;
 
     setUpAll(() async {
-      tempSuiteDir = await Directory.systemTemp.createTemp('eplayer_phase3_e2e_');
+      tempSuiteDir = await Directory.systemTemp.createTemp(
+        'eplayer_phase3_e2e_',
+      );
     });
 
     tearDownAll(() async {
@@ -144,36 +163,40 @@ void main() {
       expect(hashResult.hash.length, 16);
 
       // 4. Configure mocked REST API responses
-      mockHttp.getRoutes['subtitles?moviehash=${hashResult.hash}'] = SubtitlesHttpResponse(
-        statusCode: 200,
-        body: jsonEncode({
-          'total_count': 1,
-          'data': [
-            {
-              'id': 'sub-br2049-en',
-              'type': 'subtitle',
-              'attributes': {
-                'subtitle_id': 'sub-br2049-en',
-                'language': 'en',
-                'language_name': 'English',
-                'download_count': 28540,
-                'ratings': 9.6,
-                'format': 'srt',
-                'hearing_impaired': false,
-                'fps': 23.976,
-                'feature_details': {
-                  'title': 'Blade Runner 2049',
-                  'year': 2017,
+      mockHttp.getRoutes['subtitles?moviehash=${hashResult.hash}'] =
+          SubtitlesHttpResponse(
+            statusCode: 200,
+            body: jsonEncode({
+              'total_count': 1,
+              'data': [
+                {
+                  'id': 'sub-br2049-en',
+                  'type': 'subtitle',
+                  'attributes': {
+                    'subtitle_id': 'sub-br2049-en',
+                    'language': 'en',
+                    'language_name': 'English',
+                    'download_count': 28540,
+                    'ratings': 9.6,
+                    'format': 'srt',
+                    'hearing_impaired': false,
+                    'fps': 23.976,
+                    'feature_details': {
+                      'title': 'Blade Runner 2049',
+                      'year': 2017,
+                    },
+                    'url': 'https://download.opensubtitles.com/br2049_en.srt',
+                    'files': [
+                      {
+                        'file_id': 88812,
+                        'file_name': 'Blade.Runner.2049.2017.1080p.en.srt',
+                      },
+                    ],
+                  },
                 },
-                'url': 'https://download.opensubtitles.com/br2049_en.srt',
-                'files': [
-                  {'file_id': 88812, 'file_name': 'Blade.Runner.2049.2017.1080p.en.srt'}
-                ]
-              }
-            }
-          ]
-        }),
-      );
+              ],
+            }),
+          );
 
       mockHttp.getRoutes['br2049_en.srt'] = const SubtitlesHttpResponse(
         statusCode: 200,
@@ -203,7 +226,9 @@ They're either a benefit or a hazard.
 
       // 6. Download subtitle to local cache
       final cacheDir = Directory('${tempSuiteDir.path}/subtitles_cache');
-      final targetSubFile = File('${cacheDir.path}/${selectedSubtitle.fileName}');
+      final targetSubFile = File(
+        '${cacheDir.path}/${selectedSubtitle.fileName}',
+      );
 
       final downloadedFile = await subtitlesService.downloadSubtitleToFile(
         subtitle: selectedSubtitle,
@@ -267,7 +292,10 @@ They're either a benefit or a hazard.
       final moviesFolder = rootItems.firstWhere((i) => i.title == 'Movies');
 
       // 2. Browse Movies subfolder
-      final movieItems = await mediaService.browseShare(dlnaShare, subPath: moviesFolder.title);
+      final movieItems = await mediaService.browseShare(
+        dlnaShare,
+        subPath: moviesFolder.title,
+      );
       expect(movieItems.length, 1);
 
       final movie = movieItems.first;
@@ -278,7 +306,10 @@ They're either a benefit or a hazard.
 
       // 3. Resolve stream URL
       final streamUrl = mediaService.resolveStreamUrl(movie, share: dlnaShare);
-      expect(streamUrl, 'http://192.168.1.120:8200/ContentDirectory/Media/oppenheimer.mp4');
+      expect(
+        streamUrl,
+        'http://192.168.1.120:8200/ContentDirectory/Media/oppenheimer.mp4',
+      );
     });
 
     // -------------------------------------------------------------------------
@@ -310,19 +341,32 @@ They're either a benefit or a hazard.
       ''';
 
       // 1. Browse SMB directory
-      final smbItems = await mediaService.browseShare(smbShare, subPath: '4K_UHD');
+      final smbItems = await mediaService.browseShare(
+        smbShare,
+        subPath: '4K_UHD',
+      );
       expect(smbItems.length, 3);
 
       final dirItem = smbItems.firstWhere((i) => i.isDirectory);
       expect(dirItem.title, 'Christopher Nolan');
 
-      final videoItem = smbItems.firstWhere((i) => i.title.startsWith('The_Dark_Knight'));
+      final videoItem = smbItems.firstWhere(
+        (i) => i.title.startsWith('The_Dark_Knight'),
+      );
       expect(videoItem.isVideo, isTrue);
       expect(videoItem.sizeBytes, 12884901888);
 
       // 2. Resolve authenticated SMB stream URL
-      final smbStreamUri = mediaService.resolveStreamUrl(videoItem, share: smbShare);
-      expect(smbStreamUri, startsWith('smb://media_operator:vault%23Password%402026@10.0.0.50/VaultShare/4K_UHD/The_Dark_Knight_2160p.mkv'));
+      final smbStreamUri = mediaService.resolveStreamUrl(
+        videoItem,
+        share: smbShare,
+      );
+      expect(
+        smbStreamUri,
+        startsWith(
+          'smb://media_operator:vault%23Password%402026@10.0.0.50/VaultShare/4K_UHD/The_Dark_Knight_2160p.mkv',
+        ),
+      );
 
       // 3. Confirm network caching buffer parameters for high-bitrate 4K stream
       const expectedCacheSecs = 2.0; // 2 seconds network cache
@@ -353,7 +397,20 @@ They're either a benefit or a hazard.
       }
 
       // Header: AN=4
-      packetBuilder.add([0x00, 0x00, 0x84, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x00, 0x00, 0x00]);
+      packetBuilder.add([
+        0x00,
+        0x00,
+        0x84,
+        0x00,
+        0x00,
+        0x00,
+        0x00,
+        0x04,
+        0x00,
+        0x00,
+        0x00,
+        0x00,
+      ]);
 
       // Record 1: PTR: _render._tcp.local -> LG-OLED65._render._tcp.local
       addLabel(packetBuilder, '_render');
@@ -426,7 +483,9 @@ They're either a benefit or a hazard.
       final devices = discoveryService.currentDevices;
       expect(devices, isNotEmpty);
 
-      final discoveredDevice = devices.firstWhere((d) => d.id == 'lg-c3-uuid-555');
+      final discoveredDevice = devices.firstWhere(
+        (d) => d.id == 'lg-c3-uuid-555',
+      );
       expect(discoveredDevice.name, 'Master Bedroom TV');
       expect(discoveredDevice.modelName, 'LG OLED65C3');
       expect(discoveredDevice.host, '192.168.1.175');
@@ -435,9 +494,14 @@ They're either a benefit or a hazard.
       expect(discoveredDevice.isDlna, isTrue);
 
       // 5. Simulate connecting state
-      final connectingDevice = discoveredDevice.copyWith(state: CastDeviceState.connected);
+      final connectingDevice = discoveredDevice.copyWith(
+        state: CastDeviceState.connected,
+      );
       discoveryService.addOrUpdateDevice(connectingDevice);
-      expect(discoveryService.currentDevices.first.state, CastDeviceState.connected);
+      expect(
+        discoveryService.currentDevices.first.state,
+        CastDeviceState.connected,
+      );
 
       // 6. Stop discovery
       await discoveryService.stopDiscovery();
@@ -460,7 +524,9 @@ They're either a benefit or a hazard.
 
       final futures = <Future<dynamic>>[
         // Subtitle hash calculation
-        Future(() => subtitlesService.computeMovieHashFromBytes(syntheticBuffer)),
+        Future(
+          () => subtitlesService.computeMovieHashFromBytes(syntheticBuffer),
+        ),
         // Network share registration & browsing
         Future(() async {
           const share = NetworkShare(
@@ -470,20 +536,23 @@ They're either a benefit or a hazard.
             port: 445,
             protocol: NetworkProtocol.smb,
           );
-          mockTransport.smbListings['concurrency-share:'] = 'F [1000] video.mp4';
+          mockTransport.smbListings['concurrency-share:'] =
+              'F [1000] video.mp4';
           return await mediaService.browseShare(share);
         }),
         // Cast discovery startup & shutdown
         Future(() async {
           await castService.startDiscovery();
-          castService.addOrUpdateDevice(CastDevice(
-            id: 'c-1',
-            name: 'Test Cast',
-            host: '10.0.0.2',
-            port: 8009,
-            protocol: CastProtocol.chromecast,
-            lastSeen: DateTime.now(),
-          ));
+          castService.addOrUpdateDevice(
+            CastDevice(
+              id: 'c-1',
+              name: 'Test Cast',
+              host: '10.0.0.2',
+              port: 8009,
+              protocol: CastProtocol.chromecast,
+              lastSeen: DateTime.now(),
+            ),
+          );
           await castService.stopDiscovery();
           return castService.currentDevices;
         }),

@@ -1,9 +1,11 @@
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../../../core/models/media_item.dart';
 
 class TrashItem {
@@ -20,41 +22,74 @@ class TrashItem {
   });
 
   Map<String, dynamic> toJson() => {
-        'originalPath': originalPath,
-        'trashPath': trashPath,
-        'deletedAt': deletedAt.toIso8601String(),
-        'sizeBytes': sizeBytes,
-      };
+    'originalPath': originalPath,
+    'trashPath': trashPath,
+    'deletedAt': deletedAt.toIso8601String(),
+    'sizeBytes': sizeBytes,
+  };
 
-  factory TrashItem.fromJson(Map<String, dynamic> json) => TrashItem(
-        originalPath: json['originalPath'],
-        trashPath: json['trashPath'],
-        deletedAt: DateTime.parse(json['deletedAt']),
-        sizeBytes: json['sizeBytes'] ?? 0,
-      );
+  factory TrashItem.fromJson(Map<String, dynamic> json) {
+    final rawDeletedAt = json['deletedAt'];
+    final parsedDate = rawDeletedAt is String
+        ? DateTime.tryParse(rawDeletedAt)
+        : null;
+    final rawSize = json['sizeBytes'];
+    final parsedSize = rawSize is num
+        ? rawSize.toInt()
+        : (rawSize is String ? int.tryParse(rawSize) ?? 0 : 0);
+    return TrashItem(
+      originalPath: json['originalPath']?.toString() ?? '',
+      trashPath: json['trashPath']?.toString() ?? '',
+      deletedAt: parsedDate ?? DateTime.now(),
+      sizeBytes: parsedSize,
+    );
+  }
 }
 
 class TrashService extends ChangeNotifier {
   static const int retentionDays = 30;
   List<TrashItem> _items = [];
-  
+  bool _isDisposed = false;
+
   List<TrashItem> get items => _items;
-  
+
   int get totalTrashSize => _items.fold(0, (sum, item) => sum + item.sizeBytes);
 
   TrashService() {
     _loadState();
   }
 
-  Future<void> _loadState() async {
-    final prefs = await SharedPreferences.getInstance();
-    final String? jsonStr = prefs.getString('trash_items');
-    if (jsonStr != null) {
-      final List decoded = jsonDecode(jsonStr);
-      _items = decoded.map((e) => TrashItem.fromJson(e)).toList();
+  @override
+  void notifyListeners() {
+    if (!_isDisposed) {
+      super.notifyListeners();
     }
-    
-    await _autoPurge();
+  }
+
+  @override
+  void dispose() {
+    _isDisposed = true;
+    super.dispose();
+  }
+
+  Future<void> _loadState() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final String? jsonStr = prefs.getString('trash_items');
+      if (jsonStr != null && jsonStr.isNotEmpty) {
+        final decoded = jsonDecode(jsonStr);
+        if (decoded is List<dynamic>) {
+          _items = decoded
+              .whereType<Map<String, dynamic>>()
+              .map(TrashItem.fromJson)
+              .toList();
+        }
+      }
+      await _autoPurge();
+    } catch (e) {
+      debugPrint('[TrashService] Failed to load state: $e');
+      _items = [];
+    }
     notifyListeners();
   }
 
@@ -77,19 +112,20 @@ class TrashService extends ChangeNotifier {
     if (!await sourceFile.exists()) return;
 
     final trashDir = await getTrashDirectory();
-    final String destName = '${DateTime.now().millisecondsSinceEpoch}_${p.basename(item.path)}';
+    final String destName =
+        '${DateTime.now().millisecondsSinceEpoch}_${p.basename(item.path)}';
     final String destPath = p.join(trashDir.path, destName);
-    
+
     // Move file
     await sourceFile.rename(destPath);
-    
+
     final trashItem = TrashItem(
       originalPath: item.path,
       trashPath: destPath,
       deletedAt: DateTime.now(),
       sizeBytes: item.sizeBytes,
     );
-    
+
     _items.add(trashItem);
     await _saveState();
   }
@@ -99,11 +135,13 @@ class TrashService extends ChangeNotifier {
     if (await trashFile.exists()) {
       // Ensure original directory still exists
       final originalDir = Directory(p.dirname(item.originalPath));
-      if (!await originalDir.exists()) await originalDir.create(recursive: true);
-      
+      if (!await originalDir.exists()) {
+        await originalDir.create(recursive: true);
+      }
+
       await trashFile.rename(item.originalPath);
     }
-    
+
     _items.removeWhere((i) => i.trashPath == item.trashPath);
     await _saveState();
   }
@@ -128,15 +166,17 @@ class TrashService extends ChangeNotifier {
 
   Future<void> _autoPurge() async {
     final now = DateTime.now();
-    final expiredItems = _items.where((i) => now.difference(i.deletedAt).inDays >= retentionDays).toList();
-    
+    final expiredItems = _items
+        .where((i) => now.difference(i.deletedAt).inDays >= retentionDays)
+        .toList();
+
     if (expiredItems.isEmpty) return;
 
     for (var item in expiredItems) {
       final trashFile = File(item.trashPath);
       if (await trashFile.exists()) await trashFile.delete();
     }
-    
+
     _items.removeWhere((i) => expiredItems.contains(i));
     await _saveState();
   }

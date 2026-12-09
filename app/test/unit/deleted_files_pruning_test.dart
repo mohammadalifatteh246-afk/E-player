@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -14,6 +15,13 @@ void main() {
   databaseFactory = databaseFactoryFfi;
 
   group('Deleted Files & Folders Pruning Tests', () {
+    setUpAll(() async {
+      await DatabaseHelper.instance.resetForTesting(path: inMemoryDatabasePath);
+    });
+
+    tearDownAll(() async {
+      await DatabaseHelper.instance.close();
+    });
     late Directory tempRoot;
     late Directory folderA;
     late Directory folderB;

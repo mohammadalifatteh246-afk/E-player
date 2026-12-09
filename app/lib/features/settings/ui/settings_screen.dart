@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+
 import '../../../ui/theme/e_design_tokens.dart';
 import '../../player/ui/audio_studio_sheet.dart';
 import '../../player/ui/subtitle_settings_sheet.dart';
@@ -28,7 +29,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     required ValueChanged<String> onSelected,
   }) {
     HapticFeedback.lightImpact();
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
@@ -37,7 +38,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
           decoration: BoxDecoration(
             color: EDesign.surface,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(EDesign.r24)),
+            borderRadius: const BorderRadius.vertical(
+              top: Radius.circular(EDesign.r24),
+            ),
             border: Border.all(color: EDesign.border),
             boxShadow: [
               BoxShadow(
@@ -81,7 +84,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   borderRadius: BorderRadius.circular(EDesign.r12),
                   child: Container(
                     margin: const EdgeInsets.only(bottom: 8),
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 14,
+                    ),
                     decoration: BoxDecoration(
                       color: isSelected
                           ? EDesign.primary.withValues(alpha: 0.12)
@@ -98,15 +104,27 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         Text(
                           opt,
                           style: TextStyle(
-                            color: isSelected ? EDesign.primary : EDesign.textPrimary,
-                            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                            color: isSelected
+                                ? EDesign.primary
+                                : EDesign.textPrimary,
+                            fontWeight: isSelected
+                                ? FontWeight.bold
+                                : FontWeight.normal,
                             fontSize: 14,
                           ),
                         ),
                         if (isSelected)
-                          const Icon(Icons.check_circle_rounded, color: EDesign.primary, size: 20)
+                          const Icon(
+                            Icons.check_circle_rounded,
+                            color: EDesign.primary,
+                            size: 20,
+                          )
                         else
-                          Icon(Icons.radio_button_unchecked, color: EDesign.border, size: 20),
+                          Icon(
+                            Icons.radio_button_unchecked,
+                            color: EDesign.border,
+                            size: 20,
+                          ),
                       ],
                     ),
                   ),
@@ -121,7 +139,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   void _showResetConfirmDialog(SettingsProvider provider) {
     HapticFeedback.mediumImpact();
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (ctx) {
         return AlertDialog(
@@ -132,7 +150,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           title: const Row(
             children: [
-              Icon(Icons.warning_amber_rounded, color: EDesign.danger, size: 26),
+              Icon(
+                Icons.warning_amber_rounded,
+                color: EDesign.danger,
+                size: 26,
+              ),
               SizedBox(width: 10),
               Text('Reset Preferences', style: EDesign.h3),
             ],
@@ -144,7 +166,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(),
-              child: const Text('Cancel', style: TextStyle(color: EDesign.textSecondary)),
+              child: const Text(
+                'Cancel',
+                style: TextStyle(color: EDesign.textSecondary),
+              ),
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
@@ -173,7 +198,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                 );
               },
-              child: const Text('Reset All', style: TextStyle(fontWeight: FontWeight.bold)),
+              child: const Text(
+                'Reset All',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
             ),
           ],
         );
@@ -191,7 +219,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
             backgroundColor: Colors.transparent,
             elevation: 0,
             leading: IconButton(
-              icon: const Icon(Icons.arrow_back_ios_new_rounded, color: EDesign.textPrimary, size: 20),
+              icon: const Icon(
+                Icons.arrow_back_ios_new_rounded,
+                color: EDesign.textPrimary,
+                size: 20,
+              ),
               tooltip: 'Back',
               onPressed: () => Navigator.of(context).maybePop(),
             ),
@@ -209,7 +241,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 const SizedBox(height: 20),
 
                 // 1. Video & Hardware Decoders
-                _buildSectionHeader('VIDEO & HARDWARE ACCELERATION', Icons.memory_rounded, EDesign.primary),
+                _buildSectionHeader(
+                  'VIDEO & HARDWARE ACCELERATION',
+                  Icons.memory_rounded,
+                  EDesign.primary,
+                ),
                 const SizedBox(height: 10),
                 _buildCard([
                   _buildSwitchTile(
@@ -247,7 +283,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   _buildDivider(),
                   _buildSwitchTile(
                     title: 'Dynamic Display Rate Sync',
-                    subtitle: 'Match monitor refresh rate to source video framerate',
+                    subtitle:
+                        'Match monitor refresh rate to source video framerate',
                     icon: Icons.sync_rounded,
                     value: provider.dynamicResSwitching,
                     onChanged: (val) => provider.setDynamicResSwitching(val),
@@ -280,7 +317,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         context: context,
                         title: 'Select Playback Speed',
                         icon: Icons.fast_forward_rounded,
-                        options: ['0.5x', '0.75x', '1.0x', '1.25x', '1.5x', '2.0x'],
+                        options: [
+                          '0.5x',
+                          '0.75x',
+                          '1.0x',
+                          '1.25x',
+                          '1.5x',
+                          '2.0x',
+                        ],
                         currentValue: provider.playbackSpeed,
                         onSelected: (val) => provider.setPlaybackSpeed(val),
                       );
@@ -290,7 +334,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 const SizedBox(height: 24),
 
                 // 2. Neural AI Super-Resolution & RIFE
-                _buildSectionHeader('AI ENHANCEMENT & FRAME INTERPOLATION', Icons.auto_awesome, EDesign.aiAccent),
+                _buildSectionHeader(
+                  'AI ENHANCEMENT & FRAME INTERPOLATION',
+                  Icons.auto_awesome,
+                  EDesign.aiAccent,
+                ),
                 const SizedBox(height: 10),
                 _buildCard([
                   _buildValueTile(
@@ -364,7 +412,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 const SizedBox(height: 24),
 
                 // 3. Audio Studio & DSP
-                _buildSectionHeader('AUDIO STUDIO & DSP ENGINE', Icons.graphic_eq_rounded, EDesign.secondary),
+                _buildSectionHeader(
+                  'AUDIO STUDIO & DSP ENGINE',
+                  Icons.graphic_eq_rounded,
+                  EDesign.secondary,
+                ),
                 const SizedBox(height: 10),
                 _buildCard([
                   _buildActionTile(
@@ -374,7 +426,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     badgeText: provider.defaultAudioPreset,
                     onTap: () {
                       Navigator.of(context).push(
-                        MaterialPageRoute(
+                        MaterialPageRoute<void>(
                           builder: (_) => const AudioEqualizerScreen(),
                         ),
                       );
@@ -383,7 +435,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   _buildDivider(),
                   _buildSwitchTile(
                     title: 'Speech Clarity Normalization',
-                    subtitle: 'AI neural vocal isolation & dynamic dialogue leveling',
+                    subtitle:
+                        'AI neural vocal isolation & dynamic dialogue leveling',
                     icon: Icons.record_voice_over_rounded,
                     value: provider.speechClarity,
                     onChanged: (val) => provider.setSpeechClarity(val),
@@ -407,7 +460,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         context: context,
                         title: 'Select Output Layout',
                         icon: Icons.speaker_group_rounded,
-                        options: ['Stereo (2.0)', 'Surround (5.1)', 'Spatial Binaural'],
+                        options: [
+                          'Stereo (2.0)',
+                          'Surround (5.1)',
+                          'Spatial Binaural',
+                        ],
                         currentValue: provider.audioOutputFormat,
                         onSelected: (val) => provider.setAudioOutputFormat(val),
                       );
@@ -417,7 +474,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 const SizedBox(height: 24),
 
                 // 4. Subtitles & Typography
-                _buildSectionHeader('SUBTITLES & TYPOGRAPHY STUDIO', Icons.subtitles_rounded, EDesign.success),
+                _buildSectionHeader(
+                  'SUBTITLES & TYPOGRAPHY STUDIO',
+                  Icons.subtitles_rounded,
+                  EDesign.success,
+                ),
                 const SizedBox(height: 10),
                 _buildCard([
                   _buildActionTile(
@@ -427,7 +488,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     badgeText: 'Studio',
                     onTap: () {
                       Navigator.of(context).push(
-                        MaterialPageRoute(
+                        MaterialPageRoute<void>(
                           builder: (_) => const SubtitleCustomizationScreen(),
                         ),
                       );
@@ -460,7 +521,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   _buildDivider(),
                   _buildSwitchTile(
                     title: 'Auto Encoding Detection',
-                    subtitle: 'Detect UTF-8, Shift-JIS, and Windows-1252 encodings',
+                    subtitle:
+                        'Detect UTF-8, Shift-JIS, and Windows-1252 encodings',
                     icon: Icons.font_download_outlined,
                     value: provider.autoEncoding,
                     onChanged: (val) => provider.setAutoEncoding(val),
@@ -477,7 +539,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 const SizedBox(height: 24),
 
                 // 5. Network & Streaming
-                _buildSectionHeader('NETWORK & BUFFERING', Icons.wifi_tethering_rounded, EDesign.primary),
+                _buildSectionHeader(
+                  'NETWORK & BUFFERING',
+                  Icons.wifi_tethering_rounded,
+                  EDesign.primary,
+                ),
                 const SizedBox(height: 10),
                 _buildCard([
                   _buildSwitchTile(
@@ -490,16 +556,25 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   _buildDivider(),
                   _buildValueTile(
                     title: 'Network Caching Buffer',
-                    subtitle: 'Stream pre-roll buffering time (${provider.networkCachingMs} ms)',
+                    subtitle:
+                        'Stream pre-roll buffering time (${provider.networkCachingMs} ms)',
                     icon: Icons.timer_outlined,
-                    value: '${(provider.networkCachingMs / 1000.0).toStringAsFixed(1)}s',
+                    value:
+                        '${(provider.networkCachingMs / 1000.0).toStringAsFixed(1)}s',
                     onTap: () {
                       _showSelectionSheet(
                         context: context,
                         title: 'Network Caching Buffer',
                         icon: Icons.timer_outlined,
-                        options: ['500 ms', '1000 ms (Default)', '2000 ms', '5000 ms', '10000 ms'],
-                        currentValue: '${provider.networkCachingMs} ms${provider.networkCachingMs == 1000 ? ' (Default)' : ''}',
+                        options: [
+                          '500 ms',
+                          '1000 ms (Default)',
+                          '2000 ms',
+                          '5000 ms',
+                          '10000 ms',
+                        ],
+                        currentValue:
+                            '${provider.networkCachingMs} ms${provider.networkCachingMs == 1000 ? ' (Default)' : ''}',
                         onSelected: (val) {
                           final ms = int.tryParse(val.split(' ')[0]) ?? 1000;
                           provider.setNetworkCachingMs(ms);
@@ -518,8 +593,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         context: context,
                         title: 'Demuxer Cache Size',
                         icon: Icons.memory_rounded,
-                        options: ['16 MB', '32 MB (Default)', '64 MB', '128 MB'],
-                        currentValue: '${provider.demuxerCacheMb} MB${provider.demuxerCacheMb == 32 ? ' (Default)' : ''}',
+                        options: [
+                          '16 MB',
+                          '32 MB (Default)',
+                          '64 MB',
+                          '128 MB',
+                        ],
+                        currentValue:
+                            '${provider.demuxerCacheMb} MB${provider.demuxerCacheMb == 32 ? ' (Default)' : ''}',
                         onSelected: (val) {
                           final mb = int.tryParse(val.split(' ')[0]) ?? 32;
                           provider.setDemuxerCacheMb(mb);
@@ -532,7 +613,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 const SizedBox(height: 24),
 
                 // 6. Privacy & Secret Vault
-                _buildSectionHeader('PRIVACY & SECRET VAULT', Icons.lock_outline_rounded, EDesign.warning),
+                _buildSectionHeader(
+                  'PRIVACY & SECRET VAULT',
+                  Icons.lock_outline_rounded,
+                  EDesign.warning,
+                ),
                 const SizedBox(height: 10),
                 _buildCard([
                   _buildSwitchTile(
@@ -562,7 +647,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 const SizedBox(height: 24),
 
                 // 6b. OS Integration & External File Launch Studio
-                _buildSectionHeader('OS INTEGRATION & EXTERNAL LAUNCH', Icons.rocket_launch_rounded, EDesign.primaryCyan),
+                _buildSectionHeader(
+                  'OS INTEGRATION & EXTERNAL LAUNCH',
+                  Icons.rocket_launch_rounded,
+                  EDesign.primaryCyan,
+                ),
                 const SizedBox(height: 10),
                 _buildCard([
                   ListenableBuilder(
@@ -572,7 +661,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       title: 'External Launch & Open-With Studio',
                       subtitle: 'Android ACTION_VIEW intents, Windows CLI & single-instance IPC',
                       icon: Icons.open_in_new_rounded,
-                      value: ExternalLaunchService.instance.windowsFileAssocRegistered
+                      value:
+                          ExternalLaunchService
+                              .instance
+                              .windowsFileAssocRegistered
                           ? 'Registered'
                           : 'Configure',
                       onTap: () => ExternalLaunchStudioSheet.show(
@@ -585,14 +677,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 const SizedBox(height: 24),
 
                 // 7. Storage, Shaders & Cache
-                _buildSectionHeader('STORAGE & CACHE DIAGNOSTICS', Icons.storage_rounded, EDesign.danger),
+                _buildSectionHeader(
+                  'STORAGE & CACHE DIAGNOSTICS',
+                  Icons.storage_rounded,
+                  EDesign.danger,
+                ),
                 const SizedBox(height: 10),
                 _buildCard([
                   _buildActionTile(
                     title: 'MPV Shader Compilation Cache',
                     subtitle: 'Cached Direct3D/Vulkan SPIR-V compute kernels',
                     icon: Icons.memory_rounded,
-                    badgeText: '${provider.shaderCacheMb.toStringAsFixed(1)} MB',
+                    badgeText:
+                        '${provider.shaderCacheMb.toStringAsFixed(1)} MB',
                     actionLabel: 'Purge',
                     actionColor: EDesign.danger,
                     onTap: () async {
@@ -621,7 +718,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     title: 'AI Temporary Render Cache',
                     subtitle: 'Orphaned .tmp video chunks and unfinished export buffers',
                     icon: Icons.cleaning_services_rounded,
-                    badgeText: '${provider.aiTempCacheMb.toStringAsFixed(1)} MB',
+                    badgeText:
+                        '${provider.aiTempCacheMb.toStringAsFixed(1)} MB',
                     actionLabel: 'Clean',
                     actionColor: EDesign.primary,
                     onTap: () async {
@@ -712,7 +810,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ],
                   ),
                   borderRadius: BorderRadius.circular(EDesign.r12),
-                  border: Border.all(color: EDesign.primary.withValues(alpha: 0.6)),
+                  border: Border.all(
+                    color: EDesign.primary.withValues(alpha: 0.6),
+                  ),
                 ),
                 child: const Icon(
                   Icons.developer_board_rounded,
@@ -729,7 +829,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     SizedBox(height: 3),
                     Text(
                       'Direct3D11VA GPU Acceleration · ONNX Runtime Active',
-                      style: TextStyle(color: EDesign.textSecondary, fontSize: 11),
+                      style: TextStyle(
+                        color: EDesign.textSecondary,
+                        fontSize: 11,
+                      ),
                     ),
                   ],
                 ),
@@ -748,11 +851,26 @@ class _SettingsScreenState extends State<SettingsScreen> {
             child: const Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                _BannerMetric(label: 'CORE DEMUXER', value: 'libmpv 0.38'),
+                Flexible(
+                  child: _BannerMetric(
+                    label: 'CORE DEMUXER',
+                    value: 'libmpv 0.38',
+                  ),
+                ),
                 _BannerMetricDivider(),
-                _BannerMetric(label: 'AI COMPUTE', value: 'DirectML ONNX'),
+                Flexible(
+                  child: _BannerMetric(
+                    label: 'AI COMPUTE',
+                    value: 'DirectML ONNX',
+                  ),
+                ),
                 _BannerMetricDivider(),
-                _BannerMetric(label: 'HW STATUS', value: 'D3D11VA HW+'),
+                Flexible(
+                  child: _BannerMetric(
+                    label: 'HW STATUS',
+                    value: 'D3D11VA HW+',
+                  ),
+                ),
               ],
             ),
           ),
@@ -768,13 +886,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
         children: [
           Icon(icon, color: accent, size: 16),
           const SizedBox(width: 8),
-          Text(
-            title,
-            style: TextStyle(
-              color: accent,
-              fontSize: 11,
-              fontWeight: FontWeight.bold,
-              letterSpacing: 1.0,
+          Expanded(
+            child: Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: accent,
+                fontSize: 11,
+                fontWeight: FontWeight.bold,
+                letterSpacing: 1.0,
+              ),
             ),
           ),
         ],
@@ -788,9 +910,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         color: EDesign.surface,
         radius: EDesign.r16,
       ),
-      child: Column(
-        children: children,
-      ),
+      child: Column(children: children),
     );
   }
 
@@ -811,9 +931,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: const TextStyle(color: EDesign.textPrimary, fontSize: 14, fontWeight: FontWeight.w600)),
+                Text(
+                  title,
+                  style: const TextStyle(
+                    color: EDesign.textPrimary,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
                 const SizedBox(height: 2),
-                Text(subtitle, style: const TextStyle(color: EDesign.textSecondary, fontSize: 11)),
+                Text(
+                  subtitle,
+                  style: const TextStyle(
+                    color: EDesign.textSecondary,
+                    fontSize: 11,
+                  ),
+                ),
               ],
             ),
           ),
@@ -856,32 +989,58 @@ class _SettingsScreenState extends State<SettingsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: const TextStyle(color: EDesign.textPrimary, fontSize: 14, fontWeight: FontWeight.w600)),
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      color: EDesign.textPrimary,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                   const SizedBox(height: 2),
-                  Text(subtitle, style: const TextStyle(color: EDesign.textSecondary, fontSize: 11)),
+                  Text(
+                    subtitle,
+                    style: const TextStyle(
+                      color: EDesign.textSecondary,
+                      fontSize: 11,
+                    ),
+                  ),
                 ],
               ),
             ),
             const SizedBox(width: 8),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                color: EDesign.elevatedSurface,
-                borderRadius: BorderRadius.circular(EDesign.r8),
-                border: Border.all(color: EDesign.border),
-              ),
-              child: Text(
-                value,
-                style: const TextStyle(
-                  color: EDesign.primary,
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                  fontFamily: 'monospace',
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 120),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: EDesign.elevatedSurface,
+                  borderRadius: BorderRadius.circular(EDesign.r8),
+                  border: Border.all(color: EDesign.border),
+                ),
+                child: Text(
+                  value,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: EDesign.primary,
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    fontFamily: 'monospace',
+                    fontFeatures: EDesign.tabularFigures,
+                  ),
                 ),
               ),
             ),
             const SizedBox(width: 6),
-            const Icon(Icons.chevron_right_rounded, color: EDesign.textSecondary, size: 18),
+            const Icon(
+              Icons.chevron_right_rounded,
+              color: EDesign.textSecondary,
+              size: 18,
+            ),
           ],
         ),
       ),
@@ -910,31 +1069,63 @@ class _SettingsScreenState extends State<SettingsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: const TextStyle(color: EDesign.textPrimary, fontSize: 14, fontWeight: FontWeight.w600)),
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      color: EDesign.textPrimary,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                   const SizedBox(height: 2),
-                  Text(subtitle, style: const TextStyle(color: EDesign.textSecondary, fontSize: 11)),
+                  Text(
+                    subtitle,
+                    style: const TextStyle(
+                      color: EDesign.textSecondary,
+                      fontSize: 11,
+                    ),
+                  ),
                 ],
               ),
             ),
             const SizedBox(width: 8),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                color: (actionColor ?? EDesign.primary).withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(EDesign.r8),
-                border: Border.all(color: (actionColor ?? EDesign.primary).withValues(alpha: 0.5)),
-              ),
-              child: Text(
-                actionLabel ?? badgeText,
-                style: TextStyle(
-                  color: actionColor ?? EDesign.primary,
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 120),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: (actionColor ?? EDesign.primary).withValues(
+                    alpha: 0.15,
+                  ),
+                  borderRadius: BorderRadius.circular(EDesign.r8),
+                  border: Border.all(
+                    color: (actionColor ?? EDesign.primary).withValues(
+                      alpha: 0.5,
+                    ),
+                  ),
+                ),
+                child: Text(
+                  actionLabel ?? badgeText,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: actionColor ?? EDesign.primary,
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    fontFeatures: EDesign.tabularFigures,
+                  ),
                 ),
               ),
             ),
             const SizedBox(width: 6),
-            const Icon(Icons.chevron_right_rounded, color: EDesign.textSecondary, size: 18),
+            const Icon(
+              Icons.chevron_right_rounded,
+              color: EDesign.textSecondary,
+              size: 18,
+            ),
           ],
         ),
       ),
@@ -989,10 +1180,6 @@ class _BannerMetricDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 1,
-      height: 20,
-      color: EDesign.border,
-    );
+    return Container(width: 1, height: 20, color: EDesign.border);
   }
 }

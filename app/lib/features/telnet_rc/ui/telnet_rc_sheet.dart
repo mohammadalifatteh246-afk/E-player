@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+
 import '../../../../ui/theme/e_design_tokens.dart';
 import '../domain/telnet_rc_models.dart';
 import '../data/telnet_rc_service.dart';
@@ -169,11 +170,15 @@ class _TelnetRcSheetState extends State<TelnetRcSheet> {
                             height: 8,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: isOnline ? EDesign.success : EDesign.textMuted,
+                              color: isOnline
+                                  ? EDesign.success
+                                  : EDesign.textMuted,
                               boxShadow: isOnline
                                   ? [
                                       BoxShadow(
-                                        color: EDesign.success.withValues(alpha: 0.6),
+                                        color: EDesign.success.withValues(
+                                          alpha: 0.6,
+                                        ),
                                         blurRadius: 6,
                                         spreadRadius: 2,
                                       ),
@@ -187,7 +192,9 @@ class _TelnetRcSheetState extends State<TelnetRcSheet> {
                                 ? 'ONLINE • ${status.host}:${status.port} (${widget.service.activeClientsCount} connected)'
                                 : 'OFFLINE • Port ${status.port}',
                             style: TextStyle(
-                              color: isOnline ? EDesign.success : EDesign.textMuted,
+                              color: isOnline
+                                  ? EDesign.success
+                                  : EDesign.textMuted,
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                             ),
@@ -221,14 +228,22 @@ class _TelnetRcSheetState extends State<TelnetRcSheet> {
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.code_rounded, color: EDesign.primaryCyan, size: 20),
+                  const Icon(
+                    Icons.code_rounded,
+                    color: EDesign.primaryCyan,
+                    size: 20,
+                  ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      isOnline ? connectCmd : 'Start server to connect via Telnet / Netcat',
+                      isOnline
+                          ? connectCmd
+                          : 'Start server to connect via Telnet / Netcat',
                       style: TextStyle(
                         fontFamily: 'monospace',
-                        color: isOnline ? EDesign.textPrimary : EDesign.textMuted,
+                        color: isOnline
+                            ? EDesign.textPrimary
+                            : EDesign.textMuted,
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
                       ),
@@ -277,7 +292,10 @@ class _TelnetRcSheetState extends State<TelnetRcSheet> {
                     foregroundColor: EDesign.textMuted,
                   ),
                   icon: const Icon(Icons.clear_all_rounded, size: 16),
-                  label: const Text('Clear Log', style: TextStyle(fontSize: 11)),
+                  label: const Text(
+                    'Clear Log',
+                    style: TextStyle(fontSize: 11),
+                  ),
                   onPressed: widget.service.clearLogs,
                 ),
               ],
@@ -393,10 +411,16 @@ class _TelnetRcSheetState extends State<TelnetRcSheet> {
                         fontWeight: FontWeight.bold,
                       ),
                       hintText: 'Enter command (e.g. status, seek +30, volume 150)...',
-                      hintStyle: const TextStyle(color: EDesign.textMuted, fontSize: 12),
+                      hintStyle: const TextStyle(
+                        color: EDesign.textMuted,
+                        fontSize: 12,
+                      ),
                       filled: true,
                       fillColor: EDesign.elevatedSurface,
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                         borderSide: const BorderSide(color: EDesign.border),
@@ -407,7 +431,9 @@ class _TelnetRcSheetState extends State<TelnetRcSheet> {
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: EDesign.primaryCyan),
+                        borderSide: const BorderSide(
+                          color: EDesign.primaryCyan,
+                        ),
                       ),
                     ),
                     onSubmitted: (_) => _submitCommand(),
@@ -419,7 +445,9 @@ class _TelnetRcSheetState extends State<TelnetRcSheet> {
                   style: IconButton.styleFrom(
                     backgroundColor: EDesign.primaryCyan,
                     foregroundColor: EDesign.appBackground,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                     padding: const EdgeInsets.all(12),
                   ),
                   icon: const Icon(Icons.send_rounded, size: 20),

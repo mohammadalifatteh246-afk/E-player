@@ -2,11 +2,7 @@ library;
 
 /// Domain models for Telnet / TCP Socket CLI Remote Control (VLC rc.c Parity)
 
-enum TelnetLogDirection {
-  incoming,
-  outgoing,
-  system,
-}
+enum TelnetLogDirection { incoming, outgoing, system }
 
 /// A single timestamped event or command log in the terminal session
 class TelnetCommandLog {
@@ -30,13 +26,14 @@ class TelnetCommandLog {
   }
 
   Map<String, dynamic> toJson() => {
-        'timestamp': timestamp.toIso8601String(),
-        'direction': direction.name,
-        'text': text,
-        'clientAddress': clientAddress,
-      };
+    'timestamp': timestamp.toIso8601String(),
+    'direction': direction.name,
+    'text': text,
+    'clientAddress': clientAddress,
+  };
 
-  factory TelnetCommandLog.fromJson(Map<String, dynamic> json) => TelnetCommandLog(
+  factory TelnetCommandLog.fromJson(Map<String, dynamic> json) =>
+      TelnetCommandLog(
         timestamp: DateTime.parse(json['timestamp'] as String),
         direction: TelnetLogDirection.values.firstWhere(
           (d) => d.name == json['direction'],
@@ -77,7 +74,8 @@ class TelnetServerStatus {
       port: port ?? this.port,
       host: host ?? this.host,
       activeClients: activeClients ?? this.activeClients,
-      totalCommandsProcessed: totalCommandsProcessed ?? this.totalCommandsProcessed,
+      totalCommandsProcessed:
+          totalCommandsProcessed ?? this.totalCommandsProcessed,
     );
   }
 }

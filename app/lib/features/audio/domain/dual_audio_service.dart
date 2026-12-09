@@ -1,7 +1,9 @@
 import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import 'dual_audio_models.dart';
 
 /// Orchestrates multi-device audio routing, dual-device soundcard mirroring,
@@ -19,6 +21,13 @@ class DualAudioService extends ChangeNotifier {
   DualAudioService() {
     _initDefaultDevices();
     loadFromPreferences();
+  }
+
+  @override
+  void notifyListeners() {
+    if (!_isDisposed) {
+      super.notifyListeners();
+    }
   }
 
   void _initDefaultDevices() {
@@ -59,22 +68,27 @@ class DualAudioService extends ChangeNotifier {
       if (raw != null) {
         final parsed = raw is String ? jsonDecode(raw) : raw;
         if (parsed is List) {
-          final List<AudioDeviceEndpoint> discovered = [AudioDeviceEndpoint.auto()];
+          final List<AudioDeviceEndpoint> discovered = [
+            AudioDeviceEndpoint.auto(),
+          ];
           for (final item in parsed) {
             if (item is Map) {
               final name = item['name']?.toString() ?? '';
               final desc = item['description']?.toString() ?? name;
               if (name.isNotEmpty && name != 'auto') {
-                final isBt = desc.toLowerCase().contains('bluetooth') ||
+                final isBt =
+                    desc.toLowerCase().contains('bluetooth') ||
                     desc.toLowerCase().contains('wireless');
                 final isUsb = desc.toLowerCase().contains('usb');
-                discovered.add(AudioDeviceEndpoint(
-                  id: name,
-                  name: desc,
-                  description: name,
-                  isBluetooth: isBt,
-                  isUsb: isUsb,
-                ));
+                discovered.add(
+                  AudioDeviceEndpoint(
+                    id: name,
+                    name: desc,
+                    description: name,
+                    isBluetooth: isBt,
+                    isUsb: isUsb,
+                  ),
+                );
               }
             }
           }
@@ -187,7 +201,7 @@ class DualAudioService extends ChangeNotifier {
       final prefs = await SharedPreferences.getInstance();
       final str = prefs.getString(_prefsKey);
       if (str != null && str.isNotEmpty) {
-        final Map<String, dynamic> json = jsonDecode(str);
+        final json = jsonDecode(str) as Map<String, dynamic>;
         _config = DualAudioConfig.fromJson(json);
         notifyListeners();
       }

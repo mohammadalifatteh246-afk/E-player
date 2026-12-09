@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+
 import '../../../ui/theme/e_design_tokens.dart';
 import '../data/bookmark_export_service.dart';
 import '../domain/bookmark_models.dart';
@@ -22,10 +23,8 @@ class BookmarkExportDialog extends StatefulWidget {
   }) {
     return showDialog(
       context: context,
-      builder: (_) => BookmarkExportDialog(
-        bookmarks: bookmarks,
-        mediaTitle: mediaTitle,
-      ),
+      builder: (_) =>
+          BookmarkExportDialog(bookmarks: bookmarks, mediaTitle: mediaTitle),
     );
   }
 
@@ -76,7 +75,11 @@ class _BookmarkExportDialogState extends State<BookmarkExportDialog> {
               color: EDesign.primary.withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(EDesign.r8),
             ),
-            child: const Icon(Icons.file_upload_outlined, color: EDesign.primary, size: 20),
+            child: const Icon(
+              Icons.file_upload_outlined,
+              color: EDesign.primary,
+              size: 20,
+            ),
           ),
           const SizedBox(width: 10),
           const Expanded(
@@ -109,7 +112,11 @@ class _BookmarkExportDialogState extends State<BookmarkExportDialog> {
             // Format Selector Chips
             const Text(
               'Select Format',
-              style: TextStyle(color: EDesign.textSecondary, fontSize: 12, fontWeight: FontWeight.w600),
+              style: TextStyle(
+                color: EDesign.textSecondary,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+              ),
             ),
             const SizedBox(height: 8),
             SingleChildScrollView(
@@ -125,7 +132,9 @@ class _BookmarkExportDialogState extends State<BookmarkExportDialog> {
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
-                          color: isSelected ? Colors.white : EDesign.textSecondary,
+                          color: isSelected
+                              ? Colors.white
+                              : EDesign.textSecondary,
                         ),
                       ),
                       selected: isSelected,
@@ -151,11 +160,18 @@ class _BookmarkExportDialogState extends State<BookmarkExportDialog> {
               children: [
                 Text(
                   'Live Export Preview (${_formatExtensions[_selectedFormat]})',
-                  style: const TextStyle(color: EDesign.textSecondary, fontSize: 11.5),
+                  style: const TextStyle(
+                    color: EDesign.textSecondary,
+                    fontSize: 11.5,
+                  ),
                 ),
                 Text(
                   '${widget.bookmarks.length} Bookmarks',
-                  style: const TextStyle(color: EDesign.primary, fontSize: 11, fontWeight: FontWeight.bold),
+                  style: const TextStyle(
+                    color: EDesign.primary,
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ],
             ),
@@ -187,7 +203,10 @@ class _BookmarkExportDialogState extends State<BookmarkExportDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Close', style: TextStyle(color: EDesign.textMuted)),
+          child: const Text(
+            'Close',
+            style: TextStyle(color: EDesign.textMuted),
+          ),
         ),
         ElevatedButton.icon(
           style: ElevatedButton.styleFrom(
@@ -198,12 +217,17 @@ class _BookmarkExportDialogState extends State<BookmarkExportDialog> {
             ),
           ),
           icon: const Icon(Icons.copy, size: 16),
-          label: const Text('Copy to Clipboard', style: TextStyle(fontWeight: FontWeight.bold)),
+          label: const Text(
+            'Copy to Clipboard',
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
           onPressed: () {
             Clipboard.setData(ClipboardData(text: exportText));
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text('Copied ${_formatLabels[_selectedFormat]} bookmarks to clipboard!'),
+                content: Text(
+                  'Copied ${_formatLabels[_selectedFormat]} bookmarks to clipboard!',
+                ),
                 backgroundColor: EDesign.elevatedSurface,
                 duration: const Duration(seconds: 2),
               ),

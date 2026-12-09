@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:app/features/bookmarks/data/bookmark_service.dart';
@@ -28,7 +29,9 @@ void main() {
     // -------------------------------------------------------------------------
     // Pillar 1: Intra-Media Chapter Bookmarking System (Ctrl+B, F1..F10, Pips)
     // -------------------------------------------------------------------------
-    testWidgets('Pillar 1 E2E: Chapter Bookmarking full lifecycle & UI jump', (tester) async {
+    testWidgets('Pillar 1 E2E: Chapter Bookmarking full lifecycle & UI jump', (
+      tester,
+    ) async {
       final bookmarkService = BookmarkService(storageDir: tempDir);
       const mediaId = 'interstellar_4k.mkv';
 
@@ -80,70 +83,90 @@ void main() {
     // -------------------------------------------------------------------------
     // Pillar 2: Real-Time FFT Audio Spectrum Visualizer
     // -------------------------------------------------------------------------
-    testWidgets('Pillar 2 E2E: Audio Spectrum Visualizer physics and rendering styles', (tester) async {
-      final engine = AudioVisualizerEngine(bandCount: 32);
+    testWidgets(
+      'Pillar 2 E2E: Audio Spectrum Visualizer physics and rendering styles',
+      (tester) async {
+        final engine = AudioVisualizerEngine(bandCount: 32);
 
-      // Verify band scaling & peak decay physics
-      engine.tick(const Duration(milliseconds: 16));
-      expect(engine.magnitudes.length, 32);
-      expect(engine.peaks.length, 32);
+        // Verify band scaling & peak decay physics
+        engine.tick(const Duration(milliseconds: 16));
+        expect(engine.magnitudes.length, 32);
+        expect(engine.peaks.length, 32);
 
-      // Render Visualizer in Bars and MirrorWave styles
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: AudioSpectrumVisualizerWidget(
-              engine: engine,
-              style: VisualizerStyle.bars,
-              height: 120,
+        // Render Visualizer in Bars and MirrorWave styles
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: AudioSpectrumVisualizerWidget(
+                engine: engine,
+                style: VisualizerStyle.bars,
+                height: 120,
+              ),
             ),
           ),
-        ),
-      );
+        );
 
-      await tester.pump(const Duration(milliseconds: 50));
-      expect(find.byType(AudioSpectrumVisualizerWidget), findsOneWidget);
+        await tester.pump(const Duration(milliseconds: 50));
+        expect(find.byType(AudioSpectrumVisualizerWidget), findsOneWidget);
 
-      // Switch to mirrorWave style
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: AudioSpectrumVisualizerWidget(
-              engine: engine,
-              style: VisualizerStyle.mirrorWave,
-              height: 120,
+        // Switch to mirrorWave style
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: AudioSpectrumVisualizerWidget(
+                engine: engine,
+                style: VisualizerStyle.mirrorWave,
+                height: 120,
+              ),
             ),
           ),
-        ),
-      );
+        );
 
-      await tester.pump(const Duration(milliseconds: 50));
-      expect(find.byType(AudioSpectrumVisualizerWidget), findsOneWidget);
-    });
+        await tester.pump(const Duration(milliseconds: 50));
+        expect(find.byType(AudioSpectrumVisualizerWidget), findsOneWidget);
+      },
+    );
 
     // -------------------------------------------------------------------------
     // Pillar 3: Video Snapshot Frame Capture & Preview Toast
     // -------------------------------------------------------------------------
-    test('Pillar 3 E2E: Snapshot capture, deduplication, and filename formatting', () async {
-      final snapshotService = VideoSnapshotService(customStorageDir: tempDir);
-      final dummyPngBytes = Uint8List.fromList([
-        0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A,
-        0x00, 0x00, 0x00, 0x0D, 0x49, 0x48, 0x44, 0x52,
-      ]);
+    test(
+      'Pillar 3 E2E: Snapshot capture, deduplication, and filename formatting',
+      () async {
+        final snapshotService = VideoSnapshotService(customStorageDir: tempDir);
+        final dummyPngBytes = Uint8List.fromList([
+          0x89,
+          0x50,
+          0x4E,
+          0x47,
+          0x0D,
+          0x0A,
+          0x1A,
+          0x0A,
+          0x00,
+          0x00,
+          0x00,
+          0x0D,
+          0x49,
+          0x48,
+          0x44,
+          0x52,
+        ]);
 
-      final result = await snapshotService.saveSnapshotBytes(
-        bytes: dummyPngBytes,
-        position: const Duration(minutes: 24, seconds: 10),
-        mediaTitle: 'Oppenheimer',
-      );
+        final result = await snapshotService.saveSnapshotBytes(
+          bytes: dummyPngBytes,
+          position: const Duration(minutes: 24, seconds: 10),
+          mediaTitle: 'Oppenheimer',
+        );
 
-      expect(result.success, isTrue);
-      expect(result.file, isNotNull);
-      expect(result.file!.existsSync(), isTrue);
-      expect(result.formattedPosition, '24:10');
-      expect(result.fileName, startsWith('vlcsnap-'));
-      expect(result.fileName, endsWith('.png'));
-    });
+        expect(result.success, isTrue);
+        expect(result.file, isNotNull);
+        expect(result.file!.existsSync(), isTrue);
+        expect(result.formattedPosition, '24:10');
+        expect(result.fileName, startsWith('vlcsnap-'));
+        expect(result.fileName, endsWith('.png'));
+      },
+    );
 
     // -------------------------------------------------------------------------
     // Pillar 4: Desktop System Tray Integration & Background Audio Daemon
@@ -160,8 +183,14 @@ void main() {
       );
 
       expect(trayService.currentState.isPlaying, isTrue);
-      expect(trayService.currentState.mediaTitle, 'Cyberpunk Edgerunners EP1.mkv');
-      expect(trayService.currentState.formattedStatus, 'Playing: Cyberpunk Edgerunners EP1.mkv');
+      expect(
+        trayService.currentState.mediaTitle,
+        'Cyberpunk Edgerunners EP1.mkv',
+      );
+      expect(
+        trayService.currentState.formattedStatus,
+        'Playing: Cyberpunk Edgerunners EP1.mkv',
+      );
 
       final commands = <TrayPlaybackCommand>[];
       final sub = trayService.commandStream.listen(commands.add);

@@ -30,19 +30,51 @@ class RawSocketEventData {
 /// Default UDP multicast socket transport for mDNS discovery.
 class DefaultCastSocketTransport implements CastSocketTransport {
   RawDatagramSocket? _socket;
-  final StreamController<RawSocketEventData> _controller = StreamController<RawSocketEventData>.broadcast();
+  StreamSubscription<RawSocketEvent>? _socketSub;
+  Future<void>? _bindingFuture;
+  bool _isBound = false;
+  StreamController<RawSocketEventData> _controller =
+      StreamController<RawSocketEventData>.broadcast();
 
   @override
   Future<void> bind() async {
+    if (_isBound && _socket != null) return;
+    if (_bindingFuture != null) {
+      await _bindingFuture;
+      return;
+    }
+    _isBound = true;
+    if (_controller.isClosed) {
+      _controller = StreamController<RawSocketEventData>.broadcast();
+    }
+    _bindingFuture = _doBind();
     try {
-      _socket = await RawDatagramSocket.bind(InternetAddress.anyIPv4, 0, reuseAddress: true, reusePort: false);
-      _socket?.broadcastEnabled = true;
-      _socket?.multicastHops = 255;
-      _socket?.multicastLoopback = false;
+      await _bindingFuture;
+    } finally {
+      _bindingFuture = null;
+    }
+  }
+
+  Future<void> _doBind() async {
+    try {
+      final socket = await RawDatagramSocket.bind(
+        InternetAddress.anyIPv4,
+        0,
+        reuseAddress: true,
+        reusePort: false,
+      );
+      if (!_isBound) {
+        socket.close();
+        return;
+      }
+      _socket = socket;
+      socket.broadcastEnabled = true;
+      socket.multicastHops = 255;
+      socket.multicastLoopback = false;
 
       final mDnsGroup = InternetAddress('224.0.0.251');
       try {
-        _socket?.joinMulticast(mDnsGroup);
+        socket.joinMulticast(mDnsGroup);
       } catch (_) {
         // Platform or interface limitation joining multicast group
       }
@@ -52,24 +84,32 @@ class DefaultCastSocketTransport implements CastSocketTransport {
           type: InternetAddressType.IPv4,
           includeLoopback: false,
         );
+        if (!_isBound) {
+          socket.close();
+          _socket = null;
+          return;
+        }
         for (final iface in interfaces) {
           try {
-            _socket?.joinMulticast(mDnsGroup, iface);
+            socket.joinMulticast(mDnsGroup, iface);
           } catch (_) {
             // Ignore non-multicast or unjoinable interface
           }
         }
       } catch (_) {}
 
-      _socket?.listen((event) {
+      _socketSub = socket.listen((event) {
+        if (!_isBound || _controller.isClosed) return;
         if (event == RawSocketEvent.read) {
           final datagram = _socket?.receive();
-          if (datagram != null) {
-            _controller.add(RawSocketEventData(
-              data: datagram.data,
-              senderAddress: datagram.address,
-              senderPort: datagram.port,
-            ));
+          if (datagram != null && _isBound && !_controller.isClosed) {
+            _controller.add(
+              RawSocketEventData(
+                data: datagram.data,
+                senderAddress: datagram.address,
+                senderPort: datagram.port,
+              ),
+            );
           }
         }
       });
@@ -79,8 +119,15 @@ class DefaultCastSocketTransport implements CastSocketTransport {
   }
 
   @override
-  Future<void> sendQuery(Uint8List packet, InternetAddress address, int port) async {
-    _socket?.send(packet, address, port);
+  Future<void> sendQuery(
+    Uint8List packet,
+    InternetAddress address,
+    int port,
+  ) async {
+    if (!_isBound) return;
+    try {
+      _socket?.send(packet, address, port);
+    } catch (_) {}
   }
 
   @override
@@ -88,10 +135,23 @@ class DefaultCastSocketTransport implements CastSocketTransport {
 
   @override
   Future<void> close() async {
+    _isBound = false;
+    if (_bindingFuture != null) {
+      try {
+        await _bindingFuture;
+      } catch (_) {}
+    }
+    final sub = _socketSub;
+    _socketSub = null;
+    await sub?.cancel();
+    final socket = _socket;
+    _socket = null;
     try {
-      _socket?.close();
+      socket?.close();
     } catch (_) {}
-    await _controller.close();
+    if (!_controller.isClosed) {
+      await _controller.close();
+    }
   }
 }
 
@@ -112,21 +172,25 @@ class CastDiscoveryService {
   final CastSocketTransport transport;
   final SsdpDiscoveryService? ssdpService;
   final Map<String, CastDevice> _devices = {};
-  final StreamController<List<CastDevice>> _devicesController = StreamController<List<CastDevice>>.broadcast();
+  final StreamController<List<CastDevice>> _devicesController =
+      StreamController<List<CastDevice>>.broadcast();
   StreamSubscription<RawSocketEventData>? _subscription;
   StreamSubscription<List<CastDevice>>? _ssdpSubscription;
   Timer? _queryTimer;
   bool _isDiscovering = false;
+  bool _isDisposed = false;
 
   CastDiscoveryService({
     CastSocketTransport? transport,
     SsdpDiscoveryService? ssdpService,
-  })  : transport = transport ?? DefaultCastSocketTransport(),
-        ssdpService = ssdpService ?? (transport != null ? null : SsdpDiscoveryService());
+  }) : transport = transport ?? DefaultCastSocketTransport(),
+       ssdpService =
+           ssdpService ?? (transport != null ? null : SsdpDiscoveryService());
 
   bool get isDiscovering => _isDiscovering;
 
-  List<CastDevice> get currentDevices => List.unmodifiable(_devices.values.toList());
+  List<CastDevice> get currentDevices =>
+      List.unmodifiable(_devices.values.toList());
 
   Stream<List<CastDevice>> get devicesStream => _devicesController.stream;
 
@@ -135,16 +199,22 @@ class CastDiscoveryService {
     Duration period = const Duration(seconds: 4),
     List<String> serviceTypes = kDefaultServiceTypes,
   }) async {
-    if (_isDiscovering) return;
+    if (_isDisposed || _isDiscovering) return;
     _isDiscovering = true;
 
     await transport.bind();
+    if (_isDisposed || !_isDiscovering) return;
+
     _subscription = transport.incomingEvents.listen((event) {
-      handleIncomingPacket(event.data, fallbackHost: event.senderAddress.address);
+      handleIncomingPacket(
+        event.data,
+        fallbackHost: event.senderAddress.address,
+      );
     });
 
     try {
       await ssdpService?.startDiscovery();
+      if (_isDisposed || !_isDiscovering) return;
       _ssdpSubscription = ssdpService?.devicesStream.listen((ssdpDevices) {
         for (final device in ssdpDevices) {
           addOrUpdateDevice(device);
@@ -154,10 +224,11 @@ class CastDiscoveryService {
 
     // Send initial queries
     await _broadcastQueries(serviceTypes);
+    if (_isDisposed || !_isDiscovering) return;
 
     // Periodically re-query
     _queryTimer = Timer.periodic(period, (_) async {
-      if (_isDiscovering) {
+      if (_isDiscovering && !_isDisposed) {
         await _broadcastQueries(serviceTypes);
       }
     });
@@ -180,12 +251,14 @@ class CastDiscoveryService {
 
   /// Manually registers or updates a [device] in the discovery repository.
   void addOrUpdateDevice(CastDevice device) {
+    if (_isDisposed || _devicesController.isClosed) return;
     _devices[device.id] = device;
     _devicesController.add(currentDevices);
   }
 
   /// Removes a device by [deviceId].
   void removeDevice(String deviceId) {
+    if (_isDisposed || _devicesController.isClosed) return;
     if (_devices.remove(deviceId) != null) {
       _devicesController.add(currentDevices);
     }
@@ -197,16 +270,21 @@ class CastDiscoveryService {
     try {
       ssdpService?.clearDevices();
     } catch (_) {}
-    _devicesController.add(currentDevices);
+    if (!_isDisposed && !_devicesController.isClosed) {
+      _devicesController.add(currentDevices);
+    }
   }
 
   /// Disposes controller and discovery resources.
   Future<void> dispose() async {
+    _isDisposed = true;
     await stopDiscovery();
     try {
       await ssdpService?.dispose();
     } catch (_) {}
-    await _devicesController.close();
+    if (!_devicesController.isClosed) {
+      await _devicesController.close();
+    }
   }
 
   Future<void> _broadcastQueries(List<String> serviceTypes) async {
@@ -221,7 +299,10 @@ class CastDiscoveryService {
   /// Builds a DNS PTR query packet for [serviceFqdn].
   /// By default sets the RFC 6762 QU (unicast-response) bit in QCLASS (0x8001),
   /// instructing responders to send unicast responses to our ephemeral UDP port.
-  static Uint8List encodeDnsPtrQuery(String serviceFqdn, {bool unicastResponse = true}) {
+  static Uint8List encodeDnsPtrQuery(
+    String serviceFqdn, {
+    bool unicastResponse = true,
+  }) {
     final buffer = BytesBuilder();
 
     // DNS Header
@@ -281,16 +362,26 @@ class CastDiscoveryService {
 
     // Header: ID=0, Flags=0x8400 (Authoritative Response), QD=0, AN=4, NS=0, AR=0
     buffer.add([
-      0x00, 0x00,
-      0x84, 0x00,
-      0x00, 0x00,
-      0x00, 0x04,
-      0x00, 0x00,
-      0x00, 0x00,
+      0x00,
+      0x00,
+      0x84,
+      0x00,
+      0x00,
+      0x00,
+      0x00,
+      0x04,
+      0x00,
+      0x00,
+      0x00,
+      0x00,
     ]);
 
-    final cleanService = serviceType.endsWith('.local') ? serviceType : '$serviceType.local';
-    final cleanInstance = instanceName.endsWith('.local') ? instanceName : '$instanceName.local';
+    final cleanService = serviceType.endsWith('.local')
+        ? serviceType
+        : '$serviceType.local';
+    final cleanInstance = instanceName.endsWith('.local')
+        ? instanceName
+        : '$instanceName.local';
     final cleanHost = host.endsWith('.local') ? host : '$host.local';
 
     // Record 1: PTR Record
@@ -350,11 +441,18 @@ class CastDiscoveryService {
   }
 
   /// Parses an incoming mDNS response datagram and updates the device list.
-  List<CastDevice> handleIncomingPacket(Uint8List packetBytes, {String? fallbackHost}) {
+  List<CastDevice> handleIncomingPacket(
+    Uint8List packetBytes, {
+    String? fallbackHost,
+  }) {
     if (packetBytes.length < 12) return [];
 
     try {
-      final byteData = ByteData.view(packetBytes.buffer, packetBytes.offsetInBytes, packetBytes.lengthInBytes);
+      final byteData = ByteData.view(
+        packetBytes.buffer,
+        packetBytes.offsetInBytes,
+        packetBytes.lengthInBytes,
+      );
 
       final flags = byteData.getUint16(2);
       final isResponse = (flags & 0x8000) != 0;
@@ -377,7 +475,8 @@ class CastDiscoveryService {
       final totalRecords = anCount + nsCount + arCount;
       final ptrRecords = <String, String>{}; // serviceType -> instanceName
       final srvRecords = <String, _SrvRecord>{}; // instanceName -> SrvRecord
-      final txtRecords = <String, Map<String, String>>{}; // instanceName -> properties
+      final txtRecords =
+          <String, Map<String, String>>{}; // instanceName -> properties
       final aRecords = <String, String>{}; // hostName -> ipv4
 
       for (var i = 0; i < totalRecords; i++) {
@@ -415,7 +514,8 @@ class CastDiscoveryService {
         } else if (type == 1) {
           // A Record: IPv4 address (4 bytes)
           if (rdLength == 4) {
-            final ip = '${packetBytes[offset]}.${packetBytes[offset + 1]}.${packetBytes[offset + 2]}.${packetBytes[offset + 3]}';
+            final ip =
+                '${packetBytes[offset]}.${packetBytes[offset + 1]}.${packetBytes[offset + 2]}.${packetBytes[offset + 3]}';
             aRecords[recordName] = ip;
           }
         }
@@ -427,7 +527,11 @@ class CastDiscoveryService {
       final discovered = <CastDevice>[];
 
       // Identify service instances
-      final instances = <String>{...srvRecords.keys, ...txtRecords.keys, ...ptrRecords.values};
+      final instances = <String>{
+        ...srvRecords.keys,
+        ...txtRecords.keys,
+        ...ptrRecords.values,
+      };
 
       for (final instance in instances) {
         // Determine service type and protocol
@@ -450,7 +554,8 @@ class CastDiscoveryService {
 
         final port = srv?.port ?? CastDevice.defaultPortFor(protocol);
         final targetHost = srv?.target;
-        final resolvedIp = (targetHost != null ? aRecords[targetHost] : null) ??
+        final resolvedIp =
+            (targetHost != null ? aRecords[targetHost] : null) ??
             aRecords.values.firstOrNull ??
             fallbackHost ??
             '127.0.0.1';
@@ -459,7 +564,9 @@ class CastDiscoveryService {
         String name = txt['fn'] ?? txt['friendlyName'] ?? txt['name'] ?? '';
         if (name.isEmpty) {
           final instanceLabels = instance.split('.');
-          name = instanceLabels.isNotEmpty ? instanceLabels.first : 'Cast Device';
+          name = instanceLabels.isNotEmpty
+              ? instanceLabels.first
+              : 'Cast Device';
         }
 
         // Extract model name
@@ -491,7 +598,11 @@ class CastDiscoveryService {
     }
   }
 
-  static Map<String, String> _parseTxtRecord(Uint8List packetBytes, int offset, int length) {
+  static Map<String, String> _parseTxtRecord(
+    Uint8List packetBytes,
+    int offset,
+    int length,
+  ) {
     final properties = <String, String>{};
     var current = offset;
     final end = offset + length;
@@ -542,14 +653,20 @@ class CastDiscoveryService {
       } else {
         offset++;
         if (offset + len > packetBytes.length) break;
-        final label = utf8.decode(packetBytes.sublist(offset, offset + len), allowMalformed: true);
+        final label = utf8.decode(
+          packetBytes.sublist(offset, offset + len),
+          allowMalformed: true,
+        );
         if (buffer.isNotEmpty) buffer.write('.');
         buffer.write(label);
         offset += len;
       }
     }
 
-    return _DnsNameResult(name: buffer.toString(), nextOffset: nextOffset != -1 ? nextOffset : offset);
+    return _DnsNameResult(
+      name: buffer.toString(),
+      nextOffset: nextOffset != -1 ? nextOffset : offset,
+    );
   }
 
   static int _skipDnsName(Uint8List packetBytes, int initialOffset) {

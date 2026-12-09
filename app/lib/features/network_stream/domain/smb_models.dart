@@ -6,7 +6,8 @@ class SmbShareConfig {
   final int port; // Default 445
   final String shareName;
   final String subPath;
-  final String? domain; // Windows Workgroup or Active Directory Domain (e.g. WORKGROUP)
+  final String?
+  domain; // Windows Workgroup or Active Directory Domain (e.g. WORKGROUP)
   final String? username;
   final String? password;
   final bool isAnonymous;
@@ -77,15 +78,15 @@ class SmbShareConfig {
   }
 
   Map<String, dynamic> toJson() => {
-        'host': host,
-        'port': port,
-        'shareName': shareName,
-        'subPath': subPath,
-        'domain': domain,
-        'username': username,
-        'isAnonymous': isAnonymous,
-        // For safety, password is NOT saved in persistent recent history
-      };
+    'host': host,
+    'port': port,
+    'shareName': shareName,
+    'subPath': subPath,
+    'domain': domain,
+    'username': username,
+    'isAnonymous': isAnonymous,
+    // For safety, password is NOT saved in persistent recent history
+  };
 
   factory SmbShareConfig.fromJson(Map<String, dynamic> json) {
     return SmbShareConfig(
@@ -105,23 +106,21 @@ class SmbRecentShare {
   final SmbShareConfig config;
   final DateTime lastAccessed;
 
-  const SmbRecentShare({
-    required this.config,
-    required this.lastAccessed,
-  });
+  const SmbRecentShare({required this.config, required this.lastAccessed});
 
   Map<String, dynamic> toJson() => {
-        'config': config.toJson(),
-        'lastAccessed': lastAccessed.toIso8601String(),
-      };
+    'config': config.toJson(),
+    'lastAccessed': lastAccessed.toIso8601String(),
+  };
 
   factory SmbRecentShare.fromJson(Map<String, dynamic> json) {
     return SmbRecentShare(
       config: SmbShareConfig.fromJson(
-          json['config'] as Map<String, dynamic>? ?? {}),
+        json['config'] as Map<String, dynamic>? ?? {},
+      ),
       lastAccessed:
           DateTime.tryParse(json['lastAccessed'] as String? ?? '') ??
-              DateTime.now(),
+          DateTime.now(),
     );
   }
 }

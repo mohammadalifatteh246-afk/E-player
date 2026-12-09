@@ -1,18 +1,8 @@
 /// Supported wireless casting protocols.
-enum CastProtocol {
-  chromecast,
-  dlnaRenderer,
-  airplay,
-}
+enum CastProtocol { chromecast, dlnaRenderer, airplay }
 
 /// Operational state of a discovered cast device.
-enum CastDeviceState {
-  idle,
-  discovering,
-  connected,
-  disconnected,
-  error,
-}
+enum CastDeviceState { idle, discovering, connected, disconnected, error }
 
 /// Represents a discovered wireless casting receiver on the local subnet.
 class CastDevice {
@@ -90,10 +80,17 @@ class CastDevice {
       id: json['id']?.toString() ?? '',
       name: json['name']?.toString() ?? 'Cast Device',
       host: json['host']?.toString() ?? '127.0.0.1',
-      port: json['port'] is int ? json['port'] as int : int.tryParse(json['port']?.toString() ?? '') ?? defaultPortFor(protocol),
+      port: json['port'] is int
+          ? json['port'] as int
+          : int.tryParse(json['port']?.toString() ?? '') ??
+                defaultPortFor(protocol),
       protocol: protocol,
-      modelName: json['modelName']?.toString() ?? json['model_name']?.toString(),
-      serviceType: json['serviceType']?.toString() ?? json['service_type']?.toString() ?? '_googlecast._tcp',
+      modelName:
+          json['modelName']?.toString() ?? json['model_name']?.toString(),
+      serviceType:
+          json['serviceType']?.toString() ??
+          json['service_type']?.toString() ??
+          '_googlecast._tcp',
       properties: properties,
       state: state,
       lastSeen: lastSeen,
@@ -155,5 +152,6 @@ class CastDevice {
   int get hashCode => Object.hash(id, host, port, protocol);
 
   @override
-  String toString() => 'CastDevice($name, protocol: ${protocol.name}, endpoint: $host:$port, state: ${state.name})';
+  String toString() =>
+      'CastDevice($name, protocol: ${protocol.name}, endpoint: $host:$port, state: ${state.name})';
 }

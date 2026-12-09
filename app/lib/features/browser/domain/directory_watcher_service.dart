@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+
 import '../../../core/models/media_library_models.dart';
 
 /// Interface for multi-folder filesystem watcher service.
@@ -40,6 +41,7 @@ class DirectoryWatcherService implements IDirectoryWatcherService {
   final Map<String, StreamSubscription<FileSystemEvent>> _subscriptions = {};
   final Map<String, _PendingChange> _pendingChanges = {};
   final List<_PendingChange> _recentDeletions = [];
+  final Set<Timer> _cleanupTimers = {};
 
   // Rate limiting / overflow tracking
   int _eventsInCurrentSecond = 0;
@@ -62,7 +64,7 @@ class DirectoryWatcherService implements IDirectoryWatcherService {
       if (_subscriptions.containsKey(path)) continue;
 
       final dir = Directory(path);
-      if (!await dir.exists()) continue;
+      if (!await dir.exists() || _eventController.isClosed) continue;
 
       try {
         final stream = dir.watch(recursive: true);
@@ -112,13 +114,17 @@ class DirectoryWatcherService implements IDirectoryWatcherService {
       changeType = WatcherChangeType.moved;
       // Handle rename / move immediately if destination is present
       final dest = rawEvent.destination;
-      _eventController.add(WatcherEvent(
-        path: path,
-        type: WatcherChangeType.moved,
-        destinationPath: dest,
-        timestamp: now,
-        isDirectory: isDirectory,
-      ));
+      if (!_eventController.isClosed) {
+        _eventController.add(
+          WatcherEvent(
+            path: path,
+            type: WatcherChangeType.moved,
+            destinationPath: dest,
+            timestamp: now,
+            isDirectory: isDirectory,
+          ),
+        );
+      }
       return;
     } else {
       changeType = WatcherChangeType.modified;
@@ -130,7 +136,8 @@ class DirectoryWatcherService implements IDirectoryWatcherService {
       existing.timer?.cancel();
       existing.lastSeen = now;
 
-      if (existing.type == WatcherChangeType.created && changeType == WatcherChangeType.deleted) {
+      if (existing.type == WatcherChangeType.created &&
+          changeType == WatcherChangeType.deleted) {
         // CREATE + DELETE -> NOOP (temporary download or scratch file)
         _pendingChanges.remove(path);
         return;
@@ -148,18 +155,23 @@ class DirectoryWatcherService implements IDirectoryWatcherService {
 
     // 3. Move Detection: Check if this CREATE matches a recent DELETE within 300ms
     if (changeType == WatcherChangeType.created) {
-      final matchIndex = _recentDeletions.indexWhere((del) =>
-          now.difference(del.lastSeen).inMilliseconds <= 300);
+      final matchIndex = _recentDeletions.indexWhere(
+        (del) => now.difference(del.lastSeen).inMilliseconds <= 300,
+      );
 
       if (matchIndex != -1) {
         final recentDelete = _recentDeletions.removeAt(matchIndex);
-        _eventController.add(WatcherEvent(
-          path: recentDelete.path,
-          type: WatcherChangeType.moved,
-          destinationPath: path,
-          timestamp: now,
-          isDirectory: isDirectory,
-        ));
+        if (!_eventController.isClosed) {
+          _eventController.add(
+            WatcherEvent(
+              path: recentDelete.path,
+              type: WatcherChangeType.moved,
+              destinationPath: path,
+              timestamp: now,
+              isDirectory: isDirectory,
+            ),
+          );
+        }
         return;
       }
     }
@@ -179,9 +191,12 @@ class DirectoryWatcherService implements IDirectoryWatcherService {
     if (changeType == WatcherChangeType.deleted) {
       _recentDeletions.add(pending);
       // Clean up old deletion markers after 1 second
-      Timer(const Duration(seconds: 1), () {
+      late final Timer cleanupTimer;
+      cleanupTimer = Timer(const Duration(seconds: 1), () {
+        _cleanupTimers.remove(cleanupTimer);
         _recentDeletions.remove(pending);
       });
+      _cleanupTimers.add(cleanupTimer);
     }
   }
 
@@ -190,23 +205,27 @@ class DirectoryWatcherService implements IDirectoryWatcherService {
     if (pending == null) return;
 
     if (!_eventController.isClosed) {
-      _eventController.add(WatcherEvent(
-        path: pending.path,
-        type: pending.type,
-        timestamp: pending.lastSeen,
-        isDirectory: pending.isDirectory,
-      ));
+      _eventController.add(
+        WatcherEvent(
+          path: pending.path,
+          type: pending.type,
+          timestamp: pending.lastSeen,
+          isDirectory: pending.isDirectory,
+        ),
+      );
     }
   }
 
   void _emitOverflow(String directoryPath) {
     if (!_eventController.isClosed) {
-      _eventController.add(WatcherEvent(
-        path: directoryPath,
-        type: WatcherChangeType.overflowCatch,
-        timestamp: DateTime.now(),
-        isDirectory: true,
-      ));
+      _eventController.add(
+        WatcherEvent(
+          path: directoryPath,
+          type: WatcherChangeType.overflowCatch,
+          timestamp: DateTime.now(),
+          isDirectory: true,
+        ),
+      );
     }
   }
 
@@ -218,15 +237,20 @@ class DirectoryWatcherService implements IDirectoryWatcherService {
 
   @override
   Future<void> stopAll() async {
-    for (final sub in _subscriptions.values) {
+    final subs = _subscriptions.values.toList();
+    _subscriptions.clear();
+    for (final sub in subs) {
       await sub.cancel();
     }
-    _subscriptions.clear();
 
     for (final pending in _pendingChanges.values) {
       pending.timer?.cancel();
     }
     _pendingChanges.clear();
+    for (final timer in _cleanupTimers) {
+      timer.cancel();
+    }
+    _cleanupTimers.clear();
     _recentDeletions.clear();
   }
 

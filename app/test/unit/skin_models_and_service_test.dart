@@ -81,24 +81,30 @@ void main() {
       expect(service.currentSkin.name, 'Cyberpunk Neon');
     });
 
-    test('setSkin updates preset, notifies listeners, and persists to disk', () async {
-      final prefs = await SharedPreferences.getInstance();
-      final service = SkinThemeService(prefs: prefs);
+    test(
+      'setSkin updates preset, notifies listeners, and persists to disk',
+      () async {
+        final prefs = await SharedPreferences.getInstance();
+        final service = SkinThemeService(prefs: prefs);
 
-      var notified = false;
-      service.addListener(() => notified = true);
+        var notified = false;
+        service.addListener(() => notified = true);
 
-      await service.setSkin(SkinThemePreset.classicMetallic);
+        await service.setSkin(SkinThemePreset.classicMetallic);
 
-      expect(service.currentPreset, SkinThemePreset.classicMetallic);
-      expect(service.currentSkin.name, 'Classic VLC & Winamp');
-      expect(notified, isTrue);
-      expect(prefs.getString(SkinThemeService.skinPrefKey), 'classicMetallic');
+        expect(service.currentPreset, SkinThemePreset.classicMetallic);
+        expect(service.currentSkin.name, 'Classic VLC & Winamp');
+        expect(notified, isTrue);
+        expect(
+          prefs.getString(SkinThemeService.skinPrefKey),
+          'classicMetallic',
+        );
 
-      // Next session restores saved choice
-      final newService = SkinThemeService(prefs: prefs);
-      expect(newService.currentPreset, SkinThemePreset.classicMetallic);
-    });
+        // Next session restores saved choice
+        final newService = SkinThemeService(prefs: prefs);
+        expect(newService.currentPreset, SkinThemePreset.classicMetallic);
+      },
+    );
 
     test('resetToDefault reverts to cyberpunkNeon', () async {
       final prefs = await SharedPreferences.getInstance();

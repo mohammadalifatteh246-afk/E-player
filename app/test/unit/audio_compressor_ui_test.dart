@@ -32,73 +32,91 @@ class _FakePlayer extends Fake implements Player {
 
 void main() {
   group('Audio Compressor DRC UI Tests', () {
-    testWidgets('AudioStudioSheet renders Compressor card and responds to controls', (tester) async {
-      tester.view.physicalSize = const Size(1200, 2400);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.resetPhysicalSize);
+    testWidgets(
+      'AudioStudioSheet renders Compressor card and responds to controls',
+      (tester) async {
+        tester.view.physicalSize = const Size(1200, 2400);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
 
-      final platform = _FakePlatformPlayer();
-      final player = _FakePlayer(platform);
-      final config = AudioConfig();
+        final platform = _FakePlatformPlayer();
+        final player = _FakePlayer(platform);
+        final config = AudioConfig();
 
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: SingleChildScrollView(
-              child: AudioStudioSheet(
-                player: player,
-                config: config,
-                isFullScreen: true,
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: AudioStudioSheet(
+                  player: player,
+                  config: config,
+                  isFullScreen: true,
+                ),
               ),
             ),
           ),
-        ),
-      );
-      await tester.pump(const Duration(milliseconds: 100));
+        );
+        await tester.pump(const Duration(milliseconds: 100));
 
-      // 1. Verify Compressor Card is rendered
-      expect(find.byKey(const Key('audio_compressor_card')), findsOneWidget);
-      expect(find.text('Dynamic Range Compressor (DRC)'), findsOneWidget);
-      expect(find.byKey(const Key('compressor_toggle')), findsOneWidget);
+        // 1. Verify Compressor Card is rendered
+        expect(find.byKey(const Key('audio_compressor_card')), findsOneWidget);
+        expect(find.text('Dynamic Range Compressor (DRC)'), findsOneWidget);
+        expect(find.byKey(const Key('compressor_toggle')), findsOneWidget);
 
-      // Initially disabled
-      expect(config.compressor.enabled, isFalse);
+        // Initially disabled
+        expect(config.compressor.enabled, isFalse);
 
-      // 2. Toggle switch on
-      await tester.tap(find.byKey(const Key('compressor_toggle')));
-      await tester.pump(const Duration(milliseconds: 100));
-      expect(config.compressor.enabled, isTrue);
+        // 2. Toggle switch on
+        await tester.tap(find.byKey(const Key('compressor_toggle')));
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(config.compressor.enabled, isTrue);
 
-      // 3. Verify presets and controls appear
-      expect(find.text('Acoustic Compression Profiles'), findsOneWidget);
-      expect(find.text('Night Cinema'), findsOneWidget);
-      expect(find.text('Hard Limiter'), findsOneWidget);
-      expect(find.byKey(const Key('compressor_threshold_slider')), findsOneWidget);
-      expect(find.byKey(const Key('compressor_ratio_slider')), findsOneWidget);
-      expect(find.byKey(const Key('compressor_makeup_slider')), findsOneWidget);
+        // 3. Verify presets and controls appear
+        expect(find.text('Acoustic Compression Profiles'), findsOneWidget);
+        expect(find.text('Night Cinema'), findsOneWidget);
+        expect(find.text('Hard Limiter'), findsOneWidget);
+        expect(
+          find.byKey(const Key('compressor_threshold_slider')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const Key('compressor_ratio_slider')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const Key('compressor_makeup_slider')),
+          findsOneWidget,
+        );
 
-      // 4. Tap Night Cinema preset
-      await tester.tap(find.text('Night Cinema'));
-      await tester.pump(const Duration(milliseconds: 100));
-      expect(config.compressor.threshold, equals(-20.0));
-      expect(config.compressor.ratio, equals(6.0));
-      expect(config.compressor.preset, equals(AudioCompressorPreset.nightCinema));
-      expect(find.text('-20.0 dB'), findsOneWidget);
-      expect(find.text('6.0:1'), findsOneWidget);
+        // 4. Tap Night Cinema preset
+        await tester.tap(find.text('Night Cinema'));
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(config.compressor.threshold, equals(-20.0));
+        expect(config.compressor.ratio, equals(6.0));
+        expect(
+          config.compressor.preset,
+          equals(AudioCompressorPreset.nightCinema),
+        );
+        expect(find.text('-20.0 dB'), findsOneWidget);
+        expect(find.text('6.0:1'), findsOneWidget);
 
-      // 5. Toggle RMS Detection switch
-      expect(config.compressor.rmsDetection, isTrue);
-      await tester.tap(find.byKey(const Key('compressor_rms_toggle')));
-      await tester.pump(const Duration(milliseconds: 100));
-      expect(config.compressor.rmsDetection, isFalse);
+        // 5. Toggle RMS Detection switch
+        expect(config.compressor.rmsDetection, isTrue);
+        await tester.tap(find.byKey(const Key('compressor_rms_toggle')));
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(config.compressor.rmsDetection, isFalse);
 
-      // 6. Tap Reset DRC button
-      await tester.tap(find.byKey(const Key('compressor_reset_button')));
-      await tester.pump(const Duration(milliseconds: 100));
-      expect(config.compressor.threshold, equals(-11.0));
-      expect(config.compressor.ratio, equals(4.0));
-      expect(config.compressor.rmsDetection, isTrue);
-      expect(config.compressor.preset, equals(AudioCompressorPreset.balancedDefault));
-    });
+        // 6. Tap Reset DRC button
+        await tester.tap(find.byKey(const Key('compressor_reset_button')));
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(config.compressor.threshold, equals(-11.0));
+        expect(config.compressor.ratio, equals(4.0));
+        expect(config.compressor.rmsDetection, isTrue);
+        expect(
+          config.compressor.preset,
+          equals(AudioCompressorPreset.balancedDefault),
+        );
+      },
+    );
   });
 }

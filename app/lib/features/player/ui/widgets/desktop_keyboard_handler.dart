@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:media_kit/media_kit.dart';
+
 import '../gesture_models.dart';
 
 /// Universal cross-platform desktop keyboard shortcut handler and
@@ -12,8 +13,8 @@ class DesktopKeyboardHandler extends StatefulWidget {
   final VoidCallback onCycleAspectRatio;
   final VoidCallback onCycleAudioTrack;
   final VoidCallback onCycleSubtitleTrack;
-  final Function(int offsetMs) onNudgeAudioDelay;
-  final Function(int offsetMs) onNudgeSubtitleDelay;
+  final void Function(int offsetMs) onNudgeAudioDelay;
+  final void Function(int offsetMs) onNudgeSubtitleDelay;
   final Function onShowOsd;
   final VoidCallback onUserActivity;
   final VoidCallback? onBeforeSeek;
@@ -127,7 +128,8 @@ class _DesktopKeyboardHandlerState extends State<DesktopKeyboardHandler> {
 
     final isShift = HardwareKeyboard.instance.isShiftPressed;
     final isAlt = HardwareKeyboard.instance.isAltPressed;
-    final isCtrl = HardwareKeyboard.instance.isControlPressed ||
+    final isCtrl =
+        HardwareKeyboard.instance.isControlPressed ||
         HardwareKeyboard.instance.isMetaPressed;
 
     // 1. Play / Pause Toggle (Space)
@@ -161,10 +163,7 @@ class _DesktopKeyboardHandlerState extends State<DesktopKeyboardHandler> {
       } else {
         final restoreVol = _lastVolume > 0.0 ? _lastVolume : 100.0;
         widget.player.setVolume(restoreVol);
-        _triggerOsd(
-          'Volume: ${restoreVol.round()}%',
-          Icons.volume_up_rounded,
-        );
+        _triggerOsd('Volume: ${restoreVol.round()}%', Icons.volume_up_rounded);
       }
       return KeyEventResult.handled;
     }
@@ -189,14 +188,16 @@ class _DesktopKeyboardHandlerState extends State<DesktopKeyboardHandler> {
     }
 
     // 5b. Frame Step (e)
-    if (event.logicalKey == LogicalKeyboardKey.keyE && widget.onStepFrame != null) {
+    if (event.logicalKey == LogicalKeyboardKey.keyE &&
+        widget.onStepFrame != null) {
       widget.onUserActivity();
       widget.onStepFrame!();
       return KeyEventResult.handled;
     }
 
     // 5c. Crop Preset Cycling (c)
-    if (event.logicalKey == LogicalKeyboardKey.keyC && widget.onCycleCrop != null) {
+    if (event.logicalKey == LogicalKeyboardKey.keyC &&
+        widget.onCycleCrop != null) {
       widget.onUserActivity();
       widget.onCycleCrop!();
       return KeyEventResult.handled;
@@ -423,88 +424,137 @@ class _DesktopKeyboardHandlerState extends State<DesktopKeyboardHandler> {
     }
 
     // 16. Interactive Zoom / Magnifier Toggle ('z') (VLC magnify.c parity)
-    if (event.logicalKey == LogicalKeyboardKey.keyZ && !isCtrl && !isAlt && widget.onToggleZoom != null) {
+    if (event.logicalKey == LogicalKeyboardKey.keyZ &&
+        !isCtrl &&
+        !isAlt &&
+        widget.onToggleZoom != null) {
       widget.onUserActivity();
       widget.onToggleZoom!();
       return KeyEventResult.handled;
     }
 
     // 17. Teletext Toggle ('t') (VLC zvbi.c parity)
-    if (event.logicalKey == LogicalKeyboardKey.keyT && !isCtrl && !isAlt && widget.onToggleTeletext != null) {
+    if (event.logicalKey == LogicalKeyboardKey.keyT &&
+        !isCtrl &&
+        !isAlt &&
+        widget.onToggleTeletext != null) {
       widget.onUserActivity();
       widget.onToggleTeletext!();
       return KeyEventResult.handled;
     }
 
     // 18. Cycle Closed Captions (Shift + C) (VLC cc.c parity)
-    if (isShift && event.logicalKey == LogicalKeyboardKey.keyC && widget.onCycleClosedCaptions != null) {
+    if (isShift &&
+        event.logicalKey == LogicalKeyboardKey.keyC &&
+        widget.onCycleClosedCaptions != null) {
       widget.onUserActivity();
       widget.onCycleClosedCaptions!();
       return KeyEventResult.handled;
     }
 
     // 19. Open Audio CD Ripper (Ctrl + Shift + R) / Toggle Stream Recording (Shift + R) (VLC parity)
-    if (isCtrl && isShift && !isAlt && event.logicalKey == LogicalKeyboardKey.keyR && widget.onOpenCdRipper != null) {
+    if (isCtrl &&
+        isShift &&
+        !isAlt &&
+        event.logicalKey == LogicalKeyboardKey.keyR &&
+        widget.onOpenCdRipper != null) {
       widget.onUserActivity();
       widget.onOpenCdRipper!();
       return KeyEventResult.handled;
     }
     // 19b. Open Telnet CLI Remote Control (Ctrl + Shift + T) (VLC rc.c parity)
-    if (isCtrl && isShift && !isAlt && event.logicalKey == LogicalKeyboardKey.keyT && widget.onOpenTelnetRc != null) {
+    if (isCtrl &&
+        isShift &&
+        !isAlt &&
+        event.logicalKey == LogicalKeyboardKey.keyT &&
+        widget.onOpenTelnetRc != null) {
       widget.onUserActivity();
       widget.onOpenTelnetRc!();
       return KeyEventResult.handled;
     }
     // 19c. Open Skins & Themes Engine (Ctrl + Shift + S) (VLC Skins2 parity)
-    if (isCtrl && isShift && !isAlt && event.logicalKey == LogicalKeyboardKey.keyS && widget.onOpenSkinPicker != null) {
+    if (isCtrl &&
+        isShift &&
+        !isAlt &&
+        event.logicalKey == LogicalKeyboardKey.keyS &&
+        widget.onOpenSkinPicker != null) {
       widget.onUserActivity();
       widget.onOpenSkinPicker!();
       return KeyEventResult.handled;
     }
     // 19d. Open SMB / Windows Network Share Browser (Ctrl + Shift + M) (VLC smb2.c parity)
-    if (isCtrl && isShift && !isAlt && event.logicalKey == LogicalKeyboardKey.keyM && widget.onOpenSmbBrowser != null) {
+    if (isCtrl &&
+        isShift &&
+        !isAlt &&
+        event.logicalKey == LogicalKeyboardKey.keyM &&
+        widget.onOpenSmbBrowser != null) {
       widget.onUserActivity();
       widget.onOpenSmbBrowser!();
       return KeyEventResult.handled;
     }
     // 19e. Jump to Specific Time (Ctrl + T) (VLC goto_time.cpp parity)
-    if (isCtrl && !isShift && !isAlt && event.logicalKey == LogicalKeyboardKey.keyT && widget.onJumpToTime != null) {
+    if (isCtrl &&
+        !isShift &&
+        !isAlt &&
+        event.logicalKey == LogicalKeyboardKey.keyT &&
+        widget.onJumpToTime != null) {
       widget.onUserActivity();
       widget.onJumpToTime!();
       return KeyEventResult.handled;
     }
-    if (isShift && !isCtrl && event.logicalKey == LogicalKeyboardKey.keyR && widget.onToggleRecord != null) {
+    if (isShift &&
+        !isCtrl &&
+        event.logicalKey == LogicalKeyboardKey.keyR &&
+        widget.onToggleRecord != null) {
       widget.onUserActivity();
       widget.onToggleRecord!();
       return KeyEventResult.handled;
     }
 
     // 20. Cycle Deinterlace Mode ('d') / Open Studio ('Shift+D') / DVD Navigator ('Ctrl+Shift+D') (VLC parity)
-    if (isCtrl && isShift && !isAlt && event.logicalKey == LogicalKeyboardKey.keyD && widget.onOpenDvdNavigator != null) {
+    if (isCtrl &&
+        isShift &&
+        !isAlt &&
+        event.logicalKey == LogicalKeyboardKey.keyD &&
+        widget.onOpenDvdNavigator != null) {
       widget.onUserActivity();
       widget.onOpenDvdNavigator!();
       return KeyEventResult.handled;
     }
-    if (isShift && !isCtrl && !isAlt && event.logicalKey == LogicalKeyboardKey.keyD && widget.onOpenDeinterlaceStudio != null) {
+    if (isShift &&
+        !isCtrl &&
+        !isAlt &&
+        event.logicalKey == LogicalKeyboardKey.keyD &&
+        widget.onOpenDeinterlaceStudio != null) {
       widget.onUserActivity();
       widget.onOpenDeinterlaceStudio!();
       return KeyEventResult.handled;
     }
-    if (event.logicalKey == LogicalKeyboardKey.keyD && !isCtrl && !isAlt && !isShift && widget.onCycleDeinterlace != null) {
+    if (event.logicalKey == LogicalKeyboardKey.keyD &&
+        !isCtrl &&
+        !isAlt &&
+        !isShift &&
+        widget.onCycleDeinterlace != null) {
       widget.onUserActivity();
       widget.onCycleDeinterlace!();
       return KeyEventResult.handled;
     }
 
     // 21. Toggle Playlist Panel (Ctrl + L) (VLC parity: Ctrl+L toggles playlist)
-    if (isCtrl && event.logicalKey == LogicalKeyboardKey.keyL && !isAlt && widget.onTogglePlaylist != null) {
+    if (isCtrl &&
+        event.logicalKey == LogicalKeyboardKey.keyL &&
+        !isAlt &&
+        widget.onTogglePlaylist != null) {
       widget.onUserActivity();
       widget.onTogglePlaylist!();
       return KeyEventResult.handled;
     }
 
     // 22. Open Network Stream (Ctrl + N) (VLC parity: Ctrl+N opens network stream)
-    if (isCtrl && event.logicalKey == LogicalKeyboardKey.keyN && !isAlt && widget.onOpenNetworkStream != null) {
+    if (isCtrl &&
+        event.logicalKey == LogicalKeyboardKey.keyN &&
+        !isAlt &&
+        widget.onOpenNetworkStream != null) {
       widget.onUserActivity();
       widget.onOpenNetworkStream!();
       return KeyEventResult.handled;

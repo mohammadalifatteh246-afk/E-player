@@ -24,27 +24,31 @@ void main() {
       expect(job.targetWidth, 1920);
       expect(job.targetHeight, 1080);
       expect(
-        job.status == ExportStatus.pending || job.status == ExportStatus.processing,
+        job.status == ExportStatus.pending ||
+            job.status == ExportStatus.processing,
         isTrue,
       );
     });
 
-    test('Cancel job updates status and stage to cancelled and clears temp file', () {
-      final job = ExportJob(
-        id: 'job_2',
-        sourcePath: 'src.mp4',
-        outputPath: 'out.mkv',
-        resolutionTarget: '4K',
-        fpsTarget: 30,
-      );
+    test(
+      'Cancel job updates status and stage to cancelled and clears temp file',
+      () {
+        final job = ExportJob(
+          id: 'job_2',
+          sourcePath: 'src.mp4',
+          outputPath: 'out.mkv',
+          resolutionTarget: '4K',
+          fpsTarget: 30,
+        );
 
-      service.addJob(job);
-      service.cancelJob('job_2');
+        service.addJob(job);
+        service.cancelJob('job_2');
 
-      expect(service.jobs.first.status, ExportStatus.cancelled);
-      expect(service.jobs.first.stage, ExportPipelineStage.cancelled);
-      expect(service.jobs.first.stageLabel, contains('Cancelled'));
-    });
+        expect(service.jobs.first.status, ExportStatus.cancelled);
+        expect(service.jobs.first.stage, ExportPipelineStage.cancelled);
+        expect(service.jobs.first.stageLabel, contains('Cancelled'));
+      },
+    );
 
     test('Job preserves AV Sync and resolution mapping across presets', () {
       final job4k = ExportJob(

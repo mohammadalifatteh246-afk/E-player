@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:app/core/models/media_item.dart';
 import 'package:app/features/player/services/playlist_serializer.dart';
@@ -8,7 +9,9 @@ void main() {
     late Directory tempDir;
 
     setUp(() {
-      tempDir = Directory.systemTemp.createTempSync('playlist_serializer_test_');
+      tempDir = Directory.systemTemp.createTempSync(
+        'playlist_serializer_test_',
+      );
     });
 
     tearDown(() {
@@ -19,7 +22,9 @@ void main() {
 
     final sampleItems = [
       MediaItem(
-        path: Platform.isWindows ? r'D:\Movies\Clip 1.mp4' : '/movies/Clip 1.mp4',
+        path: Platform.isWindows
+            ? r'D:\Movies\Clip 1.mp4'
+            : '/movies/Clip 1.mp4',
         name: 'Action Movie Scene',
         parentFolder: Platform.isWindows ? r'D:\Movies' : '/movies',
         durationMs: 125000,
@@ -53,7 +58,8 @@ void main() {
     });
 
     test('2. parseM3u parses titles, durations, and paths', () {
-      const rawM3u = '#EXTM3U\n'
+      const rawM3u =
+          '#EXTM3U\n'
           '#EXTVLCOPT:network-caching=1000\n'
           '#EXTINF:60,Trailer & Preview\n'
           'video_trailer.mp4\n'
@@ -73,15 +79,24 @@ void main() {
     });
 
     test('3. serializeXspf generates valid XSPF XML', () {
-      final xml = PlaylistSerializer.serializeXspf(sampleItems, title: 'Test Queue');
+      final xml = PlaylistSerializer.serializeXspf(
+        sampleItems,
+        title: 'Test Queue',
+      );
 
-      expect(xml, contains('<playlist version="1" xmlns="http://xspf.org/ns/0/">'));
+      expect(
+        xml,
+        contains('<playlist version="1" xmlns="http://xspf.org/ns/0/">'),
+      );
       expect(xml, contains('<title>Test Queue</title>'));
       expect(xml, contains('<trackList>'));
       expect(xml, contains('<title>Action Movie Scene</title>'));
       expect(xml, contains('<duration>125000</duration>'));
       expect(xml, contains('<title>Cyberpunk Radio Stream</title>'));
-      expect(xml, contains('<location>http://example.com/live/stream.m3u8</location>'));
+      expect(
+        xml,
+        contains('<location>http://example.com/live/stream.m3u8</location>'),
+      );
     });
 
     test('4. parseXspf parses tracks and unescapes entities', () {
@@ -126,7 +141,10 @@ void main() {
       expect(loadedM3u[0].name, sampleItems[0].name);
 
       // Save XSPF
-      final xspfFile = await PlaylistSerializer.saveToFile(sampleItems, xspfPath);
+      final xspfFile = await PlaylistSerializer.saveToFile(
+        sampleItems,
+        xspfPath,
+      );
       expect(xspfFile.existsSync(), isTrue);
 
       // Load XSPF

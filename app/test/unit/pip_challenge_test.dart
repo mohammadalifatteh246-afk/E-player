@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -21,13 +22,9 @@ void main() {
     );
     final completer = Completer<void>();
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .handlePlatformMessage(
-      channelName,
-      message,
-      (ByteData? reply) {
-        completer.complete();
-      },
-    );
+        .handlePlatformMessage(channelName, message, (ByteData? reply) {
+          completer.complete();
+        });
     await completer.future;
   }
 
@@ -107,16 +104,25 @@ void main() {
 
         // Invariant 1: Ratio must never be NaN or infinite
         expect(ratio.isNaN, isFalse, reason: 'NaN detected for $w x $h');
-        expect(ratio.isInfinite, isFalse, reason: 'Infinity detected for $w x $h');
+        expect(
+          ratio.isInfinite,
+          isFalse,
+          reason: 'Infinity detected for $w x $h',
+        );
 
         // Invariant 2: Ratio must always be strictly positive
-        expect(ratio > 0, isTrue, reason: 'Non-positive ratio $ratio for $w x $h');
+        expect(
+          ratio > 0,
+          isTrue,
+          reason: 'Non-positive ratio $ratio for $w x $h',
+        );
 
         // Invariant 3: Ratio must strictly lie within [minAspectRatio, maxAspectRatio]
         expect(
           ratio >= minBound && ratio <= maxBound,
           isTrue,
-          reason: 'Ratio $ratio out of bounds [$minBound, $maxBound] for $w x $h',
+          reason:
+              'Ratio $ratio out of bounds [$minBound, $maxBound] for $w x $h',
         );
 
         // Invariant 4: When w <= 0 or h <= 0, ratio must be exactly 16:9
@@ -157,23 +163,23 @@ void main() {
       methodCalls = [];
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(
-        const MethodChannel(PipPlatformBridge.channelName),
-        (MethodCall call) async {
-          methodCalls.add(call);
-          switch (call.method) {
-            case 'isPipSupported':
-              return true;
-            case 'enterPictureInPictureMode':
-              return true;
-            case 'setAutoEnterEnabled':
-              return true;
-            case 'toggleDesktopOverlay':
-              return true;
-            default:
-              return null;
-          }
-        },
-      );
+            const MethodChannel(PipPlatformBridge.channelName),
+            (MethodCall call) async {
+              methodCalls.add(call);
+              switch (call.method) {
+                case 'isPipSupported':
+                  return true;
+                case 'enterPictureInPictureMode':
+                  return true;
+                case 'setAutoEnterEnabled':
+                  return true;
+                case 'toggleDesktopOverlay':
+                  return true;
+                default:
+                  return null;
+              }
+            },
+          );
       service = PipService();
     });
 
@@ -181,9 +187,9 @@ void main() {
       service.dispose();
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(
-        const MethodChannel(PipPlatformBridge.channelName),
-        null,
-      );
+            const MethodChannel(PipPlatformBridge.channelName),
+            null,
+          );
     });
 
     test('2.1: 200 rapid alternating enter/exit events maintain strict state consistency', () async {
@@ -193,10 +199,16 @@ void main() {
       for (var i = 0; i < 200; i++) {
         final isEnter = (i % 2 == 0);
         if (isEnter) {
-          await simulateNativeCall(PipPlatformBridge.channelName, 'onPipEntered');
+          await simulateNativeCall(
+            PipPlatformBridge.channelName,
+            'onPipEntered',
+          );
           expect(service.isInPip, isTrue, reason: 'Failed at cycle $i');
         } else {
-          await simulateNativeCall(PipPlatformBridge.channelName, 'onPipExited');
+          await simulateNativeCall(
+            PipPlatformBridge.channelName,
+            'onPipExited',
+          );
           expect(service.isInPip, isFalse, reason: 'Failed at cycle $i');
         }
       }
@@ -209,11 +221,13 @@ void main() {
     test('2.2: 50 concurrent rapid enterPip calls handle parallel resolution safely', () async {
       final futures = <Future<bool>>[];
       for (var i = 0; i < 50; i++) {
-        futures.add(service.enterPip(
-          videoWidth: 1920,
-          videoHeight: 1080,
-          isPlaying: true,
-        ));
+        futures.add(
+          service.enterPip(
+            videoWidth: 1920,
+            videoHeight: 1080,
+            isPlaying: true,
+          ),
+        );
       }
 
       final results = await Future.wait(futures);
@@ -228,14 +242,14 @@ void main() {
 
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(
-        const MethodChannel(PipPlatformBridge.channelName),
-        (MethodCall call) async {
-          if (call.method == 'enterPictureInPictureMode') {
-            return await enterCompleter.future;
-          }
-          return true;
-        },
-      );
+            const MethodChannel(PipPlatformBridge.channelName),
+            (MethodCall call) async {
+              if (call.method == 'enterPictureInPictureMode') {
+                return await enterCompleter.future;
+              }
+              return true;
+            },
+          );
 
       // Start entering PiP (in-flight async)
       final enterFuture = service.enterPip(
@@ -269,7 +283,11 @@ void main() {
       // Inbound events sent after disposal must not trigger exceptions or notifyListeners()
       await simulateNativeCall(PipPlatformBridge.channelName, 'onPipEntered');
       await simulateNativeCall(PipPlatformBridge.channelName, 'onPipExited');
-      await simulateNativeCall(PipPlatformBridge.channelName, 'onPipAction', 'pause');
+      await simulateNativeCall(
+        PipPlatformBridge.channelName,
+        'onPipAction',
+        'pause',
+      );
 
       expect(service.isDisposed, isTrue);
     });
@@ -286,108 +304,111 @@ void main() {
     });
   });
 
-  group('Adversarial Challenge 3: Zoom Neutralization & Pan Offset Invariants', () {
-    test('3.1: Neutral scale and pan offset invariants (scale == 1.0, pan == Offset.zero)', () {
-      const neutralScale = 1.0;
-      const neutralOffset = Offset.zero;
+  group(
+    'Adversarial Challenge 3: Zoom Neutralization & Pan Offset Invariants',
+    () {
+      test('3.1: Neutral scale and pan offset invariants (scale == 1.0, pan == Offset.zero)', () {
+        const neutralScale = 1.0;
+        const neutralOffset = Offset.zero;
 
-      expect(neutralScale, 1.0);
-      expect(neutralOffset.dx, 0.0);
-      expect(neutralOffset.dy, 0.0);
+        expect(neutralScale, 1.0);
+        expect(neutralOffset.dx, 0.0);
+        expect(neutralOffset.dy, 0.0);
 
-      // Pan clamping at neutral 1.0x scale strictly produces Offset.zero regardless of initial offset
-      final arbitraryPan = const Offset(350, -220);
-      final clamped = CinematicGestureEngine.clampPanOffset(
-        arbitraryPan,
-        neutralScale,
-        const Size(1920, 1080),
-      );
-      expect(clamped, Offset.zero);
-    });
+        // Pan clamping at neutral 1.0x scale strictly produces Offset.zero regardless of initial offset
+        final arbitraryPan = const Offset(350, -220);
+        final clamped = CinematicGestureEngine.clampPanOffset(
+          arbitraryPan,
+          neutralScale,
+          const Size(1920, 1080),
+        );
+        expect(clamped, Offset.zero);
+      });
 
-    test('3.2: CinematicGestureEngine.resetZoom restores scale to 1.0 and panOffset to Offset.zero', () {
-      final engine = CinematicGestureEngine();
-      expect(engine.scale, 1.0);
-      expect(engine.panOffset, Offset.zero);
+      test('3.2: CinematicGestureEngine.resetZoom restores scale to 1.0 and panOffset to Offset.zero', () {
+        final engine = CinematicGestureEngine();
+        expect(engine.scale, 1.0);
+        expect(engine.panOffset, Offset.zero);
 
-      // Simulate a pinch zoom interaction
-      engine.handleScaleStart(
-        ScaleStartDetails(
-          localFocalPoint: const Offset(500, 500),
-          pointerCount: 2,
-        ),
-        const Size(1920, 1080),
-      );
-      engine.handleScaleUpdate(
-        ScaleUpdateDetails(
-          scale: 2.5,
-          pointerCount: 2,
-          focalPointDelta: const Offset(80, 40),
-          localFocalPoint: const Offset(580, 540),
-        ),
-        const Size(1920, 1080),
-        const Duration(seconds: 10),
-        const Duration(seconds: 100),
-      );
+        // Simulate a pinch zoom interaction
+        engine.handleScaleStart(
+          ScaleStartDetails(
+            localFocalPoint: const Offset(500, 500),
+            pointerCount: 2,
+          ),
+          const Size(1920, 1080),
+        );
+        engine.handleScaleUpdate(
+          ScaleUpdateDetails(
+            scale: 2.5,
+            pointerCount: 2,
+            focalPointDelta: const Offset(80, 40),
+            localFocalPoint: const Offset(580, 540),
+          ),
+          const Size(1920, 1080),
+          const Duration(seconds: 10),
+          const Duration(seconds: 100),
+        );
 
-      expect(engine.scale, 2.5);
-      expect(engine.panOffset != Offset.zero, isTrue);
+        expect(engine.scale, 2.5);
+        expect(engine.panOffset != Offset.zero, isTrue);
 
-      // Neutralize zoom
-      engine.resetZoom();
-      expect(engine.scale, 1.0);
-      expect(engine.panOffset, Offset.zero);
+        // Neutralize zoom
+        engine.resetZoom();
+        expect(engine.scale, 1.0);
+        expect(engine.panOffset, Offset.zero);
 
-      engine.dispose();
-    });
+        engine.dispose();
+      });
 
-    test('3.3: Zoom & pan state interaction across PiP transitions', () {
-      // In PlayerScreen._onPipServiceChanged:
-      // When _pipService.isInPip == true:
-      //   _scale = 1.0;
-      //   _offset = Offset.zero;
-      // In build():
-      //   if (_pipService.isInPip) returns clean Scaffold without Transform.scale or Transform.translate.
+      test('3.3: Zoom & pan state interaction across PiP transitions', () {
+        // In PlayerScreen._onPipServiceChanged:
+        // When _pipService.isInPip == true:
+        //   _scale = 1.0;
+        //   _offset = Offset.zero;
+        // In build():
+        //   if (_pipService.isInPip) returns clean Scaffold without Transform.scale or Transform.translate.
 
-      final engine = CinematicGestureEngine();
-      engine.handleScaleStart(
-        ScaleStartDetails(
-          localFocalPoint: const Offset(400, 300),
-          pointerCount: 2,
-        ),
-        const Size(1920, 1080),
-      );
-      engine.handleScaleUpdate(
-        ScaleUpdateDetails(
-          scale: 3.0,
-          pointerCount: 2,
-          focalPointDelta: const Offset(100, 50),
-          localFocalPoint: const Offset(500, 350),
-        ),
-        const Size(1920, 1080),
-        const Duration(seconds: 10),
-        const Duration(seconds: 100),
-      );
+        final engine = CinematicGestureEngine();
+        engine.handleScaleStart(
+          ScaleStartDetails(
+            localFocalPoint: const Offset(400, 300),
+            pointerCount: 2,
+          ),
+          const Size(1920, 1080),
+        );
+        engine.handleScaleUpdate(
+          ScaleUpdateDetails(
+            scale: 3.0,
+            pointerCount: 2,
+            focalPointDelta: const Offset(100, 50),
+            localFocalPoint: const Offset(500, 350),
+          ),
+          const Size(1920, 1080),
+          const Duration(seconds: 10),
+          const Duration(seconds: 100),
+        );
 
-      var screenScale = engine.scale;
-      var screenOffset = engine.panOffset;
-      expect(screenScale, 3.0);
-      expect(screenOffset, isNot(Offset.zero));
+        var screenScale = engine.scale;
+        var screenOffset = engine.panOffset;
+        expect(screenScale, 3.0);
+        expect(screenOffset, isNot(Offset.zero));
 
-      // PiP entered: neutralize player screen transform
-      screenScale = 1.0;
-      screenOffset = Offset.zero;
-      expect(screenScale, 1.0);
-      expect(screenOffset, Offset.zero);
+        // PiP entered: neutralize player screen transform
+        screenScale = 1.0;
+        screenOffset = Offset.zero;
+        expect(screenScale, 1.0);
+        expect(screenOffset, Offset.zero);
 
-      // Engine zoom neutralization
-      engine.resetZoom();
-      expect(engine.scale, 1.0);
-      expect(engine.panOffset, Offset.zero);
+        // Engine zoom neutralization
+        engine.resetZoom();
+        expect(engine.scale, 1.0);
+        expect(engine.panOffset, Offset.zero);
 
-      engine.dispose();
-    });
-  });
+        engine.dispose();
+      });
+    },
+  );
 
   group('Adversarial Challenge 4: Remote Action Intent Fuzzing & Malformed Inbound Payloads', () {
     test('4.1: Exotic string and Unicode intent resilience', () {
@@ -431,27 +452,30 @@ void main() {
       expect(PipAction.fromString(hugeSpaces), PipAction.play);
     });
 
-    test('4.3: Burst remote action dispatch (500 actions stream stress)', () async {
-      final bridge = PipPlatformBridge();
-      final receivedActions = <String>[];
-      final sub = bridge.onPipAction.listen(receivedActions.add);
+    test(
+      '4.3: Burst remote action dispatch (500 actions stream stress)',
+      () async {
+        final bridge = PipPlatformBridge();
+        final receivedActions = <String>[];
+        final sub = bridge.onPipAction.listen(receivedActions.add);
 
-      for (var i = 0; i < 500; i++) {
-        final action = (i % 2 == 0) ? 'play' : 'pause';
-        await simulateNativeCall(
-          PipPlatformBridge.channelName,
-          'onPipAction',
-          action,
-        );
-      }
+        for (var i = 0; i < 500; i++) {
+          final action = (i % 2 == 0) ? 'play' : 'pause';
+          await simulateNativeCall(
+            PipPlatformBridge.channelName,
+            'onPipAction',
+            action,
+          );
+        }
 
-      await Future<void>.delayed(const Duration(milliseconds: 25));
-      expect(receivedActions.length, 500);
-      expect(receivedActions.where((a) => a == 'play').length, 250);
-      expect(receivedActions.where((a) => a == 'pause').length, 250);
+        await Future<void>.delayed(const Duration(milliseconds: 25));
+        expect(receivedActions.length, 500);
+        expect(receivedActions.where((a) => a == 'play').length, 250);
+        expect(receivedActions.where((a) => a == 'pause').length, 250);
 
-      await sub.cancel();
-      bridge.dispose();
-    });
+        await sub.cancel();
+        bridge.dispose();
+      },
+    );
   });
 }

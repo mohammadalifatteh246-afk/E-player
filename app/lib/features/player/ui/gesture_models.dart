@@ -49,13 +49,7 @@ enum GestureMode {
 }
 
 /// Category of interactive feedback to display on the HUD overlay.
-enum GestureFeedbackType {
-  scrub,
-  brightness,
-  volume,
-  zoom,
-  wingJump,
-}
+enum GestureFeedbackType { scrub, brightness, volume, zoom, wingJump }
 
 /// Event emitted during gesture interaction to update HUD visual indicators.
 @immutable
@@ -124,10 +118,7 @@ class SeekCommitEvent {
   /// Total duration of the media when committed.
   final Duration previewDuration;
 
-  const SeekCommitEvent({
-    required this.target,
-    required this.previewDuration,
-  });
+  const SeekCommitEvent({required this.target, required this.previewDuration});
 
   @override
   bool operator ==(Object other) =>

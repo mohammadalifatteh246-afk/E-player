@@ -13,9 +13,18 @@ void main() {
     });
 
     test('DeinterlaceAlgorithm resolves correct FFmpeg/mpv filter strings', () {
-      expect(DeinterlaceAlgorithm.yadif.mpvFilterString, equals('yadif=mode=send_frame:parity=auto:deint=all'));
-      expect(DeinterlaceAlgorithm.yadif2x.mpvFilterString, equals('yadif=mode=send_field:parity=auto:deint=all'));
-      expect(DeinterlaceAlgorithm.bob.mpvFilterString, equals('bwdif=mode=send_field:parity=auto:deint=all'));
+      expect(
+        DeinterlaceAlgorithm.yadif.mpvFilterString,
+        equals('yadif=mode=send_frame:parity=auto:deint=all'),
+      );
+      expect(
+        DeinterlaceAlgorithm.yadif2x.mpvFilterString,
+        equals('yadif=mode=send_field:parity=auto:deint=all'),
+      );
+      expect(
+        DeinterlaceAlgorithm.bob.mpvFilterString,
+        equals('bwdif=mode=send_field:parity=auto:deint=all'),
+      );
       expect(DeinterlaceAlgorithm.blend.mpvFilterString, equals('pp=lb'));
       expect(DeinterlaceAlgorithm.linear.mpvFilterString, equals('pp=li'));
       expect(DeinterlaceAlgorithm.ivtc.mpvFilterString, equals('pullup'));
@@ -27,11 +36,14 @@ void main() {
       expect(DeinterlaceMode.on.next(), equals(DeinterlaceMode.off));
     });
 
-    test('VideoEffectsConfig initializes with deinterlacing disabled by default', () {
-      final config = VideoEffectsConfig();
-      expect(config.deinterlaceMode, equals(DeinterlaceMode.off));
-      expect(config.deinterlaceAlgorithm, equals(DeinterlaceAlgorithm.yadif));
-    });
+    test(
+      'VideoEffectsConfig initializes with deinterlacing disabled by default',
+      () {
+        final config = VideoEffectsConfig();
+        expect(config.deinterlaceMode, equals(DeinterlaceMode.off));
+        expect(config.deinterlaceAlgorithm, equals(DeinterlaceAlgorithm.yadif));
+      },
+    );
 
     test('VideoEffectsConfig toMpvFilterString includes deinterlace filter when active', () {
       final config = VideoEffectsConfig(
@@ -66,15 +78,18 @@ void main() {
       expect(restored.deinterlaceAlgorithm, equals(DeinterlaceAlgorithm.bob));
     });
 
-    test('VideoEffectsConfig copyWith updates deinterlace parameters cleanly', () {
-      final config = VideoEffectsConfig();
-      final updated = config.copyWith(
-        deinterlaceMode: DeinterlaceMode.auto,
-        deinterlaceAlgorithm: DeinterlaceAlgorithm.ivtc,
-      );
+    test(
+      'VideoEffectsConfig copyWith updates deinterlace parameters cleanly',
+      () {
+        final config = VideoEffectsConfig();
+        final updated = config.copyWith(
+          deinterlaceMode: DeinterlaceMode.auto,
+          deinterlaceAlgorithm: DeinterlaceAlgorithm.ivtc,
+        );
 
-      expect(updated.deinterlaceMode, equals(DeinterlaceMode.auto));
-      expect(updated.deinterlaceAlgorithm, equals(DeinterlaceAlgorithm.ivtc));
-    });
+        expect(updated.deinterlaceMode, equals(DeinterlaceMode.auto));
+        expect(updated.deinterlaceAlgorithm, equals(DeinterlaceAlgorithm.ivtc));
+      },
+    );
   });
 }

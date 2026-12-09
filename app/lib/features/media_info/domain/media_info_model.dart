@@ -55,10 +55,14 @@ class MediaTechnicalReport {
   /// Generates a complete diagnostic report in standard MediaInfo / NFO plain-text format
   String toPlainTextReport() {
     final buffer = StringBuffer();
-    buffer.writeln('================================================================');
+    buffer.writeln(
+      '================================================================',
+    );
     buffer.writeln('E-PLAYER TECHNICAL MEDIA INSPECTOR REPORT');
     buffer.writeln('Generated: ${DateTime.now().toUtc().toIso8601String()}');
-    buffer.writeln('================================================================\n');
+    buffer.writeln(
+      '================================================================\n',
+    );
 
     buffer.writeln('GENERAL CONTAINER SPECIFICATIONS:');
     buffer.writeln('  File Name: $fileName');
@@ -66,27 +70,39 @@ class MediaTechnicalReport {
     buffer.writeln('  Container: $containerFormat');
     buffer.writeln('  File Size: $formattedFileSize ($fileSizeBytes bytes)');
     buffer.writeln('  Duration:  $formattedDuration');
-    buffer.writeln('  Bitrate:   ${overallBitrateMbps.toStringAsFixed(2)} Mbps');
+    buffer.writeln(
+      '  Bitrate:   ${overallBitrateMbps.toStringAsFixed(2)} Mbps',
+    );
     buffer.writeln('  Modified:  ${dateModified.toIso8601String()}\n');
 
     buffer.writeln('VIDEO STREAM [Track #0:0]:');
-    buffer.writeln('  Codec:     ${videoTrack.codecName} (${videoTrack.codecProfile})');
-    buffer.writeln('  Geometry:  ${videoTrack.width}x${videoTrack.height} (${videoTrack.aspectRatio})');
-    buffer.writeln('  Framerate: ${videoTrack.frameRate.toStringAsFixed(3)} FPS (${videoTrack.isVfr ? "VFR" : "CFR"})');
+    buffer.writeln(
+      '  Codec:     ${videoTrack.codecName} (${videoTrack.codecProfile})',
+    );
+    buffer.writeln(
+      '  Geometry:  ${videoTrack.width}x${videoTrack.height} (${videoTrack.aspectRatio})',
+    );
+    buffer.writeln(
+      '  Framerate: ${videoTrack.frameRate.toStringAsFixed(3)} FPS (${videoTrack.isVfr ? "VFR" : "CFR"})',
+    );
     buffer.writeln('  Bit Depth: ${videoTrack.bitDepth}-bit');
     buffer.writeln('  Format:    ${videoTrack.pixelFormat}');
     buffer.writeln('  Color:     ${videoTrack.colorPrimaries}');
     buffer.writeln('  Transfer:  ${videoTrack.transferCharacteristics}');
     buffer.writeln('  Matrix:    ${videoTrack.matrixCoefficients}');
     buffer.writeln('  HDR Spec:  ${videoTrack.hdrStandard}');
-    buffer.writeln('  Max Luma:  ${videoTrack.maxLuminanceNits} nits (MaxFALL: ${videoTrack.maxFallNits} nits)\n');
+    buffer.writeln(
+      '  Max Luma:  ${videoTrack.maxLuminanceNits} nits (MaxFALL: ${videoTrack.maxFallNits} nits)\n',
+    );
 
     buffer.writeln('AUDIO STREAMS [Total ${audioTracks.length}]:');
     for (int i = 0; i < audioTracks.length; i++) {
       final a = audioTracks[i];
       buffer.writeln('  Track #${i + 1}: [${a.languageCode}] ${a.title}');
       buffer.writeln('    Codec:      ${a.codecName}');
-      buffer.writeln('    Channels:   ${a.channelLayout} (${a.channelCount} channels)');
+      buffer.writeln(
+        '    Channels:   ${a.channelLayout} (${a.channelCount} channels)',
+      );
       buffer.writeln('    Sampling:   ${a.sampleRateHz} Hz');
       buffer.writeln('    Bitrate:    ${a.bitrateKbps} kbps');
       buffer.writeln('    Default:    ${a.isDefault ? "Yes" : "No"}');
@@ -106,8 +122,12 @@ class MediaTechnicalReport {
     buffer.writeln('RENDER PIPELINE & HARDWARE DECODING:');
     buffer.writeln('  Decoder:   $activeHardwareDecoder');
     buffer.writeln('  Demuxer:   $activeDemuxer');
-    buffer.writeln('  Ring Buffer: ${(bufferSizeBytes / (1024 * 1024)).toStringAsFixed(0)} MB');
-    buffer.writeln('================================================================');
+    buffer.writeln(
+      '  Ring Buffer: ${(bufferSizeBytes / (1024 * 1024)).toStringAsFixed(0)} MB',
+    );
+    buffer.writeln(
+      '================================================================',
+    );
 
     return buffer.toString();
   }

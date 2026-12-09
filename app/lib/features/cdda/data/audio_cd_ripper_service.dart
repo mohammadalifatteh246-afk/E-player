@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
+
 import '../domain/cdda_models.dart';
 
 /// Function signature for command execution abstraction (supports real ffmpeg or mock simulation)
@@ -59,7 +61,10 @@ class AudioCdRipperService extends ChangeNotifier {
     args.addAll(['-metadata', 'title=${track.title}']);
     args.addAll(['-metadata', 'artist=${track.artist}']);
     args.addAll(['-metadata', 'album=${disc.albumTitle}']);
-    args.addAll(['-metadata', 'track=${track.trackNumber}/${disc.tracks.length}']);
+    args.addAll([
+      '-metadata',
+      'track=${track.trackNumber}/${disc.tracks.length}',
+    ]);
 
     if (disc.releaseYear != null && disc.releaseYear!.isNotEmpty) {
       args.addAll(['-metadata', 'date=${disc.releaseYear}']);
@@ -137,7 +142,8 @@ class AudioCdRipperService extends ChangeNotifier {
       final track = selectedTracks[i];
       final sanitizedTitle = _sanitizeFilename(track.title);
       final padTrackNum = track.trackNumber.toString().padLeft(2, '0');
-      final outputFilename = '$padTrackNum - $sanitizedTitle.${format.extension}';
+      final outputFilename =
+          '$padTrackNum - $sanitizedTitle.${format.extension}';
       final outputPath = p.join(outputDirectory, outputFilename);
 
       final args = buildRipArguments(
@@ -161,23 +167,19 @@ class AudioCdRipperService extends ChangeNotifier {
 
       try {
         final executor = customExecutor ?? _defaultProcessExecutor;
-        await executor(
-          args,
-          (trackProgress) {
-            final overallPercent = ((i + trackProgress) / totalTracks) * 100.0;
-            _updateProgress(
-              CdRipProgress(
-                status: CdRipStatus.ripping,
-                currentTrackIndex: i + 1,
-                totalSelectedTracks: totalTracks,
-                currentTrackTitle: track.title,
-                progressPercent: overallPercent.clamp(0.0, 100.0),
-                elapsedSeconds: stopwatch.elapsed.inSeconds,
-              ),
-            );
-          },
-          () => _isCancelled,
-        );
+        await executor(args, (trackProgress) {
+          final overallPercent = ((i + trackProgress) / totalTracks) * 100.0;
+          _updateProgress(
+            CdRipProgress(
+              status: CdRipStatus.ripping,
+              currentTrackIndex: i + 1,
+              totalSelectedTracks: totalTracks,
+              currentTrackTitle: track.title,
+              progressPercent: overallPercent.clamp(0.0, 100.0),
+              elapsedSeconds: stopwatch.elapsed.inSeconds,
+            ),
+          );
+        }, () => _isCancelled);
       } catch (e) {
         _updateProgress(
           CdRipProgress(
@@ -231,7 +233,11 @@ class AudioCdRipperService extends ChangeNotifier {
     final process = await Process.start('ffmpeg', arguments);
     final exitCode = await process.exitCode;
     if (exitCode != 0) {
-      throw ProcessException('ffmpeg', arguments, 'Process exited with code $exitCode');
+      throw ProcessException(
+        'ffmpeg',
+        arguments,
+        'Process exited with code $exitCode',
+      );
     }
   }
 

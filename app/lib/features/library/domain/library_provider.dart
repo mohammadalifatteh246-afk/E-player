@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:path/path.dart' as p;
@@ -21,8 +22,10 @@ class LibraryProvider extends ChangeNotifier {
   List<MediaItem> _allFiles = [];
   GroupMode _groupMode = GroupMode.none;
   static const String _kGroupModePrefKey = 'eplayer_video_grouping_mode';
-  static const String _kScannedDrivesMetaPrefKey = 'eplayer_scanned_drives_meta';
-  static const String _kCustomScanFoldersPrefKey = 'eplayer_custom_scan_folders';
+  static const String _kScannedDrivesMetaPrefKey =
+      'eplayer_scanned_drives_meta';
+  static const String _kCustomScanFoldersPrefKey =
+      'eplayer_custom_scan_folders';
   Map<String, DateTime> _driveScanTimestamps = {};
   List<String> _customScanFolders = [];
   bool _isDisposed = false;
@@ -58,7 +61,10 @@ class LibraryProvider extends ChangeNotifier {
 
   /// Returns filtered folder groups matching the current query
   Map<String, List<MediaItem>> get filteredGroupedFolders {
-    return MediaSearchEngine.filterFolders(groupedFolders, _searchOptions.query);
+    return MediaSearchEngine.filterFolders(
+      groupedFolders,
+      _searchOptions.query,
+    );
   }
 
   GroupMode get groupMode => _groupMode;
@@ -119,7 +125,9 @@ class LibraryProvider extends ChangeNotifier {
         };
       }
 
-      final savedCustomFolders = prefs.getStringList(_kCustomScanFoldersPrefKey);
+      final savedCustomFolders = prefs.getStringList(
+        _kCustomScanFoldersPrefKey,
+      );
       if (savedCustomFolders != null) {
         _customScanFolders = List<String>.from(savedCustomFolders);
       }
@@ -201,14 +209,20 @@ class LibraryProvider extends ChangeNotifier {
     await _loadFromDB();
   }
 
-  Future<void> updateWatchProgress(String path, int positionMs, int durationMs) async {
+  Future<void> updateWatchProgress(
+    String path,
+    int positionMs,
+    int durationMs,
+  ) async {
     try {
       final allItems = await DatabaseHelper.instance.getAllItems();
       final existingIndex = allItems.indexWhere((item) => item.path == path);
       if (existingIndex >= 0) {
         final updated = allItems[existingIndex].copyWith(
           lastPositionMs: positionMs,
-          durationMs: durationMs > 0 ? durationMs : allItems[existingIndex].durationMs,
+          durationMs: durationMs > 0
+              ? durationMs
+              : allItems[existingIndex].durationMs,
           lastPlayed: DateTime.now(),
         );
         await DatabaseHelper.instance.insertOrUpdateItem(updated);
@@ -218,9 +232,7 @@ class LibraryProvider extends ChangeNotifier {
   }
 
   Future<String?> pickFile() async {
-    PlatformFile? result = await FilePicker.pickFile(
-      type: FileType.video,
-    );
+    PlatformFile? result = await FilePicker.pickFile(type: FileType.video);
 
     if (result != null && result.path != null) {
       final path = result.path!;
@@ -234,7 +246,9 @@ class LibraryProvider extends ChangeNotifier {
     final file = File(path);
     if (!await file.exists()) return;
 
-    final name = file.uri.pathSegments.isNotEmpty ? file.uri.pathSegments.last : p.basename(path);
+    final name = file.uri.pathSegments.isNotEmpty
+        ? file.uri.pathSegments.last
+        : p.basename(path);
     final parent = file.parent.path;
     final size = await file.length();
 
@@ -268,7 +282,9 @@ class LibraryProvider extends ChangeNotifier {
       );
     } else {
       final file = File(path);
-      final name = file.uri.pathSegments.isNotEmpty ? file.uri.pathSegments.last : 'Unknown';
+      final name = file.uri.pathSegments.isNotEmpty
+          ? file.uri.pathSegments.last
+          : 'Unknown';
       final item = MediaItem(
         path: path,
         name: name,
@@ -374,10 +390,13 @@ class LibraryProvider extends ChangeNotifier {
 
       // Track non-drive-root folder paths as custom scan folders automatically
       final isRootDrive =
-          RegExp(r'^[A-Za-z]:\\?$').hasMatch(key) || systemDrives.contains(key.toLowerCase());
+          RegExp(r'^[A-Za-z]:\\?$').hasMatch(key) ||
+          systemDrives.contains(key.toLowerCase());
       if (!isRootDrive) {
         final alreadySaved = _customScanFolders.any(
-          (f) => DriveVolumeInfo.normalizeKey(f).toLowerCase() == key.toLowerCase(),
+          (f) =>
+              DriveVolumeInfo.normalizeKey(f).toLowerCase() ==
+              key.toLowerCase(),
         );
         if (!alreadySaved) {
           _customScanFolders.add(path.trim());
@@ -436,12 +455,14 @@ class LibraryProvider extends ChangeNotifier {
         // 2. Query Android MediaStore via ContentResolver
         final mediaItems = await MediaScannerService.scanAndroidMediaStore();
         if (mediaItems.isNotEmpty) {
-          scanProgress = 'Saving ${mediaItems.length} media files to library...';
+          scanProgress =
+              'Saving ${mediaItems.length} media files to library...';
           notifyListeners();
 
           await DatabaseHelper.instance.insertBatch(mediaItems);
           await DatabaseHelper.instance.pruneMissingItems();
-          scanProgress = 'Scan complete! Found ${mediaItems.length} media files.';
+          scanProgress =
+              'Scan complete! Found ${mediaItems.length} media files.';
           await _loadFromDB();
           return;
         }
@@ -472,7 +493,9 @@ class LibraryProvider extends ChangeNotifier {
     bool skipSystemDirectories = true,
   }) async {
     if (isScanning) return;
-    final targets = driveOrFolderPaths.where((p) => p.trim().isNotEmpty).toList();
+    final targets = driveOrFolderPaths
+        .where((p) => p.trim().isNotEmpty)
+        .toList();
     if (targets.isEmpty) return;
 
     if (Platform.isAndroid) {
@@ -485,7 +508,8 @@ class LibraryProvider extends ChangeNotifier {
     }
 
     isScanning = true;
-    scanProgress = 'Preparing multi-drive scan (${targets.length} locations)...';
+    scanProgress =
+        'Preparing multi-drive scan (${targets.length} locations)...';
     notifyListeners();
 
     try {

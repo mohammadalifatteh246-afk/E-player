@@ -1,9 +1,9 @@
 import 'package:flutter/services.dart';
 
 enum ScreenOrientationMode {
-  sensor,     // VLC Auto/Sensor: Follows accelerometer
-  landscape,  // VLC Landscape Lock: Fixed to Landscape
-  portrait,   // VLC Portrait Lock: Fixed to Portrait
+  sensor, // VLC Auto/Sensor: Follows accelerometer
+  landscape, // VLC Landscape Lock: Fixed to Landscape
+  portrait, // VLC Portrait Lock: Fixed to Portrait
   matchVideo, // VLC Smart Auto-Orient: Automatically matches video aspect ratio
 }
 
@@ -36,7 +36,9 @@ class VideoRotationService {
         ]);
         break;
       case ScreenOrientationMode.matchVideo:
-        if (videoWidth != null && videoHeight != null && videoHeight > videoWidth) {
+        if (videoWidth != null &&
+            videoHeight != null &&
+            videoHeight > videoWidth) {
           // Portrait video (vertical video / smartphone recording)
           await SystemChrome.setPreferredOrientations([
             DeviceOrientation.portraitUp,
@@ -96,7 +98,9 @@ class VideoRotationService {
 
   /// Determines if video is portrait aspect ratio
   static bool isPortraitVideo(int? width, int? height) {
-    if (width == null || height == null || width <= 0 || height <= 0) return false;
+    if (width == null || height == null || width <= 0 || height <= 0) {
+      return false;
+    }
     return height > width;
   }
 }

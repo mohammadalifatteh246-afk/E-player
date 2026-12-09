@@ -1,6 +1,8 @@
 import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
+
 import '../domain/dvd_models.dart';
 
 /// Pure-Dart DVD & ISO 9660 Navigator Service (VLC dvdnav.c / dvdread.c parity).
@@ -63,7 +65,9 @@ class DvdNavigatorService {
         return await _inspectDirectory(parent);
       }
     } catch (e, stack) {
-      debugPrint('[DvdNavigatorService] inspectSource failed for $path: $e\n$stack');
+      debugPrint(
+        '[DvdNavigatorService] inspectSource failed for $path: $e\n$stack',
+      );
     }
     return null;
   }
@@ -90,7 +94,9 @@ class DvdNavigatorService {
 
         if (typeCode == 1 && standardId == 'CD001') {
           // Bytes 40..71: Volume Identifier (32 chars)
-          final rawVol = String.fromCharCodes(buffer.sublist(40, 72)).replaceAll('\x00', '').trim();
+          final rawVol = String.fromCharCodes(buffer.sublist(40, 72))
+              .replaceAll('\x00', '')
+              .trim();
           if (rawVol.isNotEmpty) {
             return rawVol;
           }
@@ -106,7 +112,9 @@ class DvdNavigatorService {
 
   /// Inspects a raw .iso disk image
   static Future<DvdMediaInfo> _inspectIso(File file) async {
-    final label = await parseIsoVolumeLabel(file) ?? p.basenameWithoutExtension(file.path);
+    final label =
+        await parseIsoVolumeLabel(file) ??
+        p.basenameWithoutExtension(file.path);
 
     // Default title structure for mounted ISO image
     const defaultDuration = Duration(hours: 2, minutes: 15);
@@ -219,7 +227,9 @@ class DvdNavigatorService {
           final ifoData = await _parseVtsIfo(ifoFile);
           if (ifoData != null) {
             titleDuration = ifoData.duration;
-            chapterCount = ifoData.chapterCount > 0 ? ifoData.chapterCount : chapterCount;
+            chapterCount = ifoData.chapterCount > 0
+                ? ifoData.chapterCount
+                : chapterCount;
             audioTracks = ifoData.audioTracks;
             subTracks = ifoData.subtitleTracks;
           }
@@ -267,7 +277,9 @@ class DvdNavigatorService {
       }
     } else {
       // Direct loose VOB files
-      final vobs = files.where((f) => p.extension(f.path).toLowerCase() == '.vob').toList();
+      final vobs = files
+          .where((f) => p.extension(f.path).toLowerCase() == '.vob')
+          .toList();
       vobs.sort((a, b) => p.basename(a.path).compareTo(p.basename(b.path)));
 
       const duration = Duration(hours: 1, minutes: 45);
@@ -276,7 +288,11 @@ class DvdNavigatorService {
           titleIndex: 1,
           duration: duration,
           vobFiles: vobs.map((f) => f.path).toList(),
-          chapters: generateChapters(titleNumber: 1, titleDuration: duration, chapterCount: 8),
+          chapters: generateChapters(
+            titleNumber: 1,
+            titleDuration: duration,
+            chapterCount: 8,
+          ),
           isMainFeature: true,
         ),
       );
@@ -340,9 +356,13 @@ class DvdNavigatorService {
         final offset = 516 + (i * 8);
         if (offset + 8 <= bytes.length) {
           final formatCode = (bytes[offset] >> 6) & 0x03;
-          final format = formatCode == 0 ? 'AC3' : (formatCode == 2 ? 'MPEG' : (formatCode == 3 ? 'LPCM' : 'DTS'));
+          final format = formatCode == 0
+              ? 'AC3'
+              : (formatCode == 2 ? 'MPEG' : (formatCode == 3 ? 'LPCM' : 'DTS'));
           final channels = (bytes[offset] & 0x07) + 1;
-          final lang = String.fromCharCodes(bytes.sublist(offset + 2, offset + 4)).trim();
+          final lang = String.fromCharCodes(
+            bytes.sublist(offset + 2, offset + 4),
+          ).trim();
           final langCode = lang.isNotEmpty ? lang.toLowerCase() : 'en';
 
           audioTracks.add(
@@ -351,7 +371,8 @@ class DvdNavigatorService {
               format: format,
               channels: channels,
               languageCode: langCode,
-              label: '${langCode.toUpperCase()} $format ${channels > 2 ? '5.1' : 'Stereo'}',
+              label:
+                  '${langCode.toUpperCase()} $format ${channels > 2 ? '5.1' : 'Stereo'}',
             ),
           );
         }
@@ -367,7 +388,9 @@ class DvdNavigatorService {
       for (int i = 0; i < subCount; i++) {
         final offset = 598 + (i * 6);
         if (offset + 6 <= bytes.length) {
-          final lang = String.fromCharCodes(bytes.sublist(offset + 2, offset + 4)).trim();
+          final lang = String.fromCharCodes(
+            bytes.sublist(offset + 2, offset + 4),
+          ).trim();
           final langCode = lang.isNotEmpty ? lang.toLowerCase() : 'en';
           subTracks.add(
             DvdSubtitleTrackInfo(
@@ -384,7 +407,11 @@ class DvdNavigatorService {
       int chapterCount = 10;
 
       if (bytes.length > 208) {
-        final pgciSector = (bytes[204] << 24) | (bytes[205] << 16) | (bytes[206] << 8) | bytes[207];
+        final pgciSector =
+            (bytes[204] << 24) |
+            (bytes[205] << 16) |
+            (bytes[206] << 8) |
+            bytes[207];
         final pgciOffset = pgciSector * isoSectorSize;
 
         if (pgciOffset > 0 && pgciOffset + 32 < bytes.length) {
@@ -427,18 +454,24 @@ class DvdNavigatorService {
     int chapterCount = 10,
   }) {
     final count = chapterCount.clamp(1, 40);
-    final intervalMs = titleDuration.inMilliseconds > 0 ? (titleDuration.inMilliseconds / count).floor() : 300000;
+    final intervalMs = titleDuration.inMilliseconds > 0
+        ? (titleDuration.inMilliseconds / count).floor()
+        : 300000;
 
     return List.generate(count, (i) {
       final index = i + 1;
       final startOffset = Duration(milliseconds: i * intervalMs);
-      final chapterDur = i < count - 1 ? Duration(milliseconds: intervalMs) : titleDuration - startOffset;
+      final chapterDur = i < count - 1
+          ? Duration(milliseconds: intervalMs)
+          : titleDuration - startOffset;
 
       return DvdChapter(
         chapterIndex: index,
         titleNumber: titleNumber,
         startOffset: startOffset,
-        duration: chapterDur > Duration.zero ? chapterDur : const Duration(minutes: 5),
+        duration: chapterDur > Duration.zero
+            ? chapterDur
+            : const Duration(minutes: 5),
         label: 'Chapter $index',
       );
     });

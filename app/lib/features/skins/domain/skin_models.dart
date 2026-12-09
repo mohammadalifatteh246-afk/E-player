@@ -93,7 +93,8 @@ class SkinThemeData {
         return const SkinThemeData(
           preset: SkinThemePreset.cyberpunkNeon,
           name: 'Cyberpunk Neon',
-          description: 'Electric cyan and neon purple against high-contrast navy',
+          description:
+              'Electric cyan and neon purple against high-contrast navy',
           background: Color(0xFF050B16),
           surface: Color(0xFF0D1728),
           elevatedSurface: Color(0xFF12213A),
@@ -112,7 +113,8 @@ class SkinThemeData {
         return const SkinThemeData(
           preset: SkinThemePreset.classicMetallic,
           name: 'Classic VLC & Winamp',
-          description: 'Brushed metal chassis, Winamp LED meters, and cone orange',
+          description:
+              'Brushed metal chassis, Winamp LED meters, and cone orange',
           background: Color(0xFF222428),
           surface: Color(0xFF2B2D32),
           elevatedSurface: Color(0xFF383A40),
@@ -131,7 +133,8 @@ class SkinThemeData {
         return const SkinThemeData(
           preset: SkinThemePreset.minimalistObsidian,
           name: 'Minimalist Obsidian',
-          description: 'Zero-distraction pure OLED pitch black and monochrome accents',
+          description:
+              'Zero-distraction pure OLED pitch black and monochrome accents',
           background: Color(0xFF000000),
           surface: Color(0xFF0C0C0C),
           elevatedSurface: Color(0xFF161616),
@@ -170,7 +173,8 @@ class SkinThemeData {
         return const SkinThemeData(
           preset: SkinThemePreset.cupertinoGlass,
           name: 'Cupertino Glass',
-          description: 'Frosted acrylic sapphire with Apple fluid rounded corners',
+          description:
+              'Frosted acrylic sapphire with Apple fluid rounded corners',
           background: Color(0xFF14171F),
           surface: Color(0xFF1C2230),
           elevatedSurface: Color(0xFF252D3F),
@@ -222,10 +226,26 @@ class SkinThemeData {
         ),
       ),
       textTheme: base.textTheme.copyWith(
-        headlineLarge: TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: textPrimary),
-        headlineMedium: TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: textPrimary),
-        titleLarge: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: textPrimary),
-        titleMedium: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: textPrimary),
+        headlineLarge: TextStyle(
+          fontSize: 32,
+          fontWeight: FontWeight.bold,
+          color: textPrimary,
+        ),
+        headlineMedium: TextStyle(
+          fontSize: 26,
+          fontWeight: FontWeight.bold,
+          color: textPrimary,
+        ),
+        titleLarge: TextStyle(
+          fontSize: 20,
+          fontWeight: FontWeight.bold,
+          color: textPrimary,
+        ),
+        titleMedium: TextStyle(
+          fontSize: 16,
+          fontWeight: FontWeight.w600,
+          color: textPrimary,
+        ),
         bodyLarge: TextStyle(fontSize: 15, color: textPrimary),
         bodyMedium: TextStyle(fontSize: 13, color: textSecondary),
         bodySmall: TextStyle(fontSize: 11, color: textMuted),

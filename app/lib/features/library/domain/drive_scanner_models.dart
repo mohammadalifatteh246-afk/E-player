@@ -47,8 +47,8 @@ class DriveVolumeInfo {
       final letter = rootPath.substring(0, 1).toUpperCase();
       final sysLetter =
           (systemDriveLetter != null && systemDriveLetter.isNotEmpty)
-              ? systemDriveLetter.substring(0, 1).toUpperCase()
-              : 'C';
+          ? systemDriveLetter.substring(0, 1).toUpperCase()
+          : 'C';
       if (letter == sysLetter) {
         return 'Local Disk ($letter:) • System';
       }
@@ -56,8 +56,10 @@ class DriveVolumeInfo {
     }
     if (rootPath == '/') return 'Root Filesystem (/)';
     if (rootPath == '/storage/emulated/0') return 'Internal Storage';
-    final segments =
-        rootPath.split(RegExp(r'[/\\]+')).where((s) => s.isNotEmpty).toList();
+    final segments = rootPath
+        .split(RegExp(r'[/\\]+'))
+        .where((s) => s.isNotEmpty)
+        .toList();
     return segments.isNotEmpty ? segments.last : rootPath;
   }
 

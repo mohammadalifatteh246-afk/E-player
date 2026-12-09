@@ -58,11 +58,7 @@ enum DeinterlaceAlgorithm {
     'Blends odd and even fields together to suppress comb flicker',
     'pp=lb',
   ),
-  linear(
-    'Linear',
-    'Linear line-doubling interpolation',
-    'pp=li',
-  ),
+  linear('Linear', 'Linear line-doubling interpolation', 'pp=li'),
   ivtc(
     'IVTC (Film Pulldown)',
     'Inverse Telecine: restores native 24fps film from 30i broadcast',
@@ -73,10 +69,16 @@ enum DeinterlaceAlgorithm {
   final String description;
   final String mpvFilterString;
 
-  const DeinterlaceAlgorithm(this.label, this.description, this.mpvFilterString);
+  const DeinterlaceAlgorithm(
+    this.label,
+    this.description,
+    this.mpvFilterString,
+  );
 
   /// Builds the mpv vf filter string taking [fieldOrder] parity into account.
-  String buildFilterString([DeinterlaceFieldOrder fieldOrder = DeinterlaceFieldOrder.auto]) {
+  String buildFilterString([
+    DeinterlaceFieldOrder fieldOrder = DeinterlaceFieldOrder.auto,
+  ]) {
     switch (this) {
       case DeinterlaceAlgorithm.yadif:
         return 'yadif=mode=send_frame:parity=${fieldOrder.mpvParity}:deint=all';

@@ -81,24 +81,24 @@ class CdTrackInfo {
   }
 
   Map<String, dynamic> toJson() => {
-        'trackNumber': trackNumber,
-        'title': title,
-        'artist': artist,
-        'startOffsetMs': startOffset.inMilliseconds,
-        'durationMs': duration.inMilliseconds,
-        'startSector': startSector,
-        'isSelected': isSelected,
-      };
+    'trackNumber': trackNumber,
+    'title': title,
+    'artist': artist,
+    'startOffsetMs': startOffset.inMilliseconds,
+    'durationMs': duration.inMilliseconds,
+    'startSector': startSector,
+    'isSelected': isSelected,
+  };
 
   factory CdTrackInfo.fromJson(Map<String, dynamic> json) => CdTrackInfo(
-        trackNumber: json['trackNumber'] as int,
-        title: json['title'] as String,
-        artist: json['artist'] as String,
-        startOffset: Duration(milliseconds: json['startOffsetMs'] as int),
-        duration: Duration(milliseconds: json['durationMs'] as int),
-        startSector: json['startSector'] as int? ?? 0,
-        isSelected: json['isSelected'] as bool? ?? true,
-      );
+    trackNumber: json['trackNumber'] as int,
+    title: json['title'] as String,
+    artist: json['artist'] as String,
+    startOffset: Duration(milliseconds: json['startOffsetMs'] as int),
+    duration: Duration(milliseconds: json['durationMs'] as int),
+    startSector: json['startSector'] as int? ?? 0,
+    isSelected: json['isSelected'] as bool? ?? true,
+  );
 }
 
 /// Metadata and track collection of an Audio CD disc or image rip.
@@ -121,7 +121,8 @@ class AudioCdDiscInfo {
     required this.tracks,
   });
 
-  Duration get totalDuration => tracks.fold(Duration.zero, (prev, t) => prev + t.duration);
+  Duration get totalDuration =>
+      tracks.fold(Duration.zero, (prev, t) => prev + t.duration);
 
   String get formattedTotalDuration {
     final d = totalDuration;
@@ -132,23 +133,25 @@ class AudioCdDiscInfo {
   }
 
   Map<String, dynamic> toJson() => {
-        'albumTitle': albumTitle,
-        'artist': artist,
-        'genre': genre,
-        'releaseYear': releaseYear,
-        'audioSourcePath': audioSourcePath,
-        'cueSheetPath': cueSheetPath,
-        'tracks': tracks.map((t) => t.toJson()).toList(),
-      };
+    'albumTitle': albumTitle,
+    'artist': artist,
+    'genre': genre,
+    'releaseYear': releaseYear,
+    'audioSourcePath': audioSourcePath,
+    'cueSheetPath': cueSheetPath,
+    'tracks': tracks.map((t) => t.toJson()).toList(),
+  };
 
-  factory AudioCdDiscInfo.fromJson(Map<String, dynamic> json) => AudioCdDiscInfo(
+  factory AudioCdDiscInfo.fromJson(Map<String, dynamic> json) =>
+      AudioCdDiscInfo(
         albumTitle: json['albumTitle'] as String,
         artist: json['artist'] as String,
         genre: json['genre'] as String?,
         releaseYear: json['releaseYear'] as String?,
         audioSourcePath: json['audioSourcePath'] as String?,
         cueSheetPath: json['cueSheetPath'] as String?,
-        tracks: (json['tracks'] as List<dynamic>?)
+        tracks:
+            (json['tracks'] as List<dynamic>?)
                 ?.map((t) => CdTrackInfo.fromJson(t as Map<String, dynamic>))
                 .toList() ??
             [],
@@ -156,13 +159,7 @@ class AudioCdDiscInfo {
 }
 
 /// Operational state of the CDDA extraction ripper engine.
-enum CdRipStatus {
-  idle,
-  ripping,
-  completed,
-  cancelled,
-  error,
-}
+enum CdRipStatus { idle, ripping, completed, cancelled, error }
 
 /// Real-time progress update during Audio CD batch extraction.
 class CdRipProgress {

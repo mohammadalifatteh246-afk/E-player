@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 
 /// Available visualizer presentation styles (VLC visual.c & glspectrum.c parity)
@@ -74,7 +75,8 @@ class AudioVisualizerEngine extends ChangeNotifier {
   double get rightVuDb => _rightVuDb;
   double get leftVuPeak => _leftVuPeak;
   double get rightVuPeak => _rightVuPeak;
-  List<List<double>> get spectrogramHistory => List.unmodifiable(_spectrogramHistory);
+  List<List<double>> get spectrogramHistory =>
+      List.unmodifiable(_spectrogramHistory);
 
   void setActive(bool active) {
     if (_isActive == active) return;
@@ -169,8 +171,10 @@ class AudioVisualizerEngine extends ChangeNotifier {
 
       final frequencyWeight = math.pow(1.0 - normFreq * 0.65, 1.2);
 
-      double rawMag = (harmonic1 * 0.5 + harmonic2 * 0.3 + harmonic3 * 0.2).abs();
-      rawMag = math.pow(rawMag, 1.4) * frequencyWeight * volFactor * _sensitivity;
+      double rawMag = (harmonic1 * 0.5 + harmonic2 * 0.3 + harmonic3 * 0.2)
+          .abs();
+      rawMag =
+          math.pow(rawMag, 1.4) * frequencyWeight * volFactor * _sensitivity;
 
       final targetMag = rawMag.clamp(0.02, 1.0);
 
@@ -196,11 +200,19 @@ class AudioVisualizerEngine extends ChangeNotifier {
     for (var j = 0; j < _waveformSampleCount; j++) {
       final t = j / _waveformSampleCount;
       final fundamental = math.sin(waveDt + t * 4.0 * math.pi);
-      final harmonic = 0.45 * math.sin(waveDt * 2.1 + t * 8.0 * math.pi + posSeconds);
+      final harmonic =
+          0.45 * math.sin(waveDt * 2.1 + t * 8.0 * math.pi + posSeconds);
       final overtone = 0.25 * math.sin(waveDt * 4.3 + t * 16.0 * math.pi);
-      final envelope = _magnitudes.isNotEmpty ? _magnitudes[j % _bandCount] : 0.5;
+      final envelope = _magnitudes.isNotEmpty
+          ? _magnitudes[j % _bandCount]
+          : 0.5;
 
-      final waveVal = (fundamental + harmonic + overtone) * envelope * volFactor * _sensitivity * 0.45;
+      final waveVal =
+          (fundamental + harmonic + overtone) *
+          envelope *
+          volFactor *
+          _sensitivity *
+          0.45;
       _waveform[j] = waveVal.clamp(-1.0, 1.0);
     }
 
@@ -220,8 +232,12 @@ class AudioVisualizerEngine extends ChangeNotifier {
       final rightRms = math.sqrt(rightEnergy / half);
 
       // Convert to dB (-60 to +3 dB)
-      final leftDb = (leftRms > 0.001 ? 20.0 * math.log(leftRms) / math.ln10 : -60.0).clamp(-60.0, 3.0);
-      final rightDb = (rightRms > 0.001 ? 20.0 * math.log(rightRms) / math.ln10 : -60.0).clamp(-60.0, 3.0);
+      final leftDb =
+          (leftRms > 0.001 ? 20.0 * math.log(leftRms) / math.ln10 : -60.0)
+              .clamp(-60.0, 3.0);
+      final rightDb =
+          (rightRms > 0.001 ? 20.0 * math.log(rightRms) / math.ln10 : -60.0)
+              .clamp(-60.0, 3.0);
 
       _leftVuDb += (leftDb - _leftVuDb) * math.min(1.0, 14.0 * dt);
       _rightVuDb += (rightDb - _rightVuDb) * math.min(1.0, 14.0 * dt);

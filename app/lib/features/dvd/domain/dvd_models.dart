@@ -32,20 +32,22 @@ class DvdChapter {
   }
 
   Map<String, dynamic> toJson() => {
-        'chapterIndex': chapterIndex,
-        'titleNumber': titleNumber,
-        'startOffsetMs': startOffset.inMilliseconds,
-        'durationMs': duration?.inMilliseconds,
-        'label': label,
-      };
+    'chapterIndex': chapterIndex,
+    'titleNumber': titleNumber,
+    'startOffsetMs': startOffset.inMilliseconds,
+    'durationMs': duration?.inMilliseconds,
+    'label': label,
+  };
 
   factory DvdChapter.fromJson(Map<String, dynamic> json) => DvdChapter(
-        chapterIndex: json['chapterIndex'] as int,
-        titleNumber: json['titleNumber'] as int,
-        startOffset: Duration(milliseconds: json['startOffsetMs'] as int),
-        duration: json['durationMs'] != null ? Duration(milliseconds: json['durationMs'] as int) : null,
-        label: json['label'] as String,
-      );
+    chapterIndex: json['chapterIndex'] as int,
+    titleNumber: json['titleNumber'] as int,
+    startOffset: Duration(milliseconds: json['startOffsetMs'] as int),
+    duration: json['durationMs'] != null
+        ? Duration(milliseconds: json['durationMs'] as int)
+        : null,
+    label: json['label'] as String,
+  );
 }
 
 /// Audio track stream inside a DVD Title (e.g. AC3 5.1, DTS, LPCM).
@@ -65,14 +67,15 @@ class DvdAudioTrackInfo {
   });
 
   Map<String, dynamic> toJson() => {
-        'streamId': streamId,
-        'format': format,
-        'channels': channels,
-        'languageCode': languageCode,
-        'label': label,
-      };
+    'streamId': streamId,
+    'format': format,
+    'channels': channels,
+    'languageCode': languageCode,
+    'label': label,
+  };
 
-  factory DvdAudioTrackInfo.fromJson(Map<String, dynamic> json) => DvdAudioTrackInfo(
+  factory DvdAudioTrackInfo.fromJson(Map<String, dynamic> json) =>
+      DvdAudioTrackInfo(
         streamId: json['streamId'] as int,
         format: json['format'] as String,
         channels: json['channels'] as int,
@@ -96,13 +99,14 @@ class DvdSubtitleTrackInfo {
   });
 
   Map<String, dynamic> toJson() => {
-        'streamId': streamId,
-        'languageCode': languageCode,
-        'format': format,
-        'label': label,
-      };
+    'streamId': streamId,
+    'languageCode': languageCode,
+    'format': format,
+    'label': label,
+  };
 
-  factory DvdSubtitleTrackInfo.fromJson(Map<String, dynamic> json) => DvdSubtitleTrackInfo(
+  factory DvdSubtitleTrackInfo.fromJson(Map<String, dynamic> json) =>
+      DvdSubtitleTrackInfo(
         streamId: json['streamId'] as int,
         languageCode: json['languageCode'] as String,
         format: json['format'] as String? ?? 'VobSub',
@@ -114,7 +118,8 @@ class DvdSubtitleTrackInfo {
 class DvdTitle {
   final int titleIndex; // 1-based (Title 1, Title 2...)
   final Duration duration;
-  final List<String> vobFiles; // Ordered list of VOB file paths comprising this title
+  final List<String>
+  vobFiles; // Ordered list of VOB file paths comprising this title
   final List<DvdChapter> chapters;
   final List<DvdAudioTrackInfo> audioTracks;
   final List<DvdSubtitleTrackInfo> subtitleTracks;
@@ -138,33 +143,38 @@ class DvdTitle {
   }
 
   Map<String, dynamic> toJson() => {
-        'titleIndex': titleIndex,
-        'durationMs': duration.inMilliseconds,
-        'vobFiles': vobFiles,
-        'chapters': chapters.map((c) => c.toJson()).toList(),
-        'audioTracks': audioTracks.map((a) => a.toJson()).toList(),
-        'subtitleTracks': subtitleTracks.map((s) => s.toJson()).toList(),
-        'isMainFeature': isMainFeature,
-      };
+    'titleIndex': titleIndex,
+    'durationMs': duration.inMilliseconds,
+    'vobFiles': vobFiles,
+    'chapters': chapters.map((c) => c.toJson()).toList(),
+    'audioTracks': audioTracks.map((a) => a.toJson()).toList(),
+    'subtitleTracks': subtitleTracks.map((s) => s.toJson()).toList(),
+    'isMainFeature': isMainFeature,
+  };
 
   factory DvdTitle.fromJson(Map<String, dynamic> json) => DvdTitle(
-        titleIndex: json['titleIndex'] as int,
-        duration: Duration(milliseconds: json['durationMs'] as int),
-        vobFiles: (json['vobFiles'] as List<dynamic>).cast<String>(),
-        chapters: (json['chapters'] as List<dynamic>?)
-                ?.map((c) => DvdChapter.fromJson(c as Map<String, dynamic>))
-                .toList() ??
-            [],
-        audioTracks: (json['audioTracks'] as List<dynamic>?)
-                ?.map((a) => DvdAudioTrackInfo.fromJson(a as Map<String, dynamic>))
-                .toList() ??
-            [],
-        subtitleTracks: (json['subtitleTracks'] as List<dynamic>?)
-                ?.map((s) => DvdSubtitleTrackInfo.fromJson(s as Map<String, dynamic>))
-                .toList() ??
-            [],
-        isMainFeature: json['isMainFeature'] as bool? ?? false,
-      );
+    titleIndex: json['titleIndex'] as int,
+    duration: Duration(milliseconds: json['durationMs'] as int),
+    vobFiles: (json['vobFiles'] as List<dynamic>).cast<String>(),
+    chapters:
+        (json['chapters'] as List<dynamic>?)
+            ?.map((c) => DvdChapter.fromJson(c as Map<String, dynamic>))
+            .toList() ??
+        [],
+    audioTracks:
+        (json['audioTracks'] as List<dynamic>?)
+            ?.map((a) => DvdAudioTrackInfo.fromJson(a as Map<String, dynamic>))
+            .toList() ??
+        [],
+    subtitleTracks:
+        (json['subtitleTracks'] as List<dynamic>?)
+            ?.map(
+              (s) => DvdSubtitleTrackInfo.fromJson(s as Map<String, dynamic>),
+            )
+            .toList() ??
+        [],
+    isMainFeature: json['isMainFeature'] as bool? ?? false,
+  );
 }
 
 /// Complete structural metadata for a mounted or opened DVD / ISO source.
@@ -213,26 +223,27 @@ class DvdMediaInfo {
   }
 
   Map<String, dynamic> toJson() => {
-        'sourcePath': sourcePath,
-        'sourceType': sourceType.name,
-        'volumeLabel': volumeLabel,
-        'titles': titles.map((t) => t.toJson()).toList(),
-        'selectedTitleIndex': selectedTitleIndex,
-        'selectedChapterIndex': selectedChapterIndex,
-      };
+    'sourcePath': sourcePath,
+    'sourceType': sourceType.name,
+    'volumeLabel': volumeLabel,
+    'titles': titles.map((t) => t.toJson()).toList(),
+    'selectedTitleIndex': selectedTitleIndex,
+    'selectedChapterIndex': selectedChapterIndex,
+  };
 
   factory DvdMediaInfo.fromJson(Map<String, dynamic> json) => DvdMediaInfo(
-        sourcePath: json['sourcePath'] as String,
-        sourceType: DvdSourceType.values.firstWhere(
-          (e) => e.name == json['sourceType'],
-          orElse: () => DvdSourceType.videoTsFolder,
-        ),
-        volumeLabel: json['volumeLabel'] as String,
-        titles: (json['titles'] as List<dynamic>?)
-                ?.map((t) => DvdTitle.fromJson(t as Map<String, dynamic>))
-                .toList() ??
-            [],
-        selectedTitleIndex: json['selectedTitleIndex'] as int? ?? 1,
-        selectedChapterIndex: json['selectedChapterIndex'] as int? ?? 1,
-      );
+    sourcePath: json['sourcePath'] as String,
+    sourceType: DvdSourceType.values.firstWhere(
+      (e) => e.name == json['sourceType'],
+      orElse: () => DvdSourceType.videoTsFolder,
+    ),
+    volumeLabel: json['volumeLabel'] as String,
+    titles:
+        (json['titles'] as List<dynamic>?)
+            ?.map((t) => DvdTitle.fromJson(t as Map<String, dynamic>))
+            .toList() ??
+        [],
+    selectedTitleIndex: json['selectedTitleIndex'] as int? ?? 1,
+    selectedChapterIndex: json['selectedChapterIndex'] as int? ?? 1,
+  );
 }

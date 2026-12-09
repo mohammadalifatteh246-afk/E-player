@@ -8,7 +8,11 @@ import '../models/subtitle_result.dart';
 /// Abstract HTTP client interface for OpenSubtitles REST operations.
 abstract class SubtitlesHttpClient {
   Future<SubtitlesHttpResponse> get(Uri uri, {Map<String, String>? headers});
-  Future<SubtitlesHttpResponse> post(Uri uri, {Map<String, String>? headers, String? body});
+  Future<SubtitlesHttpResponse> post(
+    Uri uri, {
+    Map<String, String>? headers,
+    String? body,
+  });
 }
 
 /// Standard response wrapper for OpenSubtitles HTTP calls.
@@ -30,10 +34,14 @@ class SubtitlesHttpResponse {
 class DefaultSubtitlesHttpClient implements SubtitlesHttpClient {
   final HttpClient _client;
 
-  DefaultSubtitlesHttpClient({HttpClient? client}) : _client = client ?? HttpClient();
+  DefaultSubtitlesHttpClient({HttpClient? client})
+    : _client = client ?? HttpClient();
 
   @override
-  Future<SubtitlesHttpResponse> get(Uri uri, {Map<String, String>? headers}) async {
+  Future<SubtitlesHttpResponse> get(
+    Uri uri, {
+    Map<String, String>? headers,
+  }) async {
     final request = await _client.getUrl(uri);
     headers?.forEach((key, value) {
       request.headers.set(key, value);
@@ -55,7 +63,11 @@ class DefaultSubtitlesHttpClient implements SubtitlesHttpClient {
   }
 
   @override
-  Future<SubtitlesHttpResponse> post(Uri uri, {Map<String, String>? headers, String? body}) async {
+  Future<SubtitlesHttpResponse> post(
+    Uri uri, {
+    Map<String, String>? headers,
+    String? body,
+  }) async {
     final request = await _client.postUrl(uri);
     headers?.forEach((key, value) {
       request.headers.set(key, value);
@@ -164,12 +176,20 @@ class OpenSubtitlesService {
       hash = _accumulateWords(hash, bytes, mask64);
     } else {
       // First 64 KB
-      final head = Uint8List.view(bytes.buffer, bytes.offsetInBytes, kChunkSize);
+      final head = Uint8List.view(
+        bytes.buffer,
+        bytes.offsetInBytes,
+        kChunkSize,
+      );
       hash = _accumulateWords(hash, head, mask64);
 
       // Last 64 KB
       final tailOffset = fileSize - kChunkSize;
-      final tail = Uint8List.view(bytes.buffer, bytes.offsetInBytes + tailOffset, kChunkSize);
+      final tail = Uint8List.view(
+        bytes.buffer,
+        bytes.offsetInBytes + tailOffset,
+        kChunkSize,
+      );
       hash = _accumulateWords(hash, tail, mask64);
     }
 
@@ -178,8 +198,16 @@ class OpenSubtitlesService {
   }
 
   /// Helper to accumulate 64-bit little-endian integer words into [hash].
-  static BigInt _accumulateWords(BigInt currentHash, Uint8List buffer, BigInt mask64) {
-    final byteData = ByteData.view(buffer.buffer, buffer.offsetInBytes, buffer.lengthInBytes);
+  static BigInt _accumulateWords(
+    BigInt currentHash,
+    Uint8List buffer,
+    BigInt mask64,
+  ) {
+    final byteData = ByteData.view(
+      buffer.buffer,
+      buffer.offsetInBytes,
+      buffer.lengthInBytes,
+    );
     var hash = currentHash;
     final count = buffer.lengthInBytes ~/ 8;
 
@@ -204,7 +232,8 @@ class OpenSubtitlesService {
       if (language != null && language.isNotEmpty) 'languages': language,
     };
 
-    final uri = Uri.parse('$baseUrl/subtitles').replace(queryParameters: queryParams);
+    final uri = Uri.parse('$baseUrl/subtitles')
+        .replace(queryParameters: queryParams);
     final response = await httpClient.get(uri, headers: _buildHeaders());
 
     if (!response.isSuccess) {
@@ -233,7 +262,8 @@ class OpenSubtitlesService {
       if (year != null) 'year': year.toString(),
     };
 
-    final uri = Uri.parse('$baseUrl/subtitles').replace(queryParameters: queryParams);
+    final uri = Uri.parse('$baseUrl/subtitles')
+        .replace(queryParameters: queryParams);
     final response = await httpClient.get(uri, headers: _buildHeaders());
 
     if (!response.isSuccess) {
@@ -265,16 +295,22 @@ class OpenSubtitlesService {
     }
 
     final decoded = jsonDecode(response.body) as Map<String, dynamic>;
-    final downloadLink = decoded['link']?.toString() ?? decoded['url']?.toString() ?? '';
+    final downloadLink =
+        decoded['link']?.toString() ?? decoded['url']?.toString() ?? '';
     if (downloadLink.isEmpty) {
-      throw const FormatException('OpenSubtitles download response did not contain a valid URL');
+      throw const FormatException(
+        'OpenSubtitles download response did not contain a valid URL',
+      );
     }
 
     return downloadLink;
   }
 
   /// Downloads the subtitle content as a UTF-8 decoded String.
-  Future<String> downloadSubtitleContent(SubtitleResult subtitle, {String? directUrl}) async {
+  Future<String> downloadSubtitleContent(
+    SubtitleResult subtitle, {
+    String? directUrl,
+  }) async {
     var targetUrl = directUrl ?? subtitle.downloadUrl;
 
     if (targetUrl.isEmpty && subtitle.fileId != null) {
@@ -304,7 +340,10 @@ class OpenSubtitlesService {
     required File targetFile,
     String? directUrl,
   }) async {
-    final content = await downloadSubtitleContent(subtitle, directUrl: directUrl);
+    final content = await downloadSubtitleContent(
+      subtitle,
+      directUrl: directUrl,
+    );
     if (!targetFile.parent.existsSync()) {
       targetFile.parent.createSync(recursive: true);
     }
@@ -321,7 +360,10 @@ class OpenSubtitlesService {
     };
   }
 
-  List<SubtitleResult> _parseSubtitlesList(String responseBody, {String? matchedBy}) {
+  List<SubtitleResult> _parseSubtitlesList(
+    String responseBody, {
+    String? matchedBy,
+  }) {
     final dynamic decoded = jsonDecode(responseBody);
     final results = <SubtitleResult>[];
 
@@ -330,18 +372,22 @@ class OpenSubtitlesService {
       for (final item in dataList) {
         if (item is Map<String, dynamic>) {
           final res = SubtitleResult.fromJson(item);
-          results.add(matchedBy != null && res.matchedBy == null
-              ? res.copyWith(matchedBy: matchedBy)
-              : res);
+          results.add(
+            matchedBy != null && res.matchedBy == null
+                ? res.copyWith(matchedBy: matchedBy)
+                : res,
+          );
         }
       }
     } else if (decoded is List) {
       for (final item in decoded) {
         if (item is Map<String, dynamic>) {
           final res = SubtitleResult.fromJson(item);
-          results.add(matchedBy != null && res.matchedBy == null
-              ? res.copyWith(matchedBy: matchedBy)
-              : res);
+          results.add(
+            matchedBy != null && res.matchedBy == null
+                ? res.copyWith(matchedBy: matchedBy)
+                : res,
+          );
         }
       }
     }

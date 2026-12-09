@@ -1,32 +1,71 @@
 import 'dart:io';
+
+import 'package:flutter/foundation.dart';
 import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
+
 import '../models/media_item.dart';
 
 class DatabaseHelper {
   static final DatabaseHelper instance = DatabaseHelper._init();
   static Database? _database;
+  static Future<Database>? _openingDatabase;
+  static Future<void>? _closingDatabase;
+  static String _dbPathOverride = 'media_library.db';
 
   DatabaseHelper._init();
 
   Future<Database> get database async {
-    if (_database != null) return _database!;
-    _database = await _initDB('media_library.db');
-    return _database!;
+    if (_closingDatabase != null) {
+      await _closingDatabase;
+    }
+    if (_database != null && _database!.isOpen) return _database!;
+    if (_openingDatabase != null) return await _openingDatabase!;
+    _openingDatabase = _initDB(_dbPathOverride);
+    try {
+      _database = await _openingDatabase!;
+      return _database!;
+    } finally {
+      _openingDatabase = null;
+    }
+  }
+
+  /// Resets the singleton database handle and optionally overrides the path
+  /// (e.g. [inMemoryDatabasePath]) for isolated test execution.
+  @visibleForTesting
+  Future<void> resetForTesting({String? path}) async {
+    await close();
+    _dbPathOverride = path ?? 'media_library.db';
   }
 
   Future<Database> _initDB(String filePath) async {
-    final dbPath = await getDatabasesPath();
-    final path = join(dbPath, filePath);
+    final bool isInMemory =
+        filePath == inMemoryDatabasePath || filePath == ':memory:';
+    final String path;
+    if (isInMemory || isAbsolute(filePath)) {
+      path = filePath;
+    } else {
+      final dbPath = await getDatabasesPath();
+      path = join(dbPath, filePath);
+    }
 
     return await openDatabase(
       path,
       version: 1,
+      singleInstance: !isInMemory,
+      onConfigure: (db) async {
+        await db.execute('PRAGMA busy_timeout = 5000;');
+        if (!isInMemory) {
+          try {
+            await db.execute('PRAGMA journal_mode = WAL;');
+          } catch (_) {}
+        }
+      },
       onCreate: _createDB,
     );
   }
 
-  Future _createDB(Database db, int version) async {
+  Future<void> _createDB(Database db, int version) async {
     const idType = 'INTEGER PRIMARY KEY AUTOINCREMENT';
     const textType = 'TEXT NOT NULL';
     const boolType = 'BOOLEAN NOT NULL';
@@ -89,20 +128,21 @@ CREATE TABLE media_items (
     }
     return null;
   }
-  
+
   Future<List<MediaItem>> getItemsByFolder(String folder) async {
     final db = await instance.database;
-    final result = await db.query('media_items', where: 'parentFolder = ?', whereArgs: [folder], orderBy: 'name ASC');
+    final result = await db.query(
+      'media_items',
+      where: 'parentFolder = ?',
+      whereArgs: [folder],
+      orderBy: 'name ASC',
+    );
     return result.map((json) => _fromMap(json)).toList();
   }
 
   Future<void> deleteItem(String path) async {
     final db = await instance.database;
-    await db.delete(
-      'media_items',
-      where: 'path = ?',
-      whereArgs: [path],
-    );
+    await db.delete('media_items', where: 'path = ?', whereArgs: [path]);
   }
 
   Future<void> deleteBatch(List<String> paths) async {
@@ -110,11 +150,7 @@ CREATE TABLE media_items (
     final db = await instance.database;
     final batch = db.batch();
     for (var path in paths) {
-      batch.delete(
-        'media_items',
-        where: 'path = ?',
-        whereArgs: [path],
-      );
+      batch.delete('media_items', where: 'path = ?', whereArgs: [path]);
     }
     await batch.commit(noResult: true);
   }
@@ -150,8 +186,28 @@ CREATE TABLE media_items (
   }
 
   Future<void> close() async {
-    final db = await instance.database;
-    db.close();
+    if (_closingDatabase != null) {
+      await _closingDatabase;
+      return;
+    }
+    final closing = () async {
+      if (_openingDatabase != null) {
+        try {
+          await _openingDatabase;
+        } catch (_) {}
+      }
+      final db = _database;
+      _database = null;
+      if (db != null && db.isOpen) {
+        await db.close();
+      }
+    }();
+    _closingDatabase = closing;
+    try {
+      await closing;
+    } finally {
+      _closingDatabase = null;
+    }
   }
 
   Map<String, Object?> _toMap(MediaItem item) {

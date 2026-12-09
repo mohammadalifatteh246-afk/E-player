@@ -14,7 +14,8 @@ abstract class NetworkMediaTransport {
 class DefaultNetworkMediaTransport implements NetworkMediaTransport {
   final HttpClient _httpClient;
 
-  DefaultNetworkMediaTransport({HttpClient? client}) : _httpClient = client ?? HttpClient();
+  DefaultNetworkMediaTransport({HttpClient? client})
+    : _httpClient = client ?? HttpClient();
 
   @override
   Future<String> fetchXml(Uri uri) async {
@@ -40,9 +41,10 @@ class NetworkMediaService {
   final List<NetworkShare> _registeredShares = [];
 
   NetworkMediaService({NetworkMediaTransport? transport})
-      : transport = transport ?? DefaultNetworkMediaTransport();
+    : transport = transport ?? DefaultNetworkMediaTransport();
 
-  List<NetworkShare> get registeredShares => List.unmodifiable(_registeredShares);
+  List<NetworkShare> get registeredShares =>
+      List.unmodifiable(_registeredShares);
 
   void addShare(NetworkShare share) {
     if (!_registeredShares.any((s) => s.id == share.id)) {
@@ -88,20 +90,28 @@ class NetworkMediaService {
       final attributes = match.group(1) ?? '';
       final body = match.group(2) ?? '';
 
-      final id = _extractAttribute(attributes, 'id') ?? 'container_${items.length}';
-      final title = _extractTagContent(body, 'dc:title') ?? _extractTagContent(body, 'title') ?? 'Folder';
+      final id =
+          _extractAttribute(attributes, 'id') ?? 'container_${items.length}';
+      final title =
+          _extractTagContent(body, 'dc:title') ??
+          _extractTagContent(body, 'title') ??
+          'Folder';
 
-      final cleanParent = parentPath.endsWith('/') ? parentPath : (parentPath.isEmpty ? '' : '$parentPath/');
+      final cleanParent = parentPath.endsWith('/')
+          ? parentPath
+          : (parentPath.isEmpty ? '' : '$parentPath/');
       final path = '$cleanParent$title';
 
-      items.add(NetworkMediaItem(
-        id: id,
-        shareId: shareId,
-        title: title,
-        path: path,
-        streamUrl: '',
-        isDirectory: true,
-      ));
+      items.add(
+        NetworkMediaItem(
+          id: id,
+          shareId: shareId,
+          title: title,
+          path: path,
+          streamUrl: '',
+          isDirectory: true,
+        ),
+      );
     }
 
     // Parse <item ...> elements (media files)
@@ -115,10 +125,17 @@ class NetworkMediaService {
       final body = match.group(2) ?? '';
 
       final id = _extractAttribute(attributes, 'id') ?? 'item_${items.length}';
-      final title = _extractTagContent(body, 'dc:title') ?? _extractTagContent(body, 'title') ?? 'Media File';
+      final title =
+          _extractTagContent(body, 'dc:title') ??
+          _extractTagContent(body, 'title') ??
+          'Media File';
 
       // Parse <res ...>URL</res>
-      final resMatch = RegExp(r'<res\b([^>]*)>(.*?)</res>', caseSensitive: false, dotAll: true).firstMatch(body);
+      final resMatch = RegExp(
+        r'<res\b([^>]*)>(.*?)</res>',
+        caseSensitive: false,
+        dotAll: true,
+      ).firstMatch(body);
       String rawStreamUrl = '';
       int? sizeBytes;
       Duration? duration;
@@ -144,26 +161,35 @@ class NetworkMediaService {
       }
 
       var finalUrl = rawStreamUrl;
-      if (baseUrl != null && baseUrl.isNotEmpty && !finalUrl.startsWith('http://') && !finalUrl.startsWith('https://')) {
-        final cleanBase = baseUrl.endsWith('/') ? baseUrl.substring(0, baseUrl.length - 1) : baseUrl;
+      if (baseUrl != null &&
+          baseUrl.isNotEmpty &&
+          !finalUrl.startsWith('http://') &&
+          !finalUrl.startsWith('https://')) {
+        final cleanBase = baseUrl.endsWith('/')
+            ? baseUrl.substring(0, baseUrl.length - 1)
+            : baseUrl;
         final cleanPath = finalUrl.startsWith('/') ? finalUrl : '/$finalUrl';
         finalUrl = '$cleanBase$cleanPath';
       }
 
-      final cleanParent = parentPath.endsWith('/') ? parentPath : (parentPath.isEmpty ? '' : '$parentPath/');
+      final cleanParent = parentPath.endsWith('/')
+          ? parentPath
+          : (parentPath.isEmpty ? '' : '$parentPath/');
       final path = '$cleanParent$title';
 
-      items.add(NetworkMediaItem(
-        id: id,
-        shareId: shareId,
-        title: title,
-        path: path,
-        streamUrl: finalUrl,
-        isDirectory: false,
-        sizeBytes: sizeBytes,
-        duration: duration,
-        mimeType: mimeType,
-      ));
+      items.add(
+        NetworkMediaItem(
+          id: id,
+          shareId: shareId,
+          title: title,
+          path: path,
+          streamUrl: finalUrl,
+          isDirectory: false,
+          sizeBytes: sizeBytes,
+          duration: duration,
+          mimeType: mimeType,
+        ),
+      );
     }
 
     return items;
@@ -187,22 +213,31 @@ class NetworkMediaService {
       // 1) D [DIR] FolderName
       // 2) F [1234567] Movie.mp4
       // 3) Standard smbclient listing: "  Movie.mkv                            A 104857600  Sun Nov 10 12:00:00 2026"
-      if (line.startsWith('D\t') || line.startsWith('DIR:') || line.startsWith('D [DIR]')) {
-        final name = line.replaceFirst(RegExp(r'^(D\t|DIR:|D \[DIR\])\s*'), '').trim();
+      if (line.startsWith('D\t') ||
+          line.startsWith('DIR:') ||
+          line.startsWith('D [DIR]')) {
+        final name = line
+            .replaceFirst(RegExp(r'^(D\t|DIR:|D \[DIR\])\s*'), '')
+            .trim();
         if (name == '.' || name == '..') continue;
         final fullPath = _combine(currentPath, name);
-        items.add(NetworkMediaItem(
-          id: '${share.id}:$fullPath',
-          shareId: share.id,
-          title: name,
-          path: fullPath,
-          streamUrl: '',
-          isDirectory: true,
-        ));
-      } else if (line.startsWith('F\t') || line.startsWith('FILE:') || line.startsWith('F [')) {
+        items.add(
+          NetworkMediaItem(
+            id: '${share.id}:$fullPath',
+            shareId: share.id,
+            title: name,
+            path: fullPath,
+            streamUrl: '',
+            isDirectory: true,
+          ),
+        );
+      } else if (line.startsWith('F\t') ||
+          line.startsWith('FILE:') ||
+          line.startsWith('F [')) {
         int? size;
         String name = line;
-        final match = RegExp(r'^F\s*\[(?:FILE:)?(\d+)\]\s*(.*)$').firstMatch(line);
+        final match = RegExp(r'^F\s*\[(?:FILE:)?(\d+)\]\s*(.*)$')
+            .firstMatch(line);
         if (match != null) {
           size = int.tryParse(match.group(1)!);
           name = match.group(2)!.trim();
@@ -213,18 +248,23 @@ class NetworkMediaService {
         final fullPath = _combine(currentPath, name);
         final streamUrl = resolveSmbStreamUrl(share, fullPath);
 
-        items.add(NetworkMediaItem(
-          id: '${share.id}:$fullPath',
-          shareId: share.id,
-          title: name,
-          path: fullPath,
-          streamUrl: streamUrl,
-          isDirectory: false,
-          sizeBytes: size,
-        ));
+        items.add(
+          NetworkMediaItem(
+            id: '${share.id}:$fullPath',
+            shareId: share.id,
+            title: name,
+            path: fullPath,
+            streamUrl: streamUrl,
+            isDirectory: false,
+            sizeBytes: size,
+          ),
+        );
       } else {
         // Fallback smbclient column format
-        final isDir = line.contains(' D ') || line.endsWith(' D') || line.contains('<DIR>');
+        final isDir =
+            line.contains(' D ') ||
+            line.endsWith(' D') ||
+            line.contains('<DIR>');
         final parts = line.split(RegExp(r'\s{2,}'));
         final name = parts.isNotEmpty ? parts.first.trim() : line;
         if (name == '.' || name == '..' || name.isEmpty) continue;
@@ -239,15 +279,17 @@ class NetworkMediaService {
         }
 
         final fullPath = _combine(currentPath, name);
-        items.add(NetworkMediaItem(
-          id: '${share.id}:$fullPath',
-          shareId: share.id,
-          title: name,
-          path: fullPath,
-          streamUrl: isDir ? '' : resolveSmbStreamUrl(share, fullPath),
-          isDirectory: isDir,
-          sizeBytes: size,
-        ));
+        items.add(
+          NetworkMediaItem(
+            id: '${share.id}:$fullPath',
+            shareId: share.id,
+            title: name,
+            path: fullPath,
+            streamUrl: isDir ? '' : resolveSmbStreamUrl(share, fullPath),
+            isDirectory: isDir,
+            sizeBytes: size,
+          ),
+        );
       }
     }
 
@@ -260,10 +302,12 @@ class NetworkMediaService {
       return item.streamUrl;
     }
 
-    final targetShare = share ?? _registeredShares.cast<NetworkShare?>().firstWhere(
-      (s) => s?.id == item.shareId,
-      orElse: () => null,
-    );
+    final targetShare =
+        share ??
+        _registeredShares.cast<NetworkShare?>().firstWhere(
+          (s) => s?.id == item.shareId,
+          orElse: () => null,
+        );
 
     if (targetShare != null && targetShare.protocol == NetworkProtocol.smb) {
       return resolveSmbStreamUrl(targetShare, item.path);
@@ -273,11 +317,17 @@ class NetworkMediaService {
   }
 
   /// Formats a complete authenticated SMB URL for mpv / libsmbclient.
-  static String resolveSmbStreamUrl(NetworkShare share, String relativeFilePath) {
+  static String resolveSmbStreamUrl(
+    NetworkShare share,
+    String relativeFilePath,
+  ) {
     String? userInfo;
-    if (!share.isAnonymous && share.username != null && share.username!.isNotEmpty) {
+    if (!share.isAnonymous &&
+        share.username != null &&
+        share.username!.isNotEmpty) {
       if (share.password != null && share.password!.isNotEmpty) {
-        userInfo = '${Uri.encodeComponent(share.username!)}:${Uri.encodeComponent(share.password!)}';
+        userInfo =
+            '${Uri.encodeComponent(share.username!)}:${Uri.encodeComponent(share.password!)}';
       } else {
         userInfo = Uri.encodeComponent(share.username!);
       }
@@ -308,20 +358,34 @@ class NetworkMediaService {
         final seconds = int.tryParse(secondsPart[0]) ?? 0;
         int ms = 0;
         if (secondsPart.length > 1) {
-          ms = int.tryParse(secondsPart[1].padRight(3, '0').substring(0, 3)) ?? 0;
+          ms =
+              int.tryParse(secondsPart[1].padRight(3, '0').substring(0, 3)) ??
+              0;
         }
-        return Duration(hours: hours, minutes: minutes, seconds: seconds, milliseconds: ms);
+        return Duration(
+          hours: hours,
+          minutes: minutes,
+          seconds: seconds,
+          milliseconds: ms,
+        );
       }
     } catch (_) {}
     return null;
   }
 
   /// Browses a share directory at [subPath].
-  Future<List<NetworkMediaItem>> browseShare(NetworkShare share, {String? subPath}) async {
+  Future<List<NetworkMediaItem>> browseShare(
+    NetworkShare share, {
+    String? subPath,
+  }) async {
     final targetPath = subPath ?? '';
     if (share.protocol == NetworkProtocol.smb) {
       final listing = await transport.fetchSmbListing(share, targetPath);
-      return parseSmbDirectoryListing(listing, share: share, currentPath: targetPath);
+      return parseSmbDirectoryListing(
+        listing,
+        share: share,
+        currentPath: targetPath,
+      );
     } else if (share.protocol == NetworkProtocol.upnpDlna) {
       final uri = share.toUri(subPath: targetPath);
       final xml = await transport.fetchXml(uri);
@@ -338,23 +402,32 @@ class NetworkMediaService {
         NetworkMediaItem(
           id: '${share.id}:$targetPath',
           shareId: share.id,
-          title: targetPath.isNotEmpty ? targetPath.split('/').last : share.name,
+          title: targetPath.isNotEmpty
+              ? targetPath.split('/').last
+              : share.name,
           path: targetPath,
           streamUrl: uri.toString(),
           isDirectory: false,
-        )
+        ),
       ];
     }
   }
 
   static String? _extractTagContent(String xml, String tagName) {
-    final regex = RegExp('<$tagName\\b[^>]*>(.*?)</$tagName>', caseSensitive: false, dotAll: true);
+    final regex = RegExp(
+      '<$tagName\\b[^>]*>(.*?)</$tagName>',
+      caseSensitive: false,
+      dotAll: true,
+    );
     final match = regex.firstMatch(xml);
     return match?.group(1)?.trim();
   }
 
   static String? _extractAttribute(String attrString, String attrName) {
-    final regex = RegExp('$attrName\\s*=\\s*["\']([^"\']*)["\']', caseSensitive: false);
+    final regex = RegExp(
+      '$attrName\\s*=\\s*["\']([^"\']*)["\']',
+      caseSensitive: false,
+    );
     final match = regex.firstMatch(attrString);
     return match?.group(1);
   }
@@ -362,7 +435,9 @@ class NetworkMediaService {
   static String _combine(String base, String sub) {
     if (base.isEmpty) return sub;
     if (sub.isEmpty) return base;
-    final cleanBase = base.endsWith('/') ? base.substring(0, base.length - 1) : base;
+    final cleanBase = base.endsWith('/')
+        ? base.substring(0, base.length - 1)
+        : base;
     final cleanSub = sub.startsWith('/') ? sub.substring(1) : sub;
     return '$cleanBase/$cleanSub';
   }

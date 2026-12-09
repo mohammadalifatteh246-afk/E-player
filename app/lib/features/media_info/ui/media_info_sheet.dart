@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
+
 import '../../../ui/theme/e_design_tokens.dart';
 import '../domain/media_info_model.dart';
 import '../domain/media_info_service.dart';
@@ -76,7 +77,11 @@ class _MediaInfoSheetState extends State<MediaInfoSheet> {
         backgroundColor: EDesign.surface,
         content: Row(
           children: [
-            const Icon(Icons.check_circle_rounded, color: EDesign.primary, size: 20),
+            const Icon(
+              Icons.check_circle_rounded,
+              color: EDesign.primary,
+              size: 20,
+            ),
             const SizedBox(width: 10),
             Text(label, style: const TextStyle(color: EDesign.textPrimary)),
           ],
@@ -98,7 +103,9 @@ class _MediaInfoSheetState extends State<MediaInfoSheet> {
       height: height,
       decoration: BoxDecoration(
         color: EDesign.surface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(EDesign.r24)),
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(EDesign.r24),
+        ),
         border: Border.all(color: EDesign.border),
         boxShadow: [
           BoxShadow(
@@ -119,7 +126,9 @@ class _MediaInfoSheetState extends State<MediaInfoSheet> {
                 ? const Center(
                     child: CircularProgressIndicator(
                       strokeWidth: 2.5,
-                      valueColor: AlwaysStoppedAnimation<Color>(EDesign.primary),
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        EDesign.primary,
+                      ),
                     ),
                   )
                 : ListView(
@@ -131,7 +140,11 @@ class _MediaInfoSheetState extends State<MediaInfoSheet> {
                       const SizedBox(height: 20),
 
                       // 1. Video Stream Track Specs
-                      _buildSectionHeader('VIDEO STREAM TRACK [#0:0]', Icons.videocam_rounded, EDesign.primary),
+                      _buildSectionHeader(
+                        'VIDEO STREAM TRACK [#0:0]',
+                        Icons.videocam_rounded,
+                        EDesign.primary,
+                      ),
                       const SizedBox(height: 10),
                       _buildVideoTrackCard(_report!.videoTrack),
                       const SizedBox(height: 20),
@@ -187,7 +200,11 @@ class _MediaInfoSheetState extends State<MediaInfoSheet> {
                           icon: const Icon(Icons.copy_all_rounded, size: 20),
                           label: const Text(
                             'Copy Full Technical NFO Report',
-                            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, letterSpacing: 0.5),
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 13,
+                              letterSpacing: 0.5,
+                            ),
                           ),
                         ),
                       ),
@@ -224,9 +241,15 @@ class _MediaInfoSheetState extends State<MediaInfoSheet> {
                 decoration: BoxDecoration(
                   color: EDesign.primary.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(EDesign.r10),
-                  border: Border.all(color: EDesign.primary.withValues(alpha: 0.4)),
+                  border: Border.all(
+                    color: EDesign.primary.withValues(alpha: 0.4),
+                  ),
                 ),
-                child: const Icon(Icons.analytics_outlined, color: EDesign.primary, size: 20),
+                child: const Icon(
+                  Icons.analytics_outlined,
+                  color: EDesign.primary,
+                  size: 20,
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -237,7 +260,9 @@ class _MediaInfoSheetState extends State<MediaInfoSheet> {
                     const SizedBox(height: 2),
                     Text(
                       fileName,
-                      style: EDesign.caption.copyWith(color: EDesign.textSecondary),
+                      style: EDesign.caption.copyWith(
+                        color: EDesign.textSecondary,
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -246,7 +271,11 @@ class _MediaInfoSheetState extends State<MediaInfoSheet> {
               ),
               if (_report != null)
                 IconButton(
-                  icon: const Icon(Icons.copy_rounded, color: EDesign.primary, size: 20),
+                  icon: const Icon(
+                    Icons.copy_rounded,
+                    color: EDesign.primary,
+                    size: 20,
+                  ),
                   tooltip: 'Copy Report',
                   onPressed: () => _copyToClipboard(
                     context,
@@ -255,7 +284,11 @@ class _MediaInfoSheetState extends State<MediaInfoSheet> {
                   ),
                 ),
               IconButton(
-                icon: const Icon(Icons.close_rounded, color: EDesign.textSecondary, size: 22),
+                icon: const Icon(
+                  Icons.close_rounded,
+                  color: EDesign.textSecondary,
+                  size: 22,
+                ),
                 tooltip: 'Close',
                 onPressed: () => Navigator.of(context).pop(),
               ),
@@ -298,7 +331,9 @@ class _MediaInfoSheetState extends State<MediaInfoSheet> {
                     const SizedBox(height: 4),
                     Text(
                       report.filePath,
-                      style: EDesign.caption.copyWith(color: EDesign.textSecondary),
+                      style: EDesign.caption.copyWith(
+                        color: EDesign.textSecondary,
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -308,7 +343,9 @@ class _MediaInfoSheetState extends State<MediaInfoSheet> {
               const SizedBox(width: 12),
               EDesign.buildBadge(
                 report.videoTrack.is4K ? '4K UHD' : '1080p FHD',
-                color: report.videoTrack.is4K ? EDesign.primary : EDesign.secondary,
+                color: report.videoTrack.is4K
+                    ? EDesign.primary
+                    : EDesign.secondary,
               ),
             ],
           ),
@@ -324,13 +361,19 @@ class _MediaInfoSheetState extends State<MediaInfoSheet> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                _buildMetricCol('CONTAINER', report.containerFormat.split(' ').first),
+                _buildMetricCol(
+                  'CONTAINER',
+                  report.containerFormat.split(' ').first,
+                ),
                 _buildMetricDivider(),
                 _buildMetricCol('FILE SIZE', report.formattedFileSize),
                 _buildMetricDivider(),
                 _buildMetricCol('DURATION', report.formattedDuration),
                 _buildMetricDivider(),
-                _buildMetricCol('BITRATE', '${report.overallBitrateMbps.toStringAsFixed(1)} Mbps'),
+                _buildMetricCol(
+                  'BITRATE',
+                  '${report.overallBitrateMbps.toStringAsFixed(1)} Mbps',
+                ),
               ],
             ),
           ),
@@ -354,7 +397,11 @@ class _MediaInfoSheetState extends State<MediaInfoSheet> {
             children: [
               Row(
                 children: [
-                  const Icon(Icons.hd_rounded, color: EDesign.primary, size: 20),
+                  const Icon(
+                    Icons.hd_rounded,
+                    color: EDesign.primary,
+                    size: 20,
+                  ),
                   const SizedBox(width: 8),
                   Text(
                     v.codecName,
@@ -366,7 +413,10 @@ class _MediaInfoSheetState extends State<MediaInfoSheet> {
                   ),
                 ],
               ),
-              EDesign.buildBadge(v.hdrStandard, color: v.isHDR ? EDesign.aiAccent : EDesign.secondary),
+              EDesign.buildBadge(
+                v.hdrStandard,
+                color: v.isHDR ? EDesign.aiAccent : EDesign.secondary,
+              ),
             ],
           ),
           const SizedBox(height: 6),
@@ -379,14 +429,29 @@ class _MediaInfoSheetState extends State<MediaInfoSheet> {
           const SizedBox(height: 14),
 
           _buildSpecRow('Stream Index', v.streamIndex),
-          _buildSpecRow('Pixel Dimensions', '${v.width} × ${v.height} (${v.aspectRatio})'),
-          _buildSpecRow('Frame Rate', '${v.frameRate.toStringAsFixed(3)} FPS (${v.isVfr ? "VFR" : "CFR"})'),
-          _buildSpecRow('Bit Depth / Format', '${v.bitDepth}-bit (${v.pixelFormat})'),
+          _buildSpecRow(
+            'Pixel Dimensions',
+            '${v.width} × ${v.height} (${v.aspectRatio})',
+          ),
+          _buildSpecRow(
+            'Frame Rate',
+            '${v.frameRate.toStringAsFixed(3)} FPS (${v.isVfr ? "VFR" : "CFR"})',
+          ),
+          _buildSpecRow(
+            'Bit Depth / Format',
+            '${v.bitDepth}-bit (${v.pixelFormat})',
+          ),
           _buildSpecRow('Color Primaries', v.colorPrimaries),
           _buildSpecRow('Transfer Function', v.transferCharacteristics),
           _buildSpecRow('Matrix Coefficients', v.matrixCoefficients),
-          _buildSpecRow('Max Luminance / Fall', '${v.maxLuminanceNits} nits / ${v.maxFallNits} nits'),
-          _buildSpecRow('Estimated Bitrate', '${v.bitrateMbps.toStringAsFixed(2)} Mbps'),
+          _buildSpecRow(
+            'Max Luminance / Fall',
+            '${v.maxLuminanceNits} nits / ${v.maxFallNits} nits',
+          ),
+          _buildSpecRow(
+            'Estimated Bitrate',
+            '${v.bitrateMbps.toStringAsFixed(2)} Mbps',
+          ),
         ],
       ),
     );
@@ -408,7 +473,11 @@ class _MediaInfoSheetState extends State<MediaInfoSheet> {
             children: [
               Row(
                 children: [
-                  const Icon(Icons.volume_up_rounded, color: EDesign.secondary, size: 18),
+                  const Icon(
+                    Icons.volume_up_rounded,
+                    color: EDesign.secondary,
+                    size: 18,
+                  ),
                   const SizedBox(width: 8),
                   Text(
                     a.title,
@@ -427,8 +496,14 @@ class _MediaInfoSheetState extends State<MediaInfoSheet> {
           const SizedBox(height: 10),
           _buildSpecRow('Stream Index', a.streamIndex),
           _buildSpecRow('Codec Format', a.codecName),
-          _buildSpecRow('Channels / Layout', '${a.channelLayout} (${a.channelCount} ch)'),
-          _buildSpecRow('Sampling Rate', '${(a.sampleRateHz / 1000).toStringAsFixed(1)} kHz'),
+          _buildSpecRow(
+            'Channels / Layout',
+            '${a.channelLayout} (${a.channelCount} ch)',
+          ),
+          _buildSpecRow(
+            'Sampling Rate',
+            '${(a.sampleRateHz / 1000).toStringAsFixed(1)} kHz',
+          ),
           _buildSpecRow('Bitrate', '${a.bitrateKbps} kbps'),
           _buildSpecRow('Language Tag', a.languageCode.toUpperCase()),
         ],
@@ -452,7 +527,11 @@ class _MediaInfoSheetState extends State<MediaInfoSheet> {
               color: EDesign.success.withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(EDesign.r8),
             ),
-            child: const Icon(Icons.subtitles_rounded, color: EDesign.success, size: 18),
+            child: const Icon(
+              Icons.subtitles_rounded,
+              color: EDesign.success,
+              size: 18,
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -498,7 +577,10 @@ class _MediaInfoSheetState extends State<MediaInfoSheet> {
         children: [
           _buildSpecRow('Active Decoder', report.activeHardwareDecoder),
           _buildSpecRow('Native Demuxer', report.activeDemuxer),
-          _buildSpecRow('Demuxer Buffer', '${(report.bufferSizeBytes / (1024 * 1024)).toStringAsFixed(0)} MB Ring Buffer'),
+          _buildSpecRow(
+            'Demuxer Buffer',
+            '${(report.bufferSizeBytes / (1024 * 1024)).toStringAsFixed(0)} MB Ring Buffer',
+          ),
           _buildSpecRow('Sync Offset', '0.000 ms (AV Sync Locked)'),
         ],
       ),
@@ -513,10 +595,7 @@ class _MediaInfoSheetState extends State<MediaInfoSheet> {
         children: [
           Text(
             label,
-            style: const TextStyle(
-              color: EDesign.textSecondary,
-              fontSize: 12,
-            ),
+            style: const TextStyle(color: EDesign.textSecondary, fontSize: 12),
           ),
           Text(
             value,
@@ -560,11 +639,7 @@ class _MediaInfoSheetState extends State<MediaInfoSheet> {
   }
 
   Widget _buildMetricDivider() {
-    return Container(
-      width: 1,
-      height: 20,
-      color: EDesign.border,
-    );
+    return Container(width: 1, height: 20, color: EDesign.border);
   }
 
   Widget _buildSectionHeader(String title, IconData icon, Color color) {

@@ -5,16 +5,16 @@ import 'package:app/features/player/ui/widgets/interactive_zoom_viewfinder.dart'
 
 void main() {
   group('InteractiveZoomViewfinder Widget Tests', () {
-    testWidgets('renders mini-map canvas, zoom badge, and quick zoom buttons', (tester) async {
+    testWidgets('renders mini-map canvas, zoom badge, and quick zoom buttons', (
+      tester,
+    ) async {
       final controller = InteractiveZoomController();
       controller.setZoom(2.0);
 
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
-            body: InteractiveZoomViewfinder(
-              controller: controller,
-            ),
+            body: InteractiveZoomViewfinder(controller: controller),
           ),
         ),
       );
@@ -27,15 +27,15 @@ void main() {
       expect(find.text('-'), findsOneWidget);
     });
 
-    testWidgets('tapping quick zoom buttons updates controller state', (tester) async {
+    testWidgets('tapping quick zoom buttons updates controller state', (
+      tester,
+    ) async {
       final controller = InteractiveZoomController();
 
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
-            body: InteractiveZoomViewfinder(
-              controller: controller,
-            ),
+            body: InteractiveZoomViewfinder(controller: controller),
           ),
         ),
       );
@@ -54,7 +54,9 @@ void main() {
       expect(controller.state.zoomFactor, equals(1.0));
     });
 
-    testWidgets('dragging inside mini-map canvas updates pan coordinates', (tester) async {
+    testWidgets('dragging inside mini-map canvas updates pan coordinates', (
+      tester,
+    ) async {
       final controller = InteractiveZoomController();
       controller.setZoom(3.0);
 
@@ -62,9 +64,7 @@ void main() {
         MaterialApp(
           home: Scaffold(
             body: Center(
-              child: InteractiveZoomViewfinder(
-                controller: controller,
-              ),
+              child: InteractiveZoomViewfinder(controller: controller),
             ),
           ),
         ),

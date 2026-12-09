@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
@@ -19,7 +20,7 @@ class PipPlatformBridge {
   bool _isDisposed = false;
 
   PipPlatformBridge([MethodChannel? channel])
-      : _channel = channel ?? const MethodChannel(channelName) {
+    : _channel = channel ?? const MethodChannel(channelName) {
     _channel.setMethodCallHandler(_handleMethodCall);
   }
 

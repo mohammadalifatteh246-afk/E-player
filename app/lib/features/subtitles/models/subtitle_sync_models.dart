@@ -83,7 +83,8 @@ class SubtitleSyncResult {
           hasDriftCorrection == other.hasDriftCorrection;
 
   @override
-  int get hashCode => Object.hash(delaySeconds, speedFactor, hasDriftCorrection);
+  int get hashCode =>
+      Object.hash(delaySeconds, speedFactor, hasDriftCorrection);
 
   @override
   String toString() =>

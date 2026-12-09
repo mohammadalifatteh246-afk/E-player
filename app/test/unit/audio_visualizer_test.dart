@@ -46,31 +46,34 @@ void main() {
       }
     });
 
-    test('Peak decay physics: peaks decay slower than instantaneous magnitudes', () {
-      final engine = AudioVisualizerEngine(bandCount: 16);
-      engine.setActive(true);
-      engine.updateAudioContext(
-        position: const Duration(seconds: 5),
-        volume: 100.0,
-        isPlaying: true,
-      );
+    test(
+      'Peak decay physics: peaks decay slower than instantaneous magnitudes',
+      () {
+        final engine = AudioVisualizerEngine(bandCount: 16);
+        engine.setActive(true);
+        engine.updateAudioContext(
+          position: const Duration(seconds: 5),
+          volume: 100.0,
+          isPlaying: true,
+        );
 
-      // Force a high magnitude spike
-      engine.feedSampleBand(4, 0.95);
-      expect(engine.peaks[4], 0.95);
-      engine.tick(const Duration(milliseconds: 16));
+        // Force a high magnitude spike
+        engine.feedSampleBand(4, 0.95);
+        expect(engine.peaks[4], 0.95);
+        engine.tick(const Duration(milliseconds: 16));
 
-      final peak1 = engine.peaks[4];
-      expect(peak1, greaterThan(0.90));
+        final peak1 = engine.peaks[4];
+        expect(peak1, greaterThan(0.90));
 
-      // Now feed a low magnitude
-      engine.feedSampleBand(4, 0.2);
-      engine.tick(const Duration(milliseconds: 16));
+        // Now feed a low magnitude
+        engine.feedSampleBand(4, 0.2);
+        engine.tick(const Duration(milliseconds: 16));
 
-      expect(engine.magnitudes[4], lessThan(0.95));
-      // Peak should still be elevated due to gravity decay
-      expect(engine.peaks[4], greaterThan(engine.magnitudes[4]));
-    });
+        expect(engine.magnitudes[4], lessThan(0.95));
+        // Peak should still be elevated due to gravity decay
+        expect(engine.peaks[4], greaterThan(engine.magnitudes[4]));
+      },
+    );
 
     test('Band count reconfiguration updates buffer dimensions smoothly', () {
       final engine = AudioVisualizerEngine(bandCount: 16);
@@ -85,12 +88,20 @@ void main() {
     test('Sensitivity scaling amplifies or dampens magnitudes', () {
       final engine = AudioVisualizerEngine(bandCount: 16, sensitivity: 1.0);
       engine.setActive(true);
-      engine.updateAudioContext(position: const Duration(seconds: 1), volume: 80.0, isPlaying: true);
+      engine.updateAudioContext(
+        position: const Duration(seconds: 1),
+        volume: 80.0,
+        isPlaying: true,
+      );
       engine.tick(const Duration(milliseconds: 33));
       final normalSum = engine.magnitudes.reduce((a, b) => a + b);
 
       engine.setSensitivity(2.0);
-      engine.updateAudioContext(position: const Duration(seconds: 1), volume: 80.0, isPlaying: true);
+      engine.updateAudioContext(
+        position: const Duration(seconds: 1),
+        volume: 80.0,
+        isPlaying: true,
+      );
       engine.tick(const Duration(milliseconds: 33));
       final boostedSum = engine.magnitudes.reduce((a, b) => a + b);
 
@@ -102,7 +113,11 @@ void main() {
       expect(engine.waveform.every((w) => w == 0.0), isTrue);
 
       engine.setActive(true);
-      engine.updateAudioContext(position: const Duration(seconds: 4), volume: 100.0, isPlaying: true);
+      engine.updateAudioContext(
+        position: const Duration(seconds: 4),
+        volume: 100.0,
+        isPlaying: true,
+      );
       engine.tick(const Duration(milliseconds: 20));
 
       expect(engine.waveform.length, equals(64));
@@ -119,7 +134,11 @@ void main() {
     test('3D Spectrogram history buffer maintains rolling temporal window (glspectrum.c parity)', () {
       final engine = AudioVisualizerEngine(bandCount: 16);
       engine.setActive(true);
-      engine.updateAudioContext(position: const Duration(seconds: 2), volume: 100.0, isPlaying: true);
+      engine.updateAudioContext(
+        position: const Duration(seconds: 2),
+        volume: 100.0,
+        isPlaying: true,
+      );
 
       // Tick multiple frames
       for (var i = 0; i < 20; i++) {
@@ -135,7 +154,11 @@ void main() {
     test('Stereo VU decibel meter ballistics and peak hold calculation', () {
       final engine = AudioVisualizerEngine(bandCount: 32);
       engine.setActive(true);
-      engine.updateAudioContext(position: const Duration(seconds: 8), volume: 100.0, isPlaying: true);
+      engine.updateAudioContext(
+        position: const Duration(seconds: 8),
+        volume: 100.0,
+        isPlaying: true,
+      );
       engine.tick(const Duration(milliseconds: 33));
 
       expect(engine.leftVuDb, inInclusiveRange(-60.0, 3.0));

@@ -20,7 +20,8 @@ class SleepTimerState {
   final SleepTimerAction action;
   final bool atEndOfTrack;
   final bool smoothFadeOut;
-  final double currentVolumeAttenuation; // 1.0 (normal) down to 0.0 during last 30s
+  final double
+  currentVolumeAttenuation; // 1.0 (normal) down to 0.0 during last 30s
 
   const SleepTimerState({
     this.isActive = false,
@@ -33,13 +34,13 @@ class SleepTimerState {
   });
 
   const SleepTimerState.idle()
-      : isActive = false,
-        totalDuration = Duration.zero,
-        remaining = Duration.zero,
-        action = SleepTimerAction.pausePlayback,
-        atEndOfTrack = false,
-        smoothFadeOut = true,
-        currentVolumeAttenuation = 1.0;
+    : isActive = false,
+      totalDuration = Duration.zero,
+      remaining = Duration.zero,
+      action = SleepTimerAction.pausePlayback,
+      atEndOfTrack = false,
+      smoothFadeOut = true,
+      currentVolumeAttenuation = 1.0;
 
   double get progress {
     if (totalDuration.inSeconds <= 0) return 0.0;
@@ -51,8 +52,14 @@ class SleepTimerState {
     if (!isActive) return 'Off';
     if (atEndOfTrack) return 'End of Track';
     final hours = remaining.inHours;
-    final minutes = remaining.inMinutes.remainder(60).toString().padLeft(2, '0');
-    final seconds = remaining.inSeconds.remainder(60).toString().padLeft(2, '0');
+    final minutes = remaining.inMinutes
+        .remainder(60)
+        .toString()
+        .padLeft(2, '0');
+    final seconds = remaining.inSeconds
+        .remainder(60)
+        .toString()
+        .padLeft(2, '0');
     return hours > 0 ? '$hours:$minutes:$seconds' : '$minutes:$seconds';
   }
 
@@ -72,7 +79,8 @@ class SleepTimerState {
       action: action ?? this.action,
       atEndOfTrack: atEndOfTrack ?? this.atEndOfTrack,
       smoothFadeOut: smoothFadeOut ?? this.smoothFadeOut,
-      currentVolumeAttenuation: currentVolumeAttenuation ?? this.currentVolumeAttenuation,
+      currentVolumeAttenuation:
+          currentVolumeAttenuation ?? this.currentVolumeAttenuation,
     );
   }
 }

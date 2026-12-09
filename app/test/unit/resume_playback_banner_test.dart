@@ -6,7 +6,9 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('Resume Playback Prompt Banner (VLC Parity) - Unit & Widget Tests', () {
-    testWidgets('Renders prompt title and formatted position correctly', (tester) async {
+    testWidgets('Renders prompt title and formatted position correctly', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
@@ -25,31 +27,49 @@ void main() {
 
       expect(find.text('Continue playback?'), findsOneWidget);
       expect(find.text('Resume from 04:25'), findsOneWidget);
-      expect(find.byKey(const Key('resume_playback_confirm_button')), findsOneWidget);
-      expect(find.byKey(const Key('resume_playback_restart_button')), findsOneWidget);
-      expect(find.byKey(const Key('resume_playback_dismiss_button')), findsOneWidget);
+      expect(
+        find.byKey(const Key('resume_playback_confirm_button')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('resume_playback_restart_button')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('resume_playback_dismiss_button')),
+        findsOneWidget,
+      );
     });
 
-    testWidgets('Renders hours in formatted duration when position exceeds 1 hour', (tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: ResumePlaybackBannerWidget(
-              resumePosition: const Duration(hours: 1, minutes: 12, seconds: 40),
-              onResume: () {},
-              onRestart: () {},
-              onDismiss: () {},
-              autoDismissDuration: Duration.zero,
+    testWidgets(
+      'Renders hours in formatted duration when position exceeds 1 hour',
+      (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: ResumePlaybackBannerWidget(
+                resumePosition: const Duration(
+                  hours: 1,
+                  minutes: 12,
+                  seconds: 40,
+                ),
+                onResume: () {},
+                onRestart: () {},
+                onDismiss: () {},
+                autoDismissDuration: Duration.zero,
+              ),
             ),
           ),
-        ),
-      );
+        );
 
-      await tester.pumpAndSettle();
-      expect(find.text('Resume from 1:12:40'), findsOneWidget);
-    });
+        await tester.pumpAndSettle();
+        expect(find.text('Resume from 1:12:40'), findsOneWidget);
+      },
+    );
 
-    testWidgets('Tapping Resume button fires onResume callback', (tester) async {
+    testWidgets('Tapping Resume button fires onResume callback', (
+      tester,
+    ) async {
       var resumed = false;
 
       await tester.pumpWidget(
@@ -74,7 +94,9 @@ void main() {
       expect(resumed, isTrue);
     });
 
-    testWidgets('Tapping Restart button fires onRestart callback', (tester) async {
+    testWidgets('Tapping Restart button fires onRestart callback', (
+      tester,
+    ) async {
       var restarted = false;
 
       await tester.pumpWidget(

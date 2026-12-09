@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:collection';
 import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
@@ -59,7 +60,9 @@ class ScanProgress {
 /// Media Scanner Service inspired by VLC media player's directory crawler,
 /// blacklist/whitelist extension filter, and OS media directory discovery.
 class MediaScannerService {
-  static const MethodChannel _androidChannel = MethodChannel('com.example.app/media_scanner');
+  static const MethodChannel _androidChannel = MethodChannel(
+    'com.example.app/media_scanner',
+  );
 
   /// Whitelist of supported video file extensions matching VLC's core parser
   static const Set<String> videoExtensions = {
@@ -234,7 +237,8 @@ class MediaScannerService {
     bool skipSystemDirectories = true,
   }) {
     if (entryName.isEmpty) return true;
-    if (!showHiddenFiles && (entryName.startsWith('.') || entryName.startsWith('\$'))) {
+    if (!showHiddenFiles &&
+        (entryName.startsWith('.') || entryName.startsWith('\$'))) {
       return true;
     }
     if (isDirectory &&
@@ -256,7 +260,9 @@ class MediaScannerService {
   static Future<bool> requestAndroidPermissions() async {
     if (!Platform.isAndroid) return true;
     try {
-      final granted = await _androidChannel.invokeMethod<bool>('checkAndRequestPermissions');
+      final granted = await _androidChannel.invokeMethod<bool>(
+        'checkAndRequestPermissions',
+      );
       return granted ?? false;
     } catch (e) {
       debugPrint('Error requesting Android permissions: $e');
@@ -268,24 +274,29 @@ class MediaScannerService {
   static Future<List<MediaItem>> scanAndroidMediaStore() async {
     if (!Platform.isAndroid) return [];
     try {
-      final List<dynamic>? rawList = await _androidChannel.invokeMethod<List<dynamic>>('queryMediaStore');
+      final List<dynamic>? rawList = await _androidChannel
+          .invokeMethod<List<dynamic>>('queryMediaStore');
       if (rawList == null) return [];
 
-      return rawList.map((entry) {
-        final map = Map<String, dynamic>.from(entry as Map);
-        return MediaItem(
-          path: map['path'] as String? ?? '',
-          name: map['name'] as String? ?? '',
-          parentFolder: map['parentFolder'] as String? ?? '',
-          sizeBytes: (map['sizeBytes'] as num?)?.toInt() ?? 0,
-          durationMs: (map['durationMs'] as num?)?.toInt() ?? 0,
-          lastPositionMs: 0,
-          isFavorite: false,
-          lastPlayed: DateTime.fromMillisecondsSinceEpoch(
-            (map['lastPlayed'] as num?)?.toInt() ?? DateTime.now().millisecondsSinceEpoch,
-          ),
-        );
-      }).where((item) => item.path.isNotEmpty).toList();
+      return rawList
+          .map((entry) {
+            final map = Map<String, dynamic>.from(entry as Map);
+            return MediaItem(
+              path: map['path'] as String? ?? '',
+              name: map['name'] as String? ?? '',
+              parentFolder: map['parentFolder'] as String? ?? '',
+              sizeBytes: (map['sizeBytes'] as num?)?.toInt() ?? 0,
+              durationMs: (map['durationMs'] as num?)?.toInt() ?? 0,
+              lastPositionMs: 0,
+              isFavorite: false,
+              lastPlayed: DateTime.fromMillisecondsSinceEpoch(
+                (map['lastPlayed'] as num?)?.toInt() ??
+                    DateTime.now().millisecondsSinceEpoch,
+              ),
+            );
+          })
+          .where((item) => item.path.isNotEmpty)
+          .toList();
     } catch (e) {
       debugPrint('Error querying Android MediaStore: $e');
       return [];
@@ -465,9 +476,10 @@ class MediaScannerService {
         final currentDir = queue.removeFirst();
 
         try {
-          await for (final entity in currentDir
-              .list(recursive: false, followLinks: false)
-              .handleError((_) {})) {
+          await for (final entity
+              in currentDir
+                  .list(recursive: false, followLinks: false)
+                  .handleError((_) {})) {
             if (_isCancelled) break;
             if (entity is Link) continue;
 
@@ -504,7 +516,8 @@ class MediaScannerService {
                 continue;
               }
 
-              if (videoExtensions.contains(ext) || audioExtensions.contains(ext)) {
+              if (videoExtensions.contains(ext) ||
+                  audioExtensions.contains(ext)) {
                 try {
                   final stat = await entity.stat();
                   final item = MediaItem(
@@ -534,7 +547,9 @@ class MediaScannerService {
                   }
 
                   if (buffer.length >= batchSize) {
-                    await DatabaseHelper.instance.insertBatch(List.from(buffer));
+                    await DatabaseHelper.instance.insertBatch(
+                      List.from(buffer),
+                    );
                     buffer.clear();
                   }
                 } catch (_) {

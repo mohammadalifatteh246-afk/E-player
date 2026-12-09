@@ -1,8 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
+
 import '../domain/bookmark_models.dart';
 
 export '../domain/bookmark_models.dart';
@@ -45,7 +47,10 @@ class BookmarkService extends ChangeNotifier {
           _cache.clear();
           for (final entry in decoded.entries) {
             final list = (entry.value as List<dynamic>)
-                .map((item) => MediaBookmark.fromJson(item as Map<String, dynamic>))
+                .map(
+                  (item) =>
+                      MediaBookmark.fromJson(item as Map<String, dynamic>),
+                )
                 .toList();
             _cache[entry.key] = list;
           }
@@ -159,7 +164,10 @@ class BookmarkService extends ChangeNotifier {
   }
 
   /// Imports multiple bookmarks for a media item
-  Future<int> importBookmarks(String mediaId, List<MediaBookmark> imported) async {
+  Future<int> importBookmarks(
+    String mediaId,
+    List<MediaBookmark> imported,
+  ) async {
     if (imported.isEmpty) return 0;
     if (!_cache.containsKey(mediaId)) {
       _cache[mediaId] = [];
@@ -168,7 +176,9 @@ class BookmarkService extends ChangeNotifier {
     int count = 0;
     for (final b in imported) {
       final duplicate = _cache[mediaId]!.where((existing) {
-        return (existing.position.inMilliseconds - b.position.inMilliseconds).abs() <= 250;
+        return (existing.position.inMilliseconds - b.position.inMilliseconds)
+                .abs() <=
+            250;
       }).firstOrNull;
 
       if (duplicate == null) {

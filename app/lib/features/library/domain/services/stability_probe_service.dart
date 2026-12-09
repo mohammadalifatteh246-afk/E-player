@@ -43,11 +43,11 @@ class StabilityProbeService implements IStabilityProbeService {
           2000,
           (baseDelay.inMilliseconds * math.pow(2, retries)).toInt(),
         );
-        await Future.delayed(Duration(milliseconds: backoffMs));
+        await Future<void>.delayed(Duration(milliseconds: backoffMs));
         continue;
       } catch (_) {
         retries++;
-        await Future.delayed(baseDelay);
+        await Future<void>.delayed(baseDelay);
         continue;
       } finally {
         try {
@@ -62,7 +62,7 @@ class StabilityProbeService implements IStabilityProbeService {
         final mtime1 = stat1.modified.millisecondsSinceEpoch;
 
         if (samplingDelay > Duration.zero) {
-          await Future.delayed(samplingDelay);
+          await Future<void>.delayed(samplingDelay);
         }
 
         final stat2 = await file.stat();
@@ -78,12 +78,12 @@ class StabilityProbeService implements IStabilityProbeService {
             2000,
             (baseDelay.inMilliseconds * math.pow(2, retries)).toInt(),
           );
-          await Future.delayed(Duration(milliseconds: backoffMs));
+          await Future<void>.delayed(Duration(milliseconds: backoffMs));
           continue;
         }
       } catch (_) {
         retries++;
-        await Future.delayed(baseDelay);
+        await Future<void>.delayed(baseDelay);
         continue;
       }
     }

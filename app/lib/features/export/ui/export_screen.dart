@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:path/path.dart' as p;
+
 import '../../../ui/theme/e_design_tokens.dart';
 import '../../player/ui/player_screen.dart';
 import '../domain/export_service.dart';
@@ -28,7 +29,8 @@ class _ExportScreenState extends State<ExportScreen> {
     final dir = p.dirname(srcPath);
     final base = p.basenameWithoutExtension(srcPath);
     final outPath = p.join(dir, '${base}_eplayer_enhanced.mkv');
-    final jobId = 'EXP-${DateTime.now().millisecondsSinceEpoch.toString().substring(7)}';
+    final jobId =
+        'EXP-${DateTime.now().millisecondsSinceEpoch.toString().substring(7)}';
 
     service.addJob(
       ExportJob(
@@ -77,16 +79,21 @@ class _ExportScreenState extends State<ExportScreen> {
       builder: (context, exportService, child) {
         final allJobs = exportService.jobs;
         final activeJobs = allJobs
-            .where((j) =>
-                j.status == ExportStatus.processing ||
-                j.status == ExportStatus.pending)
+            .where(
+              (j) =>
+                  j.status == ExportStatus.processing ||
+                  j.status == ExportStatus.pending,
+            )
             .toList();
-        final completedJobs =
-            allJobs.where((j) => j.status == ExportStatus.completed).toList();
+        final completedJobs = allJobs
+            .where((j) => j.status == ExportStatus.completed)
+            .toList();
         final failedJobs = allJobs
-            .where((j) =>
-                j.status == ExportStatus.failed ||
-                j.status == ExportStatus.cancelled)
+            .where(
+              (j) =>
+                  j.status == ExportStatus.failed ||
+                  j.status == ExportStatus.cancelled,
+            )
             .toList();
 
         List<ExportJob> displayedJobs;
@@ -111,27 +118,40 @@ class _ExportScreenState extends State<ExportScreen> {
             backgroundColor: Colors.transparent,
             elevation: 0,
             leading: IconButton(
-              icon: const Icon(Icons.arrow_back_ios_new_rounded, color: EDesign.textPrimary, size: 20),
+              icon: const Icon(
+                Icons.arrow_back_ios_new_rounded,
+                color: EDesign.textPrimary,
+                size: 20,
+              ),
               tooltip: 'Back',
               onPressed: () => Navigator.of(context).maybePop(),
             ),
             title: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.stream_rounded, color: EDesign.primary, size: 22),
+                const Icon(
+                  Icons.stream_rounded,
+                  color: EDesign.primary,
+                  size: 22,
+                ),
                 const SizedBox(width: 10),
                 const Text('AI Pipeline Monitor', style: EDesign.h2),
                 const SizedBox(width: 8),
                 EDesign.buildBadge(
                   activeJobs.isNotEmpty ? 'RUNNING' : 'STANDBY',
-                  color: activeJobs.isNotEmpty ? EDesign.primary : EDesign.textSecondary,
+                  color: activeJobs.isNotEmpty
+                      ? EDesign.primary
+                      : EDesign.textSecondary,
                 ),
               ],
             ),
             centerTitle: true,
             actions: [
               IconButton(
-                icon: const Icon(Icons.science_outlined, color: EDesign.aiAccent),
+                icon: const Icon(
+                  Icons.science_outlined,
+                  color: EDesign.aiAccent,
+                ),
                 tooltip: 'Simulate Demo AI Job',
                 onPressed: () {
                   HapticFeedback.lightImpact();
@@ -140,7 +160,10 @@ class _ExportScreenState extends State<ExportScreen> {
               ),
               if (completedJobs.isNotEmpty || failedJobs.isNotEmpty)
                 IconButton(
-                  icon: const Icon(Icons.cleaning_services_outlined, color: EDesign.textSecondary),
+                  icon: const Icon(
+                    Icons.cleaning_services_outlined,
+                    color: EDesign.textSecondary,
+                  ),
                   tooltip: 'Clear Finished Jobs',
                   onPressed: () {
                     HapticFeedback.lightImpact();
@@ -238,7 +261,9 @@ class _ExportScreenState extends State<ExportScreen> {
                   ),
                   child: Icon(
                     Icons.developer_board_rounded,
-                    color: isEngineActive ? EDesign.primary : EDesign.textSecondary,
+                    color: isEngineActive
+                        ? EDesign.primary
+                        : EDesign.textSecondary,
                     size: 26,
                   ),
                 ),
@@ -249,20 +274,27 @@ class _ExportScreenState extends State<ExportScreen> {
                     children: [
                       Row(
                         children: [
-                          const Text('C++ ONNX Neural Engine', style: EDesign.h3),
+                          const Text(
+                            'C++ ONNX Neural Engine',
+                            style: EDesign.h3,
+                          ),
                           const SizedBox(width: 8),
                           Container(
                             width: 8,
                             height: 8,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: isEngineActive ? EDesign.primary : EDesign.border,
+                              color: isEngineActive
+                                  ? EDesign.primary
+                                  : EDesign.border,
                               boxShadow: isEngineActive
                                   ? [
                                       BoxShadow(
-                                        color: EDesign.primary.withValues(alpha: 0.8),
+                                        color: EDesign.primary.withValues(
+                                          alpha: 0.8,
+                                        ),
                                         blurRadius: 6,
-                                      )
+                                      ),
                                     ]
                                   : null,
                             ),
@@ -287,7 +319,9 @@ class _ExportScreenState extends State<ExportScreen> {
                 _buildStatPill(
                   label: 'ACTIVE',
                   value: '$activeCount',
-                  color: isEngineActive ? EDesign.primary : EDesign.textSecondary,
+                  color: isEngineActive
+                      ? EDesign.primary
+                      : EDesign.textSecondary,
                   icon: Icons.sync_rounded,
                 ),
                 const SizedBox(width: 8),
@@ -301,23 +335,36 @@ class _ExportScreenState extends State<ExportScreen> {
                 _buildStatPill(
                   label: 'FAILED',
                   value: '$failedCount',
-                  color: failedCount > 0 ? EDesign.danger : EDesign.textSecondary,
+                  color: failedCount > 0
+                      ? EDesign.danger
+                      : EDesign.textSecondary,
                   icon: Icons.error_outline_rounded,
                 ),
                 const Spacer(),
                 OutlinedButton.icon(
                   style: OutlinedButton.styleFrom(
                     side: const BorderSide(color: EDesign.border),
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(EDesign.r8),
                     ),
                   ),
                   onPressed: exportService.createDemoJob,
-                  icon: const Icon(Icons.play_circle_outline, color: EDesign.aiAccent, size: 16),
+                  icon: const Icon(
+                    Icons.play_circle_outline,
+                    color: EDesign.aiAccent,
+                    size: 16,
+                  ),
                   label: const Text(
                     '+ Sim Job',
-                    style: TextStyle(color: EDesign.textPrimary, fontSize: 11, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                      color: EDesign.textPrimary,
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
               ],
@@ -348,12 +395,20 @@ class _ExportScreenState extends State<ExportScreen> {
           const SizedBox(width: 5),
           Text(
             value,
-            style: TextStyle(color: color, fontWeight: FontWeight.bold, fontSize: 13),
+            style: TextStyle(
+              color: color,
+              fontWeight: FontWeight.bold,
+              fontSize: 13,
+            ),
           ),
           const SizedBox(width: 4),
           Text(
             label,
-            style: const TextStyle(color: EDesign.textSecondary, fontSize: 10, fontWeight: FontWeight.w600),
+            style: const TextStyle(
+              color: EDesign.textSecondary,
+              fontSize: 10,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ],
       ),
@@ -394,7 +449,9 @@ class _ExportScreenState extends State<ExportScreen> {
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
         decoration: BoxDecoration(
-          color: isSelected ? EDesign.primary.withValues(alpha: 0.15) : EDesign.surface,
+          color: isSelected
+              ? EDesign.primary.withValues(alpha: 0.15)
+              : EDesign.surface,
           borderRadius: BorderRadius.circular(EDesign.r16),
           border: Border.all(
             color: isSelected ? EDesign.primary : EDesign.border,
@@ -405,7 +462,7 @@ class _ExportScreenState extends State<ExportScreen> {
                   BoxShadow(
                     color: EDesign.primary.withValues(alpha: 0.3),
                     blurRadius: 8,
-                  )
+                  ),
                 ]
               : null,
         ),
@@ -433,7 +490,9 @@ class _ExportScreenState extends State<ExportScreen> {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: EDesign.surface,
-                border: Border.all(color: EDesign.primary.withValues(alpha: 0.3)),
+                border: Border.all(
+                  color: EDesign.primary.withValues(alpha: 0.3),
+                ),
                 boxShadow: [
                   BoxShadow(
                     color: EDesign.primary.withValues(alpha: 0.1),
@@ -468,7 +527,10 @@ class _ExportScreenState extends State<ExportScreen> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: EDesign.primary,
                     foregroundColor: Colors.black,
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 12,
+                    ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(EDesign.r12),
                     ),
@@ -485,7 +547,10 @@ class _ExportScreenState extends State<ExportScreen> {
                   style: OutlinedButton.styleFrom(
                     foregroundColor: EDesign.aiAccent,
                     side: const BorderSide(color: EDesign.aiAccent),
-                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 18,
+                      vertical: 12,
+                    ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(EDesign.r12),
                     ),
@@ -534,10 +599,10 @@ class _ExportJobPipelineCard extends StatelessWidget {
         borderColor: isProcessing
             ? EDesign.primary.withValues(alpha: 0.6)
             : isCompleted
-                ? EDesign.success.withValues(alpha: 0.4)
-                : isFailed
-                    ? EDesign.danger.withValues(alpha: 0.4)
-                    : EDesign.border,
+            ? EDesign.success.withValues(alpha: 0.4)
+            : isFailed
+            ? EDesign.danger.withValues(alpha: 0.4)
+            : EDesign.border,
         radius: EDesign.r16,
         withGlow: isProcessing,
         glowColor: EDesign.primary,
@@ -561,13 +626,13 @@ class _ExportJobPipelineCard extends StatelessWidget {
                   isCompleted
                       ? Icons.check_circle_outline_rounded
                       : isFailed
-                          ? Icons.error_outline_rounded
-                          : Icons.movie_filter_outlined,
+                      ? Icons.error_outline_rounded
+                      : Icons.movie_filter_outlined,
                   color: isCompleted
                       ? EDesign.success
                       : isFailed
-                          ? EDesign.danger
-                          : EDesign.primary,
+                      ? EDesign.danger
+                      : EDesign.primary,
                   size: 22,
                 ),
               ),
@@ -589,7 +654,9 @@ class _ExportJobPipelineCard extends StatelessWidget {
                     const SizedBox(height: 3),
                     Text(
                       'Target: ${p.basename(job.outputPath)}',
-                      style: EDesign.caption.copyWith(color: EDesign.textSecondary),
+                      style: EDesign.caption.copyWith(
+                        color: EDesign.textSecondary,
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -640,10 +707,7 @@ class _ExportJobPipelineCard extends StatelessWidget {
           const SizedBox(height: 16),
 
           if (isProcessing || isCompleted) ...[
-            _SweepLineThumbnailPreview(
-              job: job,
-              isProcessing: isProcessing,
-            ),
+            _SweepLineThumbnailPreview(job: job, isProcessing: isProcessing),
             const SizedBox(height: 16),
           ],
 
@@ -669,6 +733,7 @@ class _ExportJobPipelineCard extends StatelessWidget {
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
                   fontFamily: 'monospace',
+                  fontFeatures: EDesign.tabularFigures,
                 ),
               ),
             ],
@@ -683,8 +748,8 @@ class _ExportJobPipelineCard extends StatelessWidget {
               color: isFailed
                   ? EDesign.danger
                   : isCompleted
-                      ? EDesign.success
-                      : EDesign.primary,
+                  ? EDesign.success
+                  : EDesign.primary,
             ),
           ),
 
@@ -729,16 +794,25 @@ class _ExportJobPipelineCard extends StatelessWidget {
               decoration: BoxDecoration(
                 color: EDesign.danger.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(EDesign.r8),
-                border: Border.all(color: EDesign.danger.withValues(alpha: 0.4)),
+                border: Border.all(
+                  color: EDesign.danger.withValues(alpha: 0.4),
+                ),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.error_outline, color: EDesign.danger, size: 16),
+                  const Icon(
+                    Icons.error_outline,
+                    color: EDesign.danger,
+                    size: 16,
+                  ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       job.error!,
-                      style: const TextStyle(color: EDesign.danger, fontSize: 11),
+                      style: const TextStyle(
+                        color: EDesign.danger,
+                        fontSize: 11,
+                      ),
                     ),
                   ),
                 ],
@@ -763,7 +837,10 @@ class _ExportJobPipelineCard extends StatelessWidget {
                   ),
                   label: const Text(
                     'Cancel & Clean .tmp',
-                    style: TextStyle(color: EDesign.danger, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                      color: EDesign.danger,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
               if (isFailed || isCancelled)
@@ -779,7 +856,10 @@ class _ExportJobPipelineCard extends StatelessWidget {
                   ),
                   label: const Text(
                     'Retry Pipeline',
-                    style: TextStyle(color: EDesign.primary, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                      color: EDesign.primary,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
               if (isCompleted)
@@ -787,7 +867,10 @@ class _ExportJobPipelineCard extends StatelessWidget {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: EDesign.primary,
                     foregroundColor: Colors.black,
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 10,
+                    ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(EDesign.r10),
                     ),
@@ -796,7 +879,7 @@ class _ExportJobPipelineCard extends StatelessWidget {
                     HapticFeedback.lightImpact();
                     Navigator.push(
                       context,
-                      MaterialPageRoute(
+                      MaterialPageRoute<void>(
                         builder: (_) => PlayerScreen(mediaPath: job.outputPath),
                       ),
                     );
@@ -873,6 +956,7 @@ class _ExportJobPipelineCard extends StatelessWidget {
             fontSize: 12,
             fontWeight: FontWeight.bold,
             fontFamily: 'monospace',
+            fontFeatures: EDesign.tabularFigures,
           ),
         ),
       ],
@@ -880,14 +964,13 @@ class _ExportJobPipelineCard extends StatelessWidget {
   }
 
   Widget _buildTelemetryDivider() {
-    return Container(
-      width: 1,
-      height: 24,
-      color: EDesign.border,
-    );
+    return Container(width: 1, height: 24, color: EDesign.border);
   }
 
-  Widget _buildMultiStageStepper(ExportPipelineStage currentStage, ExportStatus status) {
+  Widget _buildMultiStageStepper(
+    ExportPipelineStage currentStage,
+    ExportStatus status,
+  ) {
     final stages = [
       {'name': 'Prep', 'stage': ExportPipelineStage.preparing},
       {'name': 'Decode', 'stage': ExportPipelineStage.decoding},
@@ -936,16 +1019,18 @@ class _ExportJobPipelineCard extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: List.generate(stages.length, (idx) {
           final isPast = idx < activeStageIndex;
-          final isCurrent = idx == activeStageIndex && status == ExportStatus.processing;
-          final isFailedCurrent = idx == activeStageIndex && status == ExportStatus.failed;
+          final isCurrent =
+              idx == activeStageIndex && status == ExportStatus.processing;
+          final isFailedCurrent =
+              idx == activeStageIndex && status == ExportStatus.failed;
 
           final nodeColor = isPast
               ? EDesign.success
               : isFailedCurrent
-                  ? EDesign.danger
-                  : isCurrent
-                      ? EDesign.primary
-                      : EDesign.border;
+              ? EDesign.danger
+              : isCurrent
+              ? EDesign.primary
+              : EDesign.border;
 
           return Row(
             mainAxisSize: MainAxisSize.min,
@@ -961,8 +1046,8 @@ class _ExportJobPipelineCard extends StatelessWidget {
                       color: isPast
                           ? EDesign.success.withValues(alpha: 0.2)
                           : isCurrent
-                              ? EDesign.primary.withValues(alpha: 0.2)
-                              : EDesign.elevatedSurface,
+                          ? EDesign.primary.withValues(alpha: 0.2)
+                          : EDesign.elevatedSurface,
                       border: Border.all(
                         color: nodeColor,
                         width: isCurrent ? 2 : 1.5,
@@ -972,32 +1057,42 @@ class _ExportJobPipelineCard extends StatelessWidget {
                               BoxShadow(
                                 color: EDesign.primary.withValues(alpha: 0.6),
                                 blurRadius: 8,
-                              )
+                              ),
                             ]
                           : null,
                     ),
                     child: Center(
                       child: isPast
-                          ? const Icon(Icons.check, size: 14, color: EDesign.success)
+                          ? const Icon(
+                              Icons.check,
+                              size: 14,
+                              color: EDesign.success,
+                            )
                           : isFailedCurrent
-                              ? const Icon(Icons.close, size: 14, color: EDesign.danger)
-                              : isCurrent
-                                  ? const SizedBox(
-                                      width: 12,
-                                      height: 12,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                        valueColor: AlwaysStoppedAnimation<Color>(EDesign.primary),
-                                      ),
-                                    )
-                                  : Text(
-                                      '${idx + 1}',
-                                      style: TextStyle(
-                                        color: nodeColor,
-                                        fontSize: 10,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
+                          ? const Icon(
+                              Icons.close,
+                              size: 14,
+                              color: EDesign.danger,
+                            )
+                          : isCurrent
+                          ? const SizedBox(
+                              width: 12,
+                              height: 12,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                valueColor: AlwaysStoppedAnimation<Color>(
+                                  EDesign.primary,
+                                ),
+                              ),
+                            )
+                          : Text(
+                              '${idx + 1}',
+                              style: TextStyle(
+                                color: nodeColor,
+                                fontSize: 10,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -1007,8 +1102,8 @@ class _ExportJobPipelineCard extends StatelessWidget {
                       color: isCurrent
                           ? EDesign.primary
                           : isPast
-                              ? EDesign.textPrimary
-                              : EDesign.textSecondary,
+                          ? EDesign.textPrimary
+                          : EDesign.textSecondary,
                       fontSize: 10,
                       fontWeight: isCurrent ? FontWeight.bold : FontWeight.w500,
                     ),
@@ -1041,7 +1136,8 @@ class _SweepLineThumbnailPreview extends StatefulWidget {
   });
 
   @override
-  State<_SweepLineThumbnailPreview> createState() => _SweepLineThumbnailPreviewState();
+  State<_SweepLineThumbnailPreview> createState() =>
+      _SweepLineThumbnailPreviewState();
 }
 
 class _SweepLineThumbnailPreviewState extends State<_SweepLineThumbnailPreview>
@@ -1091,9 +1187,7 @@ class _SweepLineThumbnailPreviewState extends State<_SweepLineThumbnailPreview>
           child: Stack(
             fit: StackFit.expand,
             children: [
-              CustomPaint(
-                painter: _SimulatedFramePainter(),
-              ),
+              CustomPaint(painter: _SimulatedFramePainter()),
               if (widget.isProcessing)
                 AnimatedBuilder(
                   animation: _sweepController,
@@ -1115,7 +1209,8 @@ class _SweepLineThumbnailPreviewState extends State<_SweepLineThumbnailPreview>
                       children: [
                         _buildHudTag(
                           icon: Icons.auto_awesome,
-                          text: 'AI RASTER: ${widget.job.modelId.toUpperCase()}',
+                          text:
+                              'AI RASTER: ${widget.job.modelId.toUpperCase()}',
                           color: EDesign.primary,
                         ),
                         _buildHudTag(
@@ -1148,12 +1243,14 @@ class _SweepLineThumbnailPreviewState extends State<_SweepLineThumbnailPreview>
                       children: [
                         _buildHudTag(
                           icon: Icons.layers_outlined,
-                          text: 'FRAME ${widget.job.processedFrames} / ${widget.job.totalFrames}',
+                          text:
+                              'FRAME ${widget.job.processedFrames} / ${widget.job.totalFrames}',
                           color: EDesign.textPrimary,
                         ),
                         _buildHudTag(
                           icon: Icons.speed_rounded,
-                          text: '${widget.job.currentFps.toStringAsFixed(1)} FPS · ETA ${widget.job.etaString}',
+                          text:
+                              '${widget.job.currentFps.toStringAsFixed(1)} FPS · ETA ${widget.job.etaString}',
                           color: EDesign.secondary,
                         ),
                       ],
@@ -1192,6 +1289,7 @@ class _SweepLineThumbnailPreviewState extends State<_SweepLineThumbnailPreview>
               fontSize: 10,
               fontWeight: FontWeight.bold,
               fontFamily: 'monospace',
+              fontFeatures: EDesign.tabularFigures,
             ),
           ),
         ],
@@ -1208,14 +1306,13 @@ class _SimulatedFramePainter extends CustomPainter {
       ..shader = const LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: [
-          Color(0xFF040814),
-          Color(0xFF071120),
-          Color(0xFF050B16),
-        ],
+        colors: [Color(0xFF040814), Color(0xFF071120), Color(0xFF050B16)],
       ).createShader(Rect.fromLTWH(0, 0, size.width, size.height));
 
-    canvas.drawRect(Rect.fromLTWH(0, 0, size.width, size.height), backgroundPaint);
+    canvas.drawRect(
+      Rect.fromLTWH(0, 0, size.width, size.height),
+      backgroundPaint,
+    );
 
     final linePaint = Paint()
       ..color = const Color(0xFF19BFFF).withValues(alpha: 0.04)
@@ -1235,20 +1332,52 @@ class _SimulatedFramePainter extends CustomPainter {
     const pad = 8.0;
 
     // Top-Left
-    canvas.drawLine(const Offset(pad, pad), const Offset(pad + bracketLen, pad), bracketPaint);
-    canvas.drawLine(const Offset(pad, pad), const Offset(pad, pad + bracketLen), bracketPaint);
+    canvas.drawLine(
+      const Offset(pad, pad),
+      const Offset(pad + bracketLen, pad),
+      bracketPaint,
+    );
+    canvas.drawLine(
+      const Offset(pad, pad),
+      const Offset(pad, pad + bracketLen),
+      bracketPaint,
+    );
 
     // Top-Right
-    canvas.drawLine(Offset(size.width - pad, pad), Offset(size.width - pad - bracketLen, pad), bracketPaint);
-    canvas.drawLine(Offset(size.width - pad, pad), Offset(size.width - pad, pad + bracketLen), bracketPaint);
+    canvas.drawLine(
+      Offset(size.width - pad, pad),
+      Offset(size.width - pad - bracketLen, pad),
+      bracketPaint,
+    );
+    canvas.drawLine(
+      Offset(size.width - pad, pad),
+      Offset(size.width - pad, pad + bracketLen),
+      bracketPaint,
+    );
 
     // Bottom-Left
-    canvas.drawLine(Offset(pad, size.height - pad), Offset(pad + bracketLen, size.height - pad), bracketPaint);
-    canvas.drawLine(Offset(pad, size.height - pad), Offset(pad, size.height - pad - bracketLen), bracketPaint);
+    canvas.drawLine(
+      Offset(pad, size.height - pad),
+      Offset(pad + bracketLen, size.height - pad),
+      bracketPaint,
+    );
+    canvas.drawLine(
+      Offset(pad, size.height - pad),
+      Offset(pad, size.height - pad - bracketLen),
+      bracketPaint,
+    );
 
     // Bottom-Right
-    canvas.drawLine(Offset(size.width - pad, size.height - pad), Offset(size.width - pad - bracketLen, size.height - pad), bracketPaint);
-    canvas.drawLine(Offset(size.width - pad, size.height - pad), Offset(size.width - pad, size.height - pad - bracketLen), bracketPaint);
+    canvas.drawLine(
+      Offset(size.width - pad, size.height - pad),
+      Offset(size.width - pad - bracketLen, size.height - pad),
+      bracketPaint,
+    );
+    canvas.drawLine(
+      Offset(size.width - pad, size.height - pad),
+      Offset(size.width - pad, size.height - pad - bracketLen),
+      bracketPaint,
+    );
   }
 
   @override
@@ -1277,7 +1406,10 @@ class _SweepLinePainter extends CustomPainter {
         ],
       ).createShader(Rect.fromLTWH(x - beamWidth, 0, beamWidth, size.height));
 
-    canvas.drawRect(Rect.fromLTWH(x - beamWidth, 0, beamWidth, size.height), glowPaint);
+    canvas.drawRect(
+      Rect.fromLTWH(x - beamWidth, 0, beamWidth, size.height),
+      glowPaint,
+    );
 
     final linePaint = Paint()
       ..color = const Color(0xFF19BFFF)

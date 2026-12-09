@@ -1,27 +1,13 @@
 import 'dart:convert';
 
 /// Media entity type: unknown, video, or audio.
-enum MediaType {
-  unknown,
-  video,
-  audio,
-}
+enum MediaType { unknown, video, audio }
 
 /// File role: main media, multi-part fragment, soundtrack, or subtitle.
-enum FileType {
-  main,
-  part,
-  soundtrack,
-  subtitle,
-}
+enum FileType { main, part, soundtrack, subtitle }
 
 /// Processing step for asynchronous task queue ingestion.
-enum TaskStep {
-  discovered,
-  metadataExtraction,
-  complete,
-  failed,
-}
+enum TaskStep { discovered, metadataExtraction, complete, failed }
 
 /// Type of file system entity displayed in browser navigation.
 enum FileNodeType {
@@ -37,13 +23,7 @@ enum FileNodeType {
 typedef FileSystemNodeType = FileNodeType;
 
 /// Type of filesystem watcher notification.
-enum WatcherChangeType {
-  created,
-  modified,
-  deleted,
-  moved,
-  overflowCatch,
-}
+enum WatcherChangeType { created, modified, deleted, moved, overflowCatch }
 
 /// Alias for WatcherChangeType to satisfy polymorphic naming conventions.
 typedef WatcherEventType = WatcherChangeType;
@@ -99,7 +79,9 @@ class DeviceRecord {
     scheme: map['scheme'] as String,
     isRemovable: (map['is_removable'] as int? ?? 0) == 1,
     isPresent: (map['is_present'] as int? ?? 1) == 1,
-    lastSeen: DateTime.fromMillisecondsSinceEpoch(map['last_seen'] as int? ?? 0),
+    lastSeen: DateTime.fromMillisecondsSinceEpoch(
+      map['last_seen'] as int? ?? 0,
+    ),
   );
 
   String toJson() => json.encode(toMap());
@@ -117,7 +99,8 @@ class DeviceRecord {
           scheme == other.scheme &&
           isRemovable == other.isRemovable &&
           isPresent == other.isPresent &&
-          lastSeen.millisecondsSinceEpoch == other.lastSeen.millisecondsSinceEpoch;
+          lastSeen.millisecondsSinceEpoch ==
+              other.lastSeen.millisecondsSinceEpoch;
 
   @override
   int get hashCode => Object.hash(
@@ -335,7 +318,9 @@ class MediaRecord {
     lastPlayedDate: map['last_played_date'] != null
         ? DateTime.fromMillisecondsSinceEpoch(map['last_played_date'] as int)
         : null,
-    insertionDate: DateTime.fromMillisecondsSinceEpoch(map['insertion_date'] as int? ?? 0),
+    insertionDate: DateTime.fromMillisecondsSinceEpoch(
+      map['insertion_date'] as int? ?? 0,
+    ),
     releaseDate: map['release_date'] != null
         ? DateTime.fromMillisecondsSinceEpoch(map['release_date'] as int)
         : null,
@@ -361,9 +346,12 @@ class MediaRecord {
           duration == other.duration &&
           playCount == other.playCount &&
           lastPosition == other.lastPosition &&
-          lastPlayedDate?.millisecondsSinceEpoch == other.lastPlayedDate?.millisecondsSinceEpoch &&
-          insertionDate.millisecondsSinceEpoch == other.insertionDate.millisecondsSinceEpoch &&
-          releaseDate?.millisecondsSinceEpoch == other.releaseDate?.millisecondsSinceEpoch &&
+          lastPlayedDate?.millisecondsSinceEpoch ==
+              other.lastPlayedDate?.millisecondsSinceEpoch &&
+          insertionDate.millisecondsSinceEpoch ==
+              other.insertionDate.millisecondsSinceEpoch &&
+          releaseDate?.millisecondsSinceEpoch ==
+              other.releaseDate?.millisecondsSinceEpoch &&
           thumbnail == other.thumbnail &&
           isFavorite == other.isFavorite &&
           isPresent == other.isPresent;
@@ -555,16 +543,17 @@ class VideoTrackRecord {
     'bitrate': bitrate,
   };
 
-  factory VideoTrackRecord.fromMap(Map<String, Object?> map) => VideoTrackRecord(
-    idTrack: map['id_track'] as int?,
-    mediaId: map['media_id'] as int,
-    codec: map['codec'] as String?,
-    width: map['width'] as int? ?? 0,
-    height: map['height'] as int? ?? 0,
-    fpsNum: map['fps_num'] as int?,
-    fpsDen: map['fps_den'] as int?,
-    bitrate: map['bitrate'] as int?,
-  );
+  factory VideoTrackRecord.fromMap(Map<String, Object?> map) =>
+      VideoTrackRecord(
+        idTrack: map['id_track'] as int?,
+        mediaId: map['media_id'] as int,
+        codec: map['codec'] as String?,
+        width: map['width'] as int? ?? 0,
+        height: map['height'] as int? ?? 0,
+        fpsNum: map['fps_num'] as int?,
+        fpsDen: map['fps_den'] as int?,
+        bitrate: map['bitrate'] as int?,
+      );
 
   String toJson() => json.encode(toMap());
 
@@ -652,15 +641,16 @@ class AudioTrackRecord {
     'language': language,
   };
 
-  factory AudioTrackRecord.fromMap(Map<String, Object?> map) => AudioTrackRecord(
-    idTrack: map['id_track'] as int?,
-    mediaId: map['media_id'] as int,
-    codec: map['codec'] as String?,
-    bitrate: map['bitrate'] as int?,
-    samplerate: map['samplerate'] as int?,
-    nbChannels: map['nb_channels'] as int?,
-    language: map['language'] as String?,
-  );
+  factory AudioTrackRecord.fromMap(Map<String, Object?> map) =>
+      AudioTrackRecord(
+        idTrack: map['id_track'] as int?,
+        mediaId: map['media_id'] as int,
+        codec: map['codec'] as String?,
+        bitrate: map['bitrate'] as int?,
+        samplerate: map['samplerate'] as int?,
+        nbChannels: map['nb_channels'] as int?,
+        language: map['language'] as String?,
+      );
 
   String toJson() => json.encode(toMap());
 
@@ -783,8 +773,10 @@ class FileSystemNode {
     this.childMediaCount = 0,
   });
 
-  bool get isDirectory => type == FileNodeType.directory || type == FileNodeType.drive;
-  bool get isMedia => type == FileNodeType.videoFile || type == FileNodeType.audioFile;
+  bool get isDirectory =>
+      type == FileNodeType.directory || type == FileNodeType.drive;
+  bool get isMedia =>
+      type == FileNodeType.videoFile || type == FileNodeType.audioFile;
 
   FileSystemNode copyWith({
     String? path,
@@ -824,7 +816,9 @@ class FileSystemNode {
     name: map['name'] as String,
     type: FileNodeType.values[(map['type'] as int? ?? 0).clamp(0, 5)],
     sizeBytes: map['size_bytes'] as int? ?? 0,
-    modifiedDate: DateTime.fromMillisecondsSinceEpoch(map['modified_date'] as int? ?? 0),
+    modifiedDate: DateTime.fromMillisecondsSinceEpoch(
+      map['modified_date'] as int? ?? 0,
+    ),
     isHidden: (map['is_hidden'] as int? ?? 0) == 1,
     hasChildren: (map['has_children'] as int? ?? 0) == 1,
     childMediaCount: map['child_media_count'] as int? ?? 0,
@@ -844,7 +838,8 @@ class FileSystemNode {
           name == other.name &&
           type == other.type &&
           sizeBytes == other.sizeBytes &&
-          modifiedDate.millisecondsSinceEpoch == other.modifiedDate.millisecondsSinceEpoch &&
+          modifiedDate.millisecondsSinceEpoch ==
+              other.modifiedDate.millisecondsSinceEpoch &&
           isHidden == other.isHidden &&
           hasChildren == other.hasChildren &&
           childMediaCount == other.childMediaCount;
@@ -910,7 +905,9 @@ class WatcherEvent {
     path: map['path'] as String,
     type: WatcherChangeType.values[(map['type'] as int? ?? 0).clamp(0, 4)],
     destinationPath: map['destination_path'] as String?,
-    timestamp: DateTime.fromMillisecondsSinceEpoch(map['timestamp'] as int? ?? 0),
+    timestamp: DateTime.fromMillisecondsSinceEpoch(
+      map['timestamp'] as int? ?? 0,
+    ),
     isDirectory: (map['is_directory'] as int? ?? 0) == 1,
   );
 
@@ -927,7 +924,8 @@ class WatcherEvent {
           path == other.path &&
           type == other.type &&
           destinationPath == other.destinationPath &&
-          timestamp.millisecondsSinceEpoch == other.timestamp.millisecondsSinceEpoch &&
+          timestamp.millisecondsSinceEpoch ==
+              other.timestamp.millisecondsSinceEpoch &&
           isDirectory == other.isDirectory;
 
   @override

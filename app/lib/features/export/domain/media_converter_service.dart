@@ -1,5 +1,7 @@
 import 'dart:async';
+
 import 'package:flutter/foundation.dart';
+
 import 'media_converter_models.dart';
 
 /// Function signature for command execution abstraction (supports real ffmpeg or mock simulation)
@@ -45,7 +47,9 @@ class MediaConverterService extends ChangeNotifier {
         '-vn',
         '-c:a',
         preset.audioCodec,
-        if (preset.audioBitrateKbps > 0 && preset.audioCodec != 'flac' && preset.audioCodec != 'pcm_s16le') ...[
+        if (preset.audioBitrateKbps > 0 &&
+            preset.audioCodec != 'flac' &&
+            preset.audioCodec != 'pcm_s16le') ...[
           '-b:a',
           '${preset.audioBitrateKbps}k',
         ],
@@ -56,7 +60,10 @@ class MediaConverterService extends ChangeNotifier {
       if (preset.videoCodec != null) {
         args.addAll(['-c:v', preset.videoCodec!]);
         if (preset.videoBitrateMbps != null) {
-          args.addAll(['-b:v', '${(preset.videoBitrateMbps! * 1000).round()}k']);
+          args.addAll([
+            '-b:v',
+            '${(preset.videoBitrateMbps! * 1000).round()}k',
+          ]);
         }
       }
       args.addAll([
@@ -93,18 +100,14 @@ class MediaConverterService extends ChangeNotifier {
 
     try {
       final executor = customExecutor ?? _defaultSimulationExecutor;
-      await executor(
-        task,
-        (progress, speed, elapsed, eta) {
-          if (_isCancelled) return;
-          task.progress = progress;
-          task.speedMultiplier = speed;
-          task.elapsedSeconds = elapsed;
-          task.etaSeconds = eta;
-          notifyListeners();
-        },
-        () => _isCancelled,
-      );
+      await executor(task, (progress, speed, elapsed, eta) {
+        if (_isCancelled) return;
+        task.progress = progress;
+        task.speedMultiplier = speed;
+        task.elapsedSeconds = elapsed;
+        task.etaSeconds = eta;
+        notifyListeners();
+      }, () => _isCancelled);
 
       if (_isCancelled) {
         task.status = TranscodeTaskStatus.cancelled;
@@ -126,7 +129,8 @@ class MediaConverterService extends ChangeNotifier {
 
   /// Cancels currently running transcode task
   void cancelActiveTask() {
-    if (_activeTask != null && _activeTask!.status == TranscodeTaskStatus.running) {
+    if (_activeTask != null &&
+        _activeTask!.status == TranscodeTaskStatus.running) {
       _isCancelled = true;
       _activeTask!.status = TranscodeTaskStatus.cancelled;
       notifyListeners();
@@ -141,13 +145,14 @@ class MediaConverterService extends ChangeNotifier {
   /// Default mockable simulation executor for fast tests & environments without ffmpeg installed
   static Future<void> _defaultSimulationExecutor(
     TranscodeTask task,
-    void Function(double progress, double speed, int elapsed, int eta) onProgress,
+    void Function(double progress, double speed, int elapsed, int eta)
+    onProgress,
     bool Function() isCancelled,
   ) async {
     const totalSteps = 10;
     for (int i = 1; i <= totalSteps; i++) {
       if (isCancelled()) return;
-      await Future.delayed(const Duration(milliseconds: 30));
+      await Future<void>.delayed(const Duration(milliseconds: 30));
       if (isCancelled()) return;
       final progress = i / totalSteps;
       final elapsed = i;

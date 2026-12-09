@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:path/path.dart' as p;
+
 import '../../../ui/theme/e_design_tokens.dart';
 import '../../library/domain/library_provider.dart';
 import '../domain/trash_service.dart';
@@ -40,7 +41,10 @@ class _TrashScreenState extends State<TrashScreen> {
     });
   }
 
-  Future<void> _restoreSelected(TrashService trashService, LibraryProvider libraryProvider) async {
+  Future<void> _restoreSelected(
+    TrashService trashService,
+    LibraryProvider libraryProvider,
+  ) async {
     final toRestore = trashService.items
         .where((i) => _selectedTrashPaths.contains(i.trashPath))
         .toList();
@@ -114,7 +118,10 @@ class _TrashScreenState extends State<TrashScreen> {
                 onPressed: () => _selectAll(items),
                 child: Text(
                   _selectedTrashPaths.length == items.length ? 'None' : 'All',
-                  style: const TextStyle(color: EDesign.primary, fontWeight: FontWeight.bold),
+                  style: const TextStyle(
+                    color: EDesign.primary,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
             IconButton(
@@ -131,7 +138,10 @@ class _TrashScreenState extends State<TrashScreen> {
               },
             ),
             IconButton(
-              icon: const Icon(Icons.delete_forever_outlined, color: EDesign.danger),
+              icon: const Icon(
+                Icons.delete_forever_outlined,
+                color: EDesign.danger,
+              ),
               tooltip: 'Empty Trash',
               onPressed: () => _confirmEmptyTrash(context, trashService),
             ),
@@ -139,7 +149,8 @@ class _TrashScreenState extends State<TrashScreen> {
           const SizedBox(width: 8),
         ],
       ),
-      bottomNavigationBar: (_isMultiSelectMode && _selectedTrashPaths.isNotEmpty)
+      bottomNavigationBar:
+          (_isMultiSelectMode && _selectedTrashPaths.isNotEmpty)
           ? Container(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
               decoration: const BoxDecoration(
@@ -165,7 +176,8 @@ class _TrashScreenState extends State<TrashScreen> {
                             'Restore (${_selectedTrashPaths.length})',
                             style: const TextStyle(fontWeight: FontWeight.bold),
                           ),
-                          onPressed: () => _restoreSelected(trashService, libraryProvider),
+                          onPressed: () =>
+                              _restoreSelected(trashService, libraryProvider),
                         ),
                       ),
                     ),
@@ -227,7 +239,10 @@ class _TrashScreenState extends State<TrashScreen> {
                       children: [
                         Row(
                           children: [
-                            Text('${items.length} Items in Trash', style: EDesign.h3),
+                            Text(
+                              '${items.length} Items in Trash',
+                              style: EDesign.h3,
+                            ),
                             const SizedBox(width: 8),
                             EDesign.buildBadge(
                               '${TrashService.retentionDays}D RETENTION',
@@ -263,7 +278,9 @@ class _TrashScreenState extends State<TrashScreen> {
                         const SizedBox(height: 16),
                         Text(
                           'Trash is Empty',
-                          style: EDesign.h3.copyWith(color: EDesign.textSecondary),
+                          style: EDesign.h3.copyWith(
+                            color: EDesign.textSecondary,
+                          ),
                         ),
                         const SizedBox(height: 8),
                         const Text(
@@ -280,11 +297,18 @@ class _TrashScreenState extends State<TrashScreen> {
                     itemBuilder: (context, index) {
                       final item = items[index];
                       final fileName = p.basename(item.originalPath);
-                      final parentDir = p.basename(p.dirname(item.originalPath));
-                      final daysLeft = (TrashService.retentionDays -
-                              DateTime.now().difference(item.deletedAt).inDays)
-                          .clamp(0, TrashService.retentionDays);
-                      final isSelected = _selectedTrashPaths.contains(item.trashPath);
+                      final parentDir = p.basename(
+                        p.dirname(item.originalPath),
+                      );
+                      final daysLeft =
+                          (TrashService.retentionDays -
+                                  DateTime.now()
+                                      .difference(item.deletedAt)
+                                      .inDays)
+                              .clamp(0, TrashService.retentionDays);
+                      final isSelected = _selectedTrashPaths.contains(
+                        item.trashPath,
+                      );
                       final badgeColor = _retentionBadgeColor(daysLeft);
 
                       return GestureDetector(
@@ -298,8 +322,9 @@ class _TrashScreenState extends State<TrashScreen> {
                             color: isSelected
                                 ? EDesign.elevatedSurface
                                 : EDesign.surface,
-                            borderColor:
-                                isSelected ? EDesign.primary : EDesign.border,
+                            borderColor: isSelected
+                                ? EDesign.primary
+                                : EDesign.border,
                             radius: EDesign.r14,
                           ),
                           child: ListTile(
@@ -312,14 +337,19 @@ class _TrashScreenState extends State<TrashScreen> {
                                     value: isSelected,
                                     activeColor: EDesign.primary,
                                     checkColor: Colors.black,
-                                    onChanged: (_) => _toggleSelection(item.trashPath),
+                                    onChanged: (_) =>
+                                        _toggleSelection(item.trashPath),
                                   )
                                 : Container(
                                     width: 46,
                                     height: 46,
                                     decoration: BoxDecoration(
-                                      color: EDesign.primary.withValues(alpha: 0.1),
-                                      borderRadius: BorderRadius.circular(EDesign.r10),
+                                      color: EDesign.primary.withValues(
+                                        alpha: 0.1,
+                                      ),
+                                      borderRadius: BorderRadius.circular(
+                                        EDesign.r10,
+                                      ),
                                     ),
                                     child: const Icon(
                                       Icons.video_file_outlined,
@@ -368,14 +398,20 @@ class _TrashScreenState extends State<TrashScreen> {
                                         tooltip: 'Restore Media',
                                         onPressed: () async {
                                           await trashService.restore(item);
-                                          await libraryProvider.addRecent(item.originalPath);
+                                          await libraryProvider.addRecent(
+                                            item.originalPath,
+                                          );
                                           if (context.mounted) {
-                                            ScaffoldMessenger.of(context).showSnackBar(
-                                              SnackBar(
-                                                content: Text('Restored "$fileName"'),
-                                                backgroundColor: EDesign.success,
-                                              ),
-                                            );
+                                            ScaffoldMessenger.of(context)
+                                                .showSnackBar(
+                                                  SnackBar(
+                                                    content: Text(
+                                                      'Restored "$fileName"',
+                                                    ),
+                                                    backgroundColor:
+                                                        EDesign.success,
+                                                  ),
+                                                );
                                           }
                                         },
                                       ),
@@ -402,7 +438,7 @@ class _TrashScreenState extends State<TrashScreen> {
   }
 
   void _confirmEmptyTrash(BuildContext context, TrashService service) {
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: EDesign.surface,
@@ -418,7 +454,10 @@ class _TrashScreenState extends State<TrashScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel', style: TextStyle(color: EDesign.textSecondary)),
+            child: const Text(
+              'Cancel',
+              style: TextStyle(color: EDesign.textSecondary),
+            ),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(

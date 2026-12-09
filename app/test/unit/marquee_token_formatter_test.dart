@@ -52,24 +52,42 @@ void main() {
       expect(res, equals('Interstellar • [12:04 / 2:49:00] • 09:05:02'));
     });
 
-    test('hasDynamicTokens correctly identifies dynamic time vs static templates', () {
-      expect(MarqueeTokenFormatter.hasDynamicTokens('E-Player • %t'), isFalse);
-      expect(MarqueeTokenFormatter.hasDynamicTokens('Watermark text'), isFalse);
-      expect(MarqueeTokenFormatter.hasDynamicTokens('%H:%M:%S'), isTrue);
-      expect(MarqueeTokenFormatter.hasDynamicTokens('Time: %p'), isTrue);
-    });
+    test(
+      'hasDynamicTokens correctly identifies dynamic time vs static templates',
+      () {
+        expect(
+          MarqueeTokenFormatter.hasDynamicTokens('E-Player • %t'),
+          isFalse,
+        );
+        expect(
+          MarqueeTokenFormatter.hasDynamicTokens('Watermark text'),
+          isFalse,
+        );
+        expect(MarqueeTokenFormatter.hasDynamicTokens('%H:%M:%S'), isTrue);
+        expect(MarqueeTokenFormatter.hasDynamicTokens('Time: %p'), isTrue);
+      },
+    );
 
-    test('VideoOverlayPosition bitmask mappings match VLC SPU specification', () {
-      expect(VideoOverlayPosition.topLeft.vlcBitmask, equals(5));
-      expect(VideoOverlayPosition.topCenter.vlcBitmask, equals(4));
-      expect(VideoOverlayPosition.topRight.vlcBitmask, equals(6));
-      expect(VideoOverlayPosition.bottomLeft.vlcBitmask, equals(9));
-      expect(VideoOverlayPosition.bottomCenter.vlcBitmask, equals(8));
-      expect(VideoOverlayPosition.bottomRight.vlcBitmask, equals(10));
-      expect(VideoOverlayPosition.center.vlcBitmask, equals(0));
+    test(
+      'VideoOverlayPosition bitmask mappings match VLC SPU specification',
+      () {
+        expect(VideoOverlayPosition.topLeft.vlcBitmask, equals(5));
+        expect(VideoOverlayPosition.topCenter.vlcBitmask, equals(4));
+        expect(VideoOverlayPosition.topRight.vlcBitmask, equals(6));
+        expect(VideoOverlayPosition.bottomLeft.vlcBitmask, equals(9));
+        expect(VideoOverlayPosition.bottomCenter.vlcBitmask, equals(8));
+        expect(VideoOverlayPosition.bottomRight.vlcBitmask, equals(10));
+        expect(VideoOverlayPosition.center.vlcBitmask, equals(0));
 
-      expect(VideoOverlayPosition.fromBitmask(6), equals(VideoOverlayPosition.topRight));
-      expect(VideoOverlayPosition.fromBitmask(999), equals(VideoOverlayPosition.topLeft));
-    });
+        expect(
+          VideoOverlayPosition.fromBitmask(6),
+          equals(VideoOverlayPosition.topRight),
+        );
+        expect(
+          VideoOverlayPosition.fromBitmask(999),
+          equals(VideoOverlayPosition.topLeft),
+        );
+      },
+    );
   });
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../../core/engine_orchestrator.dart';
 import '../../../ui/theme/e_design_tokens.dart';
 import '../models/enhancement_profile.dart';
@@ -82,7 +83,11 @@ class _EnhancementStudioSheetState extends State<EnhancementStudioSheet>
                     color: EDesign.primaryCyan.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(EDesign.r10),
                   ),
-                  child: const Icon(Icons.auto_awesome, color: EDesign.primaryCyan, size: 20),
+                  child: const Icon(
+                    Icons.auto_awesome,
+                    color: EDesign.primaryCyan,
+                    size: 20,
+                  ),
                 ),
                 const SizedBox(width: 10),
                 const Expanded(
@@ -100,7 +105,10 @@ class _EnhancementStudioSheetState extends State<EnhancementStudioSheet>
                       ),
                       Text(
                         'Real-time Acutance, Deband & Dynamic Range',
-                        style: TextStyle(color: EDesign.textMuted, fontSize: 11),
+                        style: TextStyle(
+                          color: EDesign.textMuted,
+                          fontSize: 11,
+                        ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -133,7 +141,11 @@ class _EnhancementStudioSheetState extends State<EnhancementStudioSheet>
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.close_rounded, color: EDesign.textSecondary, size: 20),
+                  icon: const Icon(
+                    Icons.close_rounded,
+                    color: EDesign.textSecondary,
+                    size: 20,
+                  ),
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(),
                   tooltip: 'Close',
@@ -159,14 +171,22 @@ class _EnhancementStudioSheetState extends State<EnhancementStudioSheet>
               indicator: BoxDecoration(
                 color: EDesign.elevatedSurface,
                 borderRadius: BorderRadius.circular(EDesign.r10),
-                border: Border.all(color: EDesign.primaryCyan.withValues(alpha: 0.3)),
+                border: Border.all(
+                  color: EDesign.primaryCyan.withValues(alpha: 0.3),
+                ),
               ),
               labelColor: EDesign.primaryCyan,
               unselectedLabelColor: EDesign.textMuted,
-              labelStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+              labelStyle: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+              ),
               tabs: const [
                 Tab(icon: Icon(Icons.tune, size: 16), text: 'Quality Profiles'),
-                Tab(icon: Icon(Icons.model_training, size: 16), text: 'AI & Audio'),
+                Tab(
+                  icon: Icon(Icons.model_training, size: 16),
+                  text: 'AI & Audio',
+                ),
               ],
             ),
           ),
@@ -177,10 +197,7 @@ class _EnhancementStudioSheetState extends State<EnhancementStudioSheet>
           Expanded(
             child: TabBarView(
               controller: _tabController,
-              children: [
-                _buildQualityProfilesTab(),
-                _buildAiAudioTab(),
-              ],
+              children: [_buildQualityProfilesTab(), _buildAiAudioTab()],
             ),
           ),
         ],
@@ -205,25 +222,41 @@ class _EnhancementStudioSheetState extends State<EnhancementStudioSheet>
               if (!isMasterActive)
                 Container(
                   margin: const EdgeInsets.only(bottom: 8),
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
                     color: EDesign.warning.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: EDesign.warning.withValues(alpha: 0.3), width: 0.8),
+                    border: Border.all(
+                      color: EDesign.warning.withValues(alpha: 0.3),
+                      width: 0.8,
+                    ),
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.info_outline, color: EDesign.warning, size: 16),
+                      const Icon(
+                        Icons.info_outline,
+                        color: EDesign.warning,
+                        size: 16,
+                      ),
                       const SizedBox(width: 8),
                       const Expanded(
                         child: Text(
                           'Enhancement is in neutral mode. Turn switch ON above to apply live.',
-                          style: TextStyle(color: EDesign.warning, fontSize: 11),
+                          style: TextStyle(
+                            color: EDesign.warning,
+                            fontSize: 11,
+                          ),
                         ),
                       ),
                       TextButton(
                         style: TextButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
                           minimumSize: Size.zero,
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         ),
@@ -231,7 +264,14 @@ class _EnhancementStudioSheetState extends State<EnhancementStudioSheet>
                           _config.masterToggle = true;
                           _notifyChange();
                         },
-                        child: const Text('Turn ON', style: TextStyle(color: EDesign.primaryCyan, fontSize: 11, fontWeight: FontWeight.bold)),
+                        child: const Text(
+                          'Turn ON',
+                          style: TextStyle(
+                            color: EDesign.primaryCyan,
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -240,7 +280,10 @@ class _EnhancementStudioSheetState extends State<EnhancementStudioSheet>
               // Global Enhancement Intensity Slider (Compact)
               Container(
                 margin: const EdgeInsets.only(bottom: 8),
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: EDesign.elevatedBackground,
                   borderRadius: BorderRadius.circular(10),
@@ -254,10 +297,17 @@ class _EnhancementStudioSheetState extends State<EnhancementStudioSheet>
                       children: [
                         const Text(
                           'Enhancement Intensity',
-                          style: TextStyle(color: EDesign.textPrimary, fontSize: 12, fontWeight: FontWeight.bold),
+                          style: TextStyle(
+                            color: EDesign.textPrimary,
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
                           decoration: BoxDecoration(
                             color: EDesign.primaryCyan.withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(6),
@@ -279,8 +329,12 @@ class _EnhancementStudioSheetState extends State<EnhancementStudioSheet>
                         inactiveTrackColor: EDesign.border,
                         thumbColor: EDesign.textPrimary,
                         trackHeight: 2.5,
-                        thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 5.5),
-                        overlayShape: const RoundSliderOverlayShape(overlayRadius: 12.0),
+                        thumbShape: const RoundSliderThumbShape(
+                          enabledThumbRadius: 5.5,
+                        ),
+                        overlayShape: const RoundSliderOverlayShape(
+                          overlayRadius: 12.0,
+                        ),
                       ),
                       child: Slider(
                         value: _config.strength,
@@ -366,14 +420,21 @@ class _EnhancementStudioSheetState extends State<EnhancementStudioSheet>
                   decoration: BoxDecoration(
                     color: EDesign.elevatedBackground,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: Colors.purpleAccent.withValues(alpha: 0.4), width: 1.0),
+                    border: Border.all(
+                      color: Colors.purpleAccent.withValues(alpha: 0.4),
+                      width: 1.0,
+                    ),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const Row(
                         children: [
-                          Icon(Icons.tune, color: Colors.purpleAccent, size: 16),
+                          Icon(
+                            Icons.tune,
+                            color: Colors.purpleAccent,
+                            size: 16,
+                          ),
                           SizedBox(width: 6),
                           Text(
                             'Custom DSP Fine-Tuning',
@@ -526,7 +587,10 @@ class _EnhancementStudioSheetState extends State<EnhancementStudioSheet>
                   const SizedBox(height: 1),
                   Text(
                     tag,
-                    style: const TextStyle(color: EDesign.textMuted, fontSize: 10),
+                    style: const TextStyle(
+                      color: EDesign.textMuted,
+                      fontSize: 10,
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -535,8 +599,12 @@ class _EnhancementStudioSheetState extends State<EnhancementStudioSheet>
             ),
             const SizedBox(width: 4),
             Icon(
-              isSelected ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
-              color: isSelected ? EDesign.primaryCyan : EDesign.textMuted.withValues(alpha: 0.35),
+              isSelected
+                  ? Icons.check_circle_rounded
+                  : Icons.radio_button_unchecked_rounded,
+              color: isSelected
+                  ? EDesign.primaryCyan
+                  : EDesign.textMuted.withValues(alpha: 0.35),
               size: 18,
             ),
           ],
@@ -565,10 +633,20 @@ class _EnhancementStudioSheetState extends State<EnhancementStudioSheet>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(title, style: const TextStyle(color: EDesign.textPrimary, fontSize: 11)),
+              Text(
+                title,
+                style: const TextStyle(
+                  color: EDesign.textPrimary,
+                  fontSize: 11,
+                ),
+              ),
               Text(
                 displayVal,
-                style: const TextStyle(color: Colors.purpleAccent, fontSize: 11, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  color: Colors.purpleAccent,
+                  fontSize: 11,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ],
           ),
@@ -602,8 +680,18 @@ class _EnhancementStudioSheetState extends State<EnhancementStudioSheet>
         children: [
           // Audio Enhancement
           SwitchListTile(
-            title: const Text('Isolate Dialogue (Audio)', style: TextStyle(color: EDesign.textPrimary, fontSize: 13, fontWeight: FontWeight.bold)),
-            subtitle: const Text('RNNoise neural background suppression', style: TextStyle(color: EDesign.textMuted, fontSize: 11)),
+            title: const Text(
+              'Isolate Dialogue (Audio)',
+              style: TextStyle(
+                color: EDesign.textPrimary,
+                fontSize: 13,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            subtitle: const Text(
+              'RNNoise neural background suppression',
+              style: TextStyle(color: EDesign.textMuted, fontSize: 11),
+            ),
             activeThumbColor: EDesign.primaryCyan,
             contentPadding: EdgeInsets.zero,
             value: _config.audioEnhance,
@@ -617,7 +705,10 @@ class _EnhancementStudioSheetState extends State<EnhancementStudioSheet>
               padding: const EdgeInsets.only(bottom: 6),
               child: Row(
                 children: [
-                  const Text('Denoise Strength', style: TextStyle(color: EDesign.textMuted, fontSize: 11)),
+                  const Text(
+                    'Denoise Strength',
+                    style: TextStyle(color: EDesign.textMuted, fontSize: 11),
+                  ),
                   Expanded(
                     child: Slider(
                       value: _config.audioEnhanceStrength,
@@ -636,8 +727,18 @@ class _EnhancementStudioSheetState extends State<EnhancementStudioSheet>
 
           // Night Mode Audio
           SwitchListTile(
-            title: const Text('Night Mode Audio DSP', style: TextStyle(color: EDesign.textPrimary, fontSize: 13, fontWeight: FontWeight.bold)),
-            subtitle: const Text('Loudness normalization & dynamic compression', style: TextStyle(color: EDesign.textMuted, fontSize: 11)),
+            title: const Text(
+              'Night Mode Audio DSP',
+              style: TextStyle(
+                color: EDesign.textPrimary,
+                fontSize: 13,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            subtitle: const Text(
+              'Loudness normalization & dynamic compression',
+              style: TextStyle(color: EDesign.textMuted, fontSize: 11),
+            ),
             activeThumbColor: EDesign.primaryCyan,
             contentPadding: EdgeInsets.zero,
             value: _config.nightMode,
@@ -651,8 +752,18 @@ class _EnhancementStudioSheetState extends State<EnhancementStudioSheet>
 
           // Stereoscopic 3D
           SwitchListTile(
-            title: const Text('Stereoscopic 3D (SBS)', style: TextStyle(color: EDesign.textPrimary, fontSize: 13, fontWeight: FontWeight.bold)),
-            subtitle: const Text('Depth Anything V2 2D-to-3D synthesis', style: TextStyle(color: EDesign.textMuted, fontSize: 11)),
+            title: const Text(
+              'Stereoscopic 3D (SBS)',
+              style: TextStyle(
+                color: EDesign.textPrimary,
+                fontSize: 13,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            subtitle: const Text(
+              'Depth Anything V2 2D-to-3D synthesis',
+              style: TextStyle(color: EDesign.textMuted, fontSize: 11),
+            ),
             activeThumbColor: EDesign.primaryCyan,
             contentPadding: EdgeInsets.zero,
             value: _config.stereo3D,
@@ -667,22 +778,40 @@ class _EnhancementStudioSheetState extends State<EnhancementStudioSheet>
           // Offline NPU Super-Resolution Settings
           const Text(
             'Offline Batch Export AI (NPU / GPU)',
-            style: TextStyle(color: EDesign.textSecondary, fontSize: 11, fontWeight: FontWeight.bold),
+            style: TextStyle(
+              color: EDesign.textSecondary,
+              fontSize: 11,
+              fontWeight: FontWeight.bold,
+            ),
           ),
           const SizedBox(height: 6),
 
           ListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text('Neural Upscale Model', style: TextStyle(color: EDesign.textPrimary, fontSize: 12)),
-            subtitle: Text(_config.aiModel, style: const TextStyle(color: EDesign.textMuted, fontSize: 11)),
+            title: const Text(
+              'Neural Upscale Model',
+              style: TextStyle(color: EDesign.textPrimary, fontSize: 12),
+            ),
+            subtitle: Text(
+              _config.aiModel,
+              style: const TextStyle(color: EDesign.textMuted, fontSize: 11),
+            ),
             trailing: DropdownButton<String>(
               dropdownColor: EDesign.elevatedSurface,
               value: _config.aiModel,
               style: const TextStyle(color: EDesign.primaryCyan, fontSize: 12),
-              items: [
-                'General (realesr-general-x4v3)',
-                'Anime (RealESRGAN_x4plus_anime_6B)',
-              ].map((m) => DropdownMenuItem(value: m, child: Text(m.split(' ').first))).toList(),
+              items:
+                  [
+                        'General (realesr-general-x4v3)',
+                        'Anime (RealESRGAN_x4plus_anime_6B)',
+                      ]
+                      .map(
+                        (m) => DropdownMenuItem(
+                          value: m,
+                          child: Text(m.split(' ').first),
+                        ),
+                      )
+                      .toList(),
               onChanged: (val) {
                 if (val != null) {
                   _config.aiModel = val;
@@ -694,15 +823,24 @@ class _EnhancementStudioSheetState extends State<EnhancementStudioSheet>
 
           ListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text('Target Resolution', style: TextStyle(color: EDesign.textPrimary, fontSize: 12)),
-            subtitle: Text(_config.resolution, style: const TextStyle(color: EDesign.textMuted, fontSize: 11)),
+            title: const Text(
+              'Target Resolution',
+              style: TextStyle(color: EDesign.textPrimary, fontSize: 12),
+            ),
+            subtitle: Text(
+              _config.resolution,
+              style: const TextStyle(color: EDesign.textMuted, fontSize: 11),
+            ),
             trailing: DropdownButton<String>(
               dropdownColor: EDesign.elevatedSurface,
               value: _config.resolution,
               style: const TextStyle(color: EDesign.primaryCyan, fontSize: 12),
-              items: ['720p', '1080p', '1440p', '4K']
-                  .map((r) => DropdownMenuItem(value: r, child: Text(r)))
-                  .toList(),
+              items: [
+                '720p',
+                '1080p',
+                '1440p',
+                '4K',
+              ].map((r) => DropdownMenuItem(value: r, child: Text(r))).toList(),
               onChanged: (val) {
                 if (val != null) {
                   _config.resolution = val;

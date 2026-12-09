@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+
 import '../../../../ui/theme/e_design_tokens.dart';
 import '../data/qr_code_generator.dart';
 import '../data/web_remote_service.dart';
@@ -116,9 +117,15 @@ class _WebRemoteSheetState extends State<WebRemoteSheet> {
                 decoration: BoxDecoration(
                   color: EDesign.primaryCyan.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: EDesign.primaryCyan.withValues(alpha: 0.3)),
+                  border: Border.all(
+                    color: EDesign.primaryCyan.withValues(alpha: 0.3),
+                  ),
                 ),
-                child: const Icon(Icons.phonelink_rounded, color: EDesign.primaryCyan, size: 24),
+                child: const Icon(
+                  Icons.phonelink_rounded,
+                  color: EDesign.primaryCyan,
+                  size: 24,
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -135,7 +142,9 @@ class _WebRemoteSheetState extends State<WebRemoteSheet> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      _isRunning ? 'Active on port ${widget.service.port}' : 'Server stopped',
+                      _isRunning
+                          ? 'Active on port ${widget.service.port}'
+                          : 'Server stopped',
                       style: const TextStyle(
                         color: EDesign.textSecondary,
                         fontSize: 13,
@@ -146,9 +155,13 @@ class _WebRemoteSheetState extends State<WebRemoteSheet> {
               ),
               // Status Badge
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
-                  color: (_isRunning ? EDesign.success : EDesign.textMuted).withValues(alpha: 0.15),
+                  color: (_isRunning ? EDesign.success : EDesign.textMuted)
+                      .withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
                     color: _isRunning ? EDesign.success : EDesign.border,
@@ -191,7 +204,9 @@ class _WebRemoteSheetState extends State<WebRemoteSheet> {
                 decoration: BoxDecoration(
                   color: EDesign.appBackground,
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: EDesign.primaryCyan.withValues(alpha: 0.4)),
+                  border: Border.all(
+                    color: EDesign.primaryCyan.withValues(alpha: 0.4),
+                  ),
                   boxShadow: [
                     BoxShadow(
                       color: EDesign.primaryCyan.withValues(alpha: 0.15),
@@ -241,7 +256,11 @@ class _WebRemoteSheetState extends State<WebRemoteSheet> {
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.wifi_rounded, color: EDesign.primaryCyan, size: 18),
+                  const Icon(
+                    Icons.wifi_rounded,
+                    color: EDesign.primaryCyan,
+                    size: 18,
+                  ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(

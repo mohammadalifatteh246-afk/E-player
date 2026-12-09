@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../../core/models/media_item.dart';
 import '../../../../ui/theme/e_design_tokens.dart';
 import '../../services/playlist_controller.dart';
@@ -8,7 +9,7 @@ import '../../services/playlist_controller.dart';
 /// track switching, queue progression, and re-docking.
 class UndockedPlaylistPanelWidget extends StatefulWidget {
   final PlaylistController controller;
-  final Function(MediaItem item) onSelectTrack;
+  final void Function(MediaItem item) onSelectTrack;
   final VoidCallback onClose;
   final VoidCallback onDockToggle;
   final VoidCallback? onImportPlaylist;
@@ -36,8 +37,9 @@ class _UndockedPlaylistPanelWidgetState
   @override
   void initState() {
     super.initState();
-    _searchController =
-        TextEditingController(text: widget.controller.searchQuery);
+    _searchController = TextEditingController(
+      text: widget.controller.searchQuery,
+    );
     widget.controller.addListener(_onControllerChanged);
   }
 
@@ -222,8 +224,11 @@ class _UndockedPlaylistPanelWidgetState
         decoration: InputDecoration(
           hintText: 'Search playlist items...',
           hintStyle: TextStyle(color: EDesign.textSecondary, fontSize: 12),
-          prefixIcon: const Icon(Icons.search_rounded,
-              color: EDesign.primaryCyan, size: 18),
+          prefixIcon: const Icon(
+            Icons.search_rounded,
+            color: EDesign.primaryCyan,
+            size: 18,
+          ),
           suffixIcon: _searchController.text.isNotEmpty
               ? IconButton(
                   icon: const Icon(Icons.clear_rounded, size: 16),
@@ -236,8 +241,10 @@ class _UndockedPlaylistPanelWidgetState
               : null,
           filled: true,
           fillColor: Colors.white.withValues(alpha: 0.05),
-          contentPadding:
-              const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 12,
+            vertical: 8,
+          ),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(10),
             borderSide: BorderSide.none,
@@ -367,8 +374,10 @@ class _UndockedPlaylistPanelWidgetState
 
         return ListTile(
           dense: true,
-          contentPadding:
-              const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 14,
+            vertical: 2,
+          ),
           tileColor: isPlaying
               ? EDesign.primaryCyan.withValues(alpha: 0.12)
               : Colors.transparent,
@@ -383,8 +392,11 @@ class _UndockedPlaylistPanelWidgetState
               shape: BoxShape.circle,
             ),
             child: isPlaying
-                ? const Icon(Icons.play_arrow_rounded,
-                    color: Colors.black, size: 16)
+                ? const Icon(
+                    Icons.play_arrow_rounded,
+                    color: Colors.black,
+                    size: 16,
+                  )
                 : Text(
                     '${index + 1}',
                     style: const TextStyle(
@@ -406,15 +418,14 @@ class _UndockedPlaylistPanelWidgetState
           ),
           subtitle: Text(
             _formatDuration(item.durationMs),
-            style: TextStyle(
-              color: EDesign.textSecondary,
-              fontSize: 10,
-            ),
+            style: TextStyle(color: EDesign.textSecondary, fontSize: 10),
           ),
           trailing: isPlaying
               ? Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
                     color: EDesign.primaryCyan.withValues(alpha: 0.20),
                     borderRadius: BorderRadius.circular(4),

@@ -1,6 +1,8 @@
 import 'dart:ffi';
+
 import 'package:ffi/ffi.dart';
 import 'package:flutter/foundation.dart';
+
 import 'ffi/engine_bindings.dart';
 
 class NativeEngineOrchestrator {
@@ -11,7 +13,9 @@ class NativeEngineOrchestrator {
     try {
       _bindings = EPlayerEngineBindings();
     } catch (e) {
-      debugPrint("Warning: Native AI engine DLL not found. AI features will be disabled. Error: $e");
+      debugPrint(
+        "Warning: Native AI engine DLL not found. AI features will be disabled. Error: $e",
+      );
     }
   }
 
@@ -33,20 +37,28 @@ class NativeEngineOrchestrator {
     }
   }
 
-  Pointer<EPModelHandle>? loadModel(String modelPath, String provider, int numThreads) {
+  Pointer<EPModelHandle>? loadModel(
+    String modelPath,
+    String provider,
+    int numThreads,
+  ) {
     if (_engine == null) return null;
 
     final pathPtr = modelPath.toNativeUtf8();
     final providerPtr = provider.toNativeUtf8();
-
-    final model = _bindings!.modelLoad(_engine!, pathPtr, providerPtr, numThreads);
-
-    calloc.free(pathPtr);
-    calloc.free(providerPtr);
+    final Pointer<EPModelHandle> model;
+    try {
+      model = _bindings!.modelLoad(_engine!, pathPtr, providerPtr, numThreads);
+    } finally {
+      calloc.free(pathPtr);
+      calloc.free(providerPtr);
+    }
 
     if (model == nullptr) {
       final errorPtr = _bindings!.getLastError(_engine!);
-      String errorMsg = errorPtr != nullptr ? errorPtr.toDartString() : "Unknown native error";
+      String errorMsg = errorPtr != nullptr
+          ? errorPtr.toDartString()
+          : "Unknown native error";
 
       // Phase 9C: Reliability - Model load failure / corrupt weights handling
       if (errorMsg.contains("corrupt") || errorMsg.contains("invalid model")) {
@@ -179,15 +191,22 @@ class NativeEngineOrchestrator {
   // --- Phase 8: Advanced Features ---
 
   void generateSubtitles(String audioPath, String outputSrtPath) {
-    if (_engine == null) return;
+    if (_engine == null || _bindings == null) return;
     final audioPtr = audioPath.toNativeUtf8();
     final outPtr = outputSrtPath.toNativeUtf8();
-    _bindings!.generateSubtitles(_engine!, audioPtr, outPtr);
-    calloc.free(audioPtr);
-    calloc.free(outPtr);
+    try {
+      _bindings!.generateSubtitles(_engine!, audioPtr, outPtr);
+    } finally {
+      calloc.free(audioPtr);
+      calloc.free(outPtr);
+    }
   }
 
-  void setDepthConfig(bool enableSbs, double depthStrength, double convergence) {
+  void setDepthConfig(
+    bool enableSbs,
+    double depthStrength,
+    double convergence,
+  ) {
     if (_engine == null) return;
     _bindings!.setDepthConfig(_engine!, enableSbs, depthStrength, convergence);
   }

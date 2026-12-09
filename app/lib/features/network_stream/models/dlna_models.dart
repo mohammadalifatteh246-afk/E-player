@@ -27,17 +27,17 @@ class DlnaMediaServer {
   });
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'friendlyName': friendlyName,
-        'host': host,
-        'port': port,
-        'locationUrl': locationUrl,
-        'contentDirectoryControlUrl': contentDirectoryControlUrl,
-        'manufacturer': manufacturer,
-        'modelName': modelName,
-        'iconUrl': iconUrl,
-        'isOnline': isOnline,
-      };
+    'id': id,
+    'friendlyName': friendlyName,
+    'host': host,
+    'port': port,
+    'locationUrl': locationUrl,
+    'contentDirectoryControlUrl': contentDirectoryControlUrl,
+    'manufacturer': manufacturer,
+    'modelName': modelName,
+    'iconUrl': iconUrl,
+    'isOnline': isOnline,
+  };
 
   factory DlnaMediaServer.fromJson(Map<String, dynamic> json) {
     return DlnaMediaServer(
@@ -46,7 +46,8 @@ class DlnaMediaServer {
       host: json['host'] as String? ?? '',
       port: (json['port'] as num?)?.toInt() ?? 8200,
       locationUrl: json['locationUrl'] as String? ?? '',
-      contentDirectoryControlUrl: json['contentDirectoryControlUrl'] as String? ?? '',
+      contentDirectoryControlUrl:
+          json['contentDirectoryControlUrl'] as String? ?? '',
       manufacturer: json['manufacturer'] as String?,
       modelName: json['modelName'] as String?,
       iconUrl: json['iconUrl'] as String?,
@@ -72,7 +73,8 @@ class DlnaMediaServer {
       host: host ?? this.host,
       port: port ?? this.port,
       locationUrl: locationUrl ?? this.locationUrl,
-      contentDirectoryControlUrl: contentDirectoryControlUrl ?? this.contentDirectoryControlUrl,
+      contentDirectoryControlUrl:
+          contentDirectoryControlUrl ?? this.contentDirectoryControlUrl,
       manufacturer: manufacturer ?? this.manufacturer,
       modelName: modelName ?? this.modelName,
       iconUrl: iconUrl ?? this.iconUrl,

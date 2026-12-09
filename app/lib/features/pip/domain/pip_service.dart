@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:ui' show Size;
+
 import 'package:flutter/foundation.dart';
+
 import '../data/pip_platform_bridge.dart';
 import 'pip_models.dart';
 
@@ -24,7 +26,7 @@ class PipService extends ChangeNotifier {
   StreamSubscription<String>? _pipActionSub;
 
   PipService({PipPlatformBridge? bridge})
-      : _bridge = bridge ?? PipPlatformBridge() {
+    : _bridge = bridge ?? PipPlatformBridge() {
     _initBridgeListeners();
   }
 
@@ -125,7 +127,9 @@ class PipService extends ChangeNotifier {
 
     if (success) {
       _isDesktopOverlay = enable;
-      _desktopOverlaySize = enable ? (initialSize ?? _desktopOverlaySize) : null;
+      _desktopOverlaySize = enable
+          ? (initialSize ?? _desktopOverlaySize)
+          : null;
       notifyListeners();
     }
     return success;

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:media_kit/media_kit.dart';
+
 import '../../../ui/theme/e_design_tokens.dart';
 import '../models/video_effects_config.dart';
 import '../domain/video_effects_service.dart';
@@ -63,7 +64,9 @@ class _VideoEffectsSheetState extends State<VideoEffectsSheet>
   Widget build(BuildContext context) {
     return Material(
       color: EDesign.surface,
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(EDesign.r24)),
+      borderRadius: const BorderRadius.vertical(
+        top: Radius.circular(EDesign.r24),
+      ),
       child: Column(
         children: [
           // Drag Handle
@@ -71,7 +74,10 @@ class _VideoEffectsSheetState extends State<VideoEffectsSheet>
             child: Container(
               width: 44,
               height: 4,
-              margin: const EdgeInsets.only(top: EDesign.s12, bottom: EDesign.s8),
+              margin: const EdgeInsets.only(
+                top: EDesign.s12,
+                bottom: EDesign.s8,
+              ),
               decoration: BoxDecoration(
                 color: EDesign.border,
                 borderRadius: BorderRadius.circular(2),
@@ -81,7 +87,10 @@ class _VideoEffectsSheetState extends State<VideoEffectsSheet>
 
           // Header
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: EDesign.s16, vertical: EDesign.s8),
+            padding: const EdgeInsets.symmetric(
+              horizontal: EDesign.s16,
+              vertical: EDesign.s8,
+            ),
             child: Row(
               children: [
                 const Icon(Icons.tune, color: EDesign.primaryCyan, size: 24),
@@ -101,10 +110,17 @@ class _VideoEffectsSheetState extends State<VideoEffectsSheet>
                     _config.resetAll();
                     _notifyChange(immediateVf: true);
                   },
-                  icon: const Icon(Icons.refresh, size: 16, color: EDesign.textSecondary),
+                  icon: const Icon(
+                    Icons.refresh,
+                    size: 16,
+                    color: EDesign.textSecondary,
+                  ),
                   label: const Text(
                     'Reset All',
-                    style: TextStyle(color: EDesign.textSecondary, fontSize: 13),
+                    style: TextStyle(
+                      color: EDesign.textSecondary,
+                      fontSize: 13,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 4),
@@ -133,16 +149,27 @@ class _VideoEffectsSheetState extends State<VideoEffectsSheet>
               indicator: BoxDecoration(
                 color: EDesign.elevatedSurface,
                 borderRadius: BorderRadius.circular(EDesign.r10),
-                border: Border.all(color: EDesign.primaryCyan.withValues(alpha: 0.3)),
+                border: Border.all(
+                  color: EDesign.primaryCyan.withValues(alpha: 0.3),
+                ),
               ),
               labelColor: EDesign.primaryCyan,
               unselectedLabelColor: EDesign.textMuted,
-              labelStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+              labelStyle: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+              ),
               tabs: const [
                 Tab(icon: Icon(Icons.tune, size: 18), text: 'Essential'),
-                Tab(icon: Icon(Icons.palette_outlined, size: 18), text: 'Colors'),
+                Tab(
+                  icon: Icon(Icons.palette_outlined, size: 18),
+                  text: 'Colors',
+                ),
                 Tab(icon: Icon(Icons.crop_rotate, size: 18), text: 'Geometry'),
-                Tab(icon: Icon(Icons.layers_outlined, size: 18), text: 'Overlay'),
+                Tab(
+                  icon: Icon(Icons.layers_outlined, size: 18),
+                  text: 'Overlay',
+                ),
                 Tab(icon: Icon(Icons.auto_awesome, size: 18), text: 'Presets'),
               ],
             ),
@@ -177,7 +204,10 @@ class _VideoEffectsSheetState extends State<VideoEffectsSheet>
   // --- TAB 1: ESSENTIAL ADJUSTMENTS (VLC adjust.c & sharpen.c parity) ---
   Widget _buildEssentialTab() {
     return ListView(
-      padding: const EdgeInsets.symmetric(horizontal: EDesign.s16, vertical: EDesign.s8),
+      padding: const EdgeInsets.symmetric(
+        horizontal: EDesign.s16,
+        vertical: EDesign.s8,
+      ),
       children: [
         _buildSectionHeader('Image Adjust (VLC adjust.c)', () {
           _config.resetEssential();
@@ -275,8 +305,14 @@ class _VideoEffectsSheetState extends State<VideoEffectsSheet>
 
         // Sharpen Switch & Sigma Slider
         SwitchListTile(
-          title: const Text('Sharpen Filter', style: TextStyle(color: EDesign.textPrimary, fontSize: 14)),
-          subtitle: const Text('Unsharp contour mask', style: TextStyle(color: EDesign.textMuted, fontSize: 12)),
+          title: const Text(
+            'Sharpen Filter',
+            style: TextStyle(color: EDesign.textPrimary, fontSize: 14),
+          ),
+          subtitle: const Text(
+            'Unsharp contour mask',
+            style: TextStyle(color: EDesign.textMuted, fontSize: 12),
+          ),
           value: _config.sharpen,
           activeThumbColor: EDesign.primaryCyan,
           contentPadding: EdgeInsets.zero,
@@ -304,8 +340,14 @@ class _VideoEffectsSheetState extends State<VideoEffectsSheet>
 
         // Banding removal (Gradfun)
         SwitchListTile(
-          title: const Text('Banding Removal', style: TextStyle(color: EDesign.textPrimary, fontSize: 14)),
-          subtitle: const Text('Gradfun anti-posterization smoothing', style: TextStyle(color: EDesign.textMuted, fontSize: 12)),
+          title: const Text(
+            'Banding Removal',
+            style: TextStyle(color: EDesign.textPrimary, fontSize: 14),
+          ),
+          subtitle: const Text(
+            'Gradfun anti-posterization smoothing',
+            style: TextStyle(color: EDesign.textMuted, fontSize: 12),
+          ),
           value: _config.bandingRemoval,
           activeThumbColor: EDesign.primaryCyan,
           contentPadding: EdgeInsets.zero,
@@ -372,7 +414,10 @@ class _VideoEffectsSheetState extends State<VideoEffectsSheet>
         // Algorithm Selector Chips (active when mode != off)
         if (_config.deinterlaceMode != DeinterlaceMode.off) ...[
           const SizedBox(height: 8),
-          const Text('Deinterlace Algorithm Preset', style: TextStyle(color: EDesign.textMuted, fontSize: 12)),
+          const Text(
+            'Deinterlace Algorithm Preset',
+            style: TextStyle(color: EDesign.textMuted, fontSize: 12),
+          ),
           const SizedBox(height: 6),
           Wrap(
             spacing: 8,
@@ -400,10 +445,17 @@ class _VideoEffectsSheetState extends State<VideoEffectsSheet>
           const SizedBox(height: 4),
           Text(
             _config.deinterlaceAlgorithm.description,
-            style: const TextStyle(color: EDesign.textMuted, fontSize: 11, fontStyle: FontStyle.italic),
+            style: const TextStyle(
+              color: EDesign.textMuted,
+              fontSize: 11,
+              fontStyle: FontStyle.italic,
+            ),
           ),
           const SizedBox(height: 10),
-          const Text('Field Parity Dominance', style: TextStyle(color: EDesign.textMuted, fontSize: 12)),
+          const Text(
+            'Field Parity Dominance',
+            style: TextStyle(color: EDesign.textMuted, fontSize: 12),
+          ),
           const SizedBox(height: 6),
           Wrap(
             spacing: 8,
@@ -460,7 +512,10 @@ class _VideoEffectsSheetState extends State<VideoEffectsSheet>
   // --- TAB 2: COLORS (VLC Colors tab parity) ---
   Widget _buildColorsTab() {
     return ListView(
-      padding: const EdgeInsets.symmetric(horizontal: EDesign.s16, vertical: EDesign.s8),
+      padding: const EdgeInsets.symmetric(
+        horizontal: EDesign.s16,
+        vertical: EDesign.s8,
+      ),
       children: [
         _buildSectionHeader('Color Tone & Inversion', () {
           _config.resetColors();
@@ -469,8 +524,14 @@ class _VideoEffectsSheetState extends State<VideoEffectsSheet>
 
         // Invert / Negate Colors
         SwitchListTile(
-          title: const Text('Negate / Invert Colors', style: TextStyle(color: EDesign.textPrimary, fontSize: 14)),
-          subtitle: const Text('Inverts all RGB chromatic and luminance channels', style: TextStyle(color: EDesign.textMuted, fontSize: 12)),
+          title: const Text(
+            'Negate / Invert Colors',
+            style: TextStyle(color: EDesign.textPrimary, fontSize: 14),
+          ),
+          subtitle: const Text(
+            'Inverts all RGB chromatic and luminance channels',
+            style: TextStyle(color: EDesign.textMuted, fontSize: 12),
+          ),
           value: _config.invert,
           activeThumbColor: EDesign.primaryCyan,
           contentPadding: EdgeInsets.zero,
@@ -484,8 +545,14 @@ class _VideoEffectsSheetState extends State<VideoEffectsSheet>
 
         // Sepia
         SwitchListTile(
-          title: const Text('Sepia Tone Filter', style: TextStyle(color: EDesign.textPrimary, fontSize: 14)),
-          subtitle: const Text('Applies warm golden-brown photographic tone', style: TextStyle(color: EDesign.textMuted, fontSize: 12)),
+          title: const Text(
+            'Sepia Tone Filter',
+            style: TextStyle(color: EDesign.textPrimary, fontSize: 14),
+          ),
+          subtitle: const Text(
+            'Applies warm golden-brown photographic tone',
+            style: TextStyle(color: EDesign.textMuted, fontSize: 12),
+          ),
           value: _config.sepia,
           activeThumbColor: EDesign.primaryCyan,
           contentPadding: EdgeInsets.zero,
@@ -524,8 +591,14 @@ class _VideoEffectsSheetState extends State<VideoEffectsSheet>
 
         // Threshold Switch
         SwitchListTile(
-          title: const Text('Color Threshold Isolation', style: TextStyle(color: EDesign.textPrimary, fontSize: 14)),
-          subtitle: const Text('Isolates selected color while turning other hues monochrome (Sin City / Pleasantville)', style: TextStyle(color: EDesign.textMuted, fontSize: 12)),
+          title: const Text(
+            'Color Threshold Isolation',
+            style: TextStyle(color: EDesign.textPrimary, fontSize: 14),
+          ),
+          subtitle: const Text(
+            'Isolates selected color while turning other hues monochrome (Sin City / Pleasantville)',
+            style: TextStyle(color: EDesign.textMuted, fontSize: 12),
+          ),
           value: _config.colorThreshold,
           activeThumbColor: EDesign.primaryCyan,
           contentPadding: EdgeInsets.zero,
@@ -539,7 +612,11 @@ class _VideoEffectsSheetState extends State<VideoEffectsSheet>
           const SizedBox(height: 8),
           const Text(
             'Target Color Preset',
-            style: TextStyle(color: EDesign.textSecondary, fontSize: 12, fontWeight: FontWeight.w600),
+            style: TextStyle(
+              color: EDesign.textSecondary,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
           ),
           const SizedBox(height: 6),
           Wrap(
@@ -597,8 +674,14 @@ class _VideoEffectsSheetState extends State<VideoEffectsSheet>
 
         SwitchListTile(
           key: const Key('video_effects_anaglyph_switch'),
-          title: const Text('3D Anaglyph Mode', style: TextStyle(color: EDesign.textPrimary, fontSize: 14)),
-          subtitle: const Text('Stereoscopic Red-Cyan 3D filter with depth disparity', style: TextStyle(color: EDesign.textMuted, fontSize: 12)),
+          title: const Text(
+            '3D Anaglyph Mode',
+            style: TextStyle(color: EDesign.textPrimary, fontSize: 14),
+          ),
+          subtitle: const Text(
+            'Stereoscopic Red-Cyan 3D filter with depth disparity',
+            style: TextStyle(color: EDesign.textMuted, fontSize: 12),
+          ),
           value: _config.anaglyphEnabled,
           activeThumbColor: EDesign.primaryCyan,
           contentPadding: EdgeInsets.zero,
@@ -640,7 +723,10 @@ class _VideoEffectsSheetState extends State<VideoEffectsSheet>
   // --- TAB 3: GEOMETRY & TRANSFORMS (VLC transform.c & rotate.c parity) ---
   Widget _buildGeometryTab() {
     return ListView(
-      padding: const EdgeInsets.symmetric(horizontal: EDesign.s16, vertical: EDesign.s8),
+      padding: const EdgeInsets.symmetric(
+        horizontal: EDesign.s16,
+        vertical: EDesign.s8,
+      ),
       children: [
         _buildSectionHeader('Geometric Transformation', () {
           _config.resetGeometry();
@@ -649,8 +735,14 @@ class _VideoEffectsSheetState extends State<VideoEffectsSheet>
 
         // Horizontal Flip (Mirror)
         SwitchListTile(
-          title: const Text('Horizontal Flip (Mirror)', style: TextStyle(color: EDesign.textPrimary, fontSize: 14)),
-          subtitle: const Text('Mirrors stream left-to-right (hflip)', style: TextStyle(color: EDesign.textMuted, fontSize: 12)),
+          title: const Text(
+            'Horizontal Flip (Mirror)',
+            style: TextStyle(color: EDesign.textPrimary, fontSize: 14),
+          ),
+          subtitle: const Text(
+            'Mirrors stream left-to-right (hflip)',
+            style: TextStyle(color: EDesign.textMuted, fontSize: 12),
+          ),
           value: _config.flipHorizontal,
           activeThumbColor: EDesign.primaryCyan,
           contentPadding: EdgeInsets.zero,
@@ -662,8 +754,14 @@ class _VideoEffectsSheetState extends State<VideoEffectsSheet>
 
         // Vertical Flip
         SwitchListTile(
-          title: const Text('Vertical Flip', style: TextStyle(color: EDesign.textPrimary, fontSize: 14)),
-          subtitle: const Text('Inverts stream upside-down (vflip)', style: TextStyle(color: EDesign.textMuted, fontSize: 12)),
+          title: const Text(
+            'Vertical Flip',
+            style: TextStyle(color: EDesign.textPrimary, fontSize: 14),
+          ),
+          subtitle: const Text(
+            'Inverts stream upside-down (vflip)',
+            style: TextStyle(color: EDesign.textMuted, fontSize: 12),
+          ),
           value: _config.flipVertical,
           activeThumbColor: EDesign.primaryCyan,
           contentPadding: EdgeInsets.zero,
@@ -695,10 +793,13 @@ class _VideoEffectsSheetState extends State<VideoEffectsSheet>
 
         if (widget.zoomController != null) ...[
           const Divider(color: EDesign.border, height: 16),
-          _buildSectionHeader('Interactive Zoom & Magnifier (VLC magnify.c)', () {
-            widget.zoomController!.reset();
-            setState(() {});
-          }),
+          _buildSectionHeader(
+            'Interactive Zoom & Magnifier (VLC magnify.c)',
+            () {
+              widget.zoomController!.reset();
+              setState(() {});
+            },
+          ),
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 4),
             child: Row(
@@ -726,7 +827,8 @@ class _VideoEffectsSheetState extends State<VideoEffectsSheet>
             divisions: 28,
             activeColor: EDesign.primaryCyan,
             inactiveColor: EDesign.surface,
-            label: '${widget.zoomController!.state.zoomFactor.toStringAsFixed(1)}x',
+            label:
+                '${widget.zoomController!.state.zoomFactor.toStringAsFixed(1)}x',
             onChanged: (val) {
               widget.zoomController!.setZoom(val);
               setState(() {});
@@ -736,7 +838,11 @@ class _VideoEffectsSheetState extends State<VideoEffectsSheet>
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
               TextButton.icon(
-                icon: const Icon(Icons.refresh, size: 16, color: EDesign.textSecondary),
+                icon: const Icon(
+                  Icons.refresh,
+                  size: 16,
+                  color: EDesign.textSecondary,
+                ),
                 label: const Text(
                   'Reset Magnifier',
                   style: TextStyle(color: EDesign.textSecondary, fontSize: 12),
@@ -760,8 +866,18 @@ class _VideoEffectsSheetState extends State<VideoEffectsSheet>
         }),
 
         SwitchListTile(
-          title: const Text('Enable Puzzle Game', style: TextStyle(color: EDesign.textPrimary, fontSize: 14, fontWeight: FontWeight.bold)),
-          subtitle: const Text('Slices real-time video into interactive puzzle pieces', style: TextStyle(color: EDesign.textMuted, fontSize: 12)),
+          title: const Text(
+            'Enable Puzzle Game',
+            style: TextStyle(
+              color: EDesign.textPrimary,
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          subtitle: const Text(
+            'Slices real-time video into interactive puzzle pieces',
+            style: TextStyle(color: EDesign.textMuted, fontSize: 12),
+          ),
           value: _config.puzzleEnabled,
           activeThumbColor: EDesign.primaryCyan,
           contentPadding: EdgeInsets.zero,
@@ -775,7 +891,14 @@ class _VideoEffectsSheetState extends State<VideoEffectsSheet>
 
         if (_config.puzzleEnabled) ...[
           const SizedBox(height: 8),
-          const Text('Game Mode', style: TextStyle(color: EDesign.textPrimary, fontSize: 13, fontWeight: FontWeight.w600)),
+          const Text(
+            'Game Mode',
+            style: TextStyle(
+              color: EDesign.textPrimary,
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
           const SizedBox(height: 6),
           Row(
             children: [
@@ -807,15 +930,31 @@ class _VideoEffectsSheetState extends State<VideoEffectsSheet>
             ],
           ),
           const SizedBox(height: 12),
-          const Text('Grid Size', style: TextStyle(color: EDesign.textPrimary, fontSize: 13, fontWeight: FontWeight.w600)),
+          const Text(
+            'Grid Size',
+            style: TextStyle(
+              color: EDesign.textPrimary,
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
           const SizedBox(height: 6),
           Wrap(
             spacing: 8,
             children: [
               for (final size in [2, 3, 4, 5])
                 ChoiceChip(
-                  label: Text('${size}x$size ${size == 2 ? "(Easy)" : size == 3 ? "(Classic)" : size == 4 ? "(Hard)" : "(Master)"}'),
-                  selected: _config.puzzleRows == size && _config.puzzleCols == size,
+                  label: Text(
+                    '${size}x$size ${size == 2
+                        ? "(Easy)"
+                        : size == 3
+                        ? "(Classic)"
+                        : size == 4
+                        ? "(Hard)"
+                        : "(Master)"}',
+                  ),
+                  selected:
+                      _config.puzzleRows == size && _config.puzzleCols == size,
                   selectedColor: EDesign.primaryCyan.withValues(alpha: 0.3),
                   onSelected: (selected) {
                     if (selected) {
@@ -830,8 +969,14 @@ class _VideoEffectsSheetState extends State<VideoEffectsSheet>
           ),
           const SizedBox(height: 8),
           SwitchListTile(
-            title: const Text('Target Mini Preview', style: TextStyle(color: EDesign.textPrimary, fontSize: 13)),
-            subtitle: const Text('Shows un-scrambled video thumbnail in corner', style: TextStyle(color: EDesign.textMuted, fontSize: 11)),
+            title: const Text(
+              'Target Mini Preview',
+              style: TextStyle(color: EDesign.textPrimary, fontSize: 13),
+            ),
+            subtitle: const Text(
+              'Shows un-scrambled video thumbnail in corner',
+              style: TextStyle(color: EDesign.textMuted, fontSize: 11),
+            ),
             value: _config.puzzleShowPreview,
             activeThumbColor: EDesign.primaryCyan,
             contentPadding: EdgeInsets.zero,
@@ -841,8 +986,14 @@ class _VideoEffectsSheetState extends State<VideoEffectsSheet>
             },
           ),
           SwitchListTile(
-            title: const Text('Tile Rotation Difficulty', style: TextStyle(color: EDesign.textPrimary, fontSize: 13)),
-            subtitle: const Text('Pieces can be rotated; right-click / double-tap to rotate', style: TextStyle(color: EDesign.textMuted, fontSize: 11)),
+            title: const Text(
+              'Tile Rotation Difficulty',
+              style: TextStyle(color: EDesign.textPrimary, fontSize: 13),
+            ),
+            subtitle: const Text(
+              'Pieces can be rotated; right-click / double-tap to rotate',
+              style: TextStyle(color: EDesign.textMuted, fontSize: 11),
+            ),
             value: _config.puzzleAllowRotation,
             activeThumbColor: EDesign.primaryCyan,
             contentPadding: EdgeInsets.zero,
@@ -883,7 +1034,10 @@ class _VideoEffectsSheetState extends State<VideoEffectsSheet>
                     _notifyChange();
                   },
                   icon: const Icon(Icons.shuffle, size: 18),
-                  label: const Text('Shuffle Puzzle', style: TextStyle(fontWeight: FontWeight.bold)),
+                  label: const Text(
+                    'Shuffle Puzzle',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
                 ),
               ),
               const SizedBox(width: 10),
@@ -898,7 +1052,11 @@ class _VideoEffectsSheetState extends State<VideoEffectsSheet>
                     widget.puzzleWallController?.solvePuzzle();
                     _notifyChange();
                   },
-                  icon: const Icon(Icons.auto_fix_high, size: 18, color: Colors.amber),
+                  icon: const Icon(
+                    Icons.auto_fix_high,
+                    size: 18,
+                    color: Colors.amber,
+                  ),
                   label: const Text('Solve / Reset'),
                 ),
               ),
@@ -916,8 +1074,18 @@ class _VideoEffectsSheetState extends State<VideoEffectsSheet>
         }),
 
         SwitchListTile(
-          title: const Text('Enable Video Wall', style: TextStyle(color: EDesign.textPrimary, fontSize: 14, fontWeight: FontWeight.bold)),
-          subtitle: const Text('Splits live video across multi-display matrix with monitor bezels', style: TextStyle(color: EDesign.textMuted, fontSize: 12)),
+          title: const Text(
+            'Enable Video Wall',
+            style: TextStyle(
+              color: EDesign.textPrimary,
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          subtitle: const Text(
+            'Splits live video across multi-display matrix with monitor bezels',
+            style: TextStyle(color: EDesign.textMuted, fontSize: 12),
+          ),
           value: _config.wallEnabled,
           activeThumbColor: EDesign.primaryCyan,
           contentPadding: EdgeInsets.zero,
@@ -990,7 +1158,9 @@ class _VideoEffectsSheetState extends State<VideoEffectsSheet>
             decoration: BoxDecoration(
               color: const Color(0x3300E5FF),
               borderRadius: BorderRadius.circular(EDesign.r8),
-              border: Border.all(color: EDesign.primaryCyan.withValues(alpha: 0.4)),
+              border: Border.all(
+                color: EDesign.primaryCyan.withValues(alpha: 0.4),
+              ),
             ),
             child: const Row(
               children: [
@@ -1013,7 +1183,10 @@ class _VideoEffectsSheetState extends State<VideoEffectsSheet>
   // --- TAB 4: OVERLAY (VLC logo.c & marq.c parity) ---
   Widget _buildOverlayTab() {
     return ListView(
-      padding: const EdgeInsets.symmetric(horizontal: EDesign.s16, vertical: EDesign.s8),
+      padding: const EdgeInsets.symmetric(
+        horizontal: EDesign.s16,
+        vertical: EDesign.s8,
+      ),
       children: [
         _buildSectionHeader('Video Logo & Watermark (VLC logo.c)', () {
           _config.resetOverlay();
@@ -1022,8 +1195,14 @@ class _VideoEffectsSheetState extends State<VideoEffectsSheet>
 
         // 1. Watermark Switch
         SwitchListTile(
-          title: const Text('Enable Watermark / Logo', style: TextStyle(color: EDesign.textPrimary, fontSize: 14)),
-          subtitle: const Text('Overlays a PNG/JPG graphic watermark on the video stream', style: TextStyle(color: EDesign.textMuted, fontSize: 12)),
+          title: const Text(
+            'Enable Watermark / Logo',
+            style: TextStyle(color: EDesign.textPrimary, fontSize: 14),
+          ),
+          subtitle: const Text(
+            'Overlays a PNG/JPG graphic watermark on the video stream',
+            style: TextStyle(color: EDesign.textMuted, fontSize: 12),
+          ),
           value: _config.logoEnabled,
           activeThumbColor: EDesign.primaryCyan,
           contentPadding: EdgeInsets.zero,
@@ -1045,7 +1224,11 @@ class _VideoEffectsSheetState extends State<VideoEffectsSheet>
             ),
             child: Row(
               children: [
-                const Icon(Icons.image_outlined, color: EDesign.primaryCyan, size: 20),
+                const Icon(
+                  Icons.image_outlined,
+                  color: EDesign.primaryCyan,
+                  size: 20,
+                ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -1053,7 +1236,9 @@ class _VideoEffectsSheetState extends State<VideoEffectsSheet>
                         ? _config.logoPath!
                         : 'No watermark image selected',
                     style: TextStyle(
-                      color: _config.logoPath != null ? EDesign.textPrimary : EDesign.textMuted,
+                      color: _config.logoPath != null
+                          ? EDesign.textPrimary
+                          : EDesign.textMuted,
                       fontSize: 12,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -1064,7 +1249,10 @@ class _VideoEffectsSheetState extends State<VideoEffectsSheet>
                   style: ElevatedButton.styleFrom(
                     backgroundColor: EDesign.elevatedSurface,
                     foregroundColor: EDesign.primaryCyan,
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
                   ),
                   icon: const Icon(Icons.folder_open, size: 16),
                   label: const Text('Browse', style: TextStyle(fontSize: 12)),
@@ -1073,6 +1261,7 @@ class _VideoEffectsSheetState extends State<VideoEffectsSheet>
                       final result = await FilePicker.pickFile(
                         type: FileType.image,
                       );
+                      if (!mounted) return;
                       if (result != null && result.path != null) {
                         setState(() {
                           _config.logoPath = result.path!;
@@ -1092,7 +1281,11 @@ class _VideoEffectsSheetState extends State<VideoEffectsSheet>
           // Logo Position Selector
           const Text(
             'Logo Position',
-            style: TextStyle(color: EDesign.textSecondary, fontSize: 12, fontWeight: FontWeight.w600),
+            style: TextStyle(
+              color: EDesign.textSecondary,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
           ),
           const SizedBox(height: 6),
           Wrap(
@@ -1107,7 +1300,10 @@ class _VideoEffectsSheetState extends State<VideoEffectsSheet>
                   _notifyChange();
                 },
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
                     color: isSelected
                         ? EDesign.primaryCyan.withValues(alpha: 0.15)
@@ -1121,9 +1317,13 @@ class _VideoEffectsSheetState extends State<VideoEffectsSheet>
                   child: Text(
                     pos.label,
                     style: TextStyle(
-                      color: isSelected ? EDesign.primaryCyan : EDesign.textPrimary,
+                      color: isSelected
+                          ? EDesign.primaryCyan
+                          : EDesign.textPrimary,
                       fontSize: 12,
-                      fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                      fontWeight: isSelected
+                          ? FontWeight.bold
+                          : FontWeight.normal,
                     ),
                   ),
                 ),
@@ -1200,8 +1400,14 @@ class _VideoEffectsSheetState extends State<VideoEffectsSheet>
         _buildSectionHeader('Text Marquee & Dynamic OSD (VLC marq.c)'),
 
         SwitchListTile(
-          title: const Text('Enable Text Marquee OSD', style: TextStyle(color: EDesign.textPrimary, fontSize: 14)),
-          subtitle: const Text('Live on-screen text with dynamic format tokens (%t, %p, %l, %H:%M:%S)', style: TextStyle(color: EDesign.textMuted, fontSize: 12)),
+          title: const Text(
+            'Enable Text Marquee OSD',
+            style: TextStyle(color: EDesign.textPrimary, fontSize: 14),
+          ),
+          subtitle: const Text(
+            'Live on-screen text with dynamic format tokens (%t, %p, %l, %H:%M:%S)',
+            style: TextStyle(color: EDesign.textMuted, fontSize: 12),
+          ),
           value: _config.marqueeEnabled,
           activeThumbColor: EDesign.primaryCyan,
           contentPadding: EdgeInsets.zero,
@@ -1223,7 +1429,9 @@ class _VideoEffectsSheetState extends State<VideoEffectsSheet>
             ),
             child: TextField(
               controller: TextEditingController(text: _config.marqueeText)
-                ..selection = TextSelection.collapsed(offset: _config.marqueeText.length),
+                ..selection = TextSelection.collapsed(
+                  offset: _config.marqueeText.length,
+                ),
               style: const TextStyle(color: EDesign.textPrimary, fontSize: 13),
               decoration: const InputDecoration(
                 border: InputBorder.none,
@@ -1254,7 +1462,11 @@ class _VideoEffectsSheetState extends State<VideoEffectsSheet>
           // Marquee Position Selector
           const Text(
             'Marquee Position',
-            style: TextStyle(color: EDesign.textSecondary, fontSize: 12, fontWeight: FontWeight.w600),
+            style: TextStyle(
+              color: EDesign.textSecondary,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
           ),
           const SizedBox(height: 6),
           Wrap(
@@ -1269,7 +1481,10 @@ class _VideoEffectsSheetState extends State<VideoEffectsSheet>
                   _notifyChange();
                 },
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
                     color: isSelected
                         ? EDesign.primaryCyan.withValues(alpha: 0.15)
@@ -1283,9 +1498,13 @@ class _VideoEffectsSheetState extends State<VideoEffectsSheet>
                   child: Text(
                     pos.label,
                     style: TextStyle(
-                      color: isSelected ? EDesign.primaryCyan : EDesign.textPrimary,
+                      color: isSelected
+                          ? EDesign.primaryCyan
+                          : EDesign.textPrimary,
                       fontSize: 12,
-                      fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                      fontWeight: isSelected
+                          ? FontWeight.bold
+                          : FontWeight.normal,
                     ),
                   ),
                 ),
@@ -1326,8 +1545,14 @@ class _VideoEffectsSheetState extends State<VideoEffectsSheet>
             },
           ),
           SwitchListTile(
-            title: const Text('Contrast Background Badge', style: TextStyle(color: EDesign.textPrimary, fontSize: 13)),
-            subtitle: const Text('Draws semi-transparent dark pill behind text for high legibility', style: TextStyle(color: EDesign.textMuted, fontSize: 11)),
+            title: const Text(
+              'Contrast Background Badge',
+              style: TextStyle(color: EDesign.textPrimary, fontSize: 13),
+            ),
+            subtitle: const Text(
+              'Draws semi-transparent dark pill behind text for high legibility',
+              style: TextStyle(color: EDesign.textMuted, fontSize: 11),
+            ),
             value: _config.marqueeShowBackground,
             activeThumbColor: EDesign.primaryCyan,
             contentPadding: EdgeInsets.zero,
@@ -1343,7 +1568,10 @@ class _VideoEffectsSheetState extends State<VideoEffectsSheet>
 
   Widget _buildTokenChip(String label, String template) {
     return ActionChip(
-      label: Text(label, style: const TextStyle(fontSize: 11, color: EDesign.primaryCyan)),
+      label: Text(
+        label,
+        style: const TextStyle(fontSize: 11, color: EDesign.primaryCyan),
+      ),
       backgroundColor: EDesign.elevatedBackground,
       side: const BorderSide(color: EDesign.border, width: 0.5),
       onPressed: () {
@@ -1395,7 +1623,10 @@ class _VideoEffectsSheetState extends State<VideoEffectsSheet>
     ];
 
     return ListView(
-      padding: const EdgeInsets.symmetric(horizontal: EDesign.s16, vertical: EDesign.s8),
+      padding: const EdgeInsets.symmetric(
+        horizontal: EDesign.s16,
+        vertical: EDesign.s8,
+      ),
       children: [
         _buildSectionHeader('Professional 1-Tap Presets'),
         const SizedBox(height: 8),
@@ -1405,13 +1636,13 @@ class _VideoEffectsSheetState extends State<VideoEffectsSheet>
             decoration: BoxDecoration(
               color: EDesign.elevatedBackground,
               borderRadius: BorderRadius.circular(EDesign.r14),
-              border: Border.all(
-                color: EDesign.border,
-                width: 1,
-              ),
+              border: Border.all(color: EDesign.border, width: 1),
             ),
             child: ListTile(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 4,
+              ),
               leading: Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
@@ -1432,7 +1663,11 @@ class _VideoEffectsSheetState extends State<VideoEffectsSheet>
                 p.description,
                 style: const TextStyle(color: EDesign.textMuted, fontSize: 12),
               ),
-              trailing: const Icon(Icons.arrow_forward_ios, color: EDesign.textSecondary, size: 14),
+              trailing: const Icon(
+                Icons.arrow_forward_ios,
+                color: EDesign.textSecondary,
+                size: 14,
+              ),
               onTap: () {
                 _config = p.config;
                 _notifyChange(immediateVf: true);
@@ -1509,13 +1744,19 @@ class _VideoEffectsSheetState extends State<VideoEffectsSheet>
             children: [
               Text(
                 title,
-                style: const TextStyle(color: EDesign.textPrimary, fontSize: 13),
+                style: const TextStyle(
+                  color: EDesign.textPrimary,
+                  fontSize: 13,
+                ),
               ),
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 2,
+                    ),
                     decoration: BoxDecoration(
                       color: isModified
                           ? EDesign.primaryCyan.withValues(alpha: 0.15)
@@ -1531,7 +1772,9 @@ class _VideoEffectsSheetState extends State<VideoEffectsSheet>
                     child: Text(
                       displayVal,
                       style: TextStyle(
-                        color: isModified ? EDesign.primaryCyan : EDesign.textMuted,
+                        color: isModified
+                            ? EDesign.primaryCyan
+                            : EDesign.textMuted,
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
                       ),

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 
 import '../models/cast_device.dart';
@@ -17,25 +18,51 @@ abstract class SsdpSocketTransport {
 /// Default UDP multicast socket transport for SSDP discovery (239.255.255.250:1900).
 class DefaultSsdpSocketTransport implements SsdpSocketTransport {
   RawDatagramSocket? _socket;
-  final StreamController<RawSocketEventData> _controller =
+  StreamSubscription<RawSocketEvent>? _socketSub;
+  Future<void>? _bindingFuture;
+  bool _isBound = false;
+  StreamController<RawSocketEventData> _controller =
       StreamController<RawSocketEventData>.broadcast();
 
   @override
   Future<void> bind() async {
+    if (_isBound && _socket != null) return;
+    if (_bindingFuture != null) {
+      await _bindingFuture;
+      return;
+    }
+    _isBound = true;
+    if (_controller.isClosed) {
+      _controller = StreamController<RawSocketEventData>.broadcast();
+    }
+    _bindingFuture = _doBind();
     try {
-      _socket = await RawDatagramSocket.bind(
+      await _bindingFuture;
+    } finally {
+      _bindingFuture = null;
+    }
+  }
+
+  Future<void> _doBind() async {
+    try {
+      final socket = await RawDatagramSocket.bind(
         InternetAddress.anyIPv4,
         0,
         reuseAddress: true,
         reusePort: false,
       );
-      _socket?.broadcastEnabled = true;
-      _socket?.multicastHops = 4;
-      _socket?.multicastLoopback = false;
+      if (!_isBound) {
+        socket.close();
+        return;
+      }
+      _socket = socket;
+      socket.broadcastEnabled = true;
+      socket.multicastHops = 4;
+      socket.multicastLoopback = false;
 
       final ssdpGroup = InternetAddress('239.255.255.250');
       try {
-        _socket?.joinMulticast(ssdpGroup);
+        socket.joinMulticast(ssdpGroup);
       } catch (_) {}
 
       try {
@@ -43,22 +70,30 @@ class DefaultSsdpSocketTransport implements SsdpSocketTransport {
           type: InternetAddressType.IPv4,
           includeLoopback: false,
         );
+        if (!_isBound) {
+          socket.close();
+          _socket = null;
+          return;
+        }
         for (final iface in interfaces) {
           try {
-            _socket?.joinMulticast(ssdpGroup, iface);
+            socket.joinMulticast(ssdpGroup, iface);
           } catch (_) {}
         }
       } catch (_) {}
 
-      _socket?.listen((event) {
+      _socketSub = socket.listen((event) {
+        if (!_isBound || _controller.isClosed) return;
         if (event == RawSocketEvent.read) {
           final datagram = _socket?.receive();
-          if (datagram != null) {
-            _controller.add(RawSocketEventData(
-              data: datagram.data,
-              senderAddress: datagram.address,
-              senderPort: datagram.port,
-            ));
+          if (datagram != null && _isBound && !_controller.isClosed) {
+            _controller.add(
+              RawSocketEventData(
+                data: datagram.data,
+                senderAddress: datagram.address,
+                senderPort: datagram.port,
+              ),
+            );
           }
         }
       });
@@ -68,7 +103,12 @@ class DefaultSsdpSocketTransport implements SsdpSocketTransport {
   }
 
   @override
-  Future<void> sendSearch(String message, InternetAddress address, int port) async {
+  Future<void> sendSearch(
+    String message,
+    InternetAddress address,
+    int port,
+  ) async {
+    if (!_isBound) return;
     try {
       final bytes = utf8.encode(message);
       _socket?.send(bytes, address, port);
@@ -80,10 +120,23 @@ class DefaultSsdpSocketTransport implements SsdpSocketTransport {
 
   @override
   Future<void> close() async {
+    _isBound = false;
+    if (_bindingFuture != null) {
+      try {
+        await _bindingFuture;
+      } catch (_) {}
+    }
+    final sub = _socketSub;
+    _socketSub = null;
+    await sub?.cancel();
+    final socket = _socket;
+    _socket = null;
     try {
-      _socket?.close();
+      socket?.close();
     } catch (_) {}
-    await _controller.close();
+    if (!_controller.isClosed) {
+      await _controller.close();
+    }
   }
 }
 
@@ -115,7 +168,9 @@ class SsdpDeviceDescriptor {
     }
 
     final friendlyNameRaw = extractTag(xmlContent, 'friendlyName');
-    final friendlyName = friendlyNameRaw.isNotEmpty ? friendlyNameRaw : 'DLNA Smart TV';
+    final friendlyName = friendlyNameRaw.isNotEmpty
+        ? friendlyNameRaw
+        : 'DLNA Smart TV';
     final modelName = extractTag(xmlContent, 'modelName');
     final manufacturer = extractTag(xmlContent, 'manufacturer');
     final modelNumber = extractTag(xmlContent, 'modelNumber');
@@ -160,8 +215,11 @@ typedef SsdpXmlFetcher = Future<String?> Function(Uri uri);
 Future<String?> defaultSsdpXmlFetcher(Uri uri) async {
   HttpClient? client;
   try {
-    client = HttpClient()..connectionTimeout = const Duration(milliseconds: 2500);
-    final req = await client.getUrl(uri).timeout(const Duration(milliseconds: 2500));
+    client = HttpClient()
+      ..connectionTimeout = const Duration(milliseconds: 2500);
+    final req = await client
+        .getUrl(uri)
+        .timeout(const Duration(milliseconds: 2500));
     final resp = await req.close().timeout(const Duration(milliseconds: 2500));
     if (resp.statusCode == 200) {
       return await resp.transform(utf8.decoder).join();
@@ -180,8 +238,10 @@ class SsdpDiscoveryService {
   static const String kSsdpMulticastAddress = '239.255.255.250';
   static const int kSsdpPort = 1900;
 
-  static const String kTargetMediaRenderer = 'urn:schemas-upnp-org:device:MediaRenderer:1';
-  static const String kTargetAvTransport = 'urn:schemas-upnp-org:service:AVTransport:1';
+  static const String kTargetMediaRenderer =
+      'urn:schemas-upnp-org:device:MediaRenderer:1';
+  static const String kTargetAvTransport =
+      'urn:schemas-upnp-org:service:AVTransport:1';
   static const String kTargetAll = 'ssdp:all';
 
   final SsdpSocketTransport transport;
@@ -194,16 +254,18 @@ class SsdpDiscoveryService {
   StreamSubscription<RawSocketEventData>? _subscription;
   Timer? _searchTimer;
   bool _isDiscovering = false;
+  bool _isDisposed = false;
 
   SsdpDiscoveryService({
     SsdpSocketTransport? transport,
     SsdpXmlFetcher? xmlFetcher,
-  })  : transport = transport ?? DefaultSsdpSocketTransport(),
-        xmlFetcher = xmlFetcher ?? defaultSsdpXmlFetcher;
+  }) : transport = transport ?? DefaultSsdpSocketTransport(),
+       xmlFetcher = xmlFetcher ?? defaultSsdpXmlFetcher;
 
   bool get isDiscovering => _isDiscovering;
 
-  List<CastDevice> get currentDevices => List.unmodifiable(_devices.values.toList());
+  List<CastDevice> get currentDevices =>
+      List.unmodifiable(_devices.values.toList());
 
   Stream<List<CastDevice>> get devicesStream => _devicesController.stream;
 
@@ -236,18 +298,24 @@ class SsdpDiscoveryService {
   Future<void> startDiscovery({
     Duration period = const Duration(seconds: 4),
   }) async {
-    if (_isDiscovering) return;
+    if (_isDisposed || _isDiscovering) return;
     _isDiscovering = true;
 
     await transport.bind();
+    if (_isDisposed || !_isDiscovering) return;
+
     _subscription = transport.incomingEvents.listen((event) {
-      handleIncomingPacket(event.data, fallbackHost: event.senderAddress.address);
+      handleIncomingPacket(
+        event.data,
+        fallbackHost: event.senderAddress.address,
+      );
     });
 
     await _broadcastSearches();
+    if (_isDisposed || !_isDiscovering) return;
 
     _searchTimer = Timer.periodic(period, (_) async {
-      if (_isDiscovering) {
+      if (_isDiscovering && !_isDisposed) {
         await _broadcastSearches();
       }
     });
@@ -289,7 +357,8 @@ class SsdpDiscoveryService {
       if (location == null || location.isEmpty) return;
 
       final st = headers['ST'] ?? headers['NT'] ?? '';
-      final isRelevant = st.contains('MediaRenderer') ||
+      final isRelevant =
+          st.contains('MediaRenderer') ||
           st.contains('AVTransport') ||
           st.contains('device') ||
           st.contains('ssdp:all');
@@ -321,13 +390,15 @@ class SsdpDiscoveryService {
           state: existing.state,
           lastSeen: DateTime.now(),
         );
-        _devicesController.add(currentDevices);
+        if (!_isDisposed && !_devicesController.isClosed) {
+          _devicesController.add(currentDevices);
+        }
         return;
       }
 
       // Fetch device XML descriptor
       final xmlContent = await xmlFetcher(uri);
-      if (xmlContent == null || xmlContent.isEmpty) return;
+      if (_isDisposed || xmlContent == null || xmlContent.isEmpty) return;
 
       final descriptor = SsdpDeviceDescriptor.parse(xmlContent, uri);
 
@@ -337,29 +408,37 @@ class SsdpDiscoveryService {
         host: host,
         port: port,
         protocol: CastProtocol.dlnaRenderer,
-        modelName: descriptor.modelName ??
+        modelName:
+            descriptor.modelName ??
             descriptor.manufacturer ??
             'Universal Media Renderer (DLNA)',
         serviceType: kTargetMediaRenderer,
         properties: {
           'location': location,
           'controlUrl': descriptor.avTransportControlUrl ?? '',
-          if (descriptor.manufacturer != null) 'manufacturer': descriptor.manufacturer!,
-          if (descriptor.modelNumber != null) 'modelNumber': descriptor.modelNumber!,
+          if (descriptor.manufacturer != null)
+            'manufacturer': descriptor.manufacturer!,
+          if (descriptor.modelNumber != null)
+            'modelNumber': descriptor.modelNumber!,
         },
         state: CastDeviceState.idle,
         lastSeen: DateTime.now(),
       );
 
       _devices[id] = device;
-      _devicesController.add(currentDevices);
+      if (!_isDisposed && !_devicesController.isClosed) {
+        _devicesController.add(currentDevices);
+      }
     } catch (e) {
       debugPrint('Error handling SSDP packet: $e');
     }
   }
 
   static String? _extractUuidFromUsn(String usn) {
-    final match = RegExp(r'uuid:([0-9a-fA-F-]+)', caseSensitive: false).firstMatch(usn);
+    final match = RegExp(
+      r'uuid:([0-9a-fA-F-]+)',
+      caseSensitive: false,
+    ).firstMatch(usn);
     if (match != null) {
       return match.group(0);
     }
@@ -368,11 +447,16 @@ class SsdpDiscoveryService {
 
   void clearDevices() {
     _devices.clear();
-    _devicesController.add(currentDevices);
+    if (!_isDisposed && !_devicesController.isClosed) {
+      _devicesController.add(currentDevices);
+    }
   }
 
   Future<void> dispose() async {
+    _isDisposed = true;
     await stopDiscovery();
-    await _devicesController.close();
+    if (!_devicesController.isClosed) {
+      await _devicesController.close();
+    }
   }
 }

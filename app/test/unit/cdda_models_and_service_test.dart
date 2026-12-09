@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:app/features/cdda/domain/cdda_models.dart';
@@ -26,37 +27,40 @@ void main() {
       expect(AudioRipFormat.opus.extension, 'opus');
     });
 
-    test('CdTrackInfo and AudioCdDiscInfo serialize and deserialize correctly', () {
-      final track = CdTrackInfo(
-        trackNumber: 1,
-        title: 'Time',
-        artist: 'Pink Floyd',
-        startOffset: const Duration(minutes: 7, seconds: 5),
-        duration: const Duration(minutes: 6, seconds: 53),
-        startSector: 31875,
-      );
+    test(
+      'CdTrackInfo and AudioCdDiscInfo serialize and deserialize correctly',
+      () {
+        final track = CdTrackInfo(
+          trackNumber: 1,
+          title: 'Time',
+          artist: 'Pink Floyd',
+          startOffset: const Duration(minutes: 7, seconds: 5),
+          duration: const Duration(minutes: 6, seconds: 53),
+          startSector: 31875,
+        );
 
-      final disc = AudioCdDiscInfo(
-        albumTitle: 'The Dark Side of the Moon',
-        artist: 'Pink Floyd',
-        genre: 'Progressive Rock',
-        releaseYear: '1973',
-        audioSourcePath: '/music/dark_side.wav',
-        cueSheetPath: '/music/dark_side.cue',
-        tracks: [track],
-      );
+        final disc = AudioCdDiscInfo(
+          albumTitle: 'The Dark Side of the Moon',
+          artist: 'Pink Floyd',
+          genre: 'Progressive Rock',
+          releaseYear: '1973',
+          audioSourcePath: '/music/dark_side.wav',
+          cueSheetPath: '/music/dark_side.cue',
+          tracks: [track],
+        );
 
-      final json = disc.toJson();
-      expect(json['albumTitle'], 'The Dark Side of the Moon');
-      expect(json['genre'], 'Progressive Rock');
+        final json = disc.toJson();
+        expect(json['albumTitle'], 'The Dark Side of the Moon');
+        expect(json['genre'], 'Progressive Rock');
 
-      final restored = AudioCdDiscInfo.fromJson(json);
-      expect(restored.albumTitle, 'The Dark Side of the Moon');
-      expect(restored.tracks.length, 1);
-      expect(restored.tracks.first.title, 'Time');
-      expect(restored.tracks.first.formattedDuration, '06:53');
-      expect(restored.formattedTotalDuration, '06:53');
-    });
+        final restored = AudioCdDiscInfo.fromJson(json);
+        expect(restored.albumTitle, 'The Dark Side of the Moon');
+        expect(restored.tracks.length, 1);
+        expect(restored.tracks.first.title, 'Time');
+        expect(restored.tracks.first.formattedDuration, '06:53');
+        expect(restored.formattedTotalDuration, '06:53');
+      },
+    );
   });
 
   group('CueSheetParser Red Book & Metadata Parsing', () {
@@ -122,13 +126,19 @@ FILE "Interstellar.wav" WAVE
       // Track 2: starts at 03:55, duration until Track 3 (06:01) = 2m 06s
       expect(disc.tracks[1].trackNumber, 2);
       expect(disc.tracks[1].title, 'Cornfield Chase');
-      expect(disc.tracks[1].startOffset, const Duration(minutes: 3, seconds: 55));
+      expect(
+        disc.tracks[1].startOffset,
+        const Duration(minutes: 3, seconds: 55),
+      );
       expect(disc.tracks[1].duration, const Duration(minutes: 2, seconds: 6));
 
       // Track 3: starts at 06:01, duration until end (10:00) = 3m 59s
       expect(disc.tracks[2].trackNumber, 3);
       expect(disc.tracks[2].title, 'Dust');
-      expect(disc.tracks[2].startOffset, const Duration(minutes: 6, seconds: 1));
+      expect(
+        disc.tracks[2].startOffset,
+        const Duration(minutes: 6, seconds: 1),
+      );
       expect(disc.tracks[2].duration, const Duration(minutes: 3, seconds: 59));
     });
   });
@@ -139,7 +149,8 @@ FILE "Interstellar.wav" WAVE
 
     setUp(() {
       tempDir = Directory.systemTemp.createTempSync('cdda_test_');
-      mockAudioFile = File(p.join(tempDir.path, 'album.wav'))..writeAsBytesSync(List.filled(1024, 0));
+      mockAudioFile = File(p.join(tempDir.path, 'album.wav'))
+        ..writeAsBytesSync(List.filled(1024, 0));
     });
 
     tearDown(() {
@@ -148,115 +159,121 @@ FILE "Interstellar.wav" WAVE
       }
     });
 
-    test('buildRipArguments builds valid FFmpeg CLI command with metadata tags', () {
-      final service = AudioCdRipperService();
+    test(
+      'buildRipArguments builds valid FFmpeg CLI command with metadata tags',
+      () {
+        final service = AudioCdRipperService();
 
-      final track = CdTrackInfo(
-        trackNumber: 2,
-        title: 'Cornfield Chase',
-        artist: 'Hans Zimmer',
-        startOffset: const Duration(minutes: 3, seconds: 55),
-        duration: const Duration(minutes: 2, seconds: 6),
-      );
+        final track = CdTrackInfo(
+          trackNumber: 2,
+          title: 'Cornfield Chase',
+          artist: 'Hans Zimmer',
+          startOffset: const Duration(minutes: 3, seconds: 55),
+          duration: const Duration(minutes: 2, seconds: 6),
+        );
 
-      final disc = AudioCdDiscInfo(
-        albumTitle: 'Interstellar OST',
-        artist: 'Hans Zimmer',
-        genre: 'Soundtrack',
-        releaseYear: '2014',
-        tracks: [track],
-      );
+        final disc = AudioCdDiscInfo(
+          albumTitle: 'Interstellar OST',
+          artist: 'Hans Zimmer',
+          genre: 'Soundtrack',
+          releaseYear: '2014',
+          tracks: [track],
+        );
 
-      final args = service.buildRipArguments(
-        sourcePath: '/music/album.wav',
-        outputPath: '/output/02 - Cornfield Chase.flac',
-        format: AudioRipFormat.flac,
-        track: track,
-        disc: disc,
-      );
+        final args = service.buildRipArguments(
+          sourcePath: '/music/album.wav',
+          outputPath: '/output/02 - Cornfield Chase.flac',
+          format: AudioRipFormat.flac,
+          track: track,
+          disc: disc,
+        );
 
-      expect(args.contains('-y'), isTrue);
-      expect(args.contains('-ss'), isTrue);
-      expect(args.contains('-t'), isTrue);
-      expect(args.contains('-vn'), isTrue);
-      expect(args.contains('-c:a'), isTrue);
-      expect(args.contains('flac'), isTrue);
-      expect(args.contains('title=Cornfield Chase'), isTrue);
-      expect(args.contains('artist=Hans Zimmer'), isTrue);
-      expect(args.contains('album=Interstellar OST'), isTrue);
-      expect(args.contains('track=2/1'), isTrue);
-      expect(args.contains('date=2014'), isTrue);
-      expect(args.contains('genre=Soundtrack'), isTrue);
-      expect(args.last, '/output/02 - Cornfield Chase.flac');
-    });
+        expect(args.contains('-y'), isTrue);
+        expect(args.contains('-ss'), isTrue);
+        expect(args.contains('-t'), isTrue);
+        expect(args.contains('-vn'), isTrue);
+        expect(args.contains('-c:a'), isTrue);
+        expect(args.contains('flac'), isTrue);
+        expect(args.contains('title=Cornfield Chase'), isTrue);
+        expect(args.contains('artist=Hans Zimmer'), isTrue);
+        expect(args.contains('album=Interstellar OST'), isTrue);
+        expect(args.contains('track=2/1'), isTrue);
+        expect(args.contains('date=2014'), isTrue);
+        expect(args.contains('genre=Soundtrack'), isTrue);
+        expect(args.last, '/output/02 - Cornfield Chase.flac');
+      },
+    );
 
-    test('ripSelectedTracks executes batch ripping and emits progress events', () async {
-      final service = AudioCdRipperService();
-      final executedCommands = <List<String>>[];
+    test(
+      'ripSelectedTracks executes batch ripping and emits progress events',
+      () async {
+        final service = AudioCdRipperService();
+        final executedCommands = <List<String>>[];
 
-      // Mock executor
-      service.customExecutor = (args, onProgress, isCancelled) async {
-        executedCommands.add(args);
-        onProgress(0.5);
-        onProgress(1.0);
-      };
+        // Mock executor
+        service.customExecutor = (args, onProgress, isCancelled) async {
+          executedCommands.add(args);
+          onProgress(0.5);
+          onProgress(1.0);
+        };
 
-      final track1 = CdTrackInfo(
-        trackNumber: 1,
-        title: 'Track One',
-        artist: 'Test Artist',
-        startOffset: Duration.zero,
-        duration: const Duration(minutes: 3),
-        isSelected: true,
-      );
+        final track1 = CdTrackInfo(
+          trackNumber: 1,
+          title: 'Track One',
+          artist: 'Test Artist',
+          startOffset: Duration.zero,
+          duration: const Duration(minutes: 3),
+          isSelected: true,
+        );
 
-      final track2 = CdTrackInfo(
-        trackNumber: 2,
-        title: 'Track Two',
-        artist: 'Test Artist',
-        startOffset: const Duration(minutes: 3),
-        duration: const Duration(minutes: 4),
-        isSelected: false, // Unselected should be skipped
-      );
+        final track2 = CdTrackInfo(
+          trackNumber: 2,
+          title: 'Track Two',
+          artist: 'Test Artist',
+          startOffset: const Duration(minutes: 3),
+          duration: const Duration(minutes: 4),
+          isSelected: false, // Unselected should be skipped
+        );
 
-      final track3 = CdTrackInfo(
-        trackNumber: 3,
-        title: 'Track Three',
-        artist: 'Test Artist',
-        startOffset: const Duration(minutes: 7),
-        duration: const Duration(minutes: 2),
-        isSelected: true,
-      );
+        final track3 = CdTrackInfo(
+          trackNumber: 3,
+          title: 'Track Three',
+          artist: 'Test Artist',
+          startOffset: const Duration(minutes: 7),
+          duration: const Duration(minutes: 2),
+          isSelected: true,
+        );
 
-      final disc = AudioCdDiscInfo(
-        albumTitle: 'Test Album',
-        artist: 'Test Artist',
-        audioSourcePath: mockAudioFile.path,
-        tracks: [track1, track2, track3],
-      );
+        final disc = AudioCdDiscInfo(
+          albumTitle: 'Test Album',
+          artist: 'Test Artist',
+          audioSourcePath: mockAudioFile.path,
+          tracks: [track1, track2, track3],
+        );
 
-      final progressList = <CdRipProgress>[];
-      final sub = service.progressStream.listen(progressList.add);
+        final progressList = <CdRipProgress>[];
+        final sub = service.progressStream.listen(progressList.add);
 
-      await service.ripSelectedTracks(
-        disc: disc,
-        outputDirectory: tempDir.path,
-        format: AudioRipFormat.mp3,
-      );
+        await service.ripSelectedTracks(
+          disc: disc,
+          outputDirectory: tempDir.path,
+          format: AudioRipFormat.mp3,
+        );
 
-      await Future.delayed(Duration.zero);
-      await sub.cancel();
+        await Future<void>.delayed(Duration.zero);
+        await sub.cancel();
 
-      // Only Track 1 and Track 3 should be executed
-      expect(executedCommands.length, 2);
-      expect(executedCommands[0].contains('title=Track One'), isTrue);
-      expect(executedCommands[1].contains('title=Track Three'), isTrue);
+        // Only Track 1 and Track 3 should be executed
+        expect(executedCommands.length, 2);
+        expect(executedCommands[0].contains('title=Track One'), isTrue);
+        expect(executedCommands[1].contains('title=Track Three'), isTrue);
 
-      expect(service.progress.status, CdRipStatus.completed);
-      expect(service.progress.progressPercent, 100.0);
-      expect(progressList.any((p) => p.isRipping), isTrue);
-      expect(progressList.last.isCompleted, isTrue);
-    });
+        expect(service.progress.status, CdRipStatus.completed);
+        expect(service.progress.progressPercent, 100.0);
+        expect(progressList.any((p) => p.isRipping), isTrue);
+        expect(progressList.last.isCompleted, isTrue);
+      },
+    );
 
     test('cancelRip interrupts active rip job', () async {
       final service = AudioCdRipperService();

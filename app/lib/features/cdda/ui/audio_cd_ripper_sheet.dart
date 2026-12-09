@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../../ui/theme/e_design_tokens.dart';
 import '../domain/cdda_models.dart';
 import '../data/audio_cd_ripper_service.dart';
@@ -124,9 +125,15 @@ class _AudioCdRipperSheetState extends State<AudioCdRipperSheet> {
                         ],
                       ),
                       borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: EDesign.primaryCyan.withValues(alpha: 0.4)),
+                      border: Border.all(
+                        color: EDesign.primaryCyan.withValues(alpha: 0.4),
+                      ),
                     ),
-                    child: const Icon(Icons.album_rounded, color: EDesign.primaryCyan, size: 26),
+                    child: const Icon(
+                      Icons.album_rounded,
+                      color: EDesign.primaryCyan,
+                      size: 26,
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -146,16 +153,23 @@ class _AudioCdRipperSheetState extends State<AudioCdRipperSheet> {
                         const SizedBox(height: 2),
                         Text(
                           '${_disc.artist} • ${_disc.tracks.length} Tracks • ${_disc.formattedTotalDuration}',
-                          style: const TextStyle(color: EDesign.textSecondary, fontSize: 12),
+                          style: const TextStyle(
+                            color: EDesign.textSecondary,
+                            fontSize: 12,
+                          ),
                         ),
-                        if (_disc.genre != null || _disc.releaseYear != null) ...[
+                        if (_disc.genre != null ||
+                            _disc.releaseYear != null) ...[
                           const SizedBox(height: 2),
                           Text(
                             [
                               if (_disc.genre != null) _disc.genre,
                               if (_disc.releaseYear != null) _disc.releaseYear,
                             ].join(' • '),
-                            style: const TextStyle(color: EDesign.textMuted, fontSize: 11),
+                            style: const TextStyle(
+                              color: EDesign.textMuted,
+                              fontSize: 11,
+                            ),
                           ),
                         ],
                       ],
@@ -188,16 +202,24 @@ class _AudioCdRipperSheetState extends State<AudioCdRipperSheet> {
                   return ChoiceChip(
                     key: Key('rip_format_${format.name}'),
                     avatar: Icon(
-                      format.isLossless ? Icons.high_quality_rounded : Icons.audiotrack_rounded,
+                      format.isLossless
+                          ? Icons.high_quality_rounded
+                          : Icons.audiotrack_rounded,
                       size: 16,
-                      color: isSelected ? EDesign.primaryCyan : EDesign.textMuted,
+                      color: isSelected
+                          ? EDesign.primaryCyan
+                          : EDesign.textMuted,
                     ),
                     label: Text(format.label),
                     selected: isSelected,
                     selectedColor: EDesign.primaryCyan.withValues(alpha: 0.25),
                     labelStyle: TextStyle(
-                      color: isSelected ? EDesign.primaryCyan : EDesign.textPrimary,
-                      fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                      color: isSelected
+                          ? EDesign.primaryCyan
+                          : EDesign.textPrimary,
+                      fontWeight: isSelected
+                          ? FontWeight.bold
+                          : FontWeight.normal,
                       fontSize: 12,
                     ),
                     onSelected: ripper.isRipping
@@ -234,12 +256,24 @@ class _AudioCdRipperSheetState extends State<AudioCdRipperSheet> {
                         TextButton(
                           key: const Key('rip_select_all_button'),
                           onPressed: () => _toggleSelectAll(true),
-                          child: const Text('All', style: TextStyle(color: EDesign.primaryCyan, fontSize: 12)),
+                          child: const Text(
+                            'All',
+                            style: TextStyle(
+                              color: EDesign.primaryCyan,
+                              fontSize: 12,
+                            ),
+                          ),
                         ),
                         TextButton(
                           key: const Key('rip_deselect_all_button'),
                           onPressed: () => _toggleSelectAll(false),
-                          child: const Text('None', style: TextStyle(color: EDesign.textMuted, fontSize: 12)),
+                          child: const Text(
+                            'None',
+                            style: TextStyle(
+                              color: EDesign.textMuted,
+                              fontSize: 12,
+                            ),
+                          ),
                         ),
                       ],
                     ),
@@ -251,7 +285,8 @@ class _AudioCdRipperSheetState extends State<AudioCdRipperSheet> {
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 itemCount: _disc.tracks.length,
-                separatorBuilder: (_, index) => const Divider(color: EDesign.border, height: 1),
+                separatorBuilder: (_, index) =>
+                    const Divider(color: EDesign.border, height: 1),
                 itemBuilder: (context, index) {
                   final track = _disc.tracks[index];
                   return CheckboxListTile(
@@ -271,14 +306,21 @@ class _AudioCdRipperSheetState extends State<AudioCdRipperSheet> {
                     title: Text(
                       '${track.trackNumber.toString().padLeft(2, '0')}. ${track.title}',
                       style: TextStyle(
-                        color: track.isSelected ? EDesign.textPrimary : EDesign.textMuted,
+                        color: track.isSelected
+                            ? EDesign.textPrimary
+                            : EDesign.textMuted,
                         fontSize: 13,
-                        fontWeight: track.isSelected ? FontWeight.w600 : FontWeight.normal,
+                        fontWeight: track.isSelected
+                            ? FontWeight.w600
+                            : FontWeight.normal,
                       ),
                     ),
                     subtitle: Text(
                       '${track.artist} • ${track.formattedDuration}',
-                      style: const TextStyle(color: EDesign.textMuted, fontSize: 11),
+                      style: const TextStyle(
+                        color: EDesign.textMuted,
+                        fontSize: 11,
+                      ),
                     ),
                   );
                 },
@@ -296,14 +338,22 @@ class _AudioCdRipperSheetState extends State<AudioCdRipperSheet> {
                     Expanded(
                       child: Text(
                         'Ripping Track ${progress.currentTrackIndex}/${progress.totalSelectedTracks}: "${progress.currentTrackTitle}"',
-                        style: const TextStyle(color: EDesign.primaryCyan, fontSize: 12, fontWeight: FontWeight.bold),
+                        style: const TextStyle(
+                          color: EDesign.primaryCyan,
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                        ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
                     Text(
                       '${progress.progressPercent.toStringAsFixed(0)}%',
-                      style: const TextStyle(color: EDesign.primaryCyan, fontSize: 12, fontWeight: FontWeight.bold),
+                      style: const TextStyle(
+                        color: EDesign.primaryCyan,
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ],
                 ),
@@ -314,7 +364,9 @@ class _AudioCdRipperSheetState extends State<AudioCdRipperSheet> {
                     key: const Key('rip_progress_indicator'),
                     value: (progress.progressPercent / 100.0).clamp(0.0, 1.0),
                     backgroundColor: EDesign.border,
-                    valueColor: const AlwaysStoppedAnimation<Color>(EDesign.primaryCyan),
+                    valueColor: const AlwaysStoppedAnimation<Color>(
+                      EDesign.primaryCyan,
+                    ),
                     minHeight: 6,
                   ),
                 ),
@@ -342,12 +394,20 @@ class _AudioCdRipperSheetState extends State<AudioCdRipperSheet> {
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.check_circle_rounded, color: EDesign.success, size: 20),
+                      const Icon(
+                        Icons.check_circle_rounded,
+                        color: EDesign.success,
+                        size: 20,
+                      ),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
                           'Extraction Complete! ${progress.totalSelectedTracks} tracks ripped to ${widget.outputDirectory}',
-                          style: const TextStyle(color: EDesign.success, fontSize: 12, fontWeight: FontWeight.bold),
+                          style: const TextStyle(
+                            color: EDesign.success,
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                     ],
@@ -364,12 +424,20 @@ class _AudioCdRipperSheetState extends State<AudioCdRipperSheet> {
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.error_outline_rounded, color: EDesign.danger, size: 20),
+                      const Icon(
+                        Icons.error_outline_rounded,
+                        color: EDesign.danger,
+                        size: 20,
+                      ),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
-                          progress.errorMessage ?? 'An error occurred during ripping.',
-                          style: const TextStyle(color: EDesign.danger, fontSize: 12),
+                          progress.errorMessage ??
+                              'An error occurred during ripping.',
+                          style: const TextStyle(
+                            color: EDesign.danger,
+                            fontSize: 12,
+                          ),
                         ),
                       ),
                     ],
@@ -387,12 +455,19 @@ class _AudioCdRipperSheetState extends State<AudioCdRipperSheet> {
                       backgroundColor: EDesign.primaryCyan,
                       foregroundColor: EDesign.appBackground,
                       padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                     ),
                     icon: const Icon(Icons.download_rounded, size: 20),
                     label: Text(
-                      selectedCount > 0 ? 'Rip $selectedCount Track(s) (${_selectedFormat.label})' : 'Select Tracks to Rip',
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                      selectedCount > 0
+                          ? 'Rip $selectedCount Track(s) (${_selectedFormat.label})'
+                          : 'Select Tracks to Rip',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                      ),
                     ),
                     onPressed: selectedCount == 0
                         ? null

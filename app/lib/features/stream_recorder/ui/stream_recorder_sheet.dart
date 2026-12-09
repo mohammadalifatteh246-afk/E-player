@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../../ui/theme/e_design_tokens.dart';
 import '../data/stream_recorder_controller.dart';
 import '../models/stream_recorder_models.dart';
@@ -46,7 +47,9 @@ class _StreamRecorderSheetState extends State<StreamRecorderSheet> {
 
     return Material(
       color: const Color(0xFF0F172A), // Dark slate background
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(EDesign.r24)),
+      borderRadius: const BorderRadius.vertical(
+        top: Radius.circular(EDesign.r24),
+      ),
       child: SafeArea(
         top: false,
         child: SingleChildScrollView(
@@ -87,7 +90,10 @@ class _StreamRecorderSheetState extends State<StreamRecorderSheet> {
                   ),
                   const SizedBox(width: 8),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 2,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.white10,
                       borderRadius: BorderRadius.circular(4),
@@ -116,10 +122,14 @@ class _StreamRecorderSheetState extends State<StreamRecorderSheet> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
-                  color: isRec ? Colors.redAccent.withValues(alpha: 0.1) : const Color(0xFF1E293B),
+                  color: isRec
+                      ? Colors.redAccent.withValues(alpha: 0.1)
+                      : const Color(0xFF1E293B),
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
-                    color: isRec ? Colors.redAccent.withValues(alpha: 0.5) : Colors.white12,
+                    color: isRec
+                        ? Colors.redAccent.withValues(alpha: 0.5)
+                        : Colors.white12,
                     width: 1.5,
                   ),
                 ),
@@ -135,14 +145,18 @@ class _StreamRecorderSheetState extends State<StreamRecorderSheet> {
                               height: 8,
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                color: isRec ? Colors.redAccent : Colors.white38,
+                                color: isRec
+                                    ? Colors.redAccent
+                                    : Colors.white38,
                               ),
                             ),
                             const SizedBox(width: 8),
                             Text(
                               isRec ? 'RECORDING IN PROGRESS' : 'RECORDER IDLE',
                               style: TextStyle(
-                                color: isRec ? Colors.redAccent : Colors.white54,
+                                color: isRec
+                                    ? Colors.redAccent
+                                    : Colors.white54,
                                 fontWeight: FontWeight.bold,
                                 fontSize: 11,
                                 letterSpacing: 1,
@@ -152,7 +166,10 @@ class _StreamRecorderSheetState extends State<StreamRecorderSheet> {
                         ),
                         if (isRec)
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
                             decoration: BoxDecoration(
                               color: Colors.redAccent.withValues(alpha: 0.2),
                               borderRadius: BorderRadius.circular(6),
@@ -172,7 +189,9 @@ class _StreamRecorderSheetState extends State<StreamRecorderSheet> {
 
                     // Big Monospace Time Display
                     Text(
-                      isRec ? widget.controller.activeFormattedDuration : '00:00:00',
+                      isRec
+                          ? widget.controller.activeFormattedDuration
+                          : '00:00:00',
                       style: TextStyle(
                         color: isRec ? Colors.white : Colors.white38,
                         fontSize: 36,
@@ -188,7 +207,11 @@ class _StreamRecorderSheetState extends State<StreamRecorderSheet> {
                         session.filePath,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: Colors.white54, fontSize: 11, fontFamily: 'Courier'),
+                        style: const TextStyle(
+                          color: Colors.white54,
+                          fontSize: 11,
+                          fontFamily: 'Courier',
+                        ),
                       ),
                     ],
 
@@ -200,15 +223,26 @@ class _StreamRecorderSheetState extends State<StreamRecorderSheet> {
                       child: ElevatedButton.icon(
                         key: const Key('stream_recorder_toggle_btn'),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: isRec ? Colors.redAccent : EDesign.primaryCyan,
+                          backgroundColor: isRec
+                              ? Colors.redAccent
+                              : EDesign.primaryCyan,
                           foregroundColor: isRec ? Colors.white : Colors.black,
                           padding: const EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
                         ),
-                        icon: Icon(isRec ? Icons.stop : Icons.fiber_manual_record),
+                        icon: Icon(
+                          isRec ? Icons.stop : Icons.fiber_manual_record,
+                        ),
                         label: Text(
-                          isRec ? 'Stop Recording (Save Stream Dump)' : 'Start Stream Recording',
-                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                          isRec
+                              ? 'Stop Recording (Save Stream Dump)'
+                              : 'Start Stream Recording',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 15,
+                          ),
                         ),
                         onPressed: () {
                           widget.controller.toggleRecording(
@@ -227,7 +261,11 @@ class _StreamRecorderSheetState extends State<StreamRecorderSheet> {
               // Container Format Selection
               const Text(
                 'Container Format Preset',
-                style: TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.w600),
+                style: TextStyle(
+                  color: Colors.white70,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
               const SizedBox(height: 10),
               Wrap(
@@ -241,14 +279,18 @@ class _StreamRecorderSheetState extends State<StreamRecorderSheet> {
                     selectedColor: EDesign.primaryCyan.withValues(alpha: 0.3),
                     labelStyle: TextStyle(
                       color: isSelected ? EDesign.primaryCyan : Colors.white70,
-                      fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                      fontWeight: isSelected
+                          ? FontWeight.bold
+                          : FontWeight.normal,
                       fontSize: 12,
                     ),
                     onSelected: isRec
                         ? null
                         : (selected) {
                             if (selected) {
-                              widget.controller.updateConfig(config.copyWith(format: fmt));
+                              widget.controller.updateConfig(
+                                config.copyWith(format: fmt),
+                              );
                             }
                           },
                   );
@@ -260,28 +302,44 @@ class _StreamRecorderSheetState extends State<StreamRecorderSheet> {
 
               // Storage & Automation Toggles
               SwitchListTile(
-                title: const Text('Auto-add to Media Library', style: TextStyle(color: Colors.white, fontSize: 14)),
-                subtitle: const Text('Add finished capture to video playlist immediately', style: TextStyle(color: Colors.white54, fontSize: 12)),
+                title: const Text(
+                  'Auto-add to Media Library',
+                  style: TextStyle(color: Colors.white, fontSize: 14),
+                ),
+                subtitle: const Text(
+                  'Add finished capture to video playlist immediately',
+                  style: TextStyle(color: Colors.white54, fontSize: 12),
+                ),
                 value: config.autoAddToLibrary,
                 activeThumbColor: EDesign.primaryCyan,
                 contentPadding: EdgeInsets.zero,
                 onChanged: isRec
                     ? null
                     : (val) {
-                        widget.controller.updateConfig(config.copyWith(autoAddToLibrary: val));
+                        widget.controller.updateConfig(
+                          config.copyWith(autoAddToLibrary: val),
+                        );
                       },
               ),
 
               SwitchListTile(
-                title: const Text('Audio Only Stream Dump', style: TextStyle(color: Colors.white, fontSize: 14)),
-                subtitle: const Text('Discard video packets and record audio stream only', style: TextStyle(color: Colors.white54, fontSize: 12)),
+                title: const Text(
+                  'Audio Only Stream Dump',
+                  style: TextStyle(color: Colors.white, fontSize: 14),
+                ),
+                subtitle: const Text(
+                  'Discard video packets and record audio stream only',
+                  style: TextStyle(color: Colors.white54, fontSize: 12),
+                ),
                 value: config.audioOnly,
                 activeThumbColor: EDesign.primaryCyan,
                 contentPadding: EdgeInsets.zero,
                 onChanged: isRec
                     ? null
                     : (val) {
-                        widget.controller.updateConfig(config.copyWith(audioOnly: val));
+                        widget.controller.updateConfig(
+                          config.copyWith(audioOnly: val),
+                        );
                       },
               ),
 

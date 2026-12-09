@@ -1,19 +1,23 @@
 import 'package:flutter/foundation.dart';
 
 /// Active operational state of the Stream Recorder.
-enum RecordingState {
-  idle,
-  recording,
-  finalizing,
-  error,
-}
+enum RecordingState { idle, recording, finalizing, error }
 
 /// Container format options for dump recording (VLC sout-record parity).
 enum RecordingFormat {
-  auto('Auto (Source Native)', 'Picks TS for HLS/RTSP and MP4 for HTTP progressive'),
-  ts('MPEG-TS (.ts)', 'Ideal for broadcast and live streams; survives abrupt termination'),
+  auto(
+    'Auto (Source Native)',
+    'Picks TS for HLS/RTSP and MP4 for HTTP progressive',
+  ),
+  ts(
+    'MPEG-TS (.ts)',
+    'Ideal for broadcast and live streams; survives abrupt termination',
+  ),
   mp4('MP4 (.mp4)', 'Widely compatible container for progressive streaming'),
-  mkv('Matroska (.mkv)', 'Flexible container supporting all audio/video/sub codecs');
+  mkv(
+    'Matroska (.mkv)',
+    'Flexible container supporting all audio/video/sub codecs',
+  );
 
   final String label;
   final String description;
@@ -33,7 +37,10 @@ enum RecordingFormat {
         if (sourceUrl != null && sourceUrl.isNotEmpty) {
           final uri = Uri.tryParse(sourceUrl.toLowerCase());
           final path = uri?.path ?? '';
-          if (path.endsWith('.m3u8') || sourceUrl.startsWith('rtsp:') || sourceUrl.startsWith('rtmp:') || path.endsWith('.ts')) {
+          if (path.endsWith('.m3u8') ||
+              sourceUrl.startsWith('rtsp:') ||
+              sourceUrl.startsWith('rtmp:') ||
+              path.endsWith('.ts')) {
             return 'ts';
           }
           if (path.endsWith('.mkv')) return 'mkv';

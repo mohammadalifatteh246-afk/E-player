@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
+
 import '../../../../ui/theme/e_design_tokens.dart';
 import '../domain/media_converter_models.dart';
 import '../domain/media_converter_service.dart';
@@ -57,7 +58,9 @@ class _MediaConverterSheetState extends State<MediaConverterSheet> {
       return;
     }
     final lastDot = _sourcePath.lastIndexOf('.');
-    final base = lastDot != -1 ? _sourcePath.substring(0, lastDot) : _sourcePath;
+    final base = lastDot != -1
+        ? _sourcePath.substring(0, lastDot)
+        : _sourcePath;
     _outputPath = '${base}_converted${_selectedPreset.format.fileExtension}';
   }
 
@@ -74,7 +77,9 @@ class _MediaConverterSheetState extends State<MediaConverterSheet> {
           decoration: BoxDecoration(
             color: EDesign.surface.withValues(alpha: 0.98),
             borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-            border: Border.all(color: EDesign.primaryCyan.withValues(alpha: 0.3)),
+            border: Border.all(
+              color: EDesign.primaryCyan.withValues(alpha: 0.3),
+            ),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: 0.7),
@@ -111,9 +116,15 @@ class _MediaConverterSheetState extends State<MediaConverterSheet> {
                         decoration: BoxDecoration(
                           color: EDesign.primaryCyan.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: EDesign.primaryCyan.withValues(alpha: 0.3)),
+                          border: Border.all(
+                            color: EDesign.primaryCyan.withValues(alpha: 0.3),
+                          ),
                         ),
-                        child: const Icon(Icons.transform_rounded, color: EDesign.primaryCyan, size: 22),
+                        child: const Icon(
+                          Icons.transform_rounded,
+                          color: EDesign.primaryCyan,
+                          size: 22,
+                        ),
                       ),
                       const SizedBox(width: 12),
                       const Expanded(
@@ -130,7 +141,10 @@ class _MediaConverterSheetState extends State<MediaConverterSheet> {
                             ),
                             Text(
                               'VLC sout transcode & audio extraction parity',
-                              style: TextStyle(color: EDesign.textSecondary, fontSize: 12),
+                              style: TextStyle(
+                                color: EDesign.textSecondary,
+                                fontSize: 12,
+                              ),
                             ),
                           ],
                         ),
@@ -153,9 +167,20 @@ class _MediaConverterSheetState extends State<MediaConverterSheet> {
                       children: [
                         const Row(
                           children: [
-                            Icon(Icons.movie_outlined, color: EDesign.primaryCyan, size: 16),
+                            Icon(
+                              Icons.movie_outlined,
+                              color: EDesign.primaryCyan,
+                              size: 16,
+                            ),
                             SizedBox(width: 8),
-                            Text('Source Media File', style: TextStyle(color: EDesign.textSecondary, fontSize: 12, fontWeight: FontWeight.bold)),
+                            Text(
+                              'Source Media File',
+                              style: TextStyle(
+                                color: EDesign.textSecondary,
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
                           ],
                         ),
                         const SizedBox(height: 6),
@@ -164,7 +189,10 @@ class _MediaConverterSheetState extends State<MediaConverterSheet> {
                             Expanded(
                               child: Text(
                                 _sourcePath,
-                                style: const TextStyle(color: EDesign.textPrimary, fontSize: 13),
+                                style: const TextStyle(
+                                  color: EDesign.textPrimary,
+                                  fontSize: 13,
+                                ),
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),
@@ -173,16 +201,30 @@ class _MediaConverterSheetState extends State<MediaConverterSheet> {
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: EDesign.surface,
                                 foregroundColor: EDesign.primaryCyan,
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 6,
+                                ),
                               ),
-                              icon: const Icon(Icons.folder_open_rounded, size: 16),
-                              label: const Text('Browse', style: TextStyle(fontSize: 12)),
+                              icon: const Icon(
+                                Icons.folder_open_rounded,
+                                size: 16,
+                              ),
+                              label: const Text(
+                                'Browse',
+                                style: TextStyle(fontSize: 12),
+                              ),
                               onPressed: isConverting
                                   ? null
                                   : () async {
                                       try {
-                                        final result = await FilePicker.pickFile(type: FileType.media);
-                                        if (result != null && result.path != null) {
+                                        final result =
+                                            await FilePicker.pickFile(
+                                              type: FileType.media,
+                                            );
+                                        if (!mounted) return;
+                                        if (result != null &&
+                                            result.path != null) {
                                           setState(() {
                                             _sourcePath = result.path!;
                                             _updateDefaultOutputPath();
@@ -204,7 +246,11 @@ class _MediaConverterSheetState extends State<MediaConverterSheet> {
                   // Presets Selection
                   const Text(
                     'Conversion & Extraction Presets',
-                    style: TextStyle(color: EDesign.textSecondary, fontSize: 12, fontWeight: FontWeight.w600),
+                    style: TextStyle(
+                      color: EDesign.textSecondary,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                   const SizedBox(height: 8),
 
@@ -216,16 +262,26 @@ class _MediaConverterSheetState extends State<MediaConverterSheet> {
                       return ChoiceChip(
                         key: Key('converter_preset_${preset.id}'),
                         avatar: Icon(
-                          preset.isAudioOnly ? Icons.music_note_rounded : Icons.video_file_rounded,
+                          preset.isAudioOnly
+                              ? Icons.music_note_rounded
+                              : Icons.video_file_rounded,
                           size: 14,
-                          color: isSelected ? EDesign.primaryCyan : EDesign.textMuted,
+                          color: isSelected
+                              ? EDesign.primaryCyan
+                              : EDesign.textMuted,
                         ),
                         label: Text(preset.name),
                         selected: isSelected,
-                        selectedColor: EDesign.primaryCyan.withValues(alpha: 0.2),
+                        selectedColor: EDesign.primaryCyan.withValues(
+                          alpha: 0.2,
+                        ),
                         labelStyle: TextStyle(
-                          color: isSelected ? EDesign.primaryCyan : EDesign.textSecondary,
-                          fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                          color: isSelected
+                              ? EDesign.primaryCyan
+                              : EDesign.textSecondary,
+                          fontWeight: isSelected
+                              ? FontWeight.bold
+                              : FontWeight.normal,
                           fontSize: 12,
                         ),
                         onSelected: isConverting
@@ -257,15 +313,29 @@ class _MediaConverterSheetState extends State<MediaConverterSheet> {
                       children: [
                         const Row(
                           children: [
-                            Icon(Icons.output_rounded, color: EDesign.primaryCyan, size: 16),
+                            Icon(
+                              Icons.output_rounded,
+                              color: EDesign.primaryCyan,
+                              size: 16,
+                            ),
                             SizedBox(width: 8),
-                            Text('Output Destination', style: TextStyle(color: EDesign.textSecondary, fontSize: 12, fontWeight: FontWeight.bold)),
+                            Text(
+                              'Output Destination',
+                              style: TextStyle(
+                                color: EDesign.textSecondary,
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
                           ],
                         ),
                         const SizedBox(height: 6),
                         Text(
                           _outputPath,
-                          style: const TextStyle(color: EDesign.textPrimary, fontSize: 13),
+                          style: const TextStyle(
+                            color: EDesign.textPrimary,
+                            fontSize: 13,
+                          ),
                           overflow: TextOverflow.ellipsis,
                         ),
                       ],
@@ -281,7 +351,9 @@ class _MediaConverterSheetState extends State<MediaConverterSheet> {
                       decoration: BoxDecoration(
                         color: EDesign.elevatedBackground,
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: EDesign.primaryCyan.withValues(alpha: 0.3)),
+                        border: Border.all(
+                          color: EDesign.primaryCyan.withValues(alpha: 0.3),
+                        ),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -291,11 +363,18 @@ class _MediaConverterSheetState extends State<MediaConverterSheet> {
                             children: [
                               Text(
                                 'Transcoding... ${activeTask.progressPercent}%',
-                                style: const TextStyle(color: EDesign.primaryCyan, fontWeight: FontWeight.bold, fontSize: 14),
+                                style: const TextStyle(
+                                  color: EDesign.primaryCyan,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 14,
+                                ),
                               ),
                               Text(
                                 activeTask.formattedSpeed,
-                                style: const TextStyle(color: EDesign.textSecondary, fontSize: 13),
+                                style: const TextStyle(
+                                  color: EDesign.textSecondary,
+                                  fontSize: 13,
+                                ),
                               ),
                             ],
                           ),
@@ -305,7 +384,9 @@ class _MediaConverterSheetState extends State<MediaConverterSheet> {
                             child: LinearProgressIndicator(
                               value: activeTask.progress,
                               backgroundColor: EDesign.surface,
-                              valueColor: const AlwaysStoppedAnimation<Color>(EDesign.primaryCyan),
+                              valueColor: const AlwaysStoppedAnimation<Color>(
+                                EDesign.primaryCyan,
+                              ),
                               minHeight: 6,
                             ),
                           ),
@@ -315,11 +396,17 @@ class _MediaConverterSheetState extends State<MediaConverterSheet> {
                             children: [
                               Text(
                                 'Elapsed: ${activeTask.formattedElapsed}',
-                                style: const TextStyle(color: EDesign.textMuted, fontSize: 12),
+                                style: const TextStyle(
+                                  color: EDesign.textMuted,
+                                  fontSize: 12,
+                                ),
                               ),
                               Text(
                                 'ETA: ${activeTask.formattedEta}',
-                                style: const TextStyle(color: EDesign.textMuted, fontSize: 12),
+                                style: const TextStyle(
+                                  color: EDesign.textMuted,
+                                  fontSize: 12,
+                                ),
                               ),
                             ],
                           ),
@@ -328,33 +415,47 @@ class _MediaConverterSheetState extends State<MediaConverterSheet> {
                             alignment: Alignment.centerRight,
                             child: TextButton.icon(
                               key: const Key('converter_cancel_button'),
-                              style: TextButton.styleFrom(foregroundColor: Colors.redAccent),
+                              style: TextButton.styleFrom(
+                                foregroundColor: Colors.redAccent,
+                              ),
                               icon: const Icon(Icons.cancel_outlined, size: 16),
                               label: const Text('Cancel Conversion'),
-                              onPressed: () => widget.service.cancelActiveTask(),
+                              onPressed: () =>
+                                  widget.service.cancelActiveTask(),
                             ),
                           ),
                         ],
                       ),
                     ),
                   ] else ...[
-                    if (activeTask != null && activeTask.status == TranscodeTaskStatus.completed)
+                    if (activeTask != null &&
+                        activeTask.status == TranscodeTaskStatus.completed)
                       Container(
                         padding: const EdgeInsets.all(12),
                         margin: const EdgeInsets.only(bottom: 12),
                         decoration: BoxDecoration(
                           color: Colors.green.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: Colors.greenAccent.withValues(alpha: 0.4)),
+                          border: Border.all(
+                            color: Colors.greenAccent.withValues(alpha: 0.4),
+                          ),
                         ),
                         child: const Row(
                           children: [
-                            Icon(Icons.check_circle_rounded, color: Colors.greenAccent, size: 20),
+                            Icon(
+                              Icons.check_circle_rounded,
+                              color: Colors.greenAccent,
+                              size: 20,
+                            ),
                             SizedBox(width: 8),
                             Expanded(
                               child: Text(
                                 'Transcoding Complete! Output file ready.',
-                                style: TextStyle(color: Colors.greenAccent, fontSize: 13, fontWeight: FontWeight.w600),
+                                style: TextStyle(
+                                  color: Colors.greenAccent,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
                             ),
                           ],
@@ -369,12 +470,19 @@ class _MediaConverterSheetState extends State<MediaConverterSheet> {
                         style: ElevatedButton.styleFrom(
                           backgroundColor: EDesign.primaryCyan,
                           foregroundColor: Colors.black,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
                         ),
                         icon: const Icon(Icons.flash_on_rounded, size: 20),
                         label: Text(
-                          _selectedPreset.isAudioOnly ? 'Extract Audio Track' : 'Convert Video Stream',
-                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                          _selectedPreset.isAudioOnly
+                              ? 'Extract Audio Track'
+                              : 'Convert Video Stream',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 14,
+                          ),
                         ),
                         onPressed: () {
                           widget.service.startConversion(

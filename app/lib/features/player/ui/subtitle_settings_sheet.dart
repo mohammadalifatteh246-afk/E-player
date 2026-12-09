@@ -1,6 +1,8 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:media_kit/media_kit.dart';
+
 import '../../../ui/theme/e_design_tokens.dart';
 import '../../subtitles/ui/subtitle_auto_sync_sheet.dart';
 
@@ -206,7 +208,7 @@ class _SubtitleSettingsSheetState extends State<SubtitleSettingsSheet> {
   }
 
   void _openAutoSyncSheet() {
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -268,7 +270,11 @@ class _SubtitleSettingsSheetState extends State<SubtitleSettingsSheet> {
                   color: EDesign.primary.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(EDesign.r10),
                 ),
-                child: const Icon(Icons.subtitles, color: EDesign.primary, size: 20),
+                child: const Icon(
+                  Icons.subtitles,
+                  color: EDesign.primary,
+                  size: 20,
+                ),
               ),
               const SizedBox(width: 10),
               const Expanded(
@@ -291,7 +297,11 @@ class _SubtitleSettingsSheetState extends State<SubtitleSettingsSheet> {
                 ),
               ),
               IconButton(
-                icon: const Icon(Icons.refresh, color: EDesign.textMuted, size: 20),
+                icon: const Icon(
+                  Icons.refresh,
+                  color: EDesign.textMuted,
+                  size: 20,
+                ),
                 tooltip: 'Reset to Defaults',
                 onPressed: () {
                   setState(() {
@@ -392,7 +402,11 @@ class _SubtitleSettingsSheetState extends State<SubtitleSettingsSheet> {
               errorBuilder: (context, error, stackTrace) => Container(
                 color: const Color(0xFF0A111F),
                 child: const Center(
-                  child: Icon(Icons.movie_creation_outlined, color: Colors.white24, size: 36),
+                  child: Icon(
+                    Icons.movie_creation_outlined,
+                    color: Colors.white24,
+                    size: 36,
+                  ),
                 ),
               ),
             ),
@@ -426,7 +440,11 @@ class _SubtitleSettingsSheetState extends State<SubtitleSettingsSheet> {
                 child: const Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.remove_red_eye_outlined, color: EDesign.primary, size: 12),
+                    Icon(
+                      Icons.remove_red_eye_outlined,
+                      color: EDesign.primary,
+                      size: 12,
+                    ),
                     SizedBox(width: 4),
                     Text(
                       'LIVE PREVIEW',
@@ -450,7 +468,10 @@ class _SubtitleSettingsSheetState extends State<SubtitleSettingsSheet> {
               ),
               child: Container(
                 margin: const EdgeInsets.symmetric(horizontal: 24),
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: _config.backgroundColor,
                   borderRadius: BorderRadius.circular(EDesign.r6),
@@ -467,8 +488,12 @@ class _SubtitleSettingsSheetState extends State<SubtitleSettingsSheet> {
                         style: TextStyle(
                           fontSize: (_config.fontSize * 0.46).clamp(12.0, 32.0),
                           fontFamily: _config.fontFamily,
-                          fontWeight: _config.isBold ? FontWeight.bold : FontWeight.normal,
-                          fontStyle: _config.isItalic ? FontStyle.italic : FontStyle.normal,
+                          fontWeight: _config.isBold
+                              ? FontWeight.bold
+                              : FontWeight.normal,
+                          fontStyle: _config.isItalic
+                              ? FontStyle.italic
+                              : FontStyle.normal,
                           foreground: Paint()
                             ..style = PaintingStyle.stroke
                             ..strokeWidth = _config.outlineSize * 1.4
@@ -483,8 +508,12 @@ class _SubtitleSettingsSheetState extends State<SubtitleSettingsSheet> {
                       style: TextStyle(
                         fontSize: (_config.fontSize * 0.46).clamp(12.0, 32.0),
                         fontFamily: _config.fontFamily,
-                        fontWeight: _config.isBold ? FontWeight.bold : FontWeight.normal,
-                        fontStyle: _config.isItalic ? FontStyle.italic : FontStyle.normal,
+                        fontWeight: _config.isBold
+                            ? FontWeight.bold
+                            : FontWeight.normal,
+                        fontStyle: _config.isItalic
+                            ? FontStyle.italic
+                            : FontStyle.normal,
                         color: _config.fontColor,
                       ),
                     ),
@@ -582,7 +611,10 @@ class _SubtitleSettingsSheetState extends State<SubtitleSettingsSheet> {
                   setState(() => _config.delay = 0.0);
                   _debouncedApply();
                 },
-                child: const Text('Reset Sync', style: TextStyle(color: EDesign.textMuted, fontSize: 11)),
+                child: const Text(
+                  'Reset Sync',
+                  style: TextStyle(color: EDesign.textMuted, fontSize: 11),
+                ),
               ),
               _buildNudgeButton('+0.1s', () => _nudgeDelay(0.1)),
               _buildNudgeButton('+0.5s', () => _nudgeDelay(0.5)),
@@ -608,7 +640,11 @@ class _SubtitleSettingsSheetState extends State<SubtitleSettingsSheet> {
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.auto_fix_high, color: EDesign.primary, size: 16),
+                  const Icon(
+                    Icons.auto_fix_high,
+                    color: EDesign.primary,
+                    size: 16,
+                  ),
                   const SizedBox(width: 8),
                   const Expanded(
                     child: Column(
@@ -624,7 +660,10 @@ class _SubtitleSettingsSheetState extends State<SubtitleSettingsSheet> {
                         ),
                         Text(
                           'Auto-align dialogue & fix PAL/film framerate drift',
-                          style: TextStyle(color: EDesign.textMuted, fontSize: 10),
+                          style: TextStyle(
+                            color: EDesign.textMuted,
+                            fontSize: 10,
+                          ),
                         ),
                       ],
                     ),
@@ -632,7 +671,10 @@ class _SubtitleSettingsSheetState extends State<SubtitleSettingsSheet> {
                   if (_config.speed != 1.0)
                     Container(
                       margin: const EdgeInsets.only(right: 6),
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
                       decoration: BoxDecoration(
                         color: EDesign.success.withValues(alpha: 0.2),
                         borderRadius: BorderRadius.circular(4),
@@ -646,7 +688,11 @@ class _SubtitleSettingsSheetState extends State<SubtitleSettingsSheet> {
                         ),
                       ),
                     ),
-                  const Icon(Icons.chevron_right, color: EDesign.primary, size: 18),
+                  const Icon(
+                    Icons.chevron_right,
+                    color: EDesign.primary,
+                    size: 18,
+                  ),
                 ],
               ),
             ),
@@ -695,10 +741,17 @@ class _SubtitleSettingsSheetState extends State<SubtitleSettingsSheet> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text('Font Size', style: TextStyle(color: EDesign.textSecondary, fontSize: 13)),
+              const Text(
+                'Font Size',
+                style: TextStyle(color: EDesign.textSecondary, fontSize: 13),
+              ),
               Text(
                 '${_config.fontSize.round()} pt',
-                style: const TextStyle(color: EDesign.primary, fontSize: 13, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  color: EDesign.primary,
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ],
           ),
@@ -722,7 +775,10 @@ class _SubtitleSettingsSheetState extends State<SubtitleSettingsSheet> {
           const SizedBox(height: 12),
 
           // Font Family Selector
-          const Text('Font Family', style: TextStyle(color: EDesign.textSecondary, fontSize: 13)),
+          const Text(
+            'Font Family',
+            style: TextStyle(color: EDesign.textSecondary, fontSize: 13),
+          ),
           const SizedBox(height: 8),
           Row(
             children: _fontFamilies.map((fam) {
@@ -751,9 +807,13 @@ class _SubtitleSettingsSheetState extends State<SubtitleSettingsSheet> {
                       child: Text(
                         fam,
                         style: TextStyle(
-                          color: isSelected ? EDesign.primary : EDesign.textPrimary,
+                          color: isSelected
+                              ? EDesign.primary
+                              : EDesign.textPrimary,
                           fontSize: 12,
-                          fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                          fontWeight: isSelected
+                              ? FontWeight.bold
+                              : FontWeight.normal,
                           fontFamily: fam,
                         ),
                       ),
@@ -809,7 +869,9 @@ class _SubtitleSettingsSheetState extends State<SubtitleSettingsSheet> {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
         decoration: BoxDecoration(
-          color: isActive ? EDesign.primary.withValues(alpha: 0.18) : EDesign.surface,
+          color: isActive
+              ? EDesign.primary.withValues(alpha: 0.18)
+              : EDesign.surface,
           borderRadius: BorderRadius.circular(EDesign.r8),
           border: Border.all(
             color: isActive ? EDesign.primary : EDesign.border,
@@ -819,7 +881,11 @@ class _SubtitleSettingsSheetState extends State<SubtitleSettingsSheet> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, color: isActive ? EDesign.primary : EDesign.textMuted, size: 18),
+            Icon(
+              icon,
+              color: isActive ? EDesign.primary : EDesign.textMuted,
+              size: 18,
+            ),
             const SizedBox(width: 6),
             Text(
               label,
@@ -875,10 +941,17 @@ class _SubtitleSettingsSheetState extends State<SubtitleSettingsSheet> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text('Outline Thickness', style: TextStyle(color: EDesign.textSecondary, fontSize: 12)),
+              const Text(
+                'Outline Thickness',
+                style: TextStyle(color: EDesign.textSecondary, fontSize: 12),
+              ),
               Text(
                 '${_config.outlineSize.toStringAsFixed(1)} px',
-                style: const TextStyle(color: EDesign.primary, fontSize: 12, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  color: EDesign.primary,
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ],
           ),
@@ -925,7 +998,10 @@ class _SubtitleSettingsSheetState extends State<SubtitleSettingsSheet> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label, style: const TextStyle(color: EDesign.textSecondary, fontSize: 13)),
+        Text(
+          label,
+          style: const TextStyle(color: EDesign.textSecondary, fontSize: 13),
+        ),
         Row(
           children: colors.map((c) {
             final isSelected = selectedColor.toARGB32() == c.toARGB32();
@@ -978,10 +1054,17 @@ class _SubtitleSettingsSheetState extends State<SubtitleSettingsSheet> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text('Vertical Position', style: TextStyle(color: EDesign.textSecondary, fontSize: 13)),
+              const Text(
+                'Vertical Position',
+                style: TextStyle(color: EDesign.textSecondary, fontSize: 13),
+              ),
               Text(
                 '${_config.position.round()}%',
-                style: const TextStyle(color: EDesign.primary, fontSize: 13, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  color: EDesign.primary,
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ],
           ),
@@ -1008,7 +1091,11 @@ class _SubtitleSettingsSheetState extends State<SubtitleSettingsSheet> {
           SwitchListTile(
             title: const Text(
               'Override Embedded ASS Styles',
-              style: TextStyle(color: EDesign.textPrimary, fontSize: 13, fontWeight: FontWeight.w600),
+              style: TextStyle(
+                color: EDesign.textPrimary,
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+              ),
             ),
             subtitle: const Text(
               'Force custom typography & color over embedded scripts',
@@ -1036,7 +1123,11 @@ class _SubtitleSettingsSheetState extends State<SubtitleSettingsSheet> {
                 children: [
                   Text(
                     'Character Encoding',
-                    style: TextStyle(color: EDesign.textPrimary, fontSize: 13, fontWeight: FontWeight.w600),
+                    style: TextStyle(
+                      color: EDesign.textPrimary,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                   Text(
                     'Codepage for legacy .srt files',
@@ -1055,8 +1146,15 @@ class _SubtitleSettingsSheetState extends State<SubtitleSettingsSheet> {
                   child: DropdownButton<String>(
                     value: _config.encoding,
                     dropdownColor: EDesign.elevatedSurface,
-                    icon: const Icon(Icons.arrow_drop_down, color: EDesign.primary),
-                    style: const TextStyle(color: EDesign.primary, fontSize: 12, fontWeight: FontWeight.bold),
+                    icon: const Icon(
+                      Icons.arrow_drop_down,
+                      color: EDesign.primary,
+                    ),
+                    style: const TextStyle(
+                      color: EDesign.primary,
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                    ),
                     items: _encodings.map((enc) {
                       return DropdownMenuItem(value: enc, child: Text(enc));
                     }).toList(),

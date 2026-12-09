@@ -1,7 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:app/features/casting/domain/cast_service.dart';
+
 import '../helpers/eplayer_test_harness.dart';
 
 void main() {
@@ -35,16 +37,16 @@ void main() {
         '1.0.0.1',
         '142.250.190.46', // google.com
         '208.67.222.222', // OpenDNS
-        '13.107.42.14',   // Microsoft
-        '151.101.1.69',   // Fastly CDN
-        '104.244.42.1',   // Twitter / X
+        '13.107.42.14', // Microsoft
+        '151.101.1.69', // Fastly CDN
+        '104.244.42.1', // Twitter / X
         '172.15.255.255', // Just below Class B private (172.16)
-        '172.32.0.1',     // Just above Class B private (172.31)
-        '100.64.0.1',     // CGNAT (RFC 6598) - WAN scope
-        '169.254.1.1',    // Link-local / APIPA
-        '192.169.1.1',    // Adjacent to 192.168
-        '11.0.0.1',       // Adjacent to 10.0
-        '9.255.255.255',  // Adjacent to 10.0
+        '172.32.0.1', // Just above Class B private (172.31)
+        '100.64.0.1', // CGNAT (RFC 6598) - WAN scope
+        '169.254.1.1', // Link-local / APIPA
+        '192.169.1.1', // Adjacent to 192.168
+        '11.0.0.1', // Adjacent to 10.0
+        '9.255.255.255', // Adjacent to 10.0
         '0.0.0.0',
         '255.255.255.255',
       ];
@@ -130,7 +132,8 @@ void main() {
       expect(resolved.address, isNot('8.8.8.8'));
       // Must be a private LAN or loopback IP
       expect(
-        resolved.isLoopback || LocalStreamingDaemon.isPrivateLanIp(resolved.address),
+        resolved.isLoopback ||
+            LocalStreamingDaemon.isPrivateLanIp(resolved.address),
         isTrue,
         reason: 'Resolved address must be private LAN or loopback',
       );
@@ -156,7 +159,7 @@ void main() {
         final req = await client.getUrl(Uri.parse(daemon.streamUrl!));
         final resp = await req.close();
         expect(resp.statusCode, HttpStatus.ok);
-        await resp.drain();
+        await resp.drain<void>();
       } finally {
         await daemon.dispose();
       }
@@ -166,7 +169,9 @@ void main() {
     // Challenge 1.5: CastService discovery list and protocol sinks are 100% LAN scoped
     // -------------------------------------------------------------------------
     test('1.5: CastService sink inventory contains only private LAN IP addresses with zero WAN telemetry', () async {
-      final castService = CastService();
+      final castService = EPlayerTestHarness.createTestCastService(
+        seedDefaultSinks: true,
+      );
       try {
         expect(castService.devices.isNotEmpty, isTrue);
 
@@ -175,7 +180,8 @@ void main() {
           expect(
             LocalStreamingDaemon.isPrivateLanIp(device.ipAddress),
             isTrue,
-            reason: 'Cast device "${device.name}" IP ${device.ipAddress} must be private LAN',
+            reason:
+                'Cast device "${device.name}" IP ${device.ipAddress} must be private LAN',
           );
         }
 
@@ -191,7 +197,10 @@ void main() {
 
         final streamUri = Uri.parse(castService.activeSession!.streamUrl!);
         expect(LocalStreamingDaemon.isPrivateLanIp(streamUri.host), isTrue);
-        expect(OfflineSecurityValidator.isStrictlyOfflineUri(streamUri), isTrue);
+        expect(
+          OfflineSecurityValidator.isStrictlyOfflineUri(streamUri),
+          isTrue,
+        );
 
         // Bi-directional state operations remain strictly local
         castService.setRemoteVolume(0.9);
@@ -199,7 +208,10 @@ void main() {
         castService.seek(const Duration(seconds: 12));
         expect(castService.activeSession!.volume, 0.9);
         expect(castService.activeSession!.isMuted, isTrue);
-        expect(castService.activeSession!.position, const Duration(seconds: 12));
+        expect(
+          castService.activeSession!.position,
+          const Duration(seconds: 12),
+        );
 
         await castService.disconnect();
         expect(castService.activeSession, isNull);
@@ -273,8 +285,10 @@ Standard dialogue line.
     // -------------------------------------------------------------------------
     // Challenge 2.2: Boundary and multi-hour timecodes
     // -------------------------------------------------------------------------
-    test('2.2: Zero-boundary and multi-hour timecodes converted accurately', () {
-      const srt = '''1
+    test(
+      '2.2: Zero-boundary and multi-hour timecodes converted accurately',
+      () {
+        const srt = '''1
 00:00:00,000 --> 00:00:00,001
 First millisecond
 
@@ -287,18 +301,21 @@ Hour transition
 Extreme upper bound
 ''';
 
-      final vtt = LocalStreamingDaemon.convertSrtToVtt(srt);
-      expect(vtt.startsWith('WEBVTT\n\n'), isTrue);
-      expect(vtt, contains('00:00:00.000 --> 00:00:00.001'));
-      expect(vtt, contains('01:59:59.999 --> 02:00:00.000'));
-      expect(vtt, contains('99:59:59.000 --> 99:59:59.999'));
-    });
+        final vtt = LocalStreamingDaemon.convertSrtToVtt(srt);
+        expect(vtt.startsWith('WEBVTT\n\n'), isTrue);
+        expect(vtt, contains('00:00:00.000 --> 00:00:00.001'));
+        expect(vtt, contains('01:59:59.999 --> 02:00:00.000'));
+        expect(vtt, contains('99:59:59.000 --> 99:59:59.999'));
+      },
+    );
 
     // -------------------------------------------------------------------------
     // Challenge 2.3: Multi-line cues preservation
     // -------------------------------------------------------------------------
-    test('2.3: Multi-line cues with complex dialogue and formatting remain intact', () {
-      const srt = '''1
+    test(
+      '2.3: Multi-line cues with complex dialogue and formatting remain intact',
+      () {
+        const srt = '''1
 00:00:10,000 --> 00:00:15,000
 - Speaker 1: Line one of dialogue.
 - Speaker 2: Line two of dialogue.
@@ -306,14 +323,15 @@ Extreme upper bound
 Additional annotation notes.
 ''';
 
-      final vtt = LocalStreamingDaemon.convertSrtToVtt(srt);
-      expect(vtt.startsWith('WEBVTT\n\n'), isTrue);
-      expect(vtt, contains('00:00:10.000 --> 00:00:15.000'));
-      expect(vtt, contains('- Speaker 1: Line one of dialogue.'));
-      expect(vtt, contains('- Speaker 2: Line two of dialogue.'));
-      expect(vtt, contains('- Speaker 3: Line three of dialogue.'));
-      expect(vtt, contains('Additional annotation notes.'));
-    });
+        final vtt = LocalStreamingDaemon.convertSrtToVtt(srt);
+        expect(vtt.startsWith('WEBVTT\n\n'), isTrue);
+        expect(vtt, contains('00:00:10.000 --> 00:00:15.000'));
+        expect(vtt, contains('- Speaker 1: Line one of dialogue.'));
+        expect(vtt, contains('- Speaker 2: Line two of dialogue.'));
+        expect(vtt, contains('- Speaker 3: Line three of dialogue.'));
+        expect(vtt, contains('Additional annotation notes.'));
+      },
+    );
 
     // -------------------------------------------------------------------------
     // Challenge 2.4: Empty cues, blank cues, and whitespace handling
@@ -324,7 +342,9 @@ Additional annotation notes.
       expect(emptyResult.startsWith('WEBVTT'), isTrue);
 
       // Whitespace only
-      final whitespaceResult = LocalStreamingDaemon.convertSrtToVtt('   \n\r\n\t  ');
+      final whitespaceResult = LocalStreamingDaemon.convertSrtToVtt(
+        '   \n\r\n\t  ',
+      );
       expect(whitespaceResult.startsWith('WEBVTT'), isTrue);
 
       // Cue with empty text
@@ -396,9 +416,22 @@ Emojis: 🎬 🍿 🔊 🌟 🚀 💡 ❤️ 👍 📺
       expect(vtt, contains('简体中文：你好世界，离线投屏测试字幕。'));
       expect(vtt, contains('繁體中文：離線無線投屏高保真字幕串流。'));
       expect(vtt, contains('한국어: 안녕하세요 세계, 오프라인 미디어 플레이어 자막입니다.'));
-      expect(vtt, contains('Русский: Привет, мир! Тестирование преобразования субтитров WebVTT.'));
-      expect(vtt, contains('العربية: مرحبا بكم في مشغل الوسائط دون اتصال بالإنترنت!'));
-      expect(vtt, contains('Ça va très bien! Über den Wolken, señor niño, naïve café, €100, §12.'));
+      expect(
+        vtt,
+        contains(
+          'Русский: Привет, мир! Тестирование преобразования субтитров WebVTT.',
+        ),
+      );
+      expect(
+        vtt,
+        contains('العربية: مرحبا بكم في مشغل الوسائط دون اتصال بالإنترنت!'),
+      );
+      expect(
+        vtt,
+        contains(
+          'Ça va très bien! Über den Wolken, señor niño, naïve café, €100, §12.',
+        ),
+      );
       expect(vtt, contains('Emojis: 🎬 🍿 🔊 🌟 🚀 💡 ❤️ 👍 📺'));
     });
 
@@ -423,7 +456,9 @@ Already WebVTT cue.
 00:00:01.000 --> 00:00:04.000
 Leading spaces cue.
 ''';
-      final result2 = LocalStreamingDaemon.convertSrtToVtt(vttWithLeadingSpaces);
+      final result2 = LocalStreamingDaemon.convertSrtToVtt(
+        vttWithLeadingSpaces,
+      );
       expect(result2, vttWithLeadingSpaces);
     });
 
@@ -463,7 +498,10 @@ Multilingual Subtitle: 日本語 · 简体中文 · Русский · 🎬
         final body = await resp.transform(utf8.decoder).join();
         expect(body.startsWith('WEBVTT\n\n'), isTrue);
         expect(body, contains('00:00:01.500 --> 00:00:05.500'));
-        expect(body, contains('Multilingual Subtitle: 日本語 · 简体中文 · Русский · 🎬'));
+        expect(
+          body,
+          contains('Multilingual Subtitle: 日本語 · 简体中文 · Русский · 🎬'),
+        );
       } finally {
         client.close(force: true);
         await daemon.dispose();

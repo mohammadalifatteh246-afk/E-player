@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+
 import 'puzzle_wall_models.dart';
 import 'video_overlay_models.dart';
 import 'deinterlace_models.dart';
@@ -35,10 +36,13 @@ class VideoEffectsConfig {
   bool invert; // Negate colors
   bool sepia;
   double sepiaIntensity; // 0.0 to 1.0 (default 0.8)
-  bool colorThreshold; // VLC colorthres.c (selective color isolation / Sin City)
+  bool
+  colorThreshold; // VLC colorthres.c (selective color isolation / Sin City)
   int colorThresholdColor; // Target hex color (default 0xFF0000 - Red)
-  double colorThresholdSimilarity; // Similarity tolerance 0.01 to 1.0 (default 0.30)
-  double colorThresholdSaturation; // Saturation threshold 0.0 to 1.0 (default 0.20)
+  double
+  colorThresholdSimilarity; // Similarity tolerance 0.01 to 1.0 (default 0.30)
+  double
+  colorThresholdSaturation; // Saturation threshold 0.0 to 1.0 (default 0.20)
 
   // --- Geometry / Transform (VLC Geometry tab parity) ---
   bool flipHorizontal;
@@ -51,7 +55,8 @@ class VideoEffectsConfig {
   int puzzleCols; // 2 to 8 (default 3)
   PuzzleGameMode puzzleMode; // swap or sliding
   double puzzleBorder; // 0.0 to 10.0 (default 2.0)
-  bool puzzleShowPreview; // Floating mini original video preview (default false)
+  bool
+  puzzleShowPreview; // Floating mini original video preview (default false)
   bool puzzleAllowRotation; // Tile rotation difficulty (default false)
 
   // --- Video Wall Display Array (VLC wall.c parity) ---
@@ -94,7 +99,8 @@ class VideoEffectsConfig {
   // --- 3D Anaglyph Stereoscopic Filter (VLC anaglyph.c & FFmpeg stereo3d parity) ---
   bool anaglyphEnabled;
   AnaglyphSourceMode anaglyphSource; // Synthetic 2D, SBS, or Top-Bottom
-  AnaglyphColorMatrix anaglyphMatrix; // Red-Cyan Dubois, Color, Green-Magenta, Amber-Blue
+  AnaglyphColorMatrix
+  anaglyphMatrix; // Red-Cyan Dubois, Color, Green-Magenta, Amber-Blue
   double anaglyphParallax; // Horizontal disparity / convergence offset (-30.0 to +30.0 px, default 8.0)
   bool anaglyphSwapEyes; // Swap Left/Right eye view
 
@@ -226,7 +232,8 @@ class VideoEffectsConfig {
       masterEnabled: masterEnabled ?? this.masterEnabled,
       deinterlaceMode: deinterlaceMode ?? this.deinterlaceMode,
       deinterlaceAlgorithm: deinterlaceAlgorithm ?? this.deinterlaceAlgorithm,
-      deinterlaceFieldOrder: deinterlaceFieldOrder ?? this.deinterlaceFieldOrder,
+      deinterlaceFieldOrder:
+          deinterlaceFieldOrder ?? this.deinterlaceFieldOrder,
       motionBlurEnabled: motionBlurEnabled ?? this.motionBlurEnabled,
       motionBlurPreset: motionBlurPreset ?? this.motionBlurPreset,
       motionBlurFrames: motionBlurFrames ?? this.motionBlurFrames,
@@ -249,8 +256,10 @@ class VideoEffectsConfig {
       sepiaIntensity: sepiaIntensity ?? this.sepiaIntensity,
       colorThreshold: colorThreshold ?? this.colorThreshold,
       colorThresholdColor: colorThresholdColor ?? this.colorThresholdColor,
-      colorThresholdSimilarity: colorThresholdSimilarity ?? this.colorThresholdSimilarity,
-      colorThresholdSaturation: colorThresholdSaturation ?? this.colorThresholdSaturation,
+      colorThresholdSimilarity:
+          colorThresholdSimilarity ?? this.colorThresholdSimilarity,
+      colorThresholdSaturation:
+          colorThresholdSaturation ?? this.colorThresholdSaturation,
       flipHorizontal: flipHorizontal ?? this.flipHorizontal,
       flipVertical: flipVertical ?? this.flipVertical,
       rotationAngle: rotationAngle ?? this.rotationAngle,
@@ -281,7 +290,8 @@ class VideoEffectsConfig {
       marqueeColor: marqueeColor ?? this.marqueeColor,
       marqueeOffsetX: marqueeOffsetX ?? this.marqueeOffsetX,
       marqueeOffsetY: marqueeOffsetY ?? this.marqueeOffsetY,
-      marqueeShowBackground: marqueeShowBackground ?? this.marqueeShowBackground,
+      marqueeShowBackground:
+          marqueeShowBackground ?? this.marqueeShowBackground,
     );
   }
 
@@ -480,41 +490,41 @@ class VideoEffectsConfig {
   static VideoEffectsConfig presetNormal() => VideoEffectsConfig();
 
   static VideoEffectsConfig presetVibrant() => VideoEffectsConfig(
-        contrast: 18.0,
-        saturation: 28.0,
-        brightness: 2.0,
-        gamma: -4.0,
-      );
+    contrast: 18.0,
+    saturation: 28.0,
+    brightness: 2.0,
+    gamma: -4.0,
+  );
 
   static VideoEffectsConfig presetCinemaWarm() => VideoEffectsConfig(
-        contrast: 12.0,
-        brightness: -3.0,
-        saturation: 10.0,
-        gamma: -6.0,
-        sepia: true,
-        sepiaIntensity: 0.15,
-      );
+    contrast: 12.0,
+    brightness: -3.0,
+    saturation: 10.0,
+    gamma: -6.0,
+    sepia: true,
+    sepiaIntensity: 0.15,
+  );
 
   static VideoEffectsConfig presetMonochromeNoir() => VideoEffectsConfig(
-        saturation: -100.0,
-        contrast: 25.0,
-        gamma: 10.0,
-        brightness: -5.0,
-      );
+    saturation: -100.0,
+    contrast: 25.0,
+    gamma: 10.0,
+    brightness: -5.0,
+  );
 
   static VideoEffectsConfig presetNightComfort() => VideoEffectsConfig(
-        brightness: -15.0,
-        contrast: -6.0,
-        gamma: 14.0,
-        saturation: -10.0,
-      );
+    brightness: -15.0,
+    contrast: -6.0,
+    gamma: 14.0,
+    saturation: -10.0,
+  );
 
   static VideoEffectsConfig presetCrispDetail() => VideoEffectsConfig(
-        sharpen: true,
-        sharpenSigma: 0.85,
-        contrast: 8.0,
-        brightness: 0.0,
-      );
+    sharpen: true,
+    sharpenSigma: 0.85,
+    contrast: 8.0,
+    brightness: 0.0,
+  );
 
   /// Builds the ffmpeg `vf` (video filter) chain for libmpv.
   /// Used for complex convolution and geometry filters that cannot be
@@ -527,7 +537,9 @@ class VideoEffectsConfig {
     // Sharpen (unsharp mask filter in ffmpeg/mpv)
     if (sharpen && sharpenSigma > 0.0) {
       final amount = sharpenSigma.clamp(0.1, 2.0);
-      filters.add('unsharp=lx=5:ly=5:la=${amount.toStringAsFixed(2)}:cx=5:cy=5:ca=${(amount * 0.5).toStringAsFixed(2)}');
+      filters.add(
+        'unsharp=lx=5:ly=5:la=${amount.toStringAsFixed(2)}:cx=5:cy=5:ca=${(amount * 0.5).toStringAsFixed(2)}',
+      );
     }
 
     // Banding removal (gradfun filter, exact VLC parity)
@@ -551,10 +563,15 @@ class VideoEffectsConfig {
 
     // Color Threshold filter (VLC colorthres.c parity via libavfilter colorhold)
     if (colorThreshold) {
-      final hex = colorThresholdColor.toRadixString(16).padLeft(6, '0').toUpperCase();
+      final hex = colorThresholdColor
+          .toRadixString(16)
+          .padLeft(6, '0')
+          .toUpperCase();
       final sim = colorThresholdSimilarity.clamp(0.01, 1.0);
       final blend = (colorThresholdSaturation * 0.25).clamp(0.0, 0.5);
-      filters.add('colorhold=color=0x$hex:similarity=${sim.toStringAsFixed(2)}:blend=${blend.toStringAsFixed(2)}');
+      filters.add(
+        'colorhold=color=0x$hex:similarity=${sim.toStringAsFixed(2)}:blend=${blend.toStringAsFixed(2)}',
+      );
     }
 
     // Sepia Tone via colorchannelmixer (when software filter path is selected)
@@ -579,7 +596,9 @@ class VideoEffectsConfig {
 
     // Deinterlacing filter (VLC deinterlace.c parity)
     if (deinterlaceMode != DeinterlaceMode.off) {
-      filters.add(deinterlaceAlgorithm.buildFilterString(deinterlaceFieldOrder));
+      filters.add(
+        deinterlaceAlgorithm.buildFilterString(deinterlaceFieldOrder),
+      );
     }
 
     // Frame-by-Frame Motion Blur (VLC motionblur.c parity via libavfilter tmix)
@@ -641,10 +660,26 @@ class VideoEffectsConfig {
     final cOffset = 128.0 * (1.0 - cFactor) + bOffset;
 
     final contrastMatrix = <double>[
-      cFactor, 0, 0, 0, cOffset,
-      0, cFactor, 0, 0, cOffset,
-      0, 0, cFactor, 0, cOffset,
-      0, 0, 0, 1, 0,
+      cFactor,
+      0,
+      0,
+      0,
+      cOffset,
+      0,
+      cFactor,
+      0,
+      0,
+      cOffset,
+      0,
+      0,
+      cFactor,
+      0,
+      cOffset,
+      0,
+      0,
+      0,
+      1,
+      0,
     ];
     matrix = _multiplyColorMatrices(matrix, contrastMatrix);
 
@@ -666,10 +701,26 @@ class VideoEffectsConfig {
     final bB = invS * lumB + sFactor;
 
     final satMatrix = <double>[
-      rR, rG, rB, 0, 0,
-      gR, gG, gB, 0, 0,
-      bR, bG, bB, 0, 0,
-      0, 0, 0, 1, 0,
+      rR,
+      rG,
+      rB,
+      0,
+      0,
+      gR,
+      gG,
+      gB,
+      0,
+      0,
+      bR,
+      bG,
+      bB,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
     ];
     matrix = _multiplyColorMatrices(matrix, satMatrix);
 
@@ -692,10 +743,26 @@ class VideoEffectsConfig {
       final hueBB = lumB + cosVal * (1.0 - lumB) + sinVal * (lumB);
 
       final hueMatrix = <double>[
-        hueRR, hueRG, hueRB, 0, 0,
-        hueGR, hueGG, hueGB, 0, 0,
-        hueBR, hueBG, hueBB, 0, 0,
-        0, 0, 0, 1, 0,
+        hueRR,
+        hueRG,
+        hueRB,
+        0,
+        0,
+        hueGR,
+        hueGG,
+        hueGB,
+        0,
+        0,
+        hueBR,
+        hueBG,
+        hueBB,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
       ];
       matrix = _multiplyColorMatrices(matrix, hueMatrix);
     }
@@ -714,10 +781,26 @@ class VideoEffectsConfig {
       final sepBB = 1.0 - k + (0.131 * k);
 
       final sepiaMatrix = <double>[
-        sepRR, sepRG, sepRB, 0, 0,
-        sepGR, sepGG, sepGB, 0, 0,
-        sepBR, sepBG, sepBB, 0, 0,
-        0, 0, 0, 1, 0,
+        sepRR,
+        sepRG,
+        sepRB,
+        0,
+        0,
+        sepGR,
+        sepGG,
+        sepGB,
+        0,
+        0,
+        sepBR,
+        sepBG,
+        sepBB,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
       ];
       matrix = _multiplyColorMatrices(matrix, sepiaMatrix);
     }
@@ -725,10 +808,26 @@ class VideoEffectsConfig {
     // 5. Invert / Negate
     if (invert) {
       final invertMatrix = <double>[
-        -1, 0, 0, 0, 255,
-        0, -1, 0, 0, 255,
-        0, 0, -1, 0, 255,
-        0, 0, 0, 1, 0,
+        -1,
+        0,
+        0,
+        0,
+        255,
+        0,
+        -1,
+        0,
+        0,
+        255,
+        0,
+        0,
+        -1,
+        0,
+        255,
+        0,
+        0,
+        0,
+        1,
+        0,
       ];
       matrix = _multiplyColorMatrices(matrix, invertMatrix);
     }
@@ -742,10 +841,26 @@ class VideoEffectsConfig {
       final desat = (1.0 - sim * 0.6).clamp(0.0, 1.0);
 
       final thresholdMatrix = <double>[
-        (1 - desat) + desat * rTarget, desat * gTarget, desat * bTarget, 0, 0,
-        desat * rTarget, (1 - desat) + desat * gTarget, desat * bTarget, 0, 0,
-        desat * rTarget, desat * gTarget, (1 - desat) + desat * bTarget, 0, 0,
-        0, 0, 0, 1, 0,
+        (1 - desat) + desat * rTarget,
+        desat * gTarget,
+        desat * bTarget,
+        0,
+        0,
+        desat * rTarget,
+        (1 - desat) + desat * gTarget,
+        desat * bTarget,
+        0,
+        0,
+        desat * rTarget,
+        desat * gTarget,
+        (1 - desat) + desat * bTarget,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
       ];
       matrix = _multiplyColorMatrices(matrix, thresholdMatrix);
     }
@@ -755,10 +870,26 @@ class VideoEffectsConfig {
 
   // --- Color Matrix Math Helpers ---
   static const List<double> _identityMatrix = <double>[
-    1, 0, 0, 0, 0,
-    0, 1, 0, 0, 0,
-    0, 0, 1, 0, 0,
-    0, 0, 0, 1, 0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
   ];
 
   static List<double> _multiplyColorMatrices(List<double> a, List<double> b) {
@@ -780,66 +911,66 @@ class VideoEffectsConfig {
 
   // --- Serialization ---
   Map<String, dynamic> toJson() => {
-        'masterEnabled': masterEnabled,
-        'deinterlaceMode': deinterlaceMode.name,
-        'deinterlaceAlgorithm': deinterlaceAlgorithm.name,
-        'deinterlaceFieldOrder': deinterlaceFieldOrder.name,
-        'motionBlurEnabled': motionBlurEnabled,
-        'motionBlurPreset': motionBlurPreset.name,
-        'motionBlurFrames': motionBlurFrames,
-        'brightness': brightness,
-        'contrast': contrast,
-        'saturation': saturation,
-        'gamma': gamma,
-        'hue': hue,
-        'sharpen': sharpen,
-        'sharpenSigma': sharpenSigma,
-        'bandingRemoval': bandingRemoval,
-        'bandingRadius': bandingRadius,
-        'invert': invert,
-        'sepia': sepia,
-        'sepiaIntensity': sepiaIntensity,
-        'colorThreshold': colorThreshold,
-        'colorThresholdColor': colorThresholdColor,
-        'colorThresholdSimilarity': colorThresholdSimilarity,
-        'colorThresholdSaturation': colorThresholdSaturation,
-        'flipHorizontal': flipHorizontal,
-        'flipVertical': flipVertical,
-        'rotationAngle': rotationAngle,
-        'puzzleEnabled': puzzleEnabled,
-        'puzzleRows': puzzleRows,
-        'puzzleCols': puzzleCols,
-        'puzzleMode': puzzleMode.name,
-        'puzzleBorder': puzzleBorder,
-        'puzzleShowPreview': puzzleShowPreview,
-        'puzzleAllowRotation': puzzleAllowRotation,
-        'wallEnabled': wallEnabled,
-        'wallRows': wallRows,
-        'wallCols': wallCols,
-        'wallBezel': wallBezel,
-        'logoEnabled': logoEnabled,
-        'logoPath': logoPath,
-        'logoText': logoText,
-        'logoPosition': logoPosition.name,
-        'logoOpacity': logoOpacity,
-        'logoScale': logoScale,
-        'logoOffsetX': logoOffsetX,
-        'logoOffsetY': logoOffsetY,
-        'marqueeEnabled': marqueeEnabled,
-        'marqueeText': marqueeText,
-        'marqueePosition': marqueePosition.name,
-        'marqueeOpacity': marqueeOpacity,
-        'marqueeFontSize': marqueeFontSize,
-        'marqueeColor': marqueeColor,
-        'marqueeOffsetX': marqueeOffsetX,
-        'marqueeOffsetY': marqueeOffsetY,
-        'marqueeShowBackground': marqueeShowBackground,
-        'anaglyphEnabled': anaglyphEnabled,
-        'anaglyphSource': anaglyphSource.name,
-        'anaglyphMatrix': anaglyphMatrix.name,
-        'anaglyphParallax': anaglyphParallax,
-        'anaglyphSwapEyes': anaglyphSwapEyes,
-      };
+    'masterEnabled': masterEnabled,
+    'deinterlaceMode': deinterlaceMode.name,
+    'deinterlaceAlgorithm': deinterlaceAlgorithm.name,
+    'deinterlaceFieldOrder': deinterlaceFieldOrder.name,
+    'motionBlurEnabled': motionBlurEnabled,
+    'motionBlurPreset': motionBlurPreset.name,
+    'motionBlurFrames': motionBlurFrames,
+    'brightness': brightness,
+    'contrast': contrast,
+    'saturation': saturation,
+    'gamma': gamma,
+    'hue': hue,
+    'sharpen': sharpen,
+    'sharpenSigma': sharpenSigma,
+    'bandingRemoval': bandingRemoval,
+    'bandingRadius': bandingRadius,
+    'invert': invert,
+    'sepia': sepia,
+    'sepiaIntensity': sepiaIntensity,
+    'colorThreshold': colorThreshold,
+    'colorThresholdColor': colorThresholdColor,
+    'colorThresholdSimilarity': colorThresholdSimilarity,
+    'colorThresholdSaturation': colorThresholdSaturation,
+    'flipHorizontal': flipHorizontal,
+    'flipVertical': flipVertical,
+    'rotationAngle': rotationAngle,
+    'puzzleEnabled': puzzleEnabled,
+    'puzzleRows': puzzleRows,
+    'puzzleCols': puzzleCols,
+    'puzzleMode': puzzleMode.name,
+    'puzzleBorder': puzzleBorder,
+    'puzzleShowPreview': puzzleShowPreview,
+    'puzzleAllowRotation': puzzleAllowRotation,
+    'wallEnabled': wallEnabled,
+    'wallRows': wallRows,
+    'wallCols': wallCols,
+    'wallBezel': wallBezel,
+    'logoEnabled': logoEnabled,
+    'logoPath': logoPath,
+    'logoText': logoText,
+    'logoPosition': logoPosition.name,
+    'logoOpacity': logoOpacity,
+    'logoScale': logoScale,
+    'logoOffsetX': logoOffsetX,
+    'logoOffsetY': logoOffsetY,
+    'marqueeEnabled': marqueeEnabled,
+    'marqueeText': marqueeText,
+    'marqueePosition': marqueePosition.name,
+    'marqueeOpacity': marqueeOpacity,
+    'marqueeFontSize': marqueeFontSize,
+    'marqueeColor': marqueeColor,
+    'marqueeOffsetX': marqueeOffsetX,
+    'marqueeOffsetY': marqueeOffsetY,
+    'marqueeShowBackground': marqueeShowBackground,
+    'anaglyphEnabled': anaglyphEnabled,
+    'anaglyphSource': anaglyphSource.name,
+    'anaglyphMatrix': anaglyphMatrix.name,
+    'anaglyphParallax': anaglyphParallax,
+    'anaglyphSwapEyes': anaglyphSwapEyes,
+  };
 
   factory VideoEffectsConfig.fromJson(Map<String, dynamic> json) {
     return VideoEffectsConfig(
@@ -886,9 +1017,12 @@ class VideoEffectsConfig {
       sepia: json['sepia'] as bool? ?? false,
       sepiaIntensity: (json['sepiaIntensity'] as num?)?.toDouble() ?? 0.8,
       colorThreshold: json['colorThreshold'] as bool? ?? false,
-      colorThresholdColor: (json['colorThresholdColor'] as num?)?.toInt() ?? 0xFF0000,
-      colorThresholdSimilarity: (json['colorThresholdSimilarity'] as num?)?.toDouble() ?? 0.30,
-      colorThresholdSaturation: (json['colorThresholdSaturation'] as num?)?.toDouble() ?? 0.20,
+      colorThresholdColor:
+          (json['colorThresholdColor'] as num?)?.toInt() ?? 0xFF0000,
+      colorThresholdSimilarity:
+          (json['colorThresholdSimilarity'] as num?)?.toDouble() ?? 0.30,
+      colorThresholdSaturation:
+          (json['colorThresholdSaturation'] as num?)?.toDouble() ?? 0.20,
       flipHorizontal: json['flipHorizontal'] as bool? ?? false,
       flipVertical: json['flipVertical'] as bool? ?? false,
       rotationAngle: (json['rotationAngle'] as num?)?.toDouble() ?? 0.0,
@@ -896,7 +1030,9 @@ class VideoEffectsConfig {
       puzzleRows: (json['puzzleRows'] as num?)?.toInt() ?? 3,
       puzzleCols: (json['puzzleCols'] as num?)?.toInt() ?? 3,
       puzzleMode: json['puzzleMode'] != null
-          ? (json['puzzleMode'] == 'sliding' ? PuzzleGameMode.sliding : PuzzleGameMode.swap)
+          ? (json['puzzleMode'] == 'sliding'
+                ? PuzzleGameMode.sliding
+                : PuzzleGameMode.swap)
           : PuzzleGameMode.swap,
       puzzleBorder: (json['puzzleBorder'] as num?)?.toDouble() ?? 2.0,
       puzzleShowPreview: json['puzzleShowPreview'] as bool? ?? false,

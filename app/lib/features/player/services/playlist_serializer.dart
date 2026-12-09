@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:path/path.dart' as p;
+
 import '../../../core/models/media_item.dart';
 
 /// Pure Dart serializer and parser for VLC-compatible playlist files (.m3u, .m3u8, .xspf).
@@ -11,7 +13,9 @@ class PlaylistSerializer {
     final buffer = StringBuffer();
     buffer.writeln('#EXTM3U');
     for (final item in items) {
-      final seconds = item.durationMs > 0 ? (item.durationMs / 1000).round() : -1;
+      final seconds = item.durationMs > 0
+          ? (item.durationMs / 1000).round()
+          : -1;
       buffer.writeln('#EXTINF:$seconds,${item.name}');
       buffer.writeln(item.path);
     }
@@ -77,23 +81,28 @@ class PlaylistSerializer {
 
       // Media line (file path or URL)
       String resolvedPath = line;
-      if (!line.startsWith('http') && !line.startsWith('file:') && baseDir != null) {
+      if (!line.startsWith('http') &&
+          !line.startsWith('file:') &&
+          baseDir != null) {
         if (!p.isAbsolute(line)) {
           resolvedPath = p.normalize(p.join(baseDir, line));
         }
       }
 
       final fileName = p.basename(resolvedPath);
-      final itemName = currentTitle ?? (fileName.isNotEmpty ? fileName : resolvedPath);
+      final itemName =
+          currentTitle ?? (fileName.isNotEmpty ? fileName : resolvedPath);
       final parentFolder = p.dirname(resolvedPath);
 
-      items.add(MediaItem(
-        path: resolvedPath,
-        name: itemName,
-        parentFolder: parentFolder,
-        durationMs: currentDurationMs,
-        lastPlayed: DateTime.now(),
-      ));
+      items.add(
+        MediaItem(
+          path: resolvedPath,
+          name: itemName,
+          parentFolder: parentFolder,
+          durationMs: currentDurationMs,
+          lastPlayed: DateTime.now(),
+        ),
+      );
 
       currentTitle = null;
       currentDurationMs = 0;
@@ -104,7 +113,11 @@ class PlaylistSerializer {
   /// Parses an XSPF XML playlist string into a list of [MediaItem] objects.
   static List<MediaItem> parseXspf(String xmlContent) {
     final items = <MediaItem>[];
-    final trackRegex = RegExp(r'<track>(.*?)</track>', caseSensitive: false, dotAll: true);
+    final trackRegex = RegExp(
+      r'<track>(.*?)</track>',
+      caseSensitive: false,
+      dotAll: true,
+    );
 
     String extractTag(String block, String tag) {
       final match = RegExp(
@@ -132,16 +145,20 @@ class PlaylistSerializer {
       }
 
       final fileName = p.basename(path);
-      final name = rawTitle.isNotEmpty ? rawTitle : (fileName.isNotEmpty ? fileName : path);
+      final name = rawTitle.isNotEmpty
+          ? rawTitle
+          : (fileName.isNotEmpty ? fileName : path);
       final durationMs = int.tryParse(rawDuration) ?? 0;
 
-      items.add(MediaItem(
-        path: path,
-        name: name,
-        parentFolder: p.dirname(path),
-        durationMs: durationMs,
-        lastPlayed: DateTime.now(),
-      ));
+      items.add(
+        MediaItem(
+          path: path,
+          name: name,
+          parentFolder: p.dirname(path),
+          durationMs: durationMs,
+          lastPlayed: DateTime.now(),
+        ),
+      );
     }
     return items;
   }

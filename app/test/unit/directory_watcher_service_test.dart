@@ -1,8 +1,10 @@
 import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:app/core/models/media_library_models.dart';
 import 'package:app/features/browser/domain/directory_watcher_service.dart';
+
 import '../helpers/eplayer_test_harness.dart';
 
 void main() {
@@ -33,13 +35,13 @@ void main() {
       // Trigger rapid file creation and writes
       final file = File(p.join(tempDir.path, 'video.mp4'));
       await file.writeAsString('chunk 1', flush: true);
-      await Future.delayed(const Duration(milliseconds: 30));
+      await Future<void>.delayed(const Duration(milliseconds: 30));
       await file.writeAsString('chunk 2', flush: true);
-      await Future.delayed(const Duration(milliseconds: 30));
+      await Future<void>.delayed(const Duration(milliseconds: 30));
       await file.writeAsString('chunk 3', flush: true);
 
       // Wait for debounce duration to settle
-      await Future.delayed(const Duration(milliseconds: 350));
+      await Future<void>.delayed(const Duration(milliseconds: 350));
 
       await sub.cancel();
       watcher.dispose();
@@ -63,11 +65,11 @@ void main() {
       // Create scratch file then immediately delete within debounce window
       final tempFile = File(p.join(tempDir.path, 'download.tmp'));
       await tempFile.writeAsString('temp data');
-      await Future.delayed(const Duration(milliseconds: 20));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
       await tempFile.delete();
 
       // Wait for debounce window
-      await Future.delayed(const Duration(milliseconds: 350));
+      await Future<void>.delayed(const Duration(milliseconds: 350));
 
       await sub.cancel();
       watcher.dispose();

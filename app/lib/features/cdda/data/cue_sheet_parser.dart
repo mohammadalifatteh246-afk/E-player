@@ -1,6 +1,8 @@
 import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
+
 import '../domain/cdda_models.dart';
 
 /// Pure-Dart CUE Sheet and Red Book CDDA (75 fps) Frame Parser (VLC cdda.c parity).
@@ -82,7 +84,9 @@ class CueSheetParser {
         final remParts = line.substring(4).trim().split(' ');
         if (remParts.isNotEmpty) {
           final key = remParts[0].toUpperCase();
-          final val = _stripQuotes(line.substring(4 + remParts[0].length).trim());
+          final val = _stripQuotes(
+            line.substring(4 + remParts[0].length).trim(),
+          );
           if (key == 'GENRE') genre = val;
           if (key == 'DATE' || key == 'YEAR') releaseYear = val;
         }
@@ -100,7 +104,10 @@ class CueSheetParser {
           continue;
         }
         if (line.toUpperCase().startsWith('FILE ')) {
-          final fileMatch = RegExp(r'^FILE\s+"?([^"]+)"?\s+.*$', caseSensitive: false).firstMatch(line);
+          final fileMatch = RegExp(
+            r'^FILE\s+"?([^"]+)"?\s+.*$',
+            caseSensitive: false,
+          ).firstMatch(line);
           if (fileMatch != null) {
             audioFileName = fileMatch.group(1);
           }
@@ -109,7 +116,10 @@ class CueSheetParser {
       }
 
       // TRACK entry start
-      final trackMatch = RegExp(r'^TRACK\s+(\d+)\s+AUDIO', caseSensitive: false).firstMatch(line);
+      final trackMatch = RegExp(
+        r'^TRACK\s+(\d+)\s+AUDIO',
+        caseSensitive: false,
+      ).firstMatch(line);
       if (trackMatch != null) {
         // Save previous track if pending
         if (currentTrackNumber != null && currentTrackIndex != null) {
@@ -124,7 +134,8 @@ class CueSheetParser {
           );
         }
 
-        currentTrackNumber = int.tryParse(trackMatch.group(1)!) ?? (rawTrackList.length + 1);
+        currentTrackNumber =
+            int.tryParse(trackMatch.group(1)!) ?? (rawTrackList.length + 1);
         currentTrackTitle = null;
         currentTrackPerformer = null;
         currentTrackIndex = null;
@@ -143,7 +154,10 @@ class CueSheetParser {
           continue;
         }
         // INDEX 01 mm:ss:ff represents track start
-        final indexMatch = RegExp(r'^INDEX\s+01\s+(\d{2}:\d{2}:\d{2})', caseSensitive: false).firstMatch(line);
+        final indexMatch = RegExp(
+          r'^INDEX\s+01\s+(\d{2}:\d{2}:\d{2})',
+          caseSensitive: false,
+        ).firstMatch(line);
         if (indexMatch != null) {
           final timeStr = indexMatch.group(1)!;
           currentTrackIndex = framesToDuration(timeStr);
@@ -185,7 +199,8 @@ class CueSheetParser {
         duration = next.startOffset - current.startOffset;
       } else {
         // Last track: use total audio duration if supplied, otherwise default estimate
-        if (totalAudioDuration != null && totalAudioDuration > current.startOffset) {
+        if (totalAudioDuration != null &&
+            totalAudioDuration > current.startOffset) {
           duration = totalAudioDuration - current.startOffset;
         } else {
           duration = const Duration(minutes: 3, seconds: 45);

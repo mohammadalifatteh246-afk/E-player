@@ -31,16 +31,16 @@ void main() {
       controller.dispose();
     });
 
-    testWidgets('1. Renders sheet with presets, actions, and start button', (tester) async {
+    testWidgets('1. Renders sheet with presets, actions, and start button', (
+      tester,
+    ) async {
       await tester.binding.setSurfaceSize(const Size(800, 1000));
       addTearDown(() => tester.binding.setSurfaceSize(null));
 
       await tester.pumpWidget(
         MaterialApp(
           theme: ThemeData.dark(),
-          home: Scaffold(
-            body: SleepTimerSheet(controller: controller),
-          ),
+          home: Scaffold(body: SleepTimerSheet(controller: controller)),
         ),
       );
       await tester.pumpAndSettle();
@@ -48,21 +48,24 @@ void main() {
       expect(find.text('Sleep Timer & Power Manager'), findsOneWidget);
       expect(find.byKey(const Key('sleep_timer_preset_15')), findsOneWidget);
       expect(find.byKey(const Key('sleep_timer_preset_30')), findsOneWidget);
-      expect(find.byKey(const Key('sleep_timer_preset_end_of_track')), findsOneWidget);
+      expect(
+        find.byKey(const Key('sleep_timer_preset_end_of_track')),
+        findsOneWidget,
+      );
       expect(find.byKey(const Key('sleep_timer_start_button')), findsOneWidget);
       expect(find.byKey(const Key('sleep_timer_fade_switch')), findsOneWidget);
     });
 
-    testWidgets('2. Selects 45 min preset and starts sleep timer', (tester) async {
+    testWidgets('2. Selects 45 min preset and starts sleep timer', (
+      tester,
+    ) async {
       await tester.binding.setSurfaceSize(const Size(800, 1000));
       addTearDown(() => tester.binding.setSurfaceSize(null));
 
       await tester.pumpWidget(
         MaterialApp(
           theme: ThemeData.dark(),
-          home: Scaffold(
-            body: SleepTimerSheet(controller: controller),
-          ),
+          home: Scaffold(body: SleepTimerSheet(controller: controller)),
         ),
       );
       await tester.pumpAndSettle();
@@ -86,45 +89,52 @@ void main() {
       controller.cancelTimer();
     });
 
-    testWidgets('3. Displays active countdown card, extends by 10m, and cancels timer', (tester) async {
-      await tester.binding.setSurfaceSize(const Size(800, 1000));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
+    testWidgets(
+      '3. Displays active countdown card, extends by 10m, and cancels timer',
+      (tester) async {
+        await tester.binding.setSurfaceSize(const Size(800, 1000));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
 
-      controller.startTimer(
-        duration: const Duration(minutes: 20),
-        action: SleepTimerAction.systemSleep,
-      );
+        controller.startTimer(
+          duration: const Duration(minutes: 20),
+          action: SleepTimerAction.systemSleep,
+        );
 
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: ThemeData.dark(),
-          home: Scaffold(
-            body: SleepTimerSheet(controller: controller),
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: ThemeData.dark(),
+            home: Scaffold(body: SleepTimerSheet(controller: controller)),
           ),
-        ),
-      );
-      await tester.pump();
+        );
+        await tester.pump();
 
-      // Verify active banner text
-      expect(find.byKey(const Key('sleep_timer_active_countdown_text')), findsOneWidget);
-      expect(find.textContaining('Active:'), findsOneWidget);
-      expect(find.text('Sleep PC'), findsNWidgets(2));
+        // Verify active banner text
+        expect(
+          find.byKey(const Key('sleep_timer_active_countdown_text')),
+          findsOneWidget,
+        );
+        expect(find.textContaining('Active:'), findsOneWidget);
+        expect(find.text('Sleep PC'), findsNWidgets(2));
 
-      // Extend +10 min
-      final extendBtn = find.byKey(const Key('sleep_timer_extend_10m_btn'));
-      await tester.ensureVisible(extendBtn);
-      await tester.tap(extendBtn);
-      await tester.pump();
-      expect(controller.state.totalDuration.inMinutes, equals(30));
+        // Extend +10 min
+        final extendBtn = find.byKey(const Key('sleep_timer_extend_10m_btn'));
+        await tester.ensureVisible(extendBtn);
+        await tester.tap(extendBtn);
+        await tester.pump();
+        expect(controller.state.totalDuration.inMinutes, equals(30));
 
-      // Cancel timer
-      final cancelBtn = find.byKey(const Key('sleep_timer_cancel_btn'));
-      await tester.ensureVisible(cancelBtn);
-      await tester.tap(cancelBtn);
-      await tester.pump();
-      expect(controller.isActive, isFalse);
-      expect(find.byKey(const Key('sleep_timer_active_countdown_text')), findsNothing);
-    });
+        // Cancel timer
+        final cancelBtn = find.byKey(const Key('sleep_timer_cancel_btn'));
+        await tester.ensureVisible(cancelBtn);
+        await tester.tap(cancelBtn);
+        await tester.pump();
+        expect(controller.isActive, isFalse);
+        expect(
+          find.byKey(const Key('sleep_timer_active_countdown_text')),
+          findsNothing,
+        );
+      },
+    );
 
     testWidgets('4. Selects End of Track and sets timer', (tester) async {
       await tester.binding.setSurfaceSize(const Size(800, 1000));
@@ -133,9 +143,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: ThemeData.dark(),
-          home: Scaffold(
-            body: SleepTimerSheet(controller: controller),
-          ),
+          home: Scaffold(body: SleepTimerSheet(controller: controller)),
         ),
       );
       await tester.pumpAndSettle();

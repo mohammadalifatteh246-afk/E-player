@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
+
 import 'package:path/path.dart' as p;
 
 import 'cast_models.dart';
@@ -18,6 +19,8 @@ class LocalStreamingDaemon {
   String? _convertedVttContent;
   InternetAddress? _boundAddress;
   int? _boundPort;
+  int _bindGeneration = 0;
+  bool _isDisposed = false;
 
   final StreamController<StreamingClientTelemetry> _telemetryController =
       StreamController<StreamingClientTelemetry>.broadcast();
@@ -45,8 +48,7 @@ class LocalStreamingDaemon {
   Stream<StreamingClientTelemetry> get telemetryStream =>
       _telemetryController.stream;
 
-  Stream<StreamingClientTelemetry> get telemetry =>
-      _telemetryController.stream;
+  Stream<StreamingClientTelemetry> get telemetry => _telemetryController.stream;
 
   /// Generate a cryptographically secure 32-character hexadecimal token.
   static String generateSessionToken() {
@@ -79,7 +81,9 @@ class LocalStreamingDaemon {
     if (trimmed.startsWith('WEBVTT')) {
       return srtContent;
     }
-    final normalized = srtContent.replaceAll('\r\n', '\n').replaceAll('\r', '\n');
+    final normalized = srtContent
+        .replaceAll('\r\n', '\n')
+        .replaceAll('\r', '\n');
     final lines = normalized.split('\n');
     final buffer = StringBuffer('WEBVTT\n\n');
     final timecodeRegex = RegExp(
@@ -104,7 +108,8 @@ class LocalStreamingDaemon {
     InternetAddress? preferredAddress,
   }) async {
     if (preferredAddress != null) {
-      if (preferredAddress.isLoopback || isPrivateLanIp(preferredAddress.address)) {
+      if (preferredAddress.isLoopback ||
+          isPrivateLanIp(preferredAddress.address)) {
         return preferredAddress;
       }
     }
@@ -162,8 +167,14 @@ class LocalStreamingDaemon {
     if (isRunning) {
       await stopSession();
     }
+    if (_isDisposed) {
+      throw StateError('LocalStreamingDaemon has been disposed');
+    }
+    final generation = ++_bindGeneration;
 
-    final targetAddress = await resolveBindAddress(preferredAddress: bindAddress);
+    final targetAddress = await resolveBindAddress(
+      preferredAddress: bindAddress,
+    );
     _sessionToken = customToken ?? generateSessionToken();
     _filePath = filePath;
     _subtitlePath = subtitlePath;
@@ -187,11 +198,18 @@ class LocalStreamingDaemon {
       _convertedVttContent = "WEBVTT\n\n";
     }
 
-    _server = await HttpServer.bind(targetAddress, port);
-    _boundAddress = _server!.address;
-    _boundPort = _server!.port;
+    final server = await HttpServer.bind(targetAddress, port);
+    if (_isDisposed || generation != _bindGeneration) {
+      await server.close(force: true);
+      throw StateError(
+        'LocalStreamingDaemon session cancelled before bind completed',
+      );
+    }
+    _server = server;
+    _boundAddress = server.address;
+    _boundPort = server.port;
 
-    _server!.listen(_handleRequest);
+    server.listen(_handleRequest);
 
     return baseUrl!;
   }
@@ -204,20 +222,23 @@ class LocalStreamingDaemon {
     final decodedPath = Uri.decodeComponent(path);
     final segments = request.uri.pathSegments;
     final rangeHeader = request.headers.value(HttpHeaders.rangeHeader);
-    final clientIp = request.connectionInfo?.remoteAddress.address ?? '127.0.0.1';
+    final clientIp =
+        request.connectionInfo?.remoteAddress.address ?? '127.0.0.1';
 
     void recordTelemetry() {
       stopwatch.stop();
       if (!_telemetryController.isClosed) {
-        _telemetryController.add(StreamingClientTelemetry(
-          clientIp: clientIp,
-          path: path,
-          statusCode: responseStatus,
-          bytesTransferred: bytesSent,
-          duration: stopwatch.elapsed,
-          timestamp: DateTime.now(),
-          rangeHeader: rangeHeader,
-        ));
+        _telemetryController.add(
+          StreamingClientTelemetry(
+            clientIp: clientIp,
+            path: path,
+            statusCode: responseStatus,
+            bytesTransferred: bytesSent,
+            duration: stopwatch.elapsed,
+            timestamp: DateTime.now(),
+            rangeHeader: rangeHeader,
+          ),
+        );
       }
     }
 
@@ -228,8 +249,11 @@ class LocalStreamingDaemon {
           request.requestedUri.toString().contains('..')) {
         responseStatus = HttpStatus.badRequest;
         request.response.statusCode = HttpStatus.badRequest;
-        request.response.headers.contentType =
-            ContentType('text', 'plain', charset: 'utf-8');
+        request.response.headers.contentType = ContentType(
+          'text',
+          'plain',
+          charset: 'utf-8',
+        );
         request.response.write('400 Bad Request: Path traversal rejected');
         await request.response.close();
         recordTelemetry();
@@ -242,9 +266,14 @@ class LocalStreamingDaemon {
           segments[1] != _sessionToken) {
         responseStatus = HttpStatus.forbidden;
         request.response.statusCode = HttpStatus.forbidden;
-        request.response.headers.contentType =
-            ContentType('text', 'plain', charset: 'utf-8');
-        request.response.write('403 Forbidden: Invalid or missing session token');
+        request.response.headers.contentType = ContentType(
+          'text',
+          'plain',
+          charset: 'utf-8',
+        );
+        request.response.write(
+          '403 Forbidden: Invalid or missing session token',
+        );
         await request.response.close();
         recordTelemetry();
         return;
@@ -254,8 +283,11 @@ class LocalStreamingDaemon {
       if (segments.length >= 3 && segments[2] == 'subtitles') {
         responseStatus = HttpStatus.ok;
         request.response.statusCode = HttpStatus.ok;
-        request.response.headers.contentType =
-            ContentType('text', 'vtt', charset: 'utf-8');
+        request.response.headers.contentType = ContentType(
+          'text',
+          'vtt',
+          charset: 'utf-8',
+        );
         request.response.headers.set('Cache-Control', 'no-cache');
         final body = _convertedVttContent ?? "WEBVTT\n\n";
         final encoded = utf8.encode(body);
@@ -304,9 +336,13 @@ class LocalStreamingDaemon {
             }
           }
 
-          if (start > end || start >= totalSize || end >= totalSize || start < 0) {
+          if (start > end ||
+              start >= totalSize ||
+              end >= totalSize ||
+              start < 0) {
             responseStatus = HttpStatus.requestedRangeNotSatisfiable;
-            request.response.statusCode = HttpStatus.requestedRangeNotSatisfiable;
+            request.response.statusCode =
+                HttpStatus.requestedRangeNotSatisfiable;
             request.response.headers.set(
               HttpHeaders.contentRangeHeader,
               'bytes */$totalSize',
@@ -361,6 +397,7 @@ class LocalStreamingDaemon {
 
   /// Terminates HTTP server, closes file streams, and clears session state.
   Future<void> stopSession() async {
+    _bindGeneration++;
     if (_server != null) {
       try {
         await _server!.close(force: true);
@@ -377,6 +414,7 @@ class LocalStreamingDaemon {
 
   /// Cleanly disposes daemon resources and telemetry controller.
   Future<void> dispose() async {
+    _isDisposed = true;
     await stopSession();
     if (!_telemetryController.isClosed) {
       await _telemetryController.close();

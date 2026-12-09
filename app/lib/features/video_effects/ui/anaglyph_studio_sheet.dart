@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../../ui/theme/e_design_tokens.dart';
 import '../models/video_effects_config.dart';
 
@@ -22,10 +23,8 @@ class AnaglyphStudioSheet extends StatefulWidget {
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
-      builder: (context) => AnaglyphStudioSheet(
-        config: config,
-        onConfigChanged: onConfigChanged,
-      ),
+      builder: (context) =>
+          AnaglyphStudioSheet(config: config, onConfigChanged: onConfigChanged),
     );
   }
 
@@ -96,9 +95,15 @@ class _AnaglyphStudioSheetState extends State<AnaglyphStudioSheet> {
                         ],
                       ),
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: EDesign.primaryCyan.withValues(alpha: 0.3)),
+                      border: Border.all(
+                        color: EDesign.primaryCyan.withValues(alpha: 0.3),
+                      ),
                     ),
-                    child: const Icon(Icons.remove_red_eye_rounded, color: EDesign.primaryCyan, size: 22),
+                    child: const Icon(
+                      Icons.remove_red_eye_rounded,
+                      color: EDesign.primaryCyan,
+                      size: 22,
+                    ),
                   ),
                   const SizedBox(width: 12),
                   const Expanded(
@@ -115,7 +120,10 @@ class _AnaglyphStudioSheetState extends State<AnaglyphStudioSheet> {
                         ),
                         Text(
                           'VLC anaglyph.c stereoscopic 3D parity',
-                          style: TextStyle(color: EDesign.textSecondary, fontSize: 12),
+                          style: TextStyle(
+                            color: EDesign.textSecondary,
+                            fontSize: 12,
+                          ),
                         ),
                       ],
                     ),
@@ -126,7 +134,13 @@ class _AnaglyphStudioSheetState extends State<AnaglyphStudioSheet> {
                       _config.resetAnaglyph();
                       _notify();
                     },
-                    child: const Text('Reset', style: TextStyle(color: EDesign.primaryCyan, fontSize: 13)),
+                    child: const Text(
+                      'Reset',
+                      style: TextStyle(
+                        color: EDesign.primaryCyan,
+                        fontSize: 13,
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -138,7 +152,11 @@ class _AnaglyphStudioSheetState extends State<AnaglyphStudioSheet> {
                 key: const Key('anaglyph_enable_switch'),
                 title: const Text(
                   'Enable 3D Stereoscopic Filter',
-                  style: TextStyle(color: EDesign.textPrimary, fontSize: 14, fontWeight: FontWeight.w600),
+                  style: TextStyle(
+                    color: EDesign.textPrimary,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 subtitle: const Text(
                   'Render video with Red-Cyan stereoscopic anaglyph glasses filter',
@@ -160,7 +178,11 @@ class _AnaglyphStudioSheetState extends State<AnaglyphStudioSheet> {
                 // Source Mode Selector
                 const Text(
                   'Input Video Format',
-                  style: TextStyle(color: EDesign.textSecondary, fontSize: 12, fontWeight: FontWeight.w600),
+                  style: TextStyle(
+                    color: EDesign.textSecondary,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 const SizedBox(height: 8),
 
@@ -191,7 +213,11 @@ class _AnaglyphStudioSheetState extends State<AnaglyphStudioSheet> {
                 // Glasses Color Scheme Selector
                 const Text(
                   'Glasses Color Scheme',
-                  style: TextStyle(color: EDesign.textSecondary, fontSize: 12, fontWeight: FontWeight.w600),
+                  style: TextStyle(
+                    color: EDesign.textSecondary,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 const SizedBox(height: 8),
 
@@ -230,11 +256,18 @@ class _AnaglyphStudioSheetState extends State<AnaglyphStudioSheet> {
                   children: [
                     const Text(
                       'Parallax Disparity (Horizontal Offset)',
-                      style: TextStyle(color: EDesign.textSecondary, fontSize: 13),
+                      style: TextStyle(
+                        color: EDesign.textSecondary,
+                        fontSize: 13,
+                      ),
                     ),
                     Text(
                       '${_config.anaglyphParallax > 0 ? "+" : ""}${_config.anaglyphParallax.round()} px',
-                      style: const TextStyle(color: EDesign.primaryCyan, fontSize: 13, fontWeight: FontWeight.bold),
+                      style: const TextStyle(
+                        color: EDesign.primaryCyan,
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ],
                 ),
@@ -266,7 +299,11 @@ class _AnaglyphStudioSheetState extends State<AnaglyphStudioSheet> {
                   key: const Key('anaglyph_swap_eyes_switch'),
                   title: const Text(
                     'Swap Left / Right Eyes',
-                    style: TextStyle(color: EDesign.textPrimary, fontSize: 14, fontWeight: FontWeight.w500),
+                    style: TextStyle(
+                      color: EDesign.textPrimary,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                   subtitle: const Text(
                     'Invert 3D depth polarity (Cross-eye / Right eye first)',
@@ -289,7 +326,11 @@ class _AnaglyphStudioSheetState extends State<AnaglyphStudioSheet> {
     );
   }
 
-  Widget _buildSourceChip(AnaglyphSourceMode mode, String label, IconData icon) {
+  Widget _buildSourceChip(
+    AnaglyphSourceMode mode,
+    String label,
+    IconData icon,
+  ) {
     final isSelected = _config.anaglyphSource == mode;
     return ChoiceChip(
       key: Key('anaglyph_source_${mode.name}'),
@@ -315,17 +356,18 @@ class _AnaglyphStudioSheetState extends State<AnaglyphStudioSheet> {
     );
   }
 
-  Widget _buildMatrixChip(AnaglyphColorMatrix matrix, String label, Color accentColor) {
+  Widget _buildMatrixChip(
+    AnaglyphColorMatrix matrix,
+    String label,
+    Color accentColor,
+  ) {
     final isSelected = _config.anaglyphMatrix == matrix;
     return ChoiceChip(
       key: Key('anaglyph_matrix_${matrix.name}'),
       avatar: Container(
         width: 10,
         height: 10,
-        decoration: BoxDecoration(
-          color: accentColor,
-          shape: BoxShape.circle,
-        ),
+        decoration: BoxDecoration(color: accentColor, shape: BoxShape.circle),
       ),
       label: Text(label),
       selected: isSelected,

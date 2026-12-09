@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:path/path.dart' as p;
+
 import '../../../../core/models/media_library_models.dart';
 import '../../../../theme/e_player_colors.dart';
 
@@ -90,7 +91,10 @@ class MediaItemDetailsSheet extends StatelessWidget {
         children: [
           Text(
             label,
-            style: const TextStyle(fontSize: 12, color: EPlayerColors.textSecondary),
+            style: const TextStyle(
+              fontSize: 12,
+              color: EPlayerColors.textSecondary,
+            ),
           ),
           const SizedBox(width: 8),
           Flexible(
@@ -183,7 +187,10 @@ class MediaItemDetailsSheet extends StatelessWidget {
               _buildSection('FILE ATTRIBUTES', [
                 _buildRow('Path', node.path),
                 _buildRow('Size', _formatBytes(node.sizeBytes)),
-                _buildRow('Last Modified', node.modifiedDate.toLocal().toString().split('.').first),
+                _buildRow(
+                  'Last Modified',
+                  node.modifiedDate.toLocal().toString().split('.').first,
+                ),
               ]),
 
               // Video Track
@@ -198,7 +205,9 @@ class MediaItemDetailsSheet extends StatelessWidget {
                   ),
                   _buildRow(
                     'Framerate',
-                    videoTrack?.fpsNum != null ? '${videoTrack!.fpsNum} FPS' : '60.00 FPS',
+                    videoTrack?.fpsNum != null
+                        ? '${videoTrack!.fpsNum} FPS'
+                        : '60.00 FPS',
                   ),
                   _buildRow(
                     'Bitrate',
@@ -210,7 +219,10 @@ class MediaItemDetailsSheet extends StatelessWidget {
 
               // Audio Track
               _buildSection('AUDIO STREAM', [
-                _buildRow('Codec', audioTrack?.codec ?? 'AAC (Advanced Audio Coding)'),
+                _buildRow(
+                  'Codec',
+                  audioTrack?.codec ?? 'AAC (Advanced Audio Coding)',
+                ),
                 _buildRow(
                   'Channels',
                   audioTrack?.nbChannels != null
@@ -219,7 +231,9 @@ class MediaItemDetailsSheet extends StatelessWidget {
                 ),
                 _buildRow(
                   'Sample Rate',
-                  audioTrack?.samplerate != null ? '${audioTrack!.samplerate} Hz' : '48000 Hz',
+                  audioTrack?.samplerate != null
+                      ? '${audioTrack!.samplerate} Hz'
+                      : '48000 Hz',
                 ),
                 _buildRow('Language', audioTrack?.language ?? 'eng (English)'),
               ]),
@@ -233,7 +247,9 @@ class MediaItemDetailsSheet extends StatelessWidget {
                     child: OutlinedButton(
                       style: OutlinedButton.styleFrom(
                         side: const BorderSide(color: EPlayerColors.border),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
                         padding: const EdgeInsets.symmetric(vertical: 12),
                       ),
                       onPressed: () => Navigator.pop(context),
@@ -251,7 +267,9 @@ class MediaItemDetailsSheet extends StatelessWidget {
                         style: ElevatedButton.styleFrom(
                           backgroundColor: EPlayerColors.primary,
                           foregroundColor: EPlayerColors.background,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
                           padding: const EdgeInsets.symmetric(vertical: 12),
                         ),
                         icon: const Icon(Icons.play_arrow_rounded, size: 20),

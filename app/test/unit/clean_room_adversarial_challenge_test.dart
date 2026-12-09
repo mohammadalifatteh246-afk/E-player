@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -11,6 +12,7 @@ import 'package:app/features/browser/domain/directory_watcher_service.dart';
 import 'package:app/features/browser/domain/file_system_service.dart';
 import 'package:app/features/library/domain/auto_rescan_coordinator.dart';
 import 'package:app/features/library/domain/services/differential_reconciler.dart';
+
 import '../helpers/eplayer_test_harness.dart';
 
 class FakeDirectoryWatcherService implements IDirectoryWatcherService {
@@ -74,21 +76,38 @@ void main() {
   // MISSION 1: Path Traversal & Forbidden Characters
   // =========================================================================
   group('Mission 1: Adversarial Path Traversal & Forbidden Characters', () {
-    test('1.1: normalizePath collapses .. segments and preserves root boundaries', () {
-      if (Platform.isWindows) {
-        expect(fileSystemService.normalizePath(r'C:\Videos\..\Windows'), equals(r'C:\Windows'));
-        expect(fileSystemService.normalizePath(r'C:\foo\bar\baz\..\..\qux'), equals(r'C:\foo\qux'));
-        // Deep traversal above root
-        expect(fileSystemService.normalizePath(r'C:\..\..\..\Windows'), equals(r'C:\Windows'));
-      } else {
-        expect(fileSystemService.normalizePath('/var/log/../../etc'), equals('/etc'));
-        expect(fileSystemService.normalizePath('/../../../../'), equals('/'));
-      }
-    });
+    test(
+      '1.1: normalizePath collapses .. segments and preserves root boundaries',
+      () {
+        if (Platform.isWindows) {
+          expect(
+            fileSystemService.normalizePath(r'C:\Videos\..\Windows'),
+            equals(r'C:\Windows'),
+          );
+          expect(
+            fileSystemService.normalizePath(r'C:\foo\bar\baz\..\..\qux'),
+            equals(r'C:\foo\qux'),
+          );
+          // Deep traversal above root
+          expect(
+            fileSystemService.normalizePath(r'C:\..\..\..\Windows'),
+            equals(r'C:\Windows'),
+          );
+        } else {
+          expect(
+            fileSystemService.normalizePath('/var/log/../../etc'),
+            equals('/etc'),
+          );
+          expect(fileSystemService.normalizePath('/../../../../'), equals('/'));
+        }
+      },
+    );
 
     test('1.2: parseBreadcrumbs handles traversal segments without crashing or infinite loops', () {
       final segments = fileSystemService.parseBreadcrumbs(
-        Platform.isWindows ? r'C:\Movies\..\..\Secret\..\Videos' : '/home/user/../../var/log',
+        Platform.isWindows
+            ? r'C:\Movies\..\..\Secret\..\Videos'
+            : '/home/user/../../var/log',
       );
       expect(segments, isNotEmpty);
       // Normalized path should be used in breadcrumbs
@@ -100,8 +119,12 @@ void main() {
     });
 
     test('1.3: listDirectoryContents handles non-existent and traversal paths gracefully', () async {
-      final nonExistentTraversal = Platform.isWindows ? r'C:\NonExistent_12345\..\..\Foo' : '/tmp/nonexistent/../../etc';
-      final results = await fileSystemService.listDirectoryContents(nonExistentTraversal);
+      final nonExistentTraversal = Platform.isWindows
+          ? r'C:\NonExistent_12345\..\..\Foo'
+          : '/tmp/nonexistent/../../etc';
+      final results = await fileSystemService.listDirectoryContents(
+        nonExistentTraversal,
+      );
       expect(results, isEmpty);
     });
 
@@ -110,7 +133,11 @@ void main() {
       const badPath = r'C:\Test<Tag>\video.mp4';
 
       final results = await fileSystemService.listDirectoryContents(badPath);
-      expect(results, isEmpty, reason: 'dir.exists() inside try-catch safely catches OS Error 123 and returns empty list');
+      expect(
+        results,
+        isEmpty,
+        reason: 'dir.exists() inside try-catch safely catches OS Error 123 and returns empty list',
+      );
     });
 
     test('1.5: Repository parameter binding prevents SQL injection attacks via path/MRL', () async {
@@ -118,22 +145,32 @@ void main() {
       const sqlInjectionTitle = "Inception' OR '1'='1";
 
       // Insert folder with SQL injection string in path
-      final folderId = await repository.upsertFolder(FolderRecord(
-        path: sqlInjectionPath,
-        name: 'InjectedFolder',
-        deviceId: 1,
-        mtime: 1000,
-      ));
+      final folderId = await repository.upsertFolder(
+        FolderRecord(
+          path: sqlInjectionPath,
+          name: 'InjectedFolder',
+          deviceId: 1,
+          mtime: 1000,
+        ),
+      );
       expect(folderId, greaterThan(0));
 
       // Query by injected path
-      final retrievedFolder = await repository.getFolderByPath(sqlInjectionPath);
+      final retrievedFolder = await repository.getFolderByPath(
+        sqlInjectionPath,
+      );
       expect(retrievedFolder, isNotNull);
       expect(retrievedFolder!.name, equals('InjectedFolder'));
 
       // Check that Media table was NOT dropped!
-      final mediaCheck = await db.rawQuery("SELECT name FROM sqlite_master WHERE type='table' AND name='Media';");
-      expect(mediaCheck, isNotEmpty, reason: 'Media table must survive SQL injection attempts');
+      final mediaCheck = await db.rawQuery(
+        "SELECT name FROM sqlite_master WHERE type='table' AND name='Media';",
+      );
+      expect(
+        mediaCheck,
+        isNotEmpty,
+        reason: 'Media table must survive SQL injection attempts',
+      );
 
       // Search with SQL injection payload
       final searchResults = await repository.searchMedia(sqlInjectionTitle);
@@ -143,9 +180,14 @@ void main() {
 
     test('1.6: Unicode, emoji, and non-ASCII character handling in paths and titles', () async {
       final unicodeDir = harness.createTempDirectory('unicode_test_🎬_');
-      await harness.createMockVideoFile(unicodeDir, '🎥_interstellar_星际穿越_фильм.mp4');
+      await harness.createMockVideoFile(
+        unicodeDir,
+        '🎥_interstellar_星际穿越_фильм.mp4',
+      );
 
-      final entries = await fileSystemService.listDirectoryContents(unicodeDir.path);
+      final entries = await fileSystemService.listDirectoryContents(
+        unicodeDir.path,
+      );
       expect(entries, isNotEmpty);
       expect(entries.first.name, equals('🎥_interstellar_星际穿越_фильм.mp4'));
 
@@ -180,11 +222,15 @@ void main() {
 
       // 3. UNC network path: \\server\share -> \\?\UNC\server\share
       final repeatedSubs = 'sub_directory\\' * 20;
-      final longUncPath = '\\\\nas_server\\media_share\\${repeatedSubs}movie.mkv';
+      final longUncPath =
+          '\\\\nas_server\\media_share\\${repeatedSubs}movie.mkv';
       expect(longUncPath.length, greaterThan(240));
 
       final normalizedUnc = fileSystemService.normalizePath(longUncPath);
-      expect(normalizedUnc.startsWith(r'\\?\UNC\nas_server\media_share\'), isTrue);
+      expect(
+        normalizedUnc.startsWith(r'\\?\UNC\nas_server\media_share\'),
+        isTrue,
+      );
 
       // 4. Short path should NOT receive \\?\ prefix
       const shortPath = r'C:\Videos\movie.mp4';
@@ -197,27 +243,42 @@ void main() {
       var currentDir = baseDir;
 
       // Create a chain of subdirectories to push path length near OS boundaries
-      final chain = ['level_alpha_first_stage', 'level_beta_second_stage', 'level_gamma_third_stage', 'level_delta_fourth_stage'];
+      final chain = [
+        'level_alpha_first_stage',
+        'level_beta_second_stage',
+        'level_gamma_third_stage',
+        'level_delta_fourth_stage',
+      ];
       for (final segment in chain) {
         currentDir = Directory(p.join(currentDir.path, segment));
         await currentDir.create();
       }
 
-      final deepVideo = await harness.createMockVideoFile(currentDir, 'deeply_nested_feature_presentation.mp4');
+      final deepVideo = await harness.createMockVideoFile(
+        currentDir,
+        'deeply_nested_feature_presentation.mp4',
+      );
       expect(deepVideo.path.length, greaterThan(150));
 
       // Test listing contents
-      final listResult = await fileSystemService.listDirectoryContents(currentDir.path);
+      final listResult = await fileSystemService.listDirectoryContents(
+        currentDir.path,
+      );
       expect(listResult, hasLength(1));
-      expect(listResult.first.name, equals('deeply_nested_feature_presentation.mp4'));
+      expect(
+        listResult.first.name,
+        equals('deeply_nested_feature_presentation.mp4'),
+      );
 
       // Test reconciliation
-      final folderId = await repository.upsertFolder(FolderRecord(
-        path: currentDir.path,
-        name: 'level_delta_fourth_stage',
-        deviceId: 1,
-        mtime: 1000,
-      ));
+      final folderId = await repository.upsertFolder(
+        FolderRecord(
+          path: currentDir.path,
+          name: 'level_delta_fourth_stage',
+          deviceId: 1,
+          mtime: 1000,
+        ),
+      );
 
       final reconciler = DifferentialReconciler(
         repository: repository,
@@ -229,7 +290,10 @@ void main() {
         folderId: folderId,
       );
 
-      expect(p.normalize(diff.addedPaths.first), equals(p.normalize(deepVideo.path)));
+      expect(
+        p.normalize(diff.addedPaths.first),
+        equals(p.normalize(deepVideo.path)),
+      );
     });
   });
 
@@ -242,42 +306,84 @@ void main() {
       final video1 = await harness.createMockVideoFile(mediaDir, 'movie1.mp4');
       final video2 = await harness.createMockVideoFile(mediaDir, 'movie2.mkv');
 
-      final folderId = await repository.upsertFolder(FolderRecord(
-        path: mediaDir.path,
-        name: 'nomedia_recon',
-        deviceId: 1,
-        mtime: 1000,
-      ));
+      final folderId = await repository.upsertFolder(
+        FolderRecord(
+          path: mediaDir.path,
+          name: 'nomedia_recon',
+          deviceId: 1,
+          mtime: 1000,
+        ),
+      );
 
       // First reconciliation without .nomedia -> 2 added
       final reconciler = DifferentialReconciler(
         repository: repository,
         fileSystemService: fileSystemService,
       );
-      final diff1 = await reconciler.reconcileDirectory(directoryPath: mediaDir.path, folderId: folderId);
+      final diff1 = await reconciler.reconcileDirectory(
+        directoryPath: mediaDir.path,
+        folderId: folderId,
+      );
       expect(diff1.addedPaths, hasLength(2));
       expect(diff1.removedRecords, isEmpty);
 
       // Simulate ingestion
-      final m1 = await repository.insertMedia(MediaRecord(type: MediaType.video, title: 'movie1', insertionDate: DateTime.now()));
-      final f1 = await repository.upsertFile(FileRecord(mediaId: m1, folderId: folderId, mrl: video1.path, mtime: 1000, size: 5000));
-      final m2 = await repository.insertMedia(MediaRecord(type: MediaType.video, title: 'movie2', insertionDate: DateTime.now()));
-      final f2 = await repository.upsertFile(FileRecord(mediaId: m2, folderId: folderId, mrl: video2.path, mtime: 1000, size: 5000));
+      final m1 = await repository.insertMedia(
+        MediaRecord(
+          type: MediaType.video,
+          title: 'movie1',
+          insertionDate: DateTime.now(),
+        ),
+      );
+      final f1 = await repository.upsertFile(
+        FileRecord(
+          mediaId: m1,
+          folderId: folderId,
+          mrl: video1.path,
+          mtime: 1000,
+          size: 5000,
+        ),
+      );
+      final m2 = await repository.insertMedia(
+        MediaRecord(
+          type: MediaType.video,
+          title: 'movie2',
+          insertionDate: DateTime.now(),
+        ),
+      );
+      final f2 = await repository.upsertFile(
+        FileRecord(
+          mediaId: m2,
+          folderId: folderId,
+          mrl: video2.path,
+          mtime: 1000,
+          size: 5000,
+        ),
+      );
 
       // Now dynamically insert .nomedia
       final noMediaFile = File(p.join(mediaDir.path, '.nomedia'));
       await noMediaFile.writeAsString('');
 
       // Second reconciliation with .nomedia -> all DB files returned as removedRecords!
-      final diff2 = await reconciler.reconcileDirectory(directoryPath: mediaDir.path, folderId: folderId);
+      final diff2 = await reconciler.reconcileDirectory(
+        directoryPath: mediaDir.path,
+        folderId: folderId,
+      );
       expect(diff2.addedPaths, isEmpty);
       expect(diff2.removedRecords, hasLength(2));
-      expect(diff2.removedRecords.map((r) => r.idFile).toSet(), containsAll({f1, f2}));
+      expect(
+        diff2.removedRecords.map((r) => r.idFile).toSet(),
+        containsAll({f1, f2}),
+      );
     });
 
     test('3.2: Dynamic .nomedia insertion triggers immediate soft-deletion and hides media in coordinator', () async {
       final mediaDir = harness.createTempDirectory('nomedia_coord_');
-      final video1 = await harness.createMockVideoFile(mediaDir, 'gladiator.mp4');
+      final video1 = await harness.createMockVideoFile(
+        mediaDir,
+        'gladiator.mp4',
+      );
       final video2 = await harness.createMockVideoFile(mediaDir, 'matrix.mkv');
 
       // 1. Register folder
@@ -302,22 +408,51 @@ void main() {
       // 3. Verify immediate soft-deletion (is_present = 0)
       file1 = await repository.getFileByMrl(video1.path);
       file2 = await repository.getFileByMrl(video2.path);
-      expect(file1!.isPresent, isFalse, reason: 'File 1 must be soft-deleted after .nomedia insertion');
-      expect(file2!.isPresent, isFalse, reason: 'File 2 must be soft-deleted after .nomedia insertion');
+      expect(
+        file1!.isPresent,
+        isFalse,
+        reason: 'File 1 must be soft-deleted after .nomedia insertion',
+      );
+      expect(
+        file2!.isPresent,
+        isFalse,
+        reason: 'File 2 must be soft-deleted after .nomedia insertion',
+      );
 
       final media1 = await repository.getMediaById(file1.mediaId);
       final media2 = await repository.getMediaById(file2.mediaId);
-      expect(media1!.isPresent, isFalse, reason: 'Media 1 must be soft-deleted after .nomedia insertion');
-      expect(media2!.isPresent, isFalse, reason: 'Media 2 must be soft-deleted after .nomedia insertion');
+      expect(
+        media1!.isPresent,
+        isFalse,
+        reason: 'Media 1 must be soft-deleted after .nomedia insertion',
+      );
+      expect(
+        media2!.isPresent,
+        isFalse,
+        reason: 'Media 2 must be soft-deleted after .nomedia insertion',
+      );
 
       // Verify hidden from normal queries
       mediaList = await repository.getAllMedia(onlyPresent: true);
-      expect(mediaList, isEmpty, reason: 'Active media query must return 0 items when folder is masked by .nomedia');
+      expect(
+        mediaList,
+        isEmpty,
+        reason: 'Active media query must return 0 items when folder is masked by .nomedia',
+      );
 
       // CRITICAL INVARIANT: Records must NOT be hard-deleted from database
-      final allMediaIncludingHidden = await repository.getAllMedia(onlyPresent: false);
-      expect(allMediaIncludingHidden, hasLength(2), reason: 'Metadata must be preserved permanently in SQLite');
-      expect(allMediaIncludingHidden.any((m) => m.title == 'gladiator'), isTrue);
+      final allMediaIncludingHidden = await repository.getAllMedia(
+        onlyPresent: false,
+      );
+      expect(
+        allMediaIncludingHidden,
+        hasLength(2),
+        reason: 'Metadata must be preserved permanently in SQLite',
+      );
+      expect(
+        allMediaIncludingHidden.any((m) => m.title == 'gladiator'),
+        isTrue,
+      );
       expect(allMediaIncludingHidden.any((m) => m.title == 'matrix'), isTrue);
 
       // 4. DYNAMICALLY REMOVE .nomedia AND RESCAN
@@ -326,7 +461,12 @@ void main() {
 
       // Files should re-appear upon rescan
       file1 = await repository.getFileByMrl(video1.path);
-      expect(file1!.isPresent, isTrue, reason: 'File should be restored to active presence after .nomedia removal');
+      expect(
+        file1!.isPresent,
+        isTrue,
+        reason:
+            'File should be restored to active presence after .nomedia removal',
+      );
     });
 
     test('3.3: Watcher event with .nomedia path exposes gap in _handleWatcherEvent classification', () async {
@@ -343,7 +483,10 @@ void main() {
       await noMediaFile.writeAsString('');
 
       // Check how determineNodeType classifies .nomedia
-      final nodeType = fileSystemService.determineNodeType(noMediaFile.path, isDirectory: false);
+      final nodeType = fileSystemService.determineNodeType(
+        noMediaFile.path,
+        isDirectory: false,
+      );
       expect(nodeType, equals(FileNodeType.otherFile));
 
       // Note: 'otherFile'.contains('File') is TRUE, so non-media files matching 'File' substring
@@ -369,18 +512,24 @@ void main() {
       await dummyTextFile.writeAsString('Not a media file');
 
       // Emit watcher event for notes.txt
-      fakeWatcher.emit(WatcherEvent(
-        path: dummyTextFile.path,
-        type: WatcherChangeType.created,
-        timestamp: DateTime.now(),
-      ));
+      fakeWatcher.emit(
+        WatcherEvent(
+          path: dummyTextFile.path,
+          type: WatcherChangeType.created,
+          timestamp: DateTime.now(),
+        ),
+      );
 
       // Wait for stability probe and DB transaction
-      await Future.delayed(const Duration(milliseconds: 600));
+      await Future<void>.delayed(const Duration(milliseconds: 600));
 
       final allMedia = await repository.getAllMedia();
       final textMedia = allMedia.where((m) => m.title == 'notes').toList();
-      expect(textMedia, isEmpty, reason: "Remediation verified: _handleWatcherEvent filters out non-media files via media node type whitelist");
+      expect(
+        textMedia,
+        isEmpty,
+        reason: "Remediation verified: _handleWatcherEvent filters out non-media files via media node type whitelist",
+      );
 
       coord.dispose();
     });
@@ -397,7 +546,10 @@ void main() {
       await coord.initializeLibrary();
 
       final mediaDir = harness.createTempDirectory('watcher_nomedia_');
-      final video = await harness.createMockVideoFile(mediaDir, 'stream_movie.mp4');
+      final video = await harness.createMockVideoFile(
+        mediaDir,
+        'stream_movie.mp4',
+      );
       await coord.registerFolder(mediaDir.path);
 
       // Verify initially present
@@ -408,18 +560,25 @@ void main() {
       final noMediaFile = File(p.join(mediaDir.path, '.nomedia'));
       await noMediaFile.writeAsString('');
 
-      fakeWatcher.emit(WatcherEvent(
-        path: noMediaFile.path,
-        type: WatcherChangeType.created,
-        timestamp: DateTime.now(),
-      ));
+      fakeWatcher.emit(
+        WatcherEvent(
+          path: noMediaFile.path,
+          type: WatcherChangeType.created,
+          timestamp: DateTime.now(),
+        ),
+      );
 
       // Wait for folder reconciliation to execute
-      await Future.delayed(const Duration(milliseconds: 300));
+      await Future<void>.delayed(const Duration(milliseconds: 300));
 
       // Verify soft-deleted
       mediaList = await repository.getAllMedia(onlyPresent: true);
-      expect(mediaList, isEmpty, reason: 'Dynamic .nomedia watcher event must soft-delete media in folder');
+      expect(
+        mediaList,
+        isEmpty,
+        reason:
+            'Dynamic .nomedia watcher event must soft-delete media in folder',
+      );
 
       final fileRecord = await repository.getFileByMrl(video.path);
       expect(fileRecord!.isPresent, isFalse);
@@ -461,12 +620,44 @@ void main() {
       });
 
       // Media & Files on Folder A1
-      final mediaA1 = await db.insert('Media', {'type': 1, 'title': 'Die Hard', 'duration': 7800000, 'insertion_date': now, 'is_present': 1, 'play_count': 5, 'is_favorite': 1});
-      final fileA1 = await db.insert('File', {'media_id': mediaA1, 'folder_id': folderA1, 'mrl': r'E:\Action\die_hard.mp4', 'type': 1, 'mtime': now, 'size': 120000, 'is_present': 1});
+      final mediaA1 = await db.insert('Media', {
+        'type': 1,
+        'title': 'Die Hard',
+        'duration': 7800000,
+        'insertion_date': now,
+        'is_present': 1,
+        'play_count': 5,
+        'is_favorite': 1,
+      });
+      final fileA1 = await db.insert('File', {
+        'media_id': mediaA1,
+        'folder_id': folderA1,
+        'mrl': r'E:\Action\die_hard.mp4',
+        'type': 1,
+        'mtime': now,
+        'size': 120000,
+        'is_present': 1,
+      });
 
       // Media & Files on Folder A2
-      final mediaA2 = await db.insert('Media', {'type': 1, 'title': 'Casablanca', 'duration': 6000000, 'insertion_date': now, 'is_present': 1, 'play_count': 2, 'last_position': 3000});
-      final fileA2 = await db.insert('File', {'media_id': mediaA2, 'folder_id': folderA2, 'mrl': r'E:\Drama\casablanca.mkv', 'type': 1, 'mtime': now, 'size': 150000, 'is_present': 1});
+      final mediaA2 = await db.insert('Media', {
+        'type': 1,
+        'title': 'Casablanca',
+        'duration': 6000000,
+        'insertion_date': now,
+        'is_present': 1,
+        'play_count': 2,
+        'last_position': 3000,
+      });
+      final fileA2 = await db.insert('File', {
+        'media_id': mediaA2,
+        'folder_id': folderA2,
+        'mrl': r'E:\Drama\casablanca.mkv',
+        'type': 1,
+        'mtime': now,
+        'size': 150000,
+        'is_present': 1,
+      });
 
       // 2. Device B (Local Fixed Disk - CONTROL DEVICE)
       final devBId = await db.insert('Device', {
@@ -483,8 +674,22 @@ void main() {
         'mtime': now,
         'is_present': 1,
       });
-      final mediaB = await db.insert('Media', {'type': 1, 'title': 'Home Video', 'duration': 120000, 'insertion_date': now, 'is_present': 1});
-      final fileB = await db.insert('File', {'media_id': mediaB, 'folder_id': folderB, 'mrl': r'C:\Users\Videos\home.mp4', 'type': 1, 'mtime': now, 'size': 50000, 'is_present': 1});
+      final mediaB = await db.insert('Media', {
+        'type': 1,
+        'title': 'Home Video',
+        'duration': 120000,
+        'insertion_date': now,
+        'is_present': 1,
+      });
+      final fileB = await db.insert('File', {
+        'media_id': mediaB,
+        'folder_id': folderB,
+        'mrl': r'C:\Users\Videos\home.mp4',
+        'type': 1,
+        'mtime': now,
+        'size': 50000,
+        'is_present': 1,
+      });
 
       // Pre-condition: All 3 media items present
       expect(await repository.getMediaCount(onlyPresent: true), equals(3));
@@ -520,7 +725,11 @@ void main() {
       final folderBRec = await repository.getFolderById(folderB);
       final fileBRec = await repository.getFileById(fileB);
       final mediaBRec = await repository.getMediaById(mediaB);
-      expect(devBRecord!.isPresent, isTrue, reason: 'Device B must not be affected by Device A disconnect');
+      expect(
+        devBRecord!.isPresent,
+        isTrue,
+        reason: 'Device B must not be affected by Device A disconnect',
+      );
       expect(folderBRec!.isPresent, isTrue);
       expect(fileBRec!.isPresent, isTrue);
       expect(mediaBRec!.isPresent, isTrue);
@@ -543,57 +752,96 @@ void main() {
       final mediaA2Restored = await repository.getMediaById(mediaA2);
       expect(mediaA1Restored!.isPresent, isTrue);
       expect(mediaA2Restored!.isPresent, isTrue);
-      expect(mediaA1Restored.playCount, equals(5), reason: 'Play count must survive disconnect/reconnect cycle');
-      expect(mediaA1Restored.isFavorite, isTrue, reason: 'Favorite status must survive disconnect/reconnect cycle');
+      expect(
+        mediaA1Restored.playCount,
+        equals(5),
+        reason: 'Play count must survive disconnect/reconnect cycle',
+      );
+      expect(
+        mediaA1Restored.isFavorite,
+        isTrue,
+        reason: 'Favorite status must survive disconnect/reconnect cycle',
+      );
 
       // All 3 items visible again
       expect(await repository.getMediaCount(onlyPresent: true), equals(3));
     });
 
-    test('4.2: Coordinator handleDeviceDismount and handleDeviceRemount by UUID', () async {
-      final now = DateTime.now().millisecondsSinceEpoch;
-      final devId = await repository.upsertDevice(DeviceRecord(
-        uuid: 'external_usb_beta',
-        scheme: 'file://',
-        isRemovable: true,
-        isPresent: true,
-        lastSeen: DateTime.now(),
-      ));
+    test(
+      '4.2: Coordinator handleDeviceDismount and handleDeviceRemount by UUID',
+      () async {
+        final now = DateTime.now().millisecondsSinceEpoch;
+        final devId = await repository.upsertDevice(
+          DeviceRecord(
+            uuid: 'external_usb_beta',
+            scheme: 'file://',
+            isRemovable: true,
+            isPresent: true,
+            lastSeen: DateTime.now(),
+          ),
+        );
 
-      final folderId = await repository.upsertFolder(FolderRecord(
-        path: r'F:\Audio',
-        name: 'Audio',
-        deviceId: devId,
-        mtime: now,
-      ));
+        final folderId = await repository.upsertFolder(
+          FolderRecord(
+            path: r'F:\Audio',
+            name: 'Audio',
+            deviceId: devId,
+            mtime: now,
+          ),
+        );
 
-      final mId = await repository.insertMedia(MediaRecord(type: MediaType.audio, title: 'Podcast Episode 1', insertionDate: DateTime.now()));
-      await repository.upsertFile(FileRecord(mediaId: mId, folderId: folderId, mrl: r'F:\Audio\ep1.mp3', mtime: now, size: 4000));
+        final mId = await repository.insertMedia(
+          MediaRecord(
+            type: MediaType.audio,
+            title: 'Podcast Episode 1',
+            insertionDate: DateTime.now(),
+          ),
+        );
+        await repository.upsertFile(
+          FileRecord(
+            mediaId: mId,
+            folderId: folderId,
+            mrl: r'F:\Audio\ep1.mp3',
+            mtime: now,
+            size: 4000,
+          ),
+        );
 
-      // Dismount via coordinator
-      await coordinator.handleDeviceDismount('external_usb_beta');
-      var media = await repository.getMediaById(mId);
-      expect(media!.isPresent, isFalse);
+        // Dismount via coordinator
+        await coordinator.handleDeviceDismount('external_usb_beta');
+        var media = await repository.getMediaById(mId);
+        expect(media!.isPresent, isFalse);
 
-      // Remount via coordinator
-      await coordinator.handleDeviceRemount('external_usb_beta');
-      media = await repository.getMediaById(mId);
-      expect(media!.isPresent, isTrue);
-    });
+        // Remount via coordinator
+        await coordinator.handleDeviceRemount('external_usb_beta');
+        media = await repository.getMediaById(mId);
+        expect(media!.isPresent, isTrue);
+      },
+    );
   });
 
   // =========================================================================
   // MISSION 5: Invariant Verification & Zero Temporary Artifacts
   // =========================================================================
   group('Mission 5: Test Data Lifecycle & Invariant Verification', () {
-    test('5.1: Ephemeral test fixtures are purged completely on teardown', () async {
-      final dir = harness.createTempDirectory('ephemeral_probe_');
-      final testFile = await harness.createMockVideoFile(dir, 'temp_test.mp4');
-      expect(await testFile.exists(), isTrue);
+    test(
+      '5.1: Ephemeral test fixtures are purged completely on teardown',
+      () async {
+        final dir = harness.createTempDirectory('ephemeral_probe_');
+        final testFile = await harness.createMockVideoFile(
+          dir,
+          'temp_test.mp4',
+        );
+        expect(await testFile.exists(), isTrue);
 
-      // Test tearDown deletes it
-      await harness.tearDown();
-      expect(dir.existsSync(), isFalse, reason: 'Temporary directories must be deleted by test harness');
-    });
+        // Test tearDown deletes it
+        await harness.tearDown();
+        expect(
+          dir.existsSync(),
+          isFalse,
+          reason: 'Temporary directories must be deleted by test harness',
+        );
+      },
+    );
   });
 }

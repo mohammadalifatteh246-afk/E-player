@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:media_kit/media_kit.dart';
+
 import '../../../ui/theme/e_design_tokens.dart';
 import '../data/subtitle_sync_calculator.dart';
 import '../models/subtitle_sync_models.dart';
@@ -45,7 +46,10 @@ class _SubtitleAutoSyncSheetState extends State<SubtitleAutoSyncSheet> {
     // By default, assume current subtitle offset: sub = audio - currentDelay
     final currentOffsetMicros = (widget.currentDelay * 1e6).round();
     _p1Sub = Duration(
-      microseconds: (_p1Audio.inMicroseconds - currentOffsetMicros).clamp(0, 86400000000),
+      microseconds: (_p1Audio.inMicroseconds - currentOffsetMicros).clamp(
+        0,
+        86400000000,
+      ),
     );
 
     // Initial point 2 estimate: 10 minutes later (or 5 minutes later)
@@ -163,7 +167,11 @@ class _SubtitleAutoSyncSheetState extends State<SubtitleAutoSyncSheet> {
                   color: EDesign.primary.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(EDesign.r10),
                 ),
-                child: const Icon(Icons.auto_fix_high, color: EDesign.primary, size: 20),
+                child: const Icon(
+                  Icons.auto_fix_high,
+                  color: EDesign.primary,
+                  size: 20,
+                ),
               ),
               const SizedBox(width: 10),
               const Expanded(
@@ -186,7 +194,11 @@ class _SubtitleAutoSyncSheetState extends State<SubtitleAutoSyncSheet> {
                 ),
               ),
               IconButton(
-                icon: const Icon(Icons.close, color: EDesign.textMuted, size: 20),
+                icon: const Icon(
+                  Icons.close,
+                  color: EDesign.textMuted,
+                  size: 20,
+                ),
                 onPressed: () => Navigator.of(context).pop(),
               ),
             ],
@@ -212,13 +224,21 @@ class _SubtitleAutoSyncSheetState extends State<SubtitleAutoSyncSheet> {
                   child: const Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(Icons.info_outline, color: EDesign.primary, size: 16),
+                      Icon(
+                        Icons.info_outline,
+                        color: EDesign.primary,
+                        size: 16,
+                      ),
                       SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           'Point 1 fixes constant sync shift. Point 2 (later in the media) calculates '
                           'and corrects gradual framerate stretch/drift (PAL 25fps to Film 23.976fps).',
-                          style: TextStyle(color: EDesign.textSecondary, fontSize: 11.5, height: 1.3),
+                          style: TextStyle(
+                            color: EDesign.textSecondary,
+                            fontSize: 11.5,
+                            height: 1.3,
+                          ),
                         ),
                       ),
                     ],
@@ -255,7 +275,10 @@ class _SubtitleAutoSyncSheetState extends State<SubtitleAutoSyncSheet> {
                   style: OutlinedButton.styleFrom(
                     foregroundColor: EDesign.textMuted,
                     side: const BorderSide(color: EDesign.border),
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(EDesign.r12),
                     ),
@@ -344,7 +367,10 @@ class _SubtitleAutoSyncSheetState extends State<SubtitleAutoSyncSheet> {
                     ),
                     Text(
                       subtitle,
-                      style: const TextStyle(color: EDesign.textMuted, fontSize: 10.5),
+                      style: const TextStyle(
+                        color: EDesign.textMuted,
+                        fontSize: 10.5,
+                      ),
                     ),
                   ],
                 ),
@@ -383,7 +409,9 @@ class _SubtitleAutoSyncSheetState extends State<SubtitleAutoSyncSheet> {
         color: EDesign.elevatedBackground,
         borderRadius: BorderRadius.circular(EDesign.r16),
         border: Border.all(
-          color: _enablePoint2 ? EDesign.primary.withValues(alpha: 0.4) : EDesign.border,
+          color: _enablePoint2
+              ? EDesign.primary.withValues(alpha: 0.4)
+              : EDesign.border,
           width: 1,
         ),
       ),
@@ -421,7 +449,10 @@ class _SubtitleAutoSyncSheetState extends State<SubtitleAutoSyncSheet> {
                     ),
                     Text(
                       'Corrects subtitles getting progressively out-of-sync',
-                      style: TextStyle(color: EDesign.textMuted, fontSize: 10.5),
+                      style: TextStyle(
+                        color: EDesign.textMuted,
+                        fontSize: 10.5,
+                      ),
                     ),
                   ],
                 ),
@@ -480,14 +511,20 @@ class _SubtitleAutoSyncSheetState extends State<SubtitleAutoSyncSheet> {
               const SizedBox(width: 6),
               Text(
                 label,
-                style: const TextStyle(color: EDesign.textSecondary, fontSize: 11),
+                style: const TextStyle(
+                  color: EDesign.textSecondary,
+                  fontSize: 11,
+                ),
               ),
               const Spacer(),
               InkWell(
                 onTap: () => _captureCurrentPosition(isAudio, pointNum),
                 borderRadius: BorderRadius.circular(6),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
                     color: EDesign.primary.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(6),
@@ -524,13 +561,33 @@ class _SubtitleAutoSyncSheetState extends State<SubtitleAutoSyncSheet> {
                 ),
               ),
               const Spacer(),
-              _buildSmallNudge('-1s', () => _nudge(isAudio, pointNum, const Duration(seconds: -1))),
+              _buildSmallNudge(
+                '-1s',
+                () => _nudge(isAudio, pointNum, const Duration(seconds: -1)),
+              ),
               const SizedBox(width: 4),
-              _buildSmallNudge('-100ms', () => _nudge(isAudio, pointNum, const Duration(milliseconds: -100))),
+              _buildSmallNudge(
+                '-100ms',
+                () => _nudge(
+                  isAudio,
+                  pointNum,
+                  const Duration(milliseconds: -100),
+                ),
+              ),
               const SizedBox(width: 4),
-              _buildSmallNudge('+100ms', () => _nudge(isAudio, pointNum, const Duration(milliseconds: 100))),
+              _buildSmallNudge(
+                '+100ms',
+                () => _nudge(
+                  isAudio,
+                  pointNum,
+                  const Duration(milliseconds: 100),
+                ),
+              ),
               const SizedBox(width: 4),
-              _buildSmallNudge('+1s', () => _nudge(isAudio, pointNum, const Duration(seconds: 1))),
+              _buildSmallNudge(
+                '+1s',
+                () => _nudge(isAudio, pointNum, const Duration(seconds: 1)),
+              ),
             ],
           ),
         ],
@@ -562,7 +619,9 @@ class _SubtitleAutoSyncSheetState extends State<SubtitleAutoSyncSheet> {
   }
 
   Widget _buildResultSummaryCard(SubtitleSyncResult result) {
-    final statusColor = result.hasDriftCorrection ? EDesign.success : EDesign.primary;
+    final statusColor = result.hasDriftCorrection
+        ? EDesign.success
+        : EDesign.primary;
     final driftLabel = result.hasDriftCorrection
         ? '2-Point Drift Aligned'
         : '1-Point Constant Offset';
@@ -572,7 +631,10 @@ class _SubtitleAutoSyncSheetState extends State<SubtitleAutoSyncSheet> {
       decoration: BoxDecoration(
         color: EDesign.elevatedSurface,
         borderRadius: BorderRadius.circular(EDesign.r16),
-        border: Border.all(color: statusColor.withValues(alpha: 0.4), width: 1.2),
+        border: Border.all(
+          color: statusColor.withValues(alpha: 0.4),
+          width: 1.2,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -611,7 +673,8 @@ class _SubtitleAutoSyncSheetState extends State<SubtitleAutoSyncSheet> {
               Expanded(
                 child: _buildMetricTile(
                   title: 'Delay Offset',
-                  value: '${result.delaySeconds >= 0 ? '+' : ''}${result.delaySeconds.toStringAsFixed(3)}s',
+                  value:
+                      '${result.delaySeconds >= 0 ? '+' : ''}${result.delaySeconds.toStringAsFixed(3)}s',
                   icon: Icons.timer_outlined,
                   color: EDesign.primary,
                 ),
@@ -622,7 +685,9 @@ class _SubtitleAutoSyncSheetState extends State<SubtitleAutoSyncSheet> {
                   title: 'Subtitle Speed',
                   value: '${result.speedFactor.toStringAsFixed(4)}x',
                   icon: Icons.speed,
-                  color: result.hasDriftCorrection ? EDesign.success : EDesign.textMuted,
+                  color: result.hasDriftCorrection
+                      ? EDesign.success
+                      : EDesign.textMuted,
                 ),
               ),
             ],

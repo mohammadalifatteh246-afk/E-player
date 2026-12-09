@@ -1,4 +1,5 @@
 import 'package:sqflite/sqflite.dart';
+
 import '../models/media_library_models.dart';
 import 'media_library_database.dart';
 
@@ -18,9 +19,11 @@ class SqliteTaskQueueRepository implements TaskQueueRepository {
   final MediaLibraryDatabase _dbHelper;
   final Database? _injectedDb;
 
-  SqliteTaskQueueRepository({MediaLibraryDatabase? dbHelper, Database? database})
-      : _dbHelper = dbHelper ?? MediaLibraryDatabase.instance,
-        _injectedDb = database;
+  SqliteTaskQueueRepository({
+    MediaLibraryDatabase? dbHelper,
+    Database? database,
+  }) : _dbHelper = dbHelper ?? MediaLibraryDatabase.instance,
+       _injectedDb = database;
 
   Future<DatabaseExecutor> _getExecutor() async {
     if (_injectedDb != null && _injectedDb.isOpen) return _injectedDb;
@@ -74,11 +77,7 @@ class SqliteTaskQueueRepository implements TaskQueueRepository {
   @override
   Future<void> deleteTask(int idTask) async {
     final executor = await _getExecutor();
-    await executor.delete(
-      'Task',
-      where: 'id_task = ?',
-      whereArgs: [idTask],
-    );
+    await executor.delete('Task', where: 'id_task = ?', whereArgs: [idTask]);
   }
 
   @override

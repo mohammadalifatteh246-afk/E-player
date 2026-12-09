@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:app/core/models/media_item.dart';
@@ -53,12 +54,18 @@ void main() {
     });
 
     test('Setting items and active path updates current track accurately', () {
-      controller.setItems(sampleItems, activePath: 'C:/Movies/Interstellar.mkv');
+      controller.setItems(
+        sampleItems,
+        activePath: 'C:/Movies/Interstellar.mkv',
+      );
 
       expect(controller.items.length, equals(3));
       expect(controller.currentIndex, equals(1));
       expect(controller.currentItem?.name, equals('Interstellar.mkv'));
-      expect(controller.currentPlayingPath, equals('C:/Movies/Interstellar.mkv'));
+      expect(
+        controller.currentPlayingPath,
+        equals('C:/Movies/Interstellar.mkv'),
+      );
     });
 
     test('Track progression (next and previous) works sequentially', () {
@@ -107,7 +114,10 @@ void main() {
       expect(controller.position.dy, equals(280)); // 80 + 200
 
       // Clamp test exceeding right edge
-      controller.updatePosition(const Offset(2000, 2000), screenSize: screenSize);
+      controller.updatePosition(
+        const Offset(2000, 2000),
+        screenSize: screenSize,
+      );
       final maxX = 1000 - controller.panelSize.width;
       expect(controller.position.dx, equals(maxX));
     });
@@ -126,26 +136,31 @@ void main() {
       expect(notified, isTrue);
     });
 
-    test('Export and import playlist roundtrip updates items accurately', () async {
-      final tempDir = Directory.systemTemp.createTempSync('playlist_ctrl_test_');
-      final exportPath = '${tempDir.path}/exported_queue.m3u8';
+    test(
+      'Export and import playlist roundtrip updates items accurately',
+      () async {
+        final tempDir = Directory.systemTemp.createTempSync(
+          'playlist_ctrl_test_',
+        );
+        final exportPath = '${tempDir.path}/exported_queue.m3u8';
 
-      controller.setItems(sampleItems);
-      expect(controller.items.length, 3);
+        controller.setItems(sampleItems);
+        expect(controller.items.length, 3);
 
-      final exportedFile = await controller.exportPlaylist(exportPath);
-      expect(exportedFile.existsSync(), isTrue);
+        final exportedFile = await controller.exportPlaylist(exportPath);
+        expect(exportedFile.existsSync(), isTrue);
 
-      // Create a new controller and import
-      final newController = PlaylistController();
-      final count = await newController.importPlaylist(exportPath);
-      expect(count, 3);
-      expect(newController.items.length, 3);
-      expect(newController.items[0].name, 'Inception.mkv');
-      expect(newController.currentPlayingPath, sampleItems[0].path);
+        // Create a new controller and import
+        final newController = PlaylistController();
+        final count = await newController.importPlaylist(exportPath);
+        expect(count, 3);
+        expect(newController.items.length, 3);
+        expect(newController.items[0].name, 'Inception.mkv');
+        expect(newController.currentPlayingPath, sampleItems[0].path);
 
-      newController.dispose();
-      tempDir.deleteSync(recursive: true);
-    });
+        newController.dispose();
+        tempDir.deleteSync(recursive: true);
+      },
+    );
   });
 }

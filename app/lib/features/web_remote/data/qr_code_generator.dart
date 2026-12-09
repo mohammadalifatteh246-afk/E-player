@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 
 /// Pure Dart QR Code Generator (ISO/IEC 18004 Model 2)
@@ -13,8 +14,14 @@ class QrCodeGenerator {
     final size = 17 + 4 * version;
 
     // Grid initialized with null/false
-    final matrix = List.generate(size, (_) => List.generate(size, (_) => false));
-    final reserved = List.generate(size, (_) => List.generate(size, (_) => false));
+    final matrix = List.generate(
+      size,
+      (_) => List.generate(size, (_) => false),
+    );
+    final reserved = List.generate(
+      size,
+      (_) => List.generate(size, (_) => false),
+    );
 
     // 1. Add Finder Patterns (7x7) + Separators
     _addFinderPattern(matrix, reserved, 0, 0, size);
@@ -328,14 +335,40 @@ class QrCodeGenerator {
     // Format information for EC Level L (01) and Mask Pattern 0 (000)
     // 15-bit sequence with BCH code and mask 0x5412: 0x77C4 (111011111000100)
     const formatBits = [
-      true, true, true, false, true, true, true, true,
-      true, false, false, false, true, false, false,
+      true,
+      true,
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
     ];
 
     // Around top-left finder
     final coords1 = [
-      (8, 0), (8, 1), (8, 2), (8, 3), (8, 4), (8, 5), (8, 7), (8, 8),
-      (7, 8), (5, 8), (4, 8), (3, 8), (2, 8), (1, 8), (0, 8),
+      (8, 0),
+      (8, 1),
+      (8, 2),
+      (8, 3),
+      (8, 4),
+      (8, 5),
+      (8, 7),
+      (8, 8),
+      (7, 8),
+      (5, 8),
+      (4, 8),
+      (3, 8),
+      (2, 8),
+      (1, 8),
+      (0, 8),
     ];
     for (int i = 0; i < 15; i++) {
       final (r, c) = coords1[i];
@@ -382,7 +415,9 @@ class QrCodePainter extends CustomPainter {
 
     final availableWidth = size.width - (padding * 2);
     final availableHeight = size.height - (padding * 2);
-    final dimension = availableWidth < availableHeight ? availableWidth : availableHeight;
+    final dimension = availableWidth < availableHeight
+        ? availableWidth
+        : availableHeight;
     final moduleSize = dimension / matrixSize;
 
     final offsetX = (size.width - dimension) / 2;

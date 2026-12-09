@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:io';
+
 import 'package:flutter/material.dart';
+
 import '../models/video_effects_config.dart';
 
 /// Clean-room implementation of VLC's SPU (Subpicture Unit) overlay layer.
@@ -108,7 +110,9 @@ class _VideoOverlayWidgetState extends State<VideoOverlayWidget> {
         decoration: BoxDecoration(
           color: Colors.black.withValues(alpha: 0.35 * opacity),
           borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.2 * opacity)),
+          border: Border.all(
+            color: Colors.white.withValues(alpha: 0.2 * opacity),
+          ),
         ),
         child: Text(
           cfg.logoText!,
@@ -131,10 +135,18 @@ class _VideoOverlayWidgetState extends State<VideoOverlayWidget> {
       alignment: cfg.logoPosition.alignment,
       child: Padding(
         padding: EdgeInsets.only(
-          left: cfg.logoPosition.alignment.x <= 0 ? cfg.logoOffsetX.toDouble() : 0,
-          right: cfg.logoPosition.alignment.x >= 0 ? cfg.logoOffsetX.toDouble() : 0,
-          top: cfg.logoPosition.alignment.y <= 0 ? cfg.logoOffsetY.toDouble() : 0,
-          bottom: cfg.logoPosition.alignment.y >= 0 ? cfg.logoOffsetY.toDouble() : 0,
+          left: cfg.logoPosition.alignment.x <= 0
+              ? cfg.logoOffsetX.toDouble()
+              : 0,
+          right: cfg.logoPosition.alignment.x >= 0
+              ? cfg.logoOffsetX.toDouble()
+              : 0,
+          top: cfg.logoPosition.alignment.y <= 0
+              ? cfg.logoOffsetY.toDouble()
+              : 0,
+          bottom: cfg.logoPosition.alignment.y >= 0
+              ? cfg.logoOffsetY.toDouble()
+              : 0,
         ),
         child: Opacity(
           opacity: opacity,
@@ -156,7 +168,8 @@ class _VideoOverlayWidgetState extends State<VideoOverlayWidget> {
     );
 
     final opacity = cfg.marqueeOpacity.clamp(0.0, 1.0);
-    final textColor = Color(0xFF000000 | (cfg.marqueeColor & 0xFFFFFF)).withValues(alpha: opacity);
+    final textColor = Color(0xFF000000 | (cfg.marqueeColor & 0xFFFFFF))
+        .withValues(alpha: opacity);
 
     Widget content = Text(
       formattedText,
@@ -199,10 +212,18 @@ class _VideoOverlayWidgetState extends State<VideoOverlayWidget> {
       alignment: cfg.marqueePosition.alignment,
       child: Padding(
         padding: EdgeInsets.only(
-          left: cfg.marqueePosition.alignment.x <= 0 ? cfg.marqueeOffsetX.toDouble() : 0,
-          right: cfg.marqueePosition.alignment.x >= 0 ? cfg.marqueeOffsetX.toDouble() : 0,
-          top: cfg.marqueePosition.alignment.y <= 0 ? cfg.marqueeOffsetY.toDouble() : 0,
-          bottom: cfg.marqueePosition.alignment.y >= 0 ? cfg.marqueeOffsetY.toDouble() : 0,
+          left: cfg.marqueePosition.alignment.x <= 0
+              ? cfg.marqueeOffsetX.toDouble()
+              : 0,
+          right: cfg.marqueePosition.alignment.x >= 0
+              ? cfg.marqueeOffsetX.toDouble()
+              : 0,
+          top: cfg.marqueePosition.alignment.y <= 0
+              ? cfg.marqueeOffsetY.toDouble()
+              : 0,
+          bottom: cfg.marqueePosition.alignment.y >= 0
+              ? cfg.marqueeOffsetY.toDouble()
+              : 0,
         ),
         child: content,
       ),

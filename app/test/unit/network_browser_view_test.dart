@@ -32,26 +32,31 @@ void main() {
       networkService = NetworkMediaService(transport: transport);
     });
 
-    testWidgets('Renders empty state with Add Share button when no shares configured', (tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: NetworkBrowserView(
-              service: networkService,
-              initialShares: const [],
-              onPlayStream: (_, _) {},
+    testWidgets(
+      'Renders empty state with Add Share button when no shares configured',
+      (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: NetworkBrowserView(
+                service: networkService,
+                initialShares: const [],
+                onPlayStream: (_, _) {},
+              ),
             ),
           ),
-        ),
-      );
+        );
 
-      await tester.pump();
-      expect(find.text('Local Network & Streams'), findsOneWidget);
-      expect(find.text('No network shares configured'), findsOneWidget);
-      expect(find.text('Add Network Location'), findsOneWidget);
-    });
+        await tester.pump();
+        expect(find.text('Local Network & Streams'), findsOneWidget);
+        expect(find.text('No network shares configured'), findsOneWidget);
+        expect(find.text('Add Network Location'), findsOneWidget);
+      },
+    );
 
-    testWidgets('Renders configured shares and allows browsing items', (tester) async {
+    testWidgets('Renders configured shares and allows browsing items', (
+      tester,
+    ) async {
       final sampleShare = NetworkShare(
         id: 'nas_1',
         name: 'Synology NAS',
@@ -104,43 +109,52 @@ F [104857600] Dune.Part.Two.mkv
       expect(playedUrl, contains('smb://192.168.1.50/video/Dune.Part.Two.mkv'));
     });
 
-    testWidgets('AddNetworkShareSheet allows creating a custom network stream', (tester) async {
-      NetworkShare? createdShare;
+    testWidgets(
+      'AddNetworkShareSheet allows creating a custom network stream',
+      (tester) async {
+        NetworkShare? createdShare;
 
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: Builder(
-              builder: (ctx) => ElevatedButton(
-                onPressed: () {
-                  AddNetworkShareSheet.show(
-                    ctx,
-                    onShareAdded: (share) {
-                      createdShare = share;
-                    },
-                  );
-                },
-                child: const Text('Open'),
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: Builder(
+                builder: (ctx) => ElevatedButton(
+                  onPressed: () {
+                    AddNetworkShareSheet.show(
+                      ctx,
+                      onShareAdded: (share) {
+                        createdShare = share;
+                      },
+                    );
+                  },
+                  child: const Text('Open'),
+                ),
               ),
             ),
           ),
-        ),
-      );
+        );
 
-      await tester.tap(find.text('Open'));
-      await tester.pumpAndSettle();
+        await tester.tap(find.text('Open'));
+        await tester.pumpAndSettle();
 
-      expect(find.text('Add Network Storage or Stream'), findsOneWidget);
+        expect(find.text('Add Network Storage or Stream'), findsOneWidget);
 
-      // Enter stream name and URL
-      await tester.enterText(find.byKey(const Key('share_name_input')), 'Live CCTV');
-      await tester.enterText(find.byKey(const Key('share_host_input')), 'rtsp://192.168.1.200:554/live');
+        // Enter stream name and URL
+        await tester.enterText(
+          find.byKey(const Key('share_name_input')),
+          'Live CCTV',
+        );
+        await tester.enterText(
+          find.byKey(const Key('share_host_input')),
+          'rtsp://192.168.1.200:554/live',
+        );
 
-      await tester.tap(find.text('Save & Connect'));
-      await tester.pumpAndSettle();
+        await tester.tap(find.text('Save & Connect'));
+        await tester.pumpAndSettle();
 
-      expect(createdShare?.name, 'Live CCTV');
-      expect(createdShare?.host, '192.168.1.200');
-    });
+        expect(createdShare?.name, 'Live CCTV');
+        expect(createdShare?.host, '192.168.1.200');
+      },
+    );
   });
 }

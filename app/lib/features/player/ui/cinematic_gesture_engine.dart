@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+
 import 'gesture_models.dart';
 
 /// Arbitration state machine for resolving multi-touch gestures, dead-zone gating,
@@ -76,7 +78,8 @@ class GestureArbitrator {
     }
 
     // INV-GEST-003: Must satisfy |primaryAxisDelta| >= 1.5 * |secondaryAxisDelta|
-    if (primaryDelta < CinematicGestureConfig.axisDominanceRatio * secondaryDelta) {
+    if (primaryDelta <
+        CinematicGestureConfig.axisDominanceRatio * secondaryDelta) {
       _mode = GestureMode.arbitrating;
       return _mode;
     }
@@ -174,9 +177,9 @@ class CinematicGestureEngine {
     this.onVolumeChanged,
     this.onTogglePlayPause,
     this.onSeek,
-  })  : arbitrator = arbitrator ?? GestureArbitrator(),
-        _brightness = initialBrightness.clamp(0.0, 1.0),
-        _volume = initialVolume.clamp(0.0, 300.0);
+  }) : arbitrator = arbitrator ?? GestureArbitrator(),
+       _brightness = initialBrightness.clamp(0.0, 1.0),
+       _volume = initialVolume.clamp(0.0, 300.0);
 
   // Streams matching PROJECT.md interface contract
   Stream<GestureFeedbackEvent> get feedbackEvents => _feedbackController.stream;
@@ -287,10 +290,12 @@ class CinematicGestureEngine {
 
     if (mode == GestureMode.horizontalScrub) {
       onInvalidateAiQueue?.call();
-      _seekCommitController.add(SeekCommitEvent(
-        target: _scrubPreviewPosition,
-        previewDuration: _lastTotalDuration,
-      ));
+      _seekCommitController.add(
+        SeekCommitEvent(
+          target: _scrubPreviewPosition,
+          previewDuration: _lastTotalDuration,
+        ),
+      );
       onSeek?.call(_scrubPreviewPosition);
     }
 
@@ -309,12 +314,14 @@ class CinematicGestureEngine {
     // If video is zoomed, double tap resets scale to 1.0x
     if (_scale > 1.0) {
       resetZoom();
-      _feedbackController.add(const GestureFeedbackEvent(
-        type: GestureFeedbackType.zoom,
-        value: 1.0,
-        label: '1.00x',
-        deltaFormatted: '1.0x',
-      ));
+      _feedbackController.add(
+        const GestureFeedbackEvent(
+          type: GestureFeedbackType.zoom,
+          value: 1.0,
+          label: '1.00x',
+          deltaFormatted: '1.0x',
+        ),
+      );
       return;
     }
 
@@ -326,35 +333,37 @@ class CinematicGestureEngine {
       final target = currentPosition - CinematicGestureConfig.wingJumpDuration;
       final clamped = target < Duration.zero ? Duration.zero : target;
       onInvalidateAiQueue?.call();
-      _seekCommitController.add(SeekCommitEvent(
-        target: clamped,
-        previewDuration: totalDuration,
-      ));
+      _seekCommitController.add(
+        SeekCommitEvent(target: clamped, previewDuration: totalDuration),
+      );
       onSeek?.call(clamped);
-      _feedbackController.add(GestureFeedbackEvent(
-        type: GestureFeedbackType.wingJump,
-        value: -10.0,
-        label: '-10s',
-        seekTarget: clamped,
-        deltaFormatted: '-10s',
-      ));
+      _feedbackController.add(
+        GestureFeedbackEvent(
+          type: GestureFeedbackType.wingJump,
+          value: -10.0,
+          label: '-10s',
+          seekTarget: clamped,
+          deltaFormatted: '-10s',
+        ),
+      );
     } else if (dx > CinematicGestureConfig.rightWingRatio * width) {
       // Right wing: seek forward 10s with boundary clamping
       final target = currentPosition + CinematicGestureConfig.wingJumpDuration;
       final clamped = target > totalDuration ? totalDuration : target;
       onInvalidateAiQueue?.call();
-      _seekCommitController.add(SeekCommitEvent(
-        target: clamped,
-        previewDuration: totalDuration,
-      ));
+      _seekCommitController.add(
+        SeekCommitEvent(target: clamped, previewDuration: totalDuration),
+      );
       onSeek?.call(clamped);
-      _feedbackController.add(GestureFeedbackEvent(
-        type: GestureFeedbackType.wingJump,
-        value: 10.0,
-        label: '+10s',
-        seekTarget: clamped,
-        deltaFormatted: '+10s',
-      ));
+      _feedbackController.add(
+        GestureFeedbackEvent(
+          type: GestureFeedbackType.wingJump,
+          value: 10.0,
+          label: '+10s',
+          seekTarget: clamped,
+          deltaFormatted: '+10s',
+        ),
+      );
     } else {
       // Center zone double tap toggles playback
       onTogglePlayPause?.call();
@@ -377,49 +386,54 @@ class CinematicGestureEngine {
       _panOffset = Offset.zero;
     }
 
-    _feedbackController.add(GestureFeedbackEvent(
-      type: GestureFeedbackType.zoom,
-      value: _scale,
-      label: '${_scale.toStringAsFixed(2)}x',
-      deltaFormatted: '${_scale.toStringAsFixed(1)}x',
-    ));
+    _feedbackController.add(
+      GestureFeedbackEvent(
+        type: GestureFeedbackType.zoom,
+        value: _scale,
+        label: '${_scale.toStringAsFixed(2)}x',
+        deltaFormatted: '${_scale.toStringAsFixed(1)}x',
+      ),
+    );
   }
 
-  void _handleBrightnessAdjust(
-    ScaleUpdateDetails details,
-    Size viewportSize,
-  ) {
-    final effectiveHeight = viewportSize.height > 0 ? viewportSize.height : 600.0;
+  void _handleBrightnessAdjust(ScaleUpdateDetails details, Size viewportSize) {
+    final effectiveHeight = viewportSize.height > 0
+        ? viewportSize.height
+        : 600.0;
     // Dragging upwards (negative dy) increases brightness
     final delta = -details.focalPointDelta.dy / (effectiveHeight * 0.7);
     _brightness = (_brightness + delta).clamp(0.0, 1.0);
     onBrightnessChanged?.call(_brightness);
 
-    _feedbackController.add(GestureFeedbackEvent(
-      type: GestureFeedbackType.brightness,
-      value: _brightness,
-      label: '${(_brightness * 100).round()}%',
-      deltaFormatted: '${(_brightness * 100).round()}%',
-    ));
+    _feedbackController.add(
+      GestureFeedbackEvent(
+        type: GestureFeedbackType.brightness,
+        value: _brightness,
+        label: '${(_brightness * 100).round()}%',
+        deltaFormatted: '${(_brightness * 100).round()}%',
+      ),
+    );
   }
 
-  void _handleVolumeAdjust(
-    ScaleUpdateDetails details,
-    Size viewportSize,
-  ) {
-    final effectiveHeight = viewportSize.height > 0 ? viewportSize.height : 600.0;
+  void _handleVolumeAdjust(ScaleUpdateDetails details, Size viewportSize) {
+    final effectiveHeight = viewportSize.height > 0
+        ? viewportSize.height
+        : 600.0;
     // Dragging upwards (negative dy) increases volume smoothly across 0% to 300%
     // Uniform extended gain K = 150.0 enables 2 full 70% viewport swipes to cover 0% to 300%
-    final delta = (-details.focalPointDelta.dy / (effectiveHeight * 0.7)) * 150.0;
+    final delta =
+        (-details.focalPointDelta.dy / (effectiveHeight * 0.7)) * 150.0;
     _volume = (_volume + delta).clamp(0.0, 300.0);
     onVolumeChanged?.call(_volume);
 
-    _feedbackController.add(GestureFeedbackEvent(
-      type: GestureFeedbackType.volume,
-      value: _volume,
-      label: '${_volume.round()}%',
-      deltaFormatted: '${_volume.round()}%',
-    ));
+    _feedbackController.add(
+      GestureFeedbackEvent(
+        type: GestureFeedbackType.volume,
+        value: _volume,
+        label: '${_volume.round()}%',
+        deltaFormatted: '${_volume.round()}%',
+      ),
+    );
   }
 
   void _handleHorizontalScrub(
@@ -440,7 +454,8 @@ class CinematicGestureEngine {
     Duration clampedTarget;
     if (candidateTarget < Duration.zero) {
       clampedTarget = Duration.zero;
-    } else if (totalDuration > Duration.zero && candidateTarget > totalDuration) {
+    } else if (totalDuration > Duration.zero &&
+        candidateTarget > totalDuration) {
       clampedTarget = totalDuration;
     } else {
       clampedTarget = candidateTarget;
@@ -448,14 +463,18 @@ class CinematicGestureEngine {
 
     _scrubPreviewPosition = clampedTarget;
 
-    final formattedDelta = deltaSeconds >= 0 ? '+$deltaSeconds s' : '$deltaSeconds s';
-    _feedbackController.add(GestureFeedbackEvent(
-      type: GestureFeedbackType.scrub,
-      value: clampedTarget.inMilliseconds.toDouble(),
-      label: formatDuration(clampedTarget),
-      seekTarget: clampedTarget,
-      deltaFormatted: formattedDelta,
-    ));
+    final formattedDelta = deltaSeconds >= 0
+        ? '+$deltaSeconds s'
+        : '$deltaSeconds s';
+    _feedbackController.add(
+      GestureFeedbackEvent(
+        type: GestureFeedbackType.scrub,
+        value: clampedTarget.inMilliseconds.toDouble(),
+        label: formatDuration(clampedTarget),
+        seekTarget: clampedTarget,
+        deltaFormatted: formattedDelta,
+      ),
+    );
   }
 
   /// Disposes stream controllers and clears state.

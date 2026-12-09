@@ -1,11 +1,12 @@
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:app/features/player/domain/decoder_models.dart';
 import 'package:app/features/player/domain/video_rotation_service.dart';
 import 'package:app/features/video_effects/models/video_effects_config.dart';
-import 'package:app/features/casting/domain/cast_service.dart';
+
 import '../helpers/eplayer_test_harness.dart';
 
 void main() {
@@ -35,8 +36,12 @@ void main() {
       const mediaDuration = Duration(minutes: 20);
       const initialPos = Duration(minutes: 5);
       const scrubDeltaX = 240.0; // +120 seconds
-      final scrubbedPos = initialPos + Duration(seconds: (scrubDeltaX * 0.5).toInt());
-      final target = GestureArbitratorMath.clampDuration(scrubbedPos, mediaDuration);
+      final scrubbedPos =
+          initialPos + Duration(seconds: (scrubDeltaX * 0.5).toInt());
+      final target = GestureArbitratorMath.clampDuration(
+        scrubbedPos,
+        mediaDuration,
+      );
       expect(target, const Duration(minutes: 7));
 
       // User switches decoder mode mid-scrub
@@ -56,7 +61,11 @@ void main() {
       const viewport = Size(1920, 1080);
       const scale = 2.5;
       final pan = const Offset(300, -200);
-      final clampedPan = GestureArbitratorMath.clampPanOffset(pan, scale, viewport);
+      final clampedPan = GestureArbitratorMath.clampPanOffset(
+        pan,
+        scale,
+        viewport,
+      );
 
       // Fallback triggers: HW -> HW+
       const currentMode = DecoderMode.hw;
@@ -64,7 +73,11 @@ void main() {
       expect(fallbackMode, DecoderMode.hwPlus);
 
       // Zoom scale and pan bounds remain identical across fallback
-      final panAfterFallback = GestureArbitratorMath.clampPanOffset(clampedPan, scale, viewport);
+      final panAfterFallback = GestureArbitratorMath.clampPanOffset(
+        clampedPan,
+        scale,
+        viewport,
+      );
       expect(panAfterFallback, clampedPan);
     });
 
@@ -72,7 +85,9 @@ void main() {
     // 3. Dynamic Fallback during Active Wireless Casting Session
     // -------------------------------------------------------------------------
     test('3.3: Dynamic Fallback during Active Wireless Casting Session keeps cast connection', () async {
-      final castService = CastService();
+      final castService = EPlayerTestHarness.createTestCastService(
+        seedDefaultSinks: true,
+      );
       final targetDevice = castService.devices.first;
       await castService.connect(targetDevice);
       expect(castService.connectedDevice, isNotNull);
@@ -95,12 +110,18 @@ void main() {
       var currentPan = const Offset(200, 150);
 
       // Trigger PiP
-      final entered = await EPlayerTestHarness.pipChannel.invokeMethod<bool>('enterPictureInPictureMode');
+      final entered = await EPlayerTestHarness.pipChannel.invokeMethod<bool>(
+        'enterPictureInPictureMode',
+      );
       expect(entered, isTrue);
 
       // PiP invariant: clean video surface, reset zoom to 1.0x neutral
       currentScale = 1.0;
-      currentPan = GestureArbitratorMath.clampPanOffset(currentPan, currentScale, const Size(1920, 1080));
+      currentPan = GestureArbitratorMath.clampPanOffset(
+        currentPan,
+        currentScale,
+        const Size(1920, 1080),
+      );
       expect(currentScale, 1.0);
       expect(currentPan, Offset.zero);
     });
@@ -108,69 +129,80 @@ void main() {
     // -------------------------------------------------------------------------
     // 5. Picture-in-Picture Remote Seek while Subtitles are Rendering
     // -------------------------------------------------------------------------
-    test('3.5: Picture-in-Picture Remote Seek while Subtitles are Rendering', () {
-      final cues = <Map<String, dynamic>>[
-        {'start': 1000, 'end': 4000, 'text': 'Cue 1: Hello World'},
-        {'start': 5000, 'end': 9000, 'text': 'Cue 2: Remote PiP seek test'},
-        {'start': 15000, 'end': 20000, 'text': 'Cue 3: Advanced Scene'},
-      ];
+    test(
+      '3.5: Picture-in-Picture Remote Seek while Subtitles are Rendering',
+      () {
+        final cues = <Map<String, dynamic>>[
+          {'start': 1000, 'end': 4000, 'text': 'Cue 1: Hello World'},
+          {'start': 5000, 'end': 9000, 'text': 'Cue 2: Remote PiP seek test'},
+          {'start': 15000, 'end': 20000, 'text': 'Cue 3: Advanced Scene'},
+        ];
 
-      var position = const Duration(seconds: 2); // In Cue 1
-      String? activeCue;
-      for (final c in cues) {
-        final start = c['start'] as int;
-        final end = c['end'] as int;
-        if (position.inMilliseconds >= start && position.inMilliseconds <= end) {
-          activeCue = c['text'] as String;
+        var position = const Duration(seconds: 2); // In Cue 1
+        String? activeCue;
+        for (final c in cues) {
+          final start = c['start'] as int;
+          final end = c['end'] as int;
+          if (position.inMilliseconds >= start &&
+              position.inMilliseconds <= end) {
+            activeCue = c['text'] as String;
+          }
         }
-      }
-      expect(activeCue, 'Cue 1: Hello World');
+        expect(activeCue, 'Cue 1: Hello World');
 
-      // PiP remote action: seek_forward_10 -> +10s (position becomes 12s)
-      position += const Duration(seconds: 10);
-      activeCue = null;
-      for (final c in cues) {
-        final start = c['start'] as int;
-        final end = c['end'] as int;
-        if (position.inMilliseconds >= start && position.inMilliseconds <= end) {
-          activeCue = c['text'] as String;
+        // PiP remote action: seek_forward_10 -> +10s (position becomes 12s)
+        position += const Duration(seconds: 10);
+        activeCue = null;
+        for (final c in cues) {
+          final start = c['start'] as int;
+          final end = c['end'] as int;
+          if (position.inMilliseconds >= start &&
+              position.inMilliseconds <= end) {
+            activeCue = c['text'] as String;
+          }
         }
-      }
-      expect(activeCue, isNull); // 12s is between cue 2 and 3
+        expect(activeCue, isNull); // 12s is between cue 2 and 3
 
-      // Another seek -> position becomes 17s (in Cue 3)
-      position += const Duration(seconds: 5);
-      for (final c in cues) {
-        final start = c['start'] as int;
-        final end = c['end'] as int;
-        if (position.inMilliseconds >= start && position.inMilliseconds <= end) {
-          activeCue = c['text'] as String;
+        // Another seek -> position becomes 17s (in Cue 3)
+        position += const Duration(seconds: 5);
+        for (final c in cues) {
+          final start = c['start'] as int;
+          final end = c['end'] as int;
+          if (position.inMilliseconds >= start &&
+              position.inMilliseconds <= end) {
+            activeCue = c['text'] as String;
+          }
         }
-      }
-      expect(activeCue, 'Cue 3: Advanced Scene');
-    });
+        expect(activeCue, 'Cue 3: Advanced Scene');
+      },
+    );
 
     // -------------------------------------------------------------------------
     // 6. Split Brightness/Volume Sliders combined with Video Effects Color Grading
     // -------------------------------------------------------------------------
-    test('3.6: Split Brightness slider combined with Video Effects Color Grading', () {
-      final effectsConfig = VideoEffectsConfig(
-        contrast: 20.0,
-        saturation: 30.0,
-        gamma: 5.0,
-      );
+    test(
+      '3.6: Split Brightness slider combined with Video Effects Color Grading',
+      () {
+        final effectsConfig = VideoEffectsConfig(
+          contrast: 20.0,
+          saturation: 30.0,
+          gamma: 5.0,
+        );
 
-      // System brightness adjusted via gesture
-      var brightness = 0.5;
-      const dy = -60.0;
-      brightness = GestureArbitratorMath.clampBrightness(brightness - (dy * 0.005));
-      expect(brightness, 0.8);
+        // System brightness adjusted via gesture
+        var brightness = 0.5;
+        const dy = -60.0;
+        brightness = GestureArbitratorMath.clampBrightness(
+          brightness - (dy * 0.005),
+        );
+        expect(brightness, 0.8);
 
-      // Color matrix saturation and contrast remain untouched
-      expect(effectsConfig.contrast, 20.0);
-      expect(effectsConfig.saturation, 30.0);
-      expect(effectsConfig.gamma, 5.0);
-    });
+        // Color matrix saturation and contrast remain untouched
+        expect(effectsConfig.contrast, 20.0);
+        expect(effectsConfig.saturation, 30.0);
+        expect(effectsConfig.gamma, 5.0);
+      },
+    );
 
     // -------------------------------------------------------------------------
     // 7. Wireless Casting Session with WebVTT Subtitle Track Switching and Remote Seek
@@ -191,7 +223,10 @@ void main() {
       seekReq.headers.set(HttpHeaders.rangeHeader, 'bytes=2048-4095');
       final seekRes = await seekReq.close();
       expect(seekRes.statusCode, HttpStatus.partialContent);
-      expect(seekRes.headers.value(HttpHeaders.contentRangeHeader), startsWith('bytes 2048-4095/'));
+      expect(
+        seekRes.headers.value(HttpHeaders.contentRangeHeader),
+        startsWith('bytes 2048-4095/'),
+      );
       client.close();
     });
 
@@ -207,12 +242,20 @@ void main() {
       const scale = 2.0;
 
       // Pan bounds for original (maxTx = 960, maxTy = 540)
-      final panOriginal = GestureArbitratorMath.clampPanOffset(const Offset(800, 800), scale, originalViewport);
+      final panOriginal = GestureArbitratorMath.clampPanOffset(
+        const Offset(800, 800),
+        scale,
+        originalViewport,
+      );
       expect(panOriginal.dx, 800.0);
       expect(panOriginal.dy, 540.0);
 
       // Pan bounds for rotated 90 deg (maxTx = 540, maxTy = 960)
-      final panRotated = GestureArbitratorMath.clampPanOffset(const Offset(800, 800), scale, rotatedViewport);
+      final panRotated = GestureArbitratorMath.clampPanOffset(
+        const Offset(800, 800),
+        scale,
+        rotatedViewport,
+      );
       expect(panRotated.dx, 540.0);
       expect(panRotated.dy, 800.0);
     });
@@ -221,7 +264,7 @@ void main() {
     // 9. Remote Volume Sync combined with Local Master Mute Toggle
     // -------------------------------------------------------------------------
     test('3.9: Remote Volume Sync combined with Local Master Mute Toggle', () {
-      final castService = CastService();
+      final castService = EPlayerTestHarness.createTestCastService();
       castService.setRemoteVolume(0.75);
       expect(castService.remoteVolume, 0.75);
       expect(castService.isMuted, isFalse);
@@ -242,24 +285,23 @@ void main() {
     // -------------------------------------------------------------------------
     // 10. Desktop Overlay Mode with Concurrent Decoder Switching
     // -------------------------------------------------------------------------
-    test('3.10: Desktop Overlay Mode with Concurrent Decoder Switching', () async {
-      final overlayResult = await EPlayerTestHarness.pipChannel.invokeMethod<bool>(
-        'toggleDesktopOverlay',
-        {'enabled': true},
-      );
-      expect(overlayResult, isTrue);
+    test(
+      '3.10: Desktop Overlay Mode with Concurrent Decoder Switching',
+      () async {
+        final overlayResult = await EPlayerTestHarness.pipChannel
+            .invokeMethod<bool>('toggleDesktopOverlay', {'enabled': true});
+        expect(overlayResult, isTrue);
 
-      // Switch decoder mode while in desktop overlay
-      const mode = DecoderMode.hw;
-      expect(mode.mpvValue, 'yes');
+        // Switch decoder mode while in desktop overlay
+        const mode = DecoderMode.hw;
+        expect(mode.mpvValue, 'yes');
 
-      // Disable overlay restores normal geometry
-      final restoreResult = await EPlayerTestHarness.pipChannel.invokeMethod<bool>(
-        'toggleDesktopOverlay',
-        {'enabled': false},
-      );
-      expect(restoreResult, isTrue);
-    });
+        // Disable overlay restores normal geometry
+        final restoreResult = await EPlayerTestHarness.pipChannel
+            .invokeMethod<bool>('toggleDesktopOverlay', {'enabled': false});
+        expect(restoreResult, isTrue);
+      },
+    );
 
     // -------------------------------------------------------------------------
     // 11. HUD Auto-Dismiss Inhibited during Wireless Cast Device Selection
@@ -277,77 +319,91 @@ void main() {
     // -------------------------------------------------------------------------
     // 12. Double-Tap Wing Jump during Active Decoder Fallback Recovery
     // -------------------------------------------------------------------------
-    test('3.12: Double-Tap Wing Jump during Active Decoder Fallback Recovery', () {
-      const mediaDuration = Duration(minutes: 5);
-      var currentPos = const Duration(minutes: 1);
+    test(
+      '3.12: Double-Tap Wing Jump during Active Decoder Fallback Recovery',
+      () {
+        const mediaDuration = Duration(minutes: 5);
+        var currentPos = const Duration(minutes: 1);
 
-      // Fallback triggers: HW -> HW+
-      const mode = DecoderMode.hw;
-      final nextMode = mode.nextFallback!;
-      expect(nextMode, DecoderMode.hwPlus);
+        // Fallback triggers: HW -> HW+
+        const mode = DecoderMode.hw;
+        final nextMode = mode.nextFallback!;
+        expect(nextMode, DecoderMode.hwPlus);
 
-      // Double-tap forward jump (+10s)
-      currentPos += const Duration(seconds: 10);
-      final clamped = GestureArbitratorMath.clampDuration(currentPos, mediaDuration);
-      expect(clamped, const Duration(minutes: 1, seconds: 10));
-    });
+        // Double-tap forward jump (+10s)
+        currentPos += const Duration(seconds: 10);
+        final clamped = GestureArbitratorMath.clampDuration(
+          currentPos,
+          mediaDuration,
+        );
+        expect(clamped, const Duration(minutes: 1, seconds: 10));
+      },
+    );
 
     // -------------------------------------------------------------------------
     // 13. Audio Route Switching during HTTP 206 Range Stream
     // -------------------------------------------------------------------------
-    test('3.13: Audio Route Switching (tv -> device) during HTTP Range Stream', () async {
-      final castService = CastService();
-      expect(castService.audioRoute, 'tv');
+    test(
+      '3.13: Audio Route Switching (tv -> device) during HTTP Range Stream',
+      () async {
+        final castService = EPlayerTestHarness.createTestCastService();
+        expect(castService.audioRoute, 'tv');
 
-      final server = await harness.startEphemeralCastServer();
-      final client = HttpClient();
+        final server = await harness.startEphemeralCastServer();
+        final client = HttpClient();
 
-      // Video range streaming continues over LAN
-      final req = await client.getUrl(Uri.parse(server.streamUrl));
-      req.headers.set(HttpHeaders.rangeHeader, 'bytes=0-511');
-      final res = await req.close();
-      expect(res.statusCode, HttpStatus.partialContent);
+        // Video range streaming continues over LAN
+        final req = await client.getUrl(Uri.parse(server.streamUrl));
+        req.headers.set(HttpHeaders.rangeHeader, 'bytes=0-511');
+        final res = await req.close();
+        expect(res.statusCode, HttpStatus.partialContent);
 
-      // Switch audio route to private listening mode
-      castService.setAudioRoute('device');
-      expect(castService.audioRoute, 'device');
+        // Switch audio route to private listening mode
+        castService.setAudioRoute('device');
+        expect(castService.audioRoute, 'device');
 
-      client.close();
-      castService.dispose();
-    });
+        client.close();
+        castService.dispose();
+      },
+    );
 
     // -------------------------------------------------------------------------
     // 14. Rapid Scrub Seeking combined with WebVTT Subtitle Timecode Lookup
     // -------------------------------------------------------------------------
-    test('3.14: Rapid Scrub Seeking combined with Subtitle Timecode Lookup', () {
-      final cues = <Map<String, dynamic>>[
-        {'start': 0, 'end': 3000, 'text': 'Intro'},
-        {'start': 3000, 'end': 8000, 'text': 'Verse'},
-        {'start': 8000, 'end': 15000, 'text': 'Chorus'},
-      ];
+    test(
+      '3.14: Rapid Scrub Seeking combined with Subtitle Timecode Lookup',
+      () {
+        final cues = <Map<String, dynamic>>[
+          {'start': 0, 'end': 3000, 'text': 'Intro'},
+          {'start': 3000, 'end': 8000, 'text': 'Verse'},
+          {'start': 8000, 'end': 15000, 'text': 'Chorus'},
+        ];
 
-      // Rapid scrub sequence: 1s -> 4s -> 10s
-      final testPositions = [
-        const Duration(seconds: 1),
-        const Duration(seconds: 4),
-        const Duration(seconds: 10),
-      ];
+        // Rapid scrub sequence: 1s -> 4s -> 10s
+        final testPositions = [
+          const Duration(seconds: 1),
+          const Duration(seconds: 4),
+          const Duration(seconds: 10),
+        ];
 
-      final matchedCues = testPositions.map((pos) {
-        return cues.firstWhere(
-          (c) => pos.inMilliseconds >= (c['start'] as int) && pos.inMilliseconds < (c['end'] as int),
-          orElse: () => {'text': 'None'},
-        )['text'];
-      }).toList();
+        final matchedCues = testPositions.map((pos) {
+          return cues.firstWhere(
+            (c) =>
+                pos.inMilliseconds >= (c['start'] as int) &&
+                pos.inMilliseconds < (c['end'] as int),
+            orElse: () => {'text': 'None'},
+          )['text'];
+        }).toList();
 
-      expect(matchedCues, ['Intro', 'Verse', 'Chorus']);
-    });
+        expect(matchedCues, ['Intro', 'Verse', 'Chorus']);
+      },
+    );
 
     // -------------------------------------------------------------------------
     // 15. PiP Remote Play/Pause Sync with Wireless Cast State
     // -------------------------------------------------------------------------
     test('3.15: PiP Remote Play/Pause Sync with Wireless Cast State', () {
-      final castService = CastService();
+      final castService = EPlayerTestHarness.createTestCastService();
       expect(castService.isRemotePlaying, isTrue);
 
       // PiP remote action pause received
@@ -442,7 +498,10 @@ void main() {
     // 21. Offline Network Constraint during Multi-Protocol Device Scan
     // -------------------------------------------------------------------------
     test('3.21: Offline Network Constraint during Device Scan', () {
-      final castService = CastService();
+      final castService = EPlayerTestHarness.createTestCastService(
+        seedDefaultSinks: true,
+      );
+      expect(castService.devices.isNotEmpty, isTrue);
       for (final device in castService.devices) {
         final uri = Uri.parse('http://${device.ipAddress}:8008');
         expect(OfflineSecurityValidator.isStrictlyOfflineUri(uri), isTrue);
@@ -457,7 +516,11 @@ void main() {
       const scale = 4.0;
       const viewport = Size(1000, 1000);
       final pan = const Offset(1500, 1500);
-      final clampedPan = GestureArbitratorMath.clampPanOffset(pan, scale, viewport);
+      final clampedPan = GestureArbitratorMath.clampPanOffset(
+        pan,
+        scale,
+        viewport,
+      );
 
       // Frame drop condition met (>10 in 2s)
       final fallbackTriggered = DecoderModeValidator.shouldTriggerFallback(
@@ -467,7 +530,11 @@ void main() {
       expect(fallbackTriggered, isTrue);
 
       // Downgrade HW -> HW+ preserves 4.0x zoom pan clamp
-      final panAfter = GestureArbitratorMath.clampPanOffset(clampedPan, scale, viewport);
+      final panAfter = GestureArbitratorMath.clampPanOffset(
+        clampedPan,
+        scale,
+        viewport,
+      );
       expect(panAfter, clampedPan);
     });
 
@@ -487,23 +554,34 @@ void main() {
     // -------------------------------------------------------------------------
     // 24. Aspect Ratio Preservation in Desktop Overlay with Rotated Video Stream
     // -------------------------------------------------------------------------
-    test('3.24: Aspect Ratio Preservation in Desktop Overlay with Rotated Stream', () {
-      const videoWidth = 1920;
-      const videoHeight = 1080;
-      final normalRatio = PipMath.calculateAspectRatio(videoWidth, videoHeight);
-      expect((normalRatio - 1.777).abs() < 0.01, isTrue);
+    test(
+      '3.24: Aspect Ratio Preservation in Desktop Overlay with Rotated Stream',
+      () {
+        const videoWidth = 1920;
+        const videoHeight = 1080;
+        final normalRatio = PipMath.calculateAspectRatio(
+          videoWidth,
+          videoHeight,
+        );
+        expect((normalRatio - 1.777).abs() < 0.01, isTrue);
 
-      // Rotated 90 degrees: width and height swap
-      final rotatedRatio = PipMath.calculateAspectRatio(videoHeight, videoWidth);
-      expect((rotatedRatio - (1080 / 1920)).abs() < 0.01, isTrue);
-      expect(rotatedRatio >= PipMath.minAspectRatio, isTrue);
-    });
+        // Rotated 90 degrees: width and height swap
+        final rotatedRatio = PipMath.calculateAspectRatio(
+          videoHeight,
+          videoWidth,
+        );
+        expect((rotatedRatio - (1080 / 1920)).abs() < 0.01, isTrue);
+        expect(rotatedRatio >= PipMath.minAspectRatio, isTrue);
+      },
+    );
 
     // -------------------------------------------------------------------------
     // 25. Casting Disconnection Handoff restoring Local Decoder State and Audio Route
     // -------------------------------------------------------------------------
     test('3.25: Casting Disconnection Handoff restoring Local Decoder State and Audio Route', () async {
-      final castService = CastService();
+      final castService = EPlayerTestHarness.createTestCastService(
+        seedDefaultSinks: true,
+      );
       final target = castService.devices.first;
       await castService.connect(target);
       castService.setAudioRoute('device');

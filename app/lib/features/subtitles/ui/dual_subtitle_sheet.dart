@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:media_kit/media_kit.dart';
+
 import '../../../ui/theme/e_design_tokens.dart';
 import '../domain/dual_subtitle_controller.dart';
 
@@ -78,7 +79,9 @@ class _DualSubtitleSheetState extends State<DualSubtitleSheet> {
     return Container(
       decoration: BoxDecoration(
         color: EDesign.surface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(EDesign.r24)),
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(EDesign.r24),
+        ),
         border: Border.all(color: EDesign.border),
         boxShadow: [
           BoxShadow(
@@ -116,7 +119,11 @@ class _DualSubtitleSheetState extends State<DualSubtitleSheet> {
                     color: EDesign.primary.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(EDesign.r10),
                   ),
-                  child: const Icon(Icons.subtitles_rounded, color: EDesign.primary, size: 22),
+                  child: const Icon(
+                    Icons.subtitles_rounded,
+                    color: EDesign.primary,
+                    size: 22,
+                  ),
                 ),
                 const SizedBox(width: 12),
                 const Expanded(
@@ -127,7 +134,10 @@ class _DualSubtitleSheetState extends State<DualSubtitleSheet> {
                       SizedBox(height: 2),
                       Text(
                         'Simultaneous Top & Bottom Tracks (VLC Parity)',
-                        style: TextStyle(color: EDesign.textSecondary, fontSize: 11),
+                        style: TextStyle(
+                          color: EDesign.textSecondary,
+                          fontSize: 11,
+                        ),
                       ),
                     ],
                   ),
@@ -153,7 +163,9 @@ class _DualSubtitleSheetState extends State<DualSubtitleSheet> {
               decoration: EDesign.cardDecoration(
                 color: EDesign.elevatedSurface,
                 radius: EDesign.r16,
-                borderColor: isEnabled ? EDesign.primary.withValues(alpha: 0.4) : EDesign.border,
+                borderColor: isEnabled
+                    ? EDesign.primary.withValues(alpha: 0.4)
+                    : EDesign.border,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -161,7 +173,11 @@ class _DualSubtitleSheetState extends State<DualSubtitleSheet> {
                   // Primary Subtitle (Bottom)
                   const Row(
                     children: [
-                      Icon(Icons.arrow_downward_rounded, size: 14, color: EDesign.primary),
+                      Icon(
+                        Icons.arrow_downward_rounded,
+                        size: 14,
+                        color: EDesign.primary,
+                      ),
                       SizedBox(width: 6),
                       Text(
                         'PRIMARY SUBTITLE (BOTTOM · 92%)',
@@ -189,8 +205,13 @@ class _DualSubtitleSheetState extends State<DualSubtitleSheet> {
                     child: OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(
                         foregroundColor: EDesign.primary,
-                        side: BorderSide(color: EDesign.primary.withValues(alpha: 0.5)),
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                        side: BorderSide(
+                          color: EDesign.primary.withValues(alpha: 0.5),
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 8,
+                        ),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(EDesign.r10),
                         ),
@@ -202,7 +223,10 @@ class _DualSubtitleSheetState extends State<DualSubtitleSheet> {
                       icon: const Icon(Icons.swap_vert_rounded, size: 18),
                       label: const Text(
                         'Swap Bottom & Top Tracks',
-                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
                   ),
@@ -211,7 +235,11 @@ class _DualSubtitleSheetState extends State<DualSubtitleSheet> {
                   // Secondary Subtitle (Top)
                   const Row(
                     children: [
-                      Icon(Icons.arrow_upward_rounded, size: 14, color: Color(0xFFE741FF)),
+                      Icon(
+                        Icons.arrow_upward_rounded,
+                        size: 14,
+                        color: Color(0xFFE741FF),
+                      ),
                       SizedBox(width: 6),
                       Text(
                         'SECONDARY SUBTITLE (TOP · 10%)',
@@ -278,7 +306,9 @@ class _DualSubtitleSheetState extends State<DualSubtitleSheet> {
                         activeTrackColor: const Color(0xFFE741FF),
                         inactiveTrackColor: EDesign.surface,
                         thumbColor: const Color(0xFFE741FF),
-                        thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
+                        thumbShape: const RoundSliderThumbShape(
+                          enabledThumbRadius: 6,
+                        ),
                         trackHeight: 3,
                       ),
                       child: Slider(
@@ -294,11 +324,26 @@ class _DualSubtitleSheetState extends State<DualSubtitleSheet> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
-                        _buildNudgeButton('-0.5s', () => controller.nudgeSecondaryDelay(-0.5)),
-                        _buildNudgeButton('-0.1s', () => controller.nudgeSecondaryDelay(-0.1)),
-                        _buildNudgeButton('Reset (0.0s)', () => controller.setSecondaryDelay(0.0)),
-                        _buildNudgeButton('+0.1s', () => controller.nudgeSecondaryDelay(0.1)),
-                        _buildNudgeButton('+0.5s', () => controller.nudgeSecondaryDelay(0.5)),
+                        _buildNudgeButton(
+                          '-0.5s',
+                          () => controller.nudgeSecondaryDelay(-0.5),
+                        ),
+                        _buildNudgeButton(
+                          '-0.1s',
+                          () => controller.nudgeSecondaryDelay(-0.1),
+                        ),
+                        _buildNudgeButton(
+                          'Reset (0.0s)',
+                          () => controller.setSecondaryDelay(0.0),
+                        ),
+                        _buildNudgeButton(
+                          '+0.1s',
+                          () => controller.nudgeSecondaryDelay(0.1),
+                        ),
+                        _buildNudgeButton(
+                          '+0.5s',
+                          () => controller.nudgeSecondaryDelay(0.5),
+                        ),
                       ],
                     ),
                   ],
@@ -328,28 +373,39 @@ class _DualSubtitleSheetState extends State<DualSubtitleSheet> {
                     SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
                       child: Row(
-                        children: SecondarySubtitlePosition.values.map((preset) {
+                        children: SecondarySubtitlePosition.values.map((
+                          preset,
+                        ) {
                           final isSelected =
-                              (controller.secondaryPosition - preset.posValue).abs() < 1.0;
+                              (controller.secondaryPosition - preset.posValue)
+                                  .abs() <
+                              1.0;
                           return Padding(
                             padding: const EdgeInsets.only(right: 8),
                             child: FilterChip(
                               label: Text(preset.label),
                               selected: isSelected,
-                              selectedColor: const Color(0xFFE741FF).withValues(alpha: 0.2),
+                              selectedColor: const Color(0xFFE741FF)
+                                  .withValues(alpha: 0.2),
                               side: BorderSide(
                                 color: isSelected
                                     ? const Color(0xFFE741FF)
                                     : EDesign.border,
                               ),
                               labelStyle: TextStyle(
-                                color: isSelected ? const Color(0xFFE741FF) : EDesign.textSecondary,
+                                color: isSelected
+                                    ? const Color(0xFFE741FF)
+                                    : EDesign.textSecondary,
                                 fontSize: 11,
-                                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                                fontWeight: isSelected
+                                    ? FontWeight.bold
+                                    : FontWeight.normal,
                               ),
                               onSelected: (_) {
                                 HapticFeedback.selectionClick();
-                                controller.setSecondaryPosition(preset.posValue);
+                                controller.setSecondaryPosition(
+                                  preset.posValue,
+                                );
                               },
                             ),
                           );
@@ -395,7 +451,10 @@ class _DualSubtitleSheetState extends State<DualSubtitleSheet> {
               value: track,
               child: Text(
                 _formatTrackName(track),
-                style: const TextStyle(color: EDesign.textPrimary, fontSize: 13),
+                style: const TextStyle(
+                  color: EDesign.textPrimary,
+                  fontSize: 13,
+                ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),

@@ -3,11 +3,17 @@ library;
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../domain/smb_models.dart';
 
-typedef SmbSocketConnector = Future<Socket> Function(dynamic host, int port, {Duration? timeout});
+typedef SmbSocketConnector = Future<Socket> Function(
+  dynamic host,
+  int port, {
+  Duration? timeout,
+});
 
 /// Service managing SMB share connectivity probing and recent share history.
 class SmbShareService extends ChangeNotifier {
@@ -21,7 +27,7 @@ class SmbShareService extends ChangeNotifier {
   SmbShareService({
     SharedPreferences? prefs,
     SmbSocketConnector? socketConnector,
-  })  : _socketConnector = socketConnector ?? Socket.connect {
+  }) : _socketConnector = socketConnector ?? Socket.connect {
     _prefs = prefs;
     _loadRecentShares();
   }
@@ -45,7 +51,8 @@ class SmbShareService extends ChangeNotifier {
             .map((item) {
               try {
                 return SmbRecentShare.fromJson(
-                    jsonDecode(item) as Map<String, dynamic>);
+                  jsonDecode(item) as Map<String, dynamic>,
+                );
               } catch (_) {
                 return null;
               }
@@ -79,8 +86,9 @@ class SmbShareService extends ChangeNotifier {
 
     final prefs = _prefs;
     if (prefs != null) {
-      final jsonList =
-          _recentShares.map((r) => jsonEncode(r.toJson())).toList();
+      final jsonList = _recentShares
+          .map((r) => jsonEncode(r.toJson()))
+          .toList();
       await prefs.setStringList(prefsKeyRecentSmb, jsonList);
     }
   }

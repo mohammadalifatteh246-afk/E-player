@@ -2,6 +2,7 @@ library;
 
 import 'dart:async';
 import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -31,9 +32,7 @@ class ExternalLaunchService extends ChangeNotifier {
       _instance ??= ExternalLaunchService._();
 
   @visibleForTesting
-  static void resetForTesting({
-    RegistryCommandRunner? processRunner,
-  }) {
+  static void resetForTesting({RegistryCommandRunner? processRunner}) {
     _instance?._disposeInternal();
     _instance = ExternalLaunchService._(processRunner: processRunner);
   }
@@ -55,7 +54,7 @@ class ExternalLaunchService extends ChangeNotifier {
   final List<ExternalLaunchRequest> _history = [];
 
   ExternalLaunchService._({RegistryCommandRunner? processRunner})
-      : _processRunner = processRunner ?? Process.run;
+    : _processRunner = processRunner ?? Process.run;
 
   Stream<ExternalLaunchRequest> get launchStream =>
       _launchStreamController.stream;
@@ -92,7 +91,9 @@ class ExternalLaunchService extends ChangeNotifier {
     try {
       _channel.setMethodCallHandler(_handlePlatformMethodCall);
     } catch (e) {
-      debugPrint('[ExternalLaunch] MethodChannel handler registration skipped: $e');
+      debugPrint(
+        '[ExternalLaunch] MethodChannel handler registration skipped: $e',
+      );
     }
 
     // 2. Parse cold-start CLI arguments (Windows / Linux / macOS desktop)
@@ -106,11 +107,13 @@ class ExternalLaunchService extends ChangeNotifier {
     } else {
       // 3. Otherwise pull pending initial Android ACTION_VIEW / ACTION_SEND Intent
       try {
-        final rawPayload =
-            await _channel.invokeMethod<dynamic>('getInitialLaunch');
+        final rawPayload = await _channel.invokeMethod<dynamic>(
+          'getInitialLaunch',
+        );
         if (rawPayload is Map) {
-          final intentReq =
-              ExternalLaunchParser.fromPlatformPayload(rawPayload);
+          final intentReq = ExternalLaunchParser.fromPlatformPayload(
+            rawPayload,
+          );
           if (intentReq != null) {
             _pendingColdStart = intentReq;
             _recordHistory(intentReq);
@@ -129,8 +132,9 @@ class ExternalLaunchService extends ChangeNotifier {
 
   Future<void> _handlePlatformMethodCall(MethodCall call) async {
     if (call.method == 'onExternalLaunch' && call.arguments is Map) {
-      final req =
-          ExternalLaunchParser.fromPlatformPayload(call.arguments as Map);
+      final req = ExternalLaunchParser.fromPlatformPayload(
+        call.arguments as Map,
+      );
       if (req != null) {
         _dispatchWarmLaunch(req);
       }
@@ -335,7 +339,9 @@ class ExternalLaunchService extends ChangeNotifier {
       _windowsFileAssocRegistered = true;
       return true;
     } catch (e) {
-      debugPrint('[ExternalLaunch] Failed to register Windows file associations: $e');
+      debugPrint(
+        '[ExternalLaunch] Failed to register Windows file associations: $e',
+      );
       return false;
     } finally {
       _isBusyUpdatingRegistry = false;
@@ -344,7 +350,9 @@ class ExternalLaunchService extends ChangeNotifier {
   }
 
   /// Removes E-Player per-user "Open With" entries cleanly.
-  Future<bool> unregisterWindowsFileAssociations({bool bypassPlatformCheck = false}) async {
+  Future<bool> unregisterWindowsFileAssociations({
+    bool bypassPlatformCheck = false,
+  }) async {
     if (!Platform.isWindows && !bypassPlatformCheck) return false;
     _isBusyUpdatingRegistry = true;
     notifyListeners();
@@ -372,7 +380,9 @@ class ExternalLaunchService extends ChangeNotifier {
       _windowsFileAssocRegistered = false;
       return true;
     } catch (e) {
-      debugPrint('[ExternalLaunch] Failed to unregister Windows file associations: $e');
+      debugPrint(
+        '[ExternalLaunch] Failed to unregister Windows file associations: $e',
+      );
       return false;
     } finally {
       _isBusyUpdatingRegistry = false;

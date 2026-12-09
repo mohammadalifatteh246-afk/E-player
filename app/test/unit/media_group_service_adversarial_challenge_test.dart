@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -12,9 +13,14 @@ void main() {
   late Directory tempDir;
   late MediaGroupService service;
 
-  setUpAll(() {
+  setUpAll(() async {
     sqfliteFfiInit();
     databaseFactory = databaseFactoryFfi;
+    await DatabaseHelper.instance.resetForTesting(path: inMemoryDatabasePath);
+  });
+
+  tearDownAll(() async {
+    await DatabaseHelper.instance.close();
   });
 
   setUp(() async {
@@ -23,7 +29,7 @@ void main() {
     final db = await DatabaseHelper.instance.database;
     await db.delete('media_items');
     service = MediaGroupService();
-    await Future.delayed(const Duration(milliseconds: 20));
+    await Future<void>.delayed(const Duration(milliseconds: 20));
   });
 
   tearDown(() async {
@@ -65,7 +71,11 @@ void main() {
       await service.deleteGroups(toDeleteIds);
       sw.stop();
 
-      expect(notifyCount, 1, reason: 'Atomic batch deletion must notify listeners exactly once');
+      expect(
+        notifyCount,
+        1,
+        reason: 'Atomic batch deletion must notify listeners exactly once',
+      );
       expect(service.groups.length, 25);
       expect(sw.elapsedMilliseconds, lessThan(500));
 
@@ -76,7 +86,7 @@ void main() {
 
       // Verify persistence by reloading
       final reloaded = MediaGroupService();
-      await Future.delayed(const Duration(milliseconds: 30));
+      await Future<void>.delayed(const Duration(milliseconds: 30));
       expect(reloaded.groups.length, 25);
       for (final g in reloaded.groups) {
         expect(toDeleteIds.contains(g.id), isFalse);
@@ -92,36 +102,42 @@ void main() {
 
       // Verify persistence holds empty list
       final emptyReloaded = MediaGroupService();
-      await Future.delayed(const Duration(milliseconds: 30));
+      await Future<void>.delayed(const Duration(milliseconds: 30));
       expect(emptyReloaded.groups, isEmpty);
     });
 
-    test('deleteGroups with empty list is a safe no-op and does not notify', () async {
-      final g = await service.createGroup(title: 'Untouched');
-      expect(service.groups.length, 1);
+    test(
+      'deleteGroups with empty list is a safe no-op and does not notify',
+      () async {
+        final g = await service.createGroup(title: 'Untouched');
+        expect(service.groups.length, 1);
 
-      int notifyCount = 0;
-      service.addListener(() => notifyCount++);
+        int notifyCount = 0;
+        service.addListener(() => notifyCount++);
 
-      await service.deleteGroups([]);
-      await service.deleteGroups(const {});
+        await service.deleteGroups([]);
+        await service.deleteGroups(const {});
 
-      expect(notifyCount, 0, reason: 'Empty batch delete must not notify');
-      expect(service.groups.length, 1);
-      expect(service.groups.first.id, g.id);
-    });
+        expect(notifyCount, 0, reason: 'Empty batch delete must not notify');
+        expect(service.groups.length, 1);
+        expect(service.groups.first.id, g.id);
+      },
+    );
 
-    test('deleteGroups with non-existent IDs is a safe no-op and does not notify', () async {
-      final g = await service.createGroup(title: 'Safe Group');
-      int notifyCount = 0;
-      service.addListener(() => notifyCount++);
+    test(
+      'deleteGroups with non-existent IDs is a safe no-op and does not notify',
+      () async {
+        final g = await service.createGroup(title: 'Safe Group');
+        int notifyCount = 0;
+        service.addListener(() => notifyCount++);
 
-      await service.deleteGroups(['phantom_1', 'phantom_2', 'phantom_3']);
+        await service.deleteGroups(['phantom_1', 'phantom_2', 'phantom_3']);
 
-      expect(notifyCount, 0);
-      expect(service.groups.length, 1);
-      expect(service.groups.first.id, g.id);
-    });
+        expect(notifyCount, 0);
+        expect(service.groups.length, 1);
+        expect(service.groups.first.id, g.id);
+      },
+    );
 
     test('deleteGroups with mixed valid and non-existent IDs removes only valid and notifies once', () async {
       final g1 = await service.createGroup(title: 'Keep 1');
@@ -132,7 +148,13 @@ void main() {
       int notifyCount = 0;
       service.addListener(() => notifyCount++);
 
-      await service.deleteGroups([g2.id, 'phantom_x', g4.id, 'phantom_y', 'phantom_z']);
+      await service.deleteGroups([
+        g2.id,
+        'phantom_x',
+        g4.id,
+        'phantom_y',
+        'phantom_z',
+      ]);
 
       expect(notifyCount, 1);
       expect(service.groups.length, 2);
@@ -148,7 +170,10 @@ void main() {
   group('2. Self-Move Idempotency & Edge Cases (moveItemsBetweenGroups)', () {
     test('Self-move (fromGroupId == toGroupId) with non-empty paths is strictly idempotent', () async {
       final paths = ['/a.mp4', '/b.mp4', '/c.mp4'];
-      final g = await service.createGroup(title: 'Self-Move Test', initialPaths: paths);
+      final g = await service.createGroup(
+        title: 'Self-Move Test',
+        initialPaths: paths,
+      );
 
       int notifyCount = 0;
       service.addListener(() => notifyCount++);
@@ -159,14 +184,21 @@ void main() {
         paths: ['/b.mp4', '/c.mp4'],
       );
 
-      expect(notifyCount, 0, reason: 'Self-move must early return and not notify');
+      expect(
+        notifyCount,
+        0,
+        reason: 'Self-move must early return and not notify',
+      );
       final current = service.groups.firstWhere((grp) => grp.id == g.id);
       expect(current.itemPaths, equals(paths));
     });
 
     test('Self-move (fromGroupId == toGroupId) with empty paths is strictly idempotent', () async {
       final paths = ['/x.mp4', '/y.mp4'];
-      final g = await service.createGroup(title: 'Self-Move Empty', initialPaths: paths);
+      final g = await service.createGroup(
+        title: 'Self-Move Empty',
+        initialPaths: paths,
+      );
 
       int notifyCount = 0;
       service.addListener(() => notifyCount++);
@@ -183,8 +215,14 @@ void main() {
     });
 
     test('Move between different groups with empty paths does nothing and does not notify', () async {
-      final g1 = await service.createGroup(title: 'G1', initialPaths: ['/1.mp4']);
-      final g2 = await service.createGroup(title: 'G2', initialPaths: ['/2.mp4']);
+      final g1 = await service.createGroup(
+        title: 'G1',
+        initialPaths: ['/1.mp4'],
+      );
+      final g2 = await service.createGroup(
+        title: 'G2',
+        initialPaths: ['/2.mp4'],
+      );
 
       int notifyCount = 0;
       service.addListener(() => notifyCount++);
@@ -196,13 +234,23 @@ void main() {
       );
 
       expect(notifyCount, 0);
-      expect(service.groups.firstWhere((g) => g.id == g1.id).itemPaths, ['/1.mp4']);
-      expect(service.groups.firstWhere((g) => g.id == g2.id).itemPaths, ['/2.mp4']);
+      expect(service.groups.firstWhere((g) => g.id == g1.id).itemPaths, [
+        '/1.mp4',
+      ]);
+      expect(service.groups.firstWhere((g) => g.id == g2.id).itemPaths, [
+        '/2.mp4',
+      ]);
     });
 
     test('Move paths that do not exist in source group does not corrupt destination', () async {
-      final g1 = await service.createGroup(title: 'Source', initialPaths: ['/actual.mp4']);
-      final g2 = await service.createGroup(title: 'Target', initialPaths: ['/target.mp4']);
+      final g1 = await service.createGroup(
+        title: 'Source',
+        initialPaths: ['/actual.mp4'],
+      );
+      final g2 = await service.createGroup(
+        title: 'Target',
+        initialPaths: ['/target.mp4'],
+      );
 
       int notifyCount = 0;
       service.addListener(() => notifyCount++);
@@ -228,10 +276,16 @@ void main() {
   group('3. Non-Destructive Guarantees (SQLite & Disk Isolation)', () {
     test('Deleting custom groups NEVER deletes SQLite rows in media_items table or disk files', () async {
       final file1 = File('${tempDir.path}/movie_alpha.mp4');
-      await file1.writeAsBytes(List.generate(1024, (i) => i % 256), flush: true);
+      await file1.writeAsBytes(
+        List.generate(1024, (i) => i % 256),
+        flush: true,
+      );
 
       final file2 = File('${tempDir.path}/movie_beta.mp4');
-      await file2.writeAsBytes(List.generate(2048, (i) => (i * 3) % 256), flush: true);
+      await file2.writeAsBytes(
+        List.generate(2048, (i) => (i * 3) % 256),
+        flush: true,
+      );
 
       expect(file1.existsSync(), isTrue);
       expect(file2.existsSync(), isTrue);
@@ -271,47 +325,70 @@ void main() {
       expect(service.groups, isEmpty);
 
       dbItems = await DatabaseHelper.instance.getAllItems();
-      expect(dbItems.length, 2, reason: 'Deleting custom groups must NEVER alter DatabaseHelper table');
+      expect(
+        dbItems.length,
+        2,
+        reason: 'Deleting custom groups must NEVER alter DatabaseHelper table',
+      );
       expect(dbItems.any((i) => i.path == file1.path), isTrue);
       expect(dbItems.any((i) => i.path == file2.path), isTrue);
 
-      expect(file1.existsSync(), isTrue, reason: 'Deleting custom groups must NEVER delete disk files');
-      expect(file2.existsSync(), isTrue, reason: 'Deleting custom groups must NEVER delete disk files');
+      expect(
+        file1.existsSync(),
+        isTrue,
+        reason: 'Deleting custom groups must NEVER delete disk files',
+      );
+      expect(
+        file2.existsSync(),
+        isTrue,
+        reason: 'Deleting custom groups must NEVER delete disk files',
+      );
       expect(file1.lengthSync(), 1024);
       expect(file2.lengthSync(), 2048);
     });
 
-    test('Moving items between groups NEVER affects SQLite table or disk files', () async {
-      final file = File('${tempDir.path}/clip.mp4');
-      await file.writeAsString('test video payload', flush: true);
+    test(
+      'Moving items between groups NEVER affects SQLite table or disk files',
+      () async {
+        final file = File('${tempDir.path}/clip.mp4');
+        await file.writeAsString('test video payload', flush: true);
 
-      final item = MediaItem(
-        path: file.path,
-        name: 'clip.mp4',
-        parentFolder: tempDir.path,
-        sizeBytes: 18,
-        durationMs: 1000,
-        lastPlayed: DateTime.now(),
-      );
-      await DatabaseHelper.instance.insertOrUpdateItem(item);
+        final item = MediaItem(
+          path: file.path,
+          name: 'clip.mp4',
+          parentFolder: tempDir.path,
+          sizeBytes: 18,
+          durationMs: 1000,
+          lastPlayed: DateTime.now(),
+        );
+        await DatabaseHelper.instance.insertOrUpdateItem(item);
 
-      final g1 = await service.createGroup(title: 'Source G', initialPaths: [file.path]);
-      final g2 = await service.createGroup(title: 'Dest G', initialPaths: []);
+        final g1 = await service.createGroup(
+          title: 'Source G',
+          initialPaths: [file.path],
+        );
+        final g2 = await service.createGroup(title: 'Dest G', initialPaths: []);
 
-      await service.moveItemsBetweenGroups(
-        fromGroupId: g1.id,
-        toGroupId: g2.id,
-        paths: [file.path],
-      );
+        await service.moveItemsBetweenGroups(
+          fromGroupId: g1.id,
+          toGroupId: g2.id,
+          paths: [file.path],
+        );
 
-      expect(service.groups.firstWhere((g) => g.id == g1.id).itemPaths, isEmpty);
-      expect(service.groups.firstWhere((g) => g.id == g2.id).itemPaths, [file.path]);
+        expect(
+          service.groups.firstWhere((g) => g.id == g1.id).itemPaths,
+          isEmpty,
+        );
+        expect(service.groups.firstWhere((g) => g.id == g2.id).itemPaths, [
+          file.path,
+        ]);
 
-      final allDbItems = await DatabaseHelper.instance.getAllItems();
-      expect(allDbItems.any((i) => i.path == file.path), isTrue);
-      expect(file.existsSync(), isTrue);
-      expect(file.readAsStringSync(), 'test video payload');
-    });
+        final allDbItems = await DatabaseHelper.instance.getAllItems();
+        expect(allDbItems.any((i) => i.path == file.path), isTrue);
+        expect(file.existsSync(), isTrue);
+        expect(file.readAsStringSync(), 'test video payload');
+      },
+    );
   });
 
   // =========================================================================
@@ -338,44 +415,43 @@ void main() {
       expect(service.groups.length, exoticTitles.length);
 
       final reloaded = MediaGroupService();
-      await Future.delayed(const Duration(milliseconds: 50));
+      await Future<void>.delayed(const Duration(milliseconds: 50));
 
       expect(reloaded.groups.length, exoticTitles.length);
       for (final title in exoticTitles) {
         expect(
           reloaded.groups.any((g) => g.title == title.trim()),
           isTrue,
-          reason: 'Group title "$title" must survive SharedPreferences round-trip',
+          reason:
+              'Group title "$title" must survive SharedPreferences round-trip',
         );
       }
     });
 
-    test('Massive long string (10,000 chars) in title and description', () async {
-      final hugeTitle = 'TITLE_${'A' * 9994}';
-      final hugeDesc = 'DESC_${'D' * 9995}';
+    test(
+      'Massive long string (10,000 chars) in title and description',
+      () async {
+        final hugeTitle = 'TITLE_${'A' * 9994}';
+        final hugeDesc = 'DESC_${'D' * 9995}';
 
-      final g = await service.createGroup(
-        title: hugeTitle,
-        description: hugeDesc,
-      );
+        final g = await service.createGroup(
+          title: hugeTitle,
+          description: hugeDesc,
+        );
 
-      expect(g.title.length, 10000);
-      expect(g.description.length, 10000);
+        expect(g.title.length, 10000);
+        expect(g.description.length, 10000);
 
-      final reloaded = MediaGroupService();
-      await Future.delayed(const Duration(milliseconds: 50));
-      final loadedGroup = reloaded.groups.firstWhere((grp) => grp.id == g.id);
-      expect(loadedGroup.title.length, 10000);
-      expect(loadedGroup.description.length, 10000);
-    });
+        final reloaded = MediaGroupService();
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+        final loadedGroup = reloaded.groups.firstWhere((grp) => grp.id == g.id);
+        expect(loadedGroup.title.length, 10000);
+        expect(loadedGroup.description.length, 10000);
+      },
+    );
 
     test('Whitespace-only titles normalize to "New Group"', () async {
-      final whitespaceTitles = [
-        '',
-        ' ',
-        '   ',
-        '\t\t\n  \r\n',
-      ];
+      final whitespaceTitles = ['', ' ', '   ', '\t\t\n  \r\n'];
 
       for (final t in whitespaceTitles) {
         final g = await service.createGroup(title: t);
@@ -420,7 +496,7 @@ void main() {
       expect(service.groups.length, 5);
 
       final reloaded = MediaGroupService();
-      await Future.delayed(const Duration(milliseconds: 50));
+      await Future<void>.delayed(const Duration(milliseconds: 50));
       expect(reloaded.groups.length, 5);
       for (final deletedId in deleteBatch) {
         expect(reloaded.groups.any((g) => g.id == deletedId), isFalse);

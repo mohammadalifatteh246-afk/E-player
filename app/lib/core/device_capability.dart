@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:device_info_plus/device_info_plus.dart';
 
 enum CapabilityTier { legacy, mainstream, highPerformance }
@@ -13,10 +14,10 @@ class DeviceCapabilityProfile {
   final bool neuralAcceleration;
   final bool codecSupport;
   final String thermalStatus;
-  
+
   final int maxRecommendedLiveResolution;
   final int maxRecommendedLiveFps;
-  
+
   final List<String> supportedModels;
   final List<String> supportedExecutionProviders;
 
@@ -53,7 +54,7 @@ class CapabilityDetector {
     String osVersion = "Unknown";
     int apiLevel = 0;
     String architecture = "Unknown";
-    
+
     // Placeholder values for hardware detection (would typically require native FFI or MethodChannels)
     int ramBytes = 4 * 1024 * 1024 * 1024; // 4GB default
     int storageBytes = 16 * 1024 * 1024 * 1024; // 16GB free default
@@ -66,7 +67,9 @@ class CapabilityDetector {
       final AndroidDeviceInfo androidInfo = await deviceInfo.androidInfo;
       osVersion = androidInfo.version.release;
       apiLevel = androidInfo.version.sdkInt;
-      architecture = androidInfo.supportedAbis.isNotEmpty ? androidInfo.supportedAbis.first : "Unknown";
+      architecture = androidInfo.supportedAbis.isNotEmpty
+          ? androidInfo.supportedAbis.first
+          : "Unknown";
     } else if (Platform.isIOS) {
       final IosDeviceInfo iosInfo = await deviceInfo.iosInfo;
       osVersion = iosInfo.systemVersion;

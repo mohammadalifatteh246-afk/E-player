@@ -1,7 +1,9 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:path/path.dart' as p;
+
 import '../../../core/db/database_helper.dart';
 import '../../home/domain/media_group_service.dart';
 import '../domain/library_provider.dart';
@@ -37,9 +39,17 @@ class LibraryScreen extends StatefulWidget {
   State<LibraryScreen> createState() => _LibraryScreenState();
 }
 
-class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProviderStateMixin {
+class _LibraryScreenState extends State<LibraryScreen>
+    with SingleTickerProviderStateMixin {
   String _selectedTab = 'Videos';
-  final List<String> _tabs = ['Videos', 'Folders', 'Network', 'Audio', 'Playlists', 'All'];
+  final List<String> _tabs = [
+    'Videos',
+    'Folders',
+    'Network',
+    'Audio',
+    'Playlists',
+    'All',
+  ];
   bool _isSearching = false;
   bool _isGridView = true;
   final TextEditingController _searchController = TextEditingController();
@@ -80,7 +90,8 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
       visiblePaths = provider.searchResults.map((i) => i.path).toList();
     }
 
-    final bool isAllSelected = visiblePaths.isNotEmpty && _selectedPaths.length >= visiblePaths.length;
+    final bool isAllSelected =
+        visiblePaths.isNotEmpty && _selectedPaths.length >= visiblePaths.length;
     setState(() {
       if (isAllSelected) {
         _selectedPaths.clear();
@@ -94,7 +105,7 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
 
   void _confirmDeleteSelected(BuildContext context, LibraryProvider provider) {
     final count = _selectedPaths.length;
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (dialogCtx) => AlertDialog(
         backgroundColor: EDesign.surface,
@@ -110,7 +121,10 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogCtx),
-            child: const Text('Cancel', style: TextStyle(color: EDesign.textSecondary)),
+            child: const Text(
+              'Cancel',
+              style: TextStyle(color: EDesign.textSecondary),
+            ),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -127,7 +141,9 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                   }
                 }
               }
-              await DatabaseHelper.instance.deleteBatch(allFilePathsToDelete.toList());
+              await DatabaseHelper.instance.deleteBatch(
+                allFilePathsToDelete.toList(),
+              );
               await provider.refreshLibrary();
               if (dialogCtx.mounted) {
                 _exitSelectionMode();
@@ -141,8 +157,12 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
     );
   }
 
-  void _showMoveToGroupDialog(BuildContext context, MediaGroupService? groupService, LibraryProvider provider) {
-    showDialog(
+  void _showMoveToGroupDialog(
+    BuildContext context,
+    MediaGroupService? groupService,
+    LibraryProvider provider,
+  ) {
+    showDialog<void>(
       context: context,
       builder: (dialogCtx) => AlertDialog(
         backgroundColor: EDesign.surface,
@@ -169,7 +189,10 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                     return ListTile(
                       leading: Icon(Icons.folder, color: targetGroup.color),
                       title: Text(targetGroup.title, style: EDesign.body),
-                      subtitle: Text('${targetGroup.itemPaths.length} items', style: EDesign.caption),
+                      subtitle: Text(
+                        '${targetGroup.itemPaths.length} items',
+                        style: EDesign.caption,
+                      ),
                       onTap: () async {
                         final Set<String> allPathsToMove = {};
                         for (final p in _selectedPaths) {
@@ -180,7 +203,10 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                             }
                           }
                         }
-                        await groupService.addItemsToGroup(targetGroup.id, allPathsToMove.toList());
+                        await groupService.addItemsToGroup(
+                          targetGroup.id,
+                          allPathsToMove.toList(),
+                        );
                         if (dialogCtx.mounted) {
                           _exitSelectionMode();
                           Navigator.pop(dialogCtx);
@@ -193,7 +219,10 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogCtx),
-            child: const Text('Cancel', style: TextStyle(color: EDesign.textSecondary)),
+            child: const Text(
+              'Cancel',
+              style: TextStyle(color: EDesign.textSecondary),
+            ),
           ),
         ],
       ),
@@ -213,7 +242,8 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
     } else {
       visiblePaths = provider.searchResults.map((i) => i.path).toList();
     }
-    final bool isAllSelected = visiblePaths.isNotEmpty && _selectedPaths.length >= visiblePaths.length;
+    final bool isAllSelected =
+        visiblePaths.isNotEmpty && _selectedPaths.length >= visiblePaths.length;
 
     return AppBar(
       backgroundColor: EDesign.surface,
@@ -223,23 +253,24 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
         tooltip: 'Exit Selection',
         onPressed: _exitSelectionMode,
       ),
-      title: Text(
-        '${_selectedPaths.length} Selected',
-        style: EDesign.h2,
-      ),
+      title: Text('${_selectedPaths.length} Selected', style: EDesign.h2),
       centerTitle: false,
       actions: [
         TextButton(
           onPressed: () => _toggleSelectAll(provider),
           child: Text(
             isAllSelected ? 'None' : 'Select All',
-            style: const TextStyle(color: EDesign.primary, fontWeight: FontWeight.bold),
+            style: const TextStyle(
+              color: EDesign.primary,
+              fontWeight: FontWeight.bold,
+            ),
           ),
         ),
         IconButton(
           icon: const Icon(Icons.drive_file_move, color: EDesign.primary),
           tooltip: 'Move to Group',
-          onPressed: () => _showMoveToGroupDialog(context, groupService, provider),
+          onPressed: () =>
+              _showMoveToGroupDialog(context, groupService, provider),
         ),
         IconButton(
           icon: const Icon(Icons.delete, color: EDesign.danger),
@@ -357,7 +388,9 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
           child: Scaffold(
             backgroundColor: EDesign.appBackground,
             appBar: _buildAppBar(context, provider, groupService),
-            floatingActionButton: _isSelectionMode ? null : _buildFloatingScanButton(provider),
+            floatingActionButton: _isSelectionMode
+                ? null
+                : _buildFloatingScanButton(provider),
             body: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -371,9 +404,7 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                 ],
 
                 // 3. Main Content Viewport
-                Expanded(
-                  child: _buildMainContent(provider),
-                ),
+                Expanded(child: _buildMainContent(provider)),
               ],
             ),
           ),
@@ -394,6 +425,7 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
     return AppBar(
       backgroundColor: Colors.transparent,
       elevation: 0,
+      titleSpacing: MediaQuery.of(context).size.width < 400 ? 10 : null,
       title: _isSearching
           ? TextField(
               controller: _searchController,
@@ -403,10 +435,17 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                 hintText: 'Search title, folder, 4K, 1080p, format...',
                 hintStyle: const TextStyle(color: EDesign.textMuted),
                 border: InputBorder.none,
-                prefixIcon: const Icon(Icons.search, color: EDesign.primary, size: 20),
+                prefixIcon: const Icon(
+                  Icons.search,
+                  color: EDesign.primary,
+                  size: 20,
+                ),
                 suffixIcon: _searchController.text.isNotEmpty
                     ? IconButton(
-                        icon: const Icon(Icons.clear, color: EDesign.textSecondary),
+                        icon: const Icon(
+                          Icons.clear,
+                          color: EDesign.textSecondary,
+                        ),
                         onPressed: () {
                           _searchController.clear();
                           provider.clearSearch();
@@ -422,31 +461,47 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
             )
           : Row(
               children: [
-                Container(
-                  padding: const EdgeInsets.all(7),
-                  decoration: BoxDecoration(
-                    color: EDesign.primary.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(EDesign.r10),
+                if (MediaQuery.of(context).size.width >= 380) ...[
+                  Container(
+                    padding: const EdgeInsets.all(7),
+                    decoration: BoxDecoration(
+                      color: EDesign.primary.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(EDesign.r10),
+                    ),
+                    child: const Icon(
+                      Icons.video_library_rounded,
+                      color: EDesign.primary,
+                      size: 20,
+                    ),
                   ),
-                  child: const Icon(Icons.video_library_rounded, color: EDesign.primary, size: 20),
-                ),
-                const SizedBox(width: 10),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Media Library',
-                      style: TextStyle(
-                        color: EDesign.textPrimary,
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
+                  const SizedBox(width: 10),
+                ],
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Media Library',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: EDesign.textPrimary,
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
-                    ),
-                    Text(
-                      '${provider.allFiles.length} items · ${EDesign.formatBytes(provider.allFiles.fold<int>(0, (sum, i) => sum + i.sizeBytes))}',
-                      style: const TextStyle(color: EDesign.textMuted, fontSize: 11),
-                    ),
-                  ],
+                      Text(
+                        '${provider.allFiles.length} items · ${EDesign.formatBytes(provider.allFiles.fold<int>(0, (sum, i) => sum + i.sizeBytes))}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: EDesign.textMuted,
+                          fontSize: 11,
+                          fontFeatures: EDesign.tabularFigures,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -454,6 +509,15 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
       actions: [
         // Search Toggle Button
         IconButton(
+          constraints: MediaQuery.of(context).size.width < 400
+              ? const BoxConstraints(minWidth: 34, minHeight: 34)
+              : null,
+          padding: MediaQuery.of(context).size.width < 400
+              ? EdgeInsets.zero
+              : const EdgeInsets.all(8),
+          visualDensity: MediaQuery.of(context).size.width < 400
+              ? VisualDensity.compact
+              : VisualDensity.standard,
           icon: Icon(
             _isSearching ? Icons.close : Icons.search,
             color: EDesign.textPrimary,
@@ -472,7 +536,19 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
 
         // Multi-Select Toggle Button
         IconButton(
-          icon: const Icon(Icons.checklist_rtl_rounded, color: EDesign.textPrimary),
+          constraints: MediaQuery.of(context).size.width < 400
+              ? const BoxConstraints(minWidth: 34, minHeight: 34)
+              : null,
+          padding: MediaQuery.of(context).size.width < 400
+              ? EdgeInsets.zero
+              : const EdgeInsets.all(8),
+          visualDensity: MediaQuery.of(context).size.width < 400
+              ? VisualDensity.compact
+              : VisualDensity.standard,
+          icon: const Icon(
+            Icons.checklist_rtl_rounded,
+            color: EDesign.textPrimary,
+          ),
           tooltip: 'Multi-Select',
           onPressed: () {
             setState(() {
@@ -483,6 +559,15 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
 
         // Grid / List View Toggle
         IconButton(
+          constraints: MediaQuery.of(context).size.width < 400
+              ? const BoxConstraints(minWidth: 34, minHeight: 34)
+              : null,
+          padding: MediaQuery.of(context).size.width < 400
+              ? EdgeInsets.zero
+              : const EdgeInsets.all(8),
+          visualDensity: MediaQuery.of(context).size.width < 400
+              ? VisualDensity.compact
+              : VisualDensity.standard,
           icon: Icon(
             _isGridView ? Icons.view_list_rounded : Icons.grid_view_rounded,
             color: EDesign.textPrimary,
@@ -491,24 +576,24 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
           onPressed: () => setState(() => _isGridView = !_isGridView),
         ),
 
-        // Refresh Library & Prune Missing Files
-        IconButton(
-          icon: const Icon(
-            Icons.refresh_rounded,
-            color: EDesign.textPrimary,
+        // Refresh Library & Prune Missing Files (already available inside overflow menu on narrow screens)
+        if (MediaQuery.of(context).size.width >= 400)
+          IconButton(
+            icon: const Icon(Icons.refresh_rounded, color: EDesign.textPrimary),
+            tooltip: 'Refresh & Prune Deleted Files',
+            onPressed: () async {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text(
+                    'Refreshing library & pruning deleted media...',
+                  ),
+                  duration: Duration(milliseconds: 1000),
+                  behavior: SnackBarBehavior.floating,
+                ),
+              );
+              await provider.refreshLibrary();
+            },
           ),
-          tooltip: 'Refresh & Prune Deleted Files',
-          onPressed: () async {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Refreshing library & pruning deleted media...'),
-                duration: Duration(milliseconds: 1000),
-                behavior: SnackBarBehavior.floating,
-              ),
-            );
-            await provider.refreshLibrary();
-          },
-        ),
 
         // Video Grouping Selector Pop-up Menu (VLC Parity)
         PopupMenuButton<GroupMode>(
@@ -530,8 +615,8 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
               provider.groupMode == GroupMode.byFolder
                   ? Icons.folder_copy_rounded
                   : provider.groupMode == GroupMode.byName
-                      ? Icons.auto_awesome_motion_rounded
-                      : Icons.workspaces_outlined,
+                  ? Icons.auto_awesome_motion_rounded
+                  : Icons.workspaces_outlined,
               color: provider.groupMode != GroupMode.none
                   ? EDesign.primary
                   : EDesign.textPrimary,
@@ -571,6 +656,9 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
 
         // Sort Options Pop-up Menu
         PopupMenuButton<SortField>(
+          padding: MediaQuery.of(context).size.width < 400
+              ? EdgeInsets.zero
+              : const EdgeInsets.all(8),
           icon: const Icon(Icons.sort_rounded, color: EDesign.textPrimary),
           tooltip: 'Sort Options',
           color: EDesign.elevatedSurface,
@@ -615,6 +703,9 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
 
         // Overflow Context Menu
         PopupMenuButton<String>(
+          padding: MediaQuery.of(context).size.width < 400
+              ? EdgeInsets.zero
+              : const EdgeInsets.all(8),
           icon: const Icon(Icons.more_vert, color: EDesign.textPrimary),
           color: EDesign.elevatedSurface,
           shape: RoundedRectangleBorder(
@@ -625,11 +716,20 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
             if (val == 'refresh') {
               provider.refreshLibrary();
             } else if (val == 'vault') {
-              Navigator.push(context, MaterialPageRoute(builder: (_) => const VaultScreen()));
+              Navigator.push(
+                context,
+                MaterialPageRoute<void>(builder: (_) => const VaultScreen()),
+              );
             } else if (val == 'trash') {
-              Navigator.push(context, MaterialPageRoute(builder: (_) => const TrashScreen()));
+              Navigator.push(
+                context,
+                MaterialPageRoute<void>(builder: (_) => const TrashScreen()),
+              );
             } else if (val == 'export') {
-              Navigator.push(context, MaterialPageRoute(builder: (_) => const ExportScreen()));
+              Navigator.push(
+                context,
+                MaterialPageRoute<void>(builder: (_) => const ExportScreen()),
+              );
             } else if (val == 'drive_studio') {
               DriveScannerStudioSheet.show(context, provider: provider);
             } else if (val == 'scan_all_drives') {
@@ -645,7 +745,10 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                 children: [
                   Icon(Icons.refresh_rounded, color: EDesign.primary, size: 20),
                   SizedBox(width: 12),
-                  Text('Refresh Library', style: TextStyle(color: EDesign.textPrimary)),
+                  Text(
+                    'Refresh Library',
+                    style: TextStyle(color: EDesign.textPrimary),
+                  ),
                 ],
               ),
             ),
@@ -653,9 +756,16 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
               value: 'drive_studio',
               child: Row(
                 children: [
-                  Icon(Icons.storage_rounded, color: EDesign.primaryCyan, size: 20),
+                  Icon(
+                    Icons.storage_rounded,
+                    color: EDesign.primaryCyan,
+                    size: 20,
+                  ),
                   SizedBox(width: 12),
-                  Text('Multi-Drive Studio (C:, D:, USB)', style: TextStyle(color: EDesign.textPrimary)),
+                  Text(
+                    'Multi-Drive Studio (C:, D:, USB)',
+                    style: TextStyle(color: EDesign.textPrimary),
+                  ),
                 ],
               ),
             ),
@@ -665,7 +775,10 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                 children: [
                   Icon(Icons.radar_rounded, color: EDesign.success, size: 20),
                   SizedBox(width: 12),
-                  Text('Scan All Drives', style: TextStyle(color: EDesign.textPrimary)),
+                  Text(
+                    'Scan All Drives',
+                    style: TextStyle(color: EDesign.textPrimary),
+                  ),
                 ],
               ),
             ),
@@ -675,7 +788,10 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                 children: [
                   Icon(Icons.sync_rounded, color: EDesign.primary, size: 20),
                   SizedBox(width: 12),
-                  Text('Quick Scan (User Folders)', style: TextStyle(color: EDesign.textPrimary)),
+                  Text(
+                    'Quick Scan (User Folders)',
+                    style: TextStyle(color: EDesign.textPrimary),
+                  ),
                 ],
               ),
             ),
@@ -685,7 +801,10 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                 children: [
                   Icon(Icons.shield_outlined, color: EDesign.primary, size: 20),
                   SizedBox(width: 12),
-                  Text('Private Vault', style: TextStyle(color: EDesign.textPrimary)),
+                  Text(
+                    'Private Vault',
+                    style: TextStyle(color: EDesign.textPrimary),
+                  ),
                 ],
               ),
             ),
@@ -695,7 +814,10 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                 children: [
                   Icon(Icons.delete_outline, color: EDesign.warning, size: 20),
                   SizedBox(width: 12),
-                  Text('Trash Bin', style: TextStyle(color: EDesign.textPrimary)),
+                  Text(
+                    'Trash Bin',
+                    style: TextStyle(color: EDesign.textPrimary),
+                  ),
                 ],
               ),
             ),
@@ -705,7 +827,10 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                 children: [
                   Icon(Icons.auto_awesome, color: EDesign.aiAccent, size: 20),
                   SizedBox(width: 12),
-                  Text('Export Jobs', style: TextStyle(color: EDesign.textPrimary)),
+                  Text(
+                    'Export Jobs',
+                    style: TextStyle(color: EDesign.textPrimary),
+                  ),
                 ],
               ),
             ),
@@ -727,7 +852,11 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
       value: field,
       child: Row(
         children: [
-          Icon(icon, color: isSelected ? EDesign.primary : EDesign.textSecondary, size: 18),
+          Icon(
+            icon,
+            color: isSelected ? EDesign.primary : EDesign.textSecondary,
+            size: 18,
+          ),
           const SizedBox(width: 10),
           Text(
             title,
@@ -756,7 +885,11 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
       value: mode,
       child: Row(
         children: [
-          Icon(icon, color: isSelected ? EDesign.primary : EDesign.textSecondary, size: 18),
+          Icon(
+            icon,
+            color: isSelected ? EDesign.primary : EDesign.textSecondary,
+            size: 18,
+          ),
           const SizedBox(width: 10),
           Text(
             title,
@@ -776,14 +909,18 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
 
   Widget _buildFloatingScanButton(LibraryProvider provider) {
     return FloatingActionButton.extended(
-      onPressed: () => DriveScannerStudioSheet.show(context, provider: provider),
+      onPressed: () =>
+          DriveScannerStudioSheet.show(context, provider: provider),
       backgroundColor: EDesign.primary,
       foregroundColor: Colors.black,
       icon: provider.isScanning
           ? const SizedBox(
               width: 18,
               height: 18,
-              child: CircularProgressIndicator(color: Colors.black, strokeWidth: 2.2),
+              child: CircularProgressIndicator(
+                color: Colors.black,
+                strokeWidth: 2.2,
+              ),
             )
           : const Icon(Icons.storage_rounded, size: 20),
       label: Text(
@@ -814,7 +951,10 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
           const SizedBox(
             width: 18,
             height: 18,
-            child: CircularProgressIndicator(strokeWidth: 2.2, color: EDesign.primary),
+            child: CircularProgressIndicator(
+              strokeWidth: 2.2,
+              color: EDesign.primary,
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -832,7 +972,10 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                 ),
                 Text(
                   provider.scanProgress,
-                  style: const TextStyle(color: EDesign.textSecondary, fontSize: 11),
+                  style: const TextStyle(
+                    color: EDesign.textSecondary,
+                    fontSize: 11,
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -841,7 +984,10 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
           ),
           TextButton(
             onPressed: () => provider.cancelScan(),
-            child: const Text('Cancel', style: TextStyle(color: EDesign.warning, fontSize: 12)),
+            child: const Text(
+              'Cancel',
+              style: TextStyle(color: EDesign.warning, fontSize: 12),
+            ),
           ),
         ],
       ),
@@ -865,12 +1011,29 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
           } else if (tab == 'Videos') {
             count = provider.allFiles.where((i) {
               final ext = p.extension(i.path).toLowerCase();
-              return ['.mp4', '.mkv', '.avi', '.mov', '.webm', '.flv', '.wmv', '.m4v'].contains(ext);
+              return [
+                '.mp4',
+                '.mkv',
+                '.avi',
+                '.mov',
+                '.webm',
+                '.flv',
+                '.wmv',
+                '.m4v',
+              ].contains(ext);
             }).length;
           } else if (tab == 'Audio') {
             count = provider.allFiles.where((i) {
               final ext = p.extension(i.path).toLowerCase();
-              return ['.mp3', '.flac', '.wav', '.m4a', '.aac', '.ogg', '.opus'].contains(ext);
+              return [
+                '.mp3',
+                '.flac',
+                '.wav',
+                '.m4a',
+                '.aac',
+                '.ogg',
+                '.opus',
+              ].contains(ext);
             }).length;
           } else if (tab == 'Playlists') {
             count = 4; // Curated smart playlists
@@ -918,7 +1081,10 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
               },
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 180),
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
                   color: isSelected
                       ? EDesign.primary.withValues(alpha: 0.18)
@@ -942,21 +1108,30 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                     Icon(
                       tabIcon,
                       size: 15,
-                      color: isSelected ? EDesign.primary : EDesign.textSecondary,
+                      color: isSelected
+                          ? EDesign.primary
+                          : EDesign.textSecondary,
                     ),
                     const SizedBox(width: 6),
                     Text(
                       tab,
                       style: TextStyle(
-                        color: isSelected ? EDesign.primary : EDesign.textSecondary,
-                        fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                        color: isSelected
+                            ? EDesign.primary
+                            : EDesign.textSecondary,
+                        fontWeight: isSelected
+                            ? FontWeight.bold
+                            : FontWeight.w500,
                         fontSize: 13,
                       ),
                     ),
                     if (count > 0) ...[
                       const SizedBox(width: 6),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 1.5,
+                        ),
                         decoration: BoxDecoration(
                           color: isSelected
                               ? EDesign.primary.withValues(alpha: 0.25)
@@ -966,7 +1141,9 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                         child: Text(
                           '$count',
                           style: TextStyle(
-                            color: isSelected ? EDesign.primary : EDesign.textMuted,
+                            color: isSelected
+                                ? EDesign.primary
+                                : EDesign.textMuted,
                             fontSize: 10,
                             fontWeight: FontWeight.bold,
                           ),
@@ -993,10 +1170,8 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
         onPlayStream: (item, streamUrl) {
           Navigator.push(
             context,
-            MaterialPageRoute(
-              builder: (context) => PlayerScreen(
-                mediaPath: streamUrl,
-              ),
+            MaterialPageRoute<void>(
+              builder: (context) => PlayerScreen(mediaPath: streamUrl),
             ),
           );
         },
@@ -1006,11 +1181,10 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
     } else if (provider.allFiles.isEmpty) {
       // State 2: Empty Library Hero State
       content = SingleChildScrollView(
-        physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
-        child: SizedBox(
-          height: 500,
-          child: _buildEmptyLibraryHero(provider),
+        physics: const AlwaysScrollableScrollPhysics(
+          parent: BouncingScrollPhysics(),
         ),
+        child: SizedBox(height: 500, child: _buildEmptyLibraryHero(provider)),
       );
     } else if (_selectedTab == 'Playlists') {
       // State 3: Playlists View
@@ -1022,7 +1196,9 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
 
       if (filteredKeys.isEmpty) {
         content = SingleChildScrollView(
-          physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
+          physics: const AlwaysScrollableScrollPhysics(
+            parent: BouncingScrollPhysics(),
+          ),
           child: SizedBox(
             height: 400,
             child: _buildEmptySearchState('No folders matching search.'),
@@ -1031,7 +1207,9 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
       } else {
         content = ListView.builder(
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
-          physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
+          physics: const AlwaysScrollableScrollPhysics(
+            parent: BouncingScrollPhysics(),
+          ),
           itemCount: filteredKeys.length,
           itemBuilder: (context, index) {
             final folderName = filteredKeys[index];
@@ -1045,7 +1223,9 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
       final groups = provider.groupedSearchResults;
       if (groups.isEmpty) {
         content = SingleChildScrollView(
-          physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
+          physics: const AlwaysScrollableScrollPhysics(
+            parent: BouncingScrollPhysics(),
+          ),
           child: SizedBox(
             height: 400,
             child: _buildEmptySearchState(
@@ -1059,9 +1239,13 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
           switchInCurve: Curves.easeOutCubic,
           switchOutCurve: Curves.easeInCubic,
           child: ListView.builder(
-            key: ValueKey('library_grouped_${provider.groupMode.name}_${_isGridView}_${groups.length}'),
+            key: ValueKey(
+              'library_grouped_${provider.groupMode.name}_${_isGridView}_${groups.length}',
+            ),
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
-            physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
+            physics: const AlwaysScrollableScrollPhysics(
+              parent: BouncingScrollPhysics(),
+            ),
             itemCount: groups.length,
             itemBuilder: (context, index) {
               final group = groups[index];
@@ -1080,7 +1264,9 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
 
       if (displayItems.isEmpty) {
         content = SingleChildScrollView(
-          physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
+          physics: const AlwaysScrollableScrollPhysics(
+            parent: BouncingScrollPhysics(),
+          ),
           child: SizedBox(
             height: 400,
             child: _buildEmptySearchState(
@@ -1099,8 +1285,13 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                   builder: (context, constraints) {
                     final isWide = constraints.maxWidth > 700;
                     return GridView.builder(
-                      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
-                      physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 18,
+                        vertical: 8,
+                      ),
+                      physics: const AlwaysScrollableScrollPhysics(
+                        parent: BouncingScrollPhysics(),
+                      ),
                       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                         crossAxisCount: isWide ? 3 : 2,
                         crossAxisSpacing: 14,
@@ -1117,8 +1308,13 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                 )
               : ListView.builder(
                   key: const ValueKey('library_flat_list'),
-                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
-                  physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 18,
+                    vertical: 8,
+                  ),
+                  physics: const AlwaysScrollableScrollPhysics(
+                    parent: BouncingScrollPhysics(),
+                  ),
                   itemCount: displayItems.length,
                   itemBuilder: (context, index) {
                     final item = displayItems[index];
@@ -1171,7 +1367,9 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
               provider.addRecent(item.path);
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (_) => PlayerScreen(mediaPath: item.path)),
+                MaterialPageRoute<void>(
+                  builder: (_) => PlayerScreen(mediaPath: item.path),
+                ),
               );
             }
           },
@@ -1185,16 +1383,18 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                 errorBuilder: (context, error, stackTrace) => Container(
                   color: const Color(0xFF0F1A2C),
                   child: const Center(
-                    child: Icon(Icons.movie_creation_outlined, color: Colors.white24, size: 36),
+                    child: Icon(
+                      Icons.movie_creation_outlined,
+                      color: Colors.white24,
+                      size: 36,
+                    ),
                   ),
                 ),
               ),
 
               // Selection overlay tint when selected
               if (isSelected)
-                Container(
-                  color: EDesign.primary.withValues(alpha: 0.15),
-                ),
+                Container(color: EDesign.primary.withValues(alpha: 0.15)),
 
               // Bottom Vignette Gradient Scrim
               Container(
@@ -1217,7 +1417,10 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                 top: 8,
                 left: 8,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 7,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     gradient: badgeLabel.contains('4K')
                         ? const LinearGradient(
@@ -1229,14 +1432,18 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                         : Colors.black.withValues(alpha: 0.75),
                     borderRadius: BorderRadius.circular(EDesign.r6),
                     border: Border.all(
-                      color: badgeLabel.contains('4K') ? Colors.transparent : Colors.white24,
+                      color: badgeLabel.contains('4K')
+                          ? Colors.transparent
+                          : Colors.white24,
                       width: 0.8,
                     ),
                   ),
                   child: Text(
                     badgeLabel,
                     style: TextStyle(
-                      color: badgeLabel.contains('4K') ? Colors.black : Colors.white,
+                      color: badgeLabel.contains('4K')
+                          ? Colors.black
+                          : Colors.white,
                       fontSize: 9,
                       fontWeight: FontWeight.bold,
                       letterSpacing: 0.5,
@@ -1257,7 +1464,9 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                           shape: BoxShape.circle,
                         ),
                         child: Icon(
-                          isSelected ? Icons.check_circle : Icons.radio_button_unchecked,
+                          isSelected
+                              ? Icons.check_circle
+                              : Icons.radio_button_unchecked,
                           color: isSelected ? EDesign.primary : Colors.white70,
                           size: 22,
                         ),
@@ -1268,7 +1477,11 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                           if (item.isFavorite)
                             const Padding(
                               padding: EdgeInsets.only(right: 2),
-                              child: Icon(Icons.favorite, color: EDesign.danger, size: 16),
+                              child: Icon(
+                                Icons.favorite,
+                                color: EDesign.danger,
+                                size: 16,
+                              ),
                             ),
                           _buildItemContextMenu(item, provider),
                         ],
@@ -1280,7 +1493,10 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                 bottom: 34,
                 right: 8,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.black.withValues(alpha: 0.8),
                     borderRadius: BorderRadius.circular(4),
@@ -1322,15 +1538,27 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                       children: [
                         Text(
                           EDesign.formatBytes(item.sizeBytes),
-                          style: const TextStyle(color: EDesign.textMuted, fontSize: 10),
+                          style: const TextStyle(
+                            color: EDesign.textMuted,
+                            fontSize: 10,
+                          ),
                         ),
                         const SizedBox(width: 6),
-                        const Text('·', style: TextStyle(color: EDesign.textMuted, fontSize: 10)),
+                        const Text(
+                          '·',
+                          style: TextStyle(
+                            color: EDesign.textMuted,
+                            fontSize: 10,
+                          ),
+                        ),
                         const SizedBox(width: 6),
                         Expanded(
                           child: Text(
                             p.basename(item.parentFolder),
-                            style: const TextStyle(color: EDesign.textSecondary, fontSize: 10),
+                            style: const TextStyle(
+                              color: EDesign.textSecondary,
+                              fontSize: 10,
+                            ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -1374,22 +1602,24 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
             child: Stack(
               fit: StackFit.expand,
               children: [
-                Image.asset(
-                  thumbAsset,
-                  fit: BoxFit.cover,
-                ),
-                Container(
-                  color: Colors.black.withValues(alpha: 0.25),
-                ),
+                Image.asset(thumbAsset, fit: BoxFit.cover),
+                Container(color: Colors.black.withValues(alpha: 0.25)),
                 Positioned(
                   bottom: 2,
                   right: 3,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 1),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 3,
+                      vertical: 1,
+                    ),
                     color: Colors.black.withValues(alpha: 0.8),
                     child: Text(
                       durationStr,
-                      style: const TextStyle(color: Colors.white, fontSize: 8, fontWeight: FontWeight.bold),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 8,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                 ),
@@ -1399,7 +1629,11 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
         ),
         title: Text(
           item.name,
-          style: const TextStyle(color: EDesign.textPrimary, fontWeight: FontWeight.bold, fontSize: 13),
+          style: const TextStyle(
+            color: EDesign.textPrimary,
+            fontWeight: FontWeight.bold,
+            fontSize: 13,
+          ),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
@@ -1413,18 +1647,31 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
               ),
               child: Text(
                 badgeLabel,
-                style: const TextStyle(color: EDesign.primary, fontSize: 9, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  color: EDesign.primary,
+                  fontSize: 9,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
             const SizedBox(width: 8),
-            Text(EDesign.formatBytes(item.sizeBytes), style: const TextStyle(color: EDesign.textMuted, fontSize: 11)),
+            Text(
+              EDesign.formatBytes(item.sizeBytes),
+              style: const TextStyle(color: EDesign.textMuted, fontSize: 11),
+            ),
             const SizedBox(width: 6),
-            const Text('·', style: TextStyle(color: EDesign.textMuted, fontSize: 11)),
+            const Text(
+              '·',
+              style: TextStyle(color: EDesign.textMuted, fontSize: 11),
+            ),
             const SizedBox(width: 6),
             Expanded(
               child: Text(
                 p.basename(item.parentFolder),
-                style: const TextStyle(color: EDesign.textSecondary, fontSize: 11),
+                style: const TextStyle(
+                  color: EDesign.textSecondary,
+                  fontSize: 11,
+                ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -1452,7 +1699,9 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
             provider.addRecent(item.path);
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (_) => PlayerScreen(mediaPath: item.path)),
+              MaterialPageRoute<void>(
+                builder: (_) => PlayerScreen(mediaPath: item.path),
+              ),
             );
           }
         },
@@ -1474,7 +1723,9 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
           provider.addRecent(item.path);
           Navigator.push(
             context,
-            MaterialPageRoute(builder: (_) => PlayerScreen(mediaPath: item.path)),
+            MaterialPageRoute<void>(
+              builder: (_) => PlayerScreen(mediaPath: item.path),
+            ),
           );
         } else if (value == 'favorite') {
           await provider.toggleFavorite(item.path);
@@ -1483,18 +1734,30 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
             final vaultService = context.read<VaultService>();
             if (!vaultService.isUnlocked) {
               final unlocked = await vaultService.authenticate(context);
-              if (!unlocked) return;
+              if (!unlocked || !mounted) return;
             }
             await vaultService.moveToVault(item);
             await provider.removeItemFromLibrary(item.path);
             if (mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('Moved "${item.name}" to Private Vault')),
+                SnackBar(
+                  content: Text('Moved "${item.name}" to Private Vault'),
+                ),
               );
             }
           } catch (e) {
             if (mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    EDesign.friendlyErrorMessage(
+                      e,
+                      fallbackAction: 'Could not complete item action.',
+                    ),
+                  ),
+                  backgroundColor: EDesign.danger,
+                ),
+              );
             }
           }
         } else if (value == 'trash') {
@@ -1509,7 +1772,17 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
             }
           } catch (e) {
             if (mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    EDesign.friendlyErrorMessage(
+                      e,
+                      fallbackAction: 'Could not complete item action.',
+                    ),
+                  ),
+                  backgroundColor: EDesign.danger,
+                ),
+              );
             }
           }
         } else if (value == 'info') {
@@ -1528,7 +1801,10 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
             children: [
               Icon(Icons.play_arrow_rounded, color: EDesign.primary, size: 18),
               SizedBox(width: 8),
-              Text('Play in E-Player', style: TextStyle(color: EDesign.textPrimary)),
+              Text(
+                'Play in E-Player',
+                style: TextStyle(color: EDesign.textPrimary),
+              ),
             ],
           ),
         ),
@@ -1538,7 +1814,10 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
             children: [
               Icon(Icons.analytics_outlined, color: EDesign.primary, size: 18),
               SizedBox(width: 8),
-              Text('Technical Specs & Info', style: TextStyle(color: EDesign.textPrimary)),
+              Text(
+                'Technical Specs & Info',
+                style: TextStyle(color: EDesign.textPrimary),
+              ),
             ],
           ),
         ),
@@ -1565,7 +1844,10 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
             children: [
               Icon(Icons.shield_outlined, color: EDesign.primary, size: 18),
               SizedBox(width: 8),
-              Text('Move to Vault', style: TextStyle(color: EDesign.textPrimary)),
+              Text(
+                'Move to Vault',
+                style: TextStyle(color: EDesign.textPrimary),
+              ),
             ],
           ),
         ),
@@ -1605,11 +1887,19 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
             color: EDesign.primary.withValues(alpha: 0.12),
             borderRadius: BorderRadius.circular(EDesign.r10),
           ),
-          child: const Icon(Icons.folder_outlined, color: EDesign.primary, size: 24),
+          child: const Icon(
+            Icons.folder_outlined,
+            color: EDesign.primary,
+            size: 24,
+          ),
         ),
         title: Text(
           p.basename(folderName),
-          style: const TextStyle(color: EDesign.textPrimary, fontWeight: FontWeight.bold, fontSize: 14),
+          style: const TextStyle(
+            color: EDesign.textPrimary,
+            fontWeight: FontWeight.bold,
+            fontSize: 14,
+          ),
         ),
         subtitle: Text(
           '${items.length} items · ${EDesign.formatBytes(totalBytes)}',
@@ -1628,8 +1918,9 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
           } else {
             Navigator.push(
               context,
-              MaterialPageRoute(
-                builder: (_) => FolderDetailScreen(folderName: folderName, items: items),
+              MaterialPageRoute<void>(
+                builder: (_) =>
+                    FolderDetailScreen(folderName: folderName, items: items),
               ),
             );
           }
@@ -1704,7 +1995,10 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
               border: Border.all(color: EDesign.border, width: 0.8),
             ),
             child: ListTile(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 8,
+              ),
               onLongPress: null, // Protected built-in smart playlist
               leading: Container(
                 padding: const EdgeInsets.all(12),
@@ -1716,7 +2010,11 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
               ),
               title: Text(
                 pl['title'] as String,
-                style: const TextStyle(color: EDesign.textPrimary, fontWeight: FontWeight.bold, fontSize: 14),
+                style: const TextStyle(
+                  color: EDesign.textPrimary,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 14,
+                ),
               ),
               subtitle: Text(
                 pl['subtitle'] as String,
@@ -1727,11 +2025,18 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                 decoration: BoxDecoration(
                   color: color.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: color.withValues(alpha: 0.4), width: 0.6),
+                  border: Border.all(
+                    color: color.withValues(alpha: 0.4),
+                    width: 0.6,
+                  ),
                 ),
                 child: Text(
                   pl['badge'] as String,
-                  style: TextStyle(color: color, fontSize: 10, fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    color: color,
+                    fontSize: 10,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
               onTap: pl['onTap'] as VoidCallback?,
@@ -1760,10 +2065,14 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
           itemBuilder: (context, index) {
             return Container(
               decoration: BoxDecoration(
-                color: EDesign.surface.withValues(alpha: _shimmerAnimation.value),
+                color: EDesign.surface.withValues(
+                  alpha: _shimmerAnimation.value,
+                ),
                 borderRadius: BorderRadius.circular(EDesign.r16),
                 border: Border.all(
-                  color: EDesign.border.withValues(alpha: _shimmerAnimation.value * 0.5),
+                  color: EDesign.border.withValues(
+                    alpha: _shimmerAnimation.value * 0.5,
+                  ),
                   width: 1,
                 ),
               ),
@@ -1820,7 +2129,10 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: EDesign.primary.withValues(alpha: 0.12),
-                border: Border.all(color: EDesign.primary.withValues(alpha: 0.3), width: 1.5),
+                border: Border.all(
+                  color: EDesign.primary.withValues(alpha: 0.3),
+                  width: 1.5,
+                ),
                 boxShadow: [
                   BoxShadow(
                     color: EDesign.primary.withValues(alpha: 0.15),
@@ -1828,7 +2140,11 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
                   ),
                 ],
               ),
-              child: const Icon(Icons.video_library_outlined, size: 44, color: EDesign.primary),
+              child: const Icon(
+                Icons.video_library_outlined,
+                size: 44,
+                color: EDesign.primary,
+              ),
             ),
             const SizedBox(height: 24),
             const Text(
@@ -1843,13 +2159,18 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
             const Text(
               'Index movies, anime, music, and downloads automatically using VLC-parity disk discovery.',
               textAlign: TextAlign.center,
-              style: TextStyle(color: EDesign.textMuted, fontSize: 13, height: 1.4),
+              style: TextStyle(
+                color: EDesign.textMuted,
+                fontSize: 13,
+                height: 1.4,
+              ),
             ),
             const SizedBox(height: 24),
             SizedBox(
               height: 48,
               child: ElevatedButton.icon(
-                onPressed: () => DriveScannerStudioSheet.show(context, provider: provider),
+                onPressed: () =>
+                    DriveScannerStudioSheet.show(context, provider: provider),
                 icon: const Icon(Icons.storage_rounded, size: 20),
                 label: const Text(
                   'Open Multi-Drive Studio',
@@ -1867,8 +2188,14 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
             ),
             const SizedBox(height: 12),
             TextButton.icon(
-              onPressed: provider.isScanning ? null : () => provider.scanSystemMediaDirectories(),
-              icon: const Icon(Icons.sync_rounded, size: 16, color: EDesign.primaryCyan),
+              onPressed: provider.isScanning
+                  ? null
+                  : () => provider.scanSystemMediaDirectories(),
+              icon: const Icon(
+                Icons.sync_rounded,
+                size: 16,
+                color: EDesign.primaryCyan,
+              ),
               label: const Text(
                 'Quick Scan Default Folders',
                 style: TextStyle(color: EDesign.primaryCyan, fontSize: 13),
@@ -1887,12 +2214,20 @@ class _LibraryScreenState extends State<LibraryScreen> with SingleTickerProvider
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.search_off_rounded, size: 52, color: EDesign.textMuted),
+            const Icon(
+              Icons.search_off_rounded,
+              size: 52,
+              color: EDesign.textMuted,
+            ),
             const SizedBox(height: 16),
             Text(
               message,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: EDesign.textSecondary, fontSize: 14, height: 1.4),
+              style: const TextStyle(
+                color: EDesign.textSecondary,
+                fontSize: 14,
+                height: 1.4,
+              ),
             ),
             const SizedBox(height: 16),
             Consumer<LibraryProvider>(

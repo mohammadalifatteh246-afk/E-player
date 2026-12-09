@@ -265,16 +265,16 @@ class AudioCompressorConfig {
 
   @override
   int get hashCode => Object.hash(
-        enabled,
-        threshold,
-        ratio,
-        knee,
-        attack,
-        release,
-        makeupGain,
-        rmsDetection,
-        preset,
-      );
+    enabled,
+    threshold,
+    ratio,
+    knee,
+    attack,
+    release,
+    makeupGain,
+    rmsDetection,
+    preset,
+  );
 
   @override
   String toString() =>

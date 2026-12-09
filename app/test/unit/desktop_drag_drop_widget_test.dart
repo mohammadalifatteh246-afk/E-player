@@ -18,7 +18,9 @@ void main() {
   });
 
   group('Desktop Drag-and-Drop Ingestion (VLC Parity) - Widget & UI Tests', () {
-    testWidgets('Widget reacts to subtitle drop by attaching subtitle track', (tester) async {
+    testWidgets('Widget reacts to subtitle drop by attaching subtitle track', (
+      tester,
+    ) async {
       String? attachedSubtitle;
       String? osdMessage;
 
@@ -60,11 +62,16 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
 
       expect(attachedSubtitle, equals('C:/Movies/Interstellar.srt'));
-      expect(find.text('Current Subtitle: C:/Movies/Interstellar.srt'), findsOneWidget);
+      expect(
+        find.text('Current Subtitle: C:/Movies/Interstellar.srt'),
+        findsOneWidget,
+      );
       expect(find.text('Subtitle attached: Interstellar.srt'), findsOneWidget);
     });
 
-    testWidgets('Widget reacts to video drop by opening new media', (tester) async {
+    testWidgets('Widget reacts to video drop by opening new media', (
+      tester,
+    ) async {
       String? activeVideo;
       String? osdMessage;
 
@@ -106,11 +113,16 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
 
       expect(activeVideo, equals('D:/Media/Gladiator.mkv'));
-      expect(find.text('Current Video: D:/Media/Gladiator.mkv'), findsOneWidget);
+      expect(
+        find.text('Current Video: D:/Media/Gladiator.mkv'),
+        findsOneWidget,
+      );
       expect(find.text('Playing: Gladiator.mkv'), findsOneWidget);
     });
 
-    testWidgets('Widget reacts to unsupported file drop with warning', (tester) async {
+    testWidgets('Widget reacts to unsupported file drop with warning', (
+      tester,
+    ) async {
       String? warningMessage;
 
       await tester.pumpWidget(
@@ -121,8 +133,11 @@ void main() {
               builder: (context, snapshot) {
                 if (snapshot.hasData) {
                   final event = snapshot.data!;
-                  if (!event.hasVideoAudio && !event.hasSubtitle && event.primaryItem != null) {
-                    warningMessage = 'Unsupported format: ${event.primaryItem!.name}';
+                  if (!event.hasVideoAudio &&
+                      !event.hasSubtitle &&
+                      event.primaryItem != null) {
+                    warningMessage =
+                        'Unsupported format: ${event.primaryItem!.name}';
                   }
                 }
                 return Text(warningMessage ?? 'Ready');

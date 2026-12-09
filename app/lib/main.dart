@@ -1,9 +1,11 @@
 import 'dart:async';
 import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
 import 'features/library/domain/library_provider.dart';
 import 'ui/main_scaffold.dart';
 import 'features/export/domain/export_service.dart';
@@ -19,34 +21,37 @@ import 'features/player/ui/player_screen.dart';
 import 'ui/theme/e_design_tokens.dart';
 
 void main(List<String> args) {
-  runZonedGuarded(() async {
-    WidgetsFlutterBinding.ensureInitialized();
+  runZonedGuarded(
+    () async {
+      WidgetsFlutterBinding.ensureInitialized();
 
-    if (Platform.isWindows || Platform.isLinux) {
-      sqfliteFfiInit();
-      databaseFactory = databaseFactoryFfi;
-    }
+      if (Platform.isWindows || Platform.isLinux) {
+        sqfliteFfiInit();
+        databaseFactory = databaseFactoryFfi;
+      }
 
-    try {
-      MediaKit.ensureInitialized();
-    } catch (e) {
-      debugPrint('[E-Player] MediaKit init failed: $e');
-    }
+      try {
+        MediaKit.ensureInitialized();
+      } catch (e) {
+        debugPrint('[E-Player] MediaKit init failed: $e');
+      }
 
-    try {
-      await ExternalLaunchService.instance.initialize(cliArgs: args);
-    } catch (e) {
-      debugPrint('[E-Player] ExternalLaunchService init failed: $e');
-    }
+      try {
+        await ExternalLaunchService.instance.initialize(cliArgs: args);
+      } catch (e) {
+        debugPrint('[E-Player] ExternalLaunchService init failed: $e');
+      }
 
-    FlutterError.onError = (details) {
-      debugPrint('[E-Player] FlutterError: ${details.exceptionAsString()}');
-    };
+      FlutterError.onError = (details) {
+        debugPrint('[E-Player] FlutterError: ${details.exceptionAsString()}');
+      };
 
-    runApp(const EPlayerApp());
-  }, (error, stack) {
-    debugPrint('[E-Player] Uncaught error: $error');
-  });
+      runApp(const EPlayerApp());
+    },
+    (error, stack) {
+      debugPrint('[E-Player] Uncaught error: $error');
+    },
+  );
 }
 
 class EPlayerApp extends StatelessWidget {
@@ -101,13 +106,14 @@ class _ExternalLaunchCoordinatorState extends State<ExternalLaunchCoordinator> {
   @override
   void initState() {
     super.initState();
-    _sub = ExternalLaunchService.instance.launchStream
-        .listen(_handleExternalLaunch);
+    _sub = ExternalLaunchService.instance.launchStream.listen(
+      _handleExternalLaunch,
+    );
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      final coldStart =
-          ExternalLaunchService.instance.consumePendingColdStart();
+      final coldStart = ExternalLaunchService.instance
+          .consumePendingColdStart();
       if (coldStart != null) {
         _handleExternalLaunch(coldStart);
       }
@@ -157,7 +163,7 @@ class _ExternalLaunchCoordinatorState extends State<ExternalLaunchCoordinator> {
       final nav = EPlayerApp.navigatorKey.currentState;
       if (nav == null) return;
       nav.push(
-        MaterialPageRoute(
+        MaterialPageRoute<void>(
           builder: (_) => PlayerScreen(
             mediaPath: req.uri,
             extraPaths: req.extraUris,

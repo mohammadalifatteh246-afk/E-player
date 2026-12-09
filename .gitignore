@@ -8,6 +8,7 @@ test.mp4
 # Ignore local build folders that might not be caught
 build/
 .dart_tool/
+.serena/
 
 app-release.apk
 flat_files/

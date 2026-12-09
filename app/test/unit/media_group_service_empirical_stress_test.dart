@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:app/features/home/domain/media_group_service.dart';
@@ -25,19 +26,35 @@ void main() {
         int notifyCount = 0;
         service.addListener(() => notifyCount++);
 
-        final bulk150 = List.generate(150, (i) => '/storage/emulated/0/Movies/vid_${i.toString().padLeft(4, '0')}.mp4');
+        final bulk150 = List.generate(
+          150,
+          (i) =>
+              '/storage/emulated/0/Movies/vid_${i.toString().padLeft(4, '0')}.mp4',
+        );
         final stopwatch = Stopwatch()..start();
         await service.addItemsToGroup(group.id, bulk150);
         stopwatch.stop();
 
-        expect(notifyCount, 1, reason: 'Must notify listeners exactly once per batch');
+        expect(
+          notifyCount,
+          1,
+          reason: 'Must notify listeners exactly once per batch',
+        );
         final currentGroup = service.groups.firstWhere((g) => g.id == group.id);
         expect(currentGroup.itemPaths.length, 150);
         expect(currentGroup.itemPaths, equals(bulk150));
-        expect(stopwatch.elapsedMilliseconds, lessThan(500), reason: 'Batch add 150 must complete efficiently');
+        expect(
+          stopwatch.elapsedMilliseconds,
+          lessThan(500),
+          reason: 'Batch add 150 must complete efficiently',
+        );
 
         // Add 500 more items on top
-        final bulk500 = List.generate(500, (i) => '/storage/emulated/0/Movies/vid_${(i + 150).toString().padLeft(4, '0')}.mp4');
+        final bulk500 = List.generate(
+          500,
+          (i) =>
+              '/storage/emulated/0/Movies/vid_${(i + 150).toString().padLeft(4, '0')}.mp4',
+        );
         await service.addItemsToGroup(group.id, bulk500);
 
         expect(notifyCount, 2);
@@ -46,7 +63,10 @@ void main() {
       });
 
       test('Batch removing 300+ paths atomically from large group', () async {
-        final initialPaths = List.generate(500, (i) => '/storage/media/item_$i.mp4');
+        final initialPaths = List.generate(
+          500,
+          (i) => '/storage/media/item_$i.mp4',
+        );
         final group = await service.createGroup(
           title: 'Bulk Remove Group',
           initialPaths: initialPaths,
@@ -55,7 +75,10 @@ void main() {
         int notifyCount = 0;
         service.addListener(() => notifyCount++);
 
-        final toRemove = List.generate(300, (i) => '/storage/media/item_$i.mp4');
+        final toRemove = List.generate(
+          300,
+          (i) => '/storage/media/item_$i.mp4',
+        );
         await service.removeItemsFromGroup(group.id, toRemove);
 
         expect(notifyCount, 1);
@@ -63,24 +86,38 @@ void main() {
         expect(currentGroup.itemPaths.length, 200);
 
         // Verify remaining items are items 300..499
-        final expectedRemaining = List.generate(200, (i) => '/storage/media/item_${i + 300}.mp4');
+        final expectedRemaining = List.generate(
+          200,
+          (i) => '/storage/media/item_${i + 300}.mp4',
+        );
         expect(currentGroup.itemPaths, equals(expectedRemaining));
       });
 
-      test('Massive high-volume scale (1,000 items) batch add and verify order', () async {
-        final group = await service.createGroup(title: '1K Items Group');
-        final bulk1000 = List.generate(1000, (i) => '/storage/sdcard/4k_clip_${i.toString().padLeft(4, '0')}.mkv');
+      test(
+        'Massive high-volume scale (1,000 items) batch add and verify order',
+        () async {
+          final group = await service.createGroup(title: '1K Items Group');
+          final bulk1000 = List.generate(
+            1000,
+            (i) =>
+                '/storage/sdcard/4k_clip_${i.toString().padLeft(4, '0')}.mkv',
+          );
 
-        final sw = Stopwatch()..start();
-        await service.addItemsToGroup(group.id, bulk1000);
-        sw.stop();
+          final sw = Stopwatch()..start();
+          await service.addItemsToGroup(group.id, bulk1000);
+          sw.stop();
 
-        final updated = service.groups.firstWhere((g) => g.id == group.id);
-        expect(updated.itemPaths.length, 1000);
-        expect(updated.itemPaths.first, '/storage/sdcard/4k_clip_0000.mkv');
-        expect(updated.itemPaths.last, '/storage/sdcard/4k_clip_0999.mkv');
-        expect(sw.elapsedMilliseconds, lessThan(1000), reason: '1,000 items batch add should execute within 1s');
-      });
+          final updated = service.groups.firstWhere((g) => g.id == group.id);
+          expect(updated.itemPaths.length, 1000);
+          expect(updated.itemPaths.first, '/storage/sdcard/4k_clip_0000.mkv');
+          expect(updated.itemPaths.last, '/storage/sdcard/4k_clip_0999.mkv');
+          expect(
+            sw.elapsedMilliseconds,
+            lessThan(1000),
+            reason: '1,000 items batch add should execute within 1s',
+          );
+        },
+      );
     });
 
     // =========================================================================
@@ -118,46 +155,56 @@ void main() {
         ]);
       });
 
-      test('Inter-batch duplicates: items already in group are not duplicated', () async {
-        final group = await service.createGroup(
-          title: 'Existing Duplicates Test',
-          initialPaths: ['/lib/vid1.mp4', '/lib/vid2.mp4'],
-        );
+      test(
+        'Inter-batch duplicates: items already in group are not duplicated',
+        () async {
+          final group = await service.createGroup(
+            title: 'Existing Duplicates Test',
+            initialPaths: ['/lib/vid1.mp4', '/lib/vid2.mp4'],
+          );
 
-        int notifyCount = 0;
-        service.addListener(() => notifyCount++);
+          int notifyCount = 0;
+          service.addListener(() => notifyCount++);
 
-        await service.addItemsToGroup(group.id, [
-          '/lib/vid1.mp4', // already exists
-          '/lib/vid3.mp4', // new
-          '/lib/vid2.mp4', // already exists
-        ]);
+          await service.addItemsToGroup(group.id, [
+            '/lib/vid1.mp4', // already exists
+            '/lib/vid3.mp4', // new
+            '/lib/vid2.mp4', // already exists
+          ]);
 
-        expect(notifyCount, 1);
-        final current = service.groups.firstWhere((g) => g.id == group.id);
-        expect(current.itemPaths, [
-          '/lib/vid1.mp4',
-          '/lib/vid2.mp4',
-          '/lib/vid3.mp4',
-        ]);
-      });
+          expect(notifyCount, 1);
+          final current = service.groups.firstWhere((g) => g.id == group.id);
+          expect(current.itemPaths, [
+            '/lib/vid1.mp4',
+            '/lib/vid2.mp4',
+            '/lib/vid3.mp4',
+          ]);
+        },
+      );
 
-      test('No-op batch add does not notify listeners or mutate storage', () async {
-        final group = await service.createGroup(
-          title: 'No-Op Add Test',
-          initialPaths: ['/lib/a.mp4', '/lib/b.mp4'],
-        );
+      test(
+        'No-op batch add does not notify listeners or mutate storage',
+        () async {
+          final group = await service.createGroup(
+            title: 'No-Op Add Test',
+            initialPaths: ['/lib/a.mp4', '/lib/b.mp4'],
+          );
 
-        int notifyCount = 0;
-        service.addListener(() => notifyCount++);
+          int notifyCount = 0;
+          service.addListener(() => notifyCount++);
 
-        // Adding only items that already exist
-        await service.addItemsToGroup(group.id, ['/lib/a.mp4', '/lib/b.mp4']);
+          // Adding only items that already exist
+          await service.addItemsToGroup(group.id, ['/lib/a.mp4', '/lib/b.mp4']);
 
-        expect(notifyCount, 0, reason: 'Listeners must not be notified if no items were added');
-        final current = service.groups.firstWhere((g) => g.id == group.id);
-        expect(current.itemPaths, ['/lib/a.mp4', '/lib/b.mp4']);
-      });
+          expect(
+            notifyCount,
+            0,
+            reason: 'Listeners must not be notified if no items were added',
+          );
+          final current = service.groups.firstWhere((g) => g.id == group.id);
+          expect(current.itemPaths, ['/lib/a.mp4', '/lib/b.mp4']);
+        },
+      );
 
       test('Duplicate paths in remove batch are handled smoothly', () async {
         final group = await service.createGroup(
@@ -180,21 +227,31 @@ void main() {
         expect(current.itemPaths, ['/item/1.mp4', '/item/3.mp4']);
       });
 
-      test('No-op batch remove does not notify listeners or mutate storage', () async {
-        final group = await service.createGroup(
-          title: 'No-Op Remove Test',
-          initialPaths: ['/item/1.mp4'],
-        );
+      test(
+        'No-op batch remove does not notify listeners or mutate storage',
+        () async {
+          final group = await service.createGroup(
+            title: 'No-Op Remove Test',
+            initialPaths: ['/item/1.mp4'],
+          );
 
-        int notifyCount = 0;
-        service.addListener(() => notifyCount++);
+          int notifyCount = 0;
+          service.addListener(() => notifyCount++);
 
-        await service.removeItemsFromGroup(group.id, ['/nonexistent/1.mp4', '/nonexistent/2.mp4']);
+          await service.removeItemsFromGroup(group.id, [
+            '/nonexistent/1.mp4',
+            '/nonexistent/2.mp4',
+          ]);
 
-        expect(notifyCount, 0, reason: 'Listeners must not be notified if no items were removed');
-        final current = service.groups.firstWhere((g) => g.id == group.id);
-        expect(current.itemPaths, ['/item/1.mp4']);
-      });
+          expect(
+            notifyCount,
+            0,
+            reason: 'Listeners must not be notified if no items were removed',
+          );
+          final current = service.groups.firstWhere((g) => g.id == group.id);
+          expect(current.itemPaths, ['/item/1.mp4']);
+        },
+      );
     });
 
     // =========================================================================
@@ -248,24 +305,42 @@ void main() {
           completes,
         );
 
-        expect(notifyCount, 0, reason: 'Operations on non-existent groups must be silent no-ops');
+        expect(
+          notifyCount,
+          0,
+          reason: 'Operations on non-existent groups must be silent no-ops',
+        );
         expect(service.groups.first.itemPaths, isEmpty);
       });
 
       test('Empty path lists in batch operations are safe no-ops', () async {
-        final g1 = await service.createGroup(title: 'G1', initialPaths: ['/a.mp4']);
-        final g2 = await service.createGroup(title: 'G2', initialPaths: ['/b.mp4']);
+        final g1 = await service.createGroup(
+          title: 'G1',
+          initialPaths: ['/a.mp4'],
+        );
+        final g2 = await service.createGroup(
+          title: 'G2',
+          initialPaths: ['/b.mp4'],
+        );
 
         int notifyCount = 0;
         service.addListener(() => notifyCount++);
 
         await service.addItemsToGroup(g1.id, []);
         await service.removeItemsFromGroup(g1.id, []);
-        await service.moveItemsBetweenGroups(fromGroupId: g1.id, toGroupId: g2.id, paths: []);
+        await service.moveItemsBetweenGroups(
+          fromGroupId: g1.id,
+          toGroupId: g2.id,
+          paths: [],
+        );
 
         expect(notifyCount, 0);
-        expect(service.groups.firstWhere((g) => g.id == g1.id).itemPaths, ['/a.mp4']);
-        expect(service.groups.firstWhere((g) => g.id == g2.id).itemPaths, ['/b.mp4']);
+        expect(service.groups.firstWhere((g) => g.id == g1.id).itemPaths, [
+          '/a.mp4',
+        ]);
+        expect(service.groups.firstWhere((g) => g.id == g2.id).itemPaths, [
+          '/b.mp4',
+        ]);
       });
 
       test('Whitespace paths, symbols, and Unicode strings are preserved and serialized', () async {
@@ -276,7 +351,7 @@ void main() {
           '/storage/日本語/アニメ 第一話.mkv',
           '/storage/Symbols !@#\$%^&*()-_+=~[]{};:,.<>?.mp4',
           '   ', // pure whitespace
-          '',      // empty string
+          '', // empty string
         ];
 
         await service.addItemsToGroup(group.id, specialPaths);
@@ -306,7 +381,10 @@ void main() {
 
         final current = service.groups.firstWhere((g) => g.id == group.id);
         // Ensure no corruption occurs
-        expect(current.itemPaths.toSet(), equals({'/a.mp4', '/b.mp4', '/c.mp4'}));
+        expect(
+          current.itemPaths.toSet(),
+          equals({'/a.mp4', '/b.mp4', '/c.mp4'}),
+        );
       });
     });
 
@@ -334,7 +412,11 @@ void main() {
           paths: toMove,
         );
 
-        expect(notifyCount, 1, reason: 'Atomic transfer must trigger single notification');
+        expect(
+          notifyCount,
+          1,
+          reason: 'Atomic transfer must trigger single notification',
+        );
 
         final updatedG1 = service.groups.firstWhere((g) => g.id == g1.id);
         final updatedG2 = service.groups.firstWhere((g) => g.id == g2.id);
@@ -350,57 +432,63 @@ void main() {
         expect(updatedG2.itemPaths, equals(toMove));
       });
 
-      test('Moving ALL items between groups (drains source completely)', () async {
-        final g1 = await service.createGroup(
-          title: 'Drain Source',
-          initialPaths: ['/vid1.mp4', '/vid2.mp4', '/vid3.mp4'],
-        );
-        final g2 = await service.createGroup(
-          title: 'Target Group',
-          initialPaths: ['/existing.mp4'],
-        );
+      test(
+        'Moving ALL items between groups (drains source completely)',
+        () async {
+          final g1 = await service.createGroup(
+            title: 'Drain Source',
+            initialPaths: ['/vid1.mp4', '/vid2.mp4', '/vid3.mp4'],
+          );
+          final g2 = await service.createGroup(
+            title: 'Target Group',
+            initialPaths: ['/existing.mp4'],
+          );
 
-        await service.moveItemsBetweenGroups(
-          fromGroupId: g1.id,
-          toGroupId: g2.id,
-          paths: ['/vid1.mp4', '/vid2.mp4', '/vid3.mp4'],
-        );
+          await service.moveItemsBetweenGroups(
+            fromGroupId: g1.id,
+            toGroupId: g2.id,
+            paths: ['/vid1.mp4', '/vid2.mp4', '/vid3.mp4'],
+          );
 
-        final updatedG1 = service.groups.firstWhere((g) => g.id == g1.id);
-        final updatedG2 = service.groups.firstWhere((g) => g.id == g2.id);
+          final updatedG1 = service.groups.firstWhere((g) => g.id == g1.id);
+          final updatedG2 = service.groups.firstWhere((g) => g.id == g2.id);
 
-        expect(updatedG1.itemPaths, isEmpty);
-        expect(updatedG2.itemPaths, [
-          '/existing.mp4',
-          '/vid1.mp4',
-          '/vid2.mp4',
-          '/vid3.mp4',
-        ]);
-      });
+          expect(updatedG1.itemPaths, isEmpty);
+          expect(updatedG2.itemPaths, [
+            '/existing.mp4',
+            '/vid1.mp4',
+            '/vid2.mp4',
+            '/vid3.mp4',
+          ]);
+        },
+      );
 
-      test('Moving items with overlapping elements into destination deduplicates', () async {
-        final g1 = await service.createGroup(
-          title: 'Overlap Source',
-          initialPaths: ['/a.mp4', '/b.mp4', '/overlap.mp4'],
-        );
-        final g2 = await service.createGroup(
-          title: 'Overlap Target',
-          initialPaths: ['/overlap.mp4', '/c.mp4'],
-        );
+      test(
+        'Moving items with overlapping elements into destination deduplicates',
+        () async {
+          final g1 = await service.createGroup(
+            title: 'Overlap Source',
+            initialPaths: ['/a.mp4', '/b.mp4', '/overlap.mp4'],
+          );
+          final g2 = await service.createGroup(
+            title: 'Overlap Target',
+            initialPaths: ['/overlap.mp4', '/c.mp4'],
+          );
 
-        await service.moveItemsBetweenGroups(
-          fromGroupId: g1.id,
-          toGroupId: g2.id,
-          paths: ['/b.mp4', '/overlap.mp4'],
-        );
+          await service.moveItemsBetweenGroups(
+            fromGroupId: g1.id,
+            toGroupId: g2.id,
+            paths: ['/b.mp4', '/overlap.mp4'],
+          );
 
-        final updatedG1 = service.groups.firstWhere((g) => g.id == g1.id);
-        final updatedG2 = service.groups.firstWhere((g) => g.id == g2.id);
+          final updatedG1 = service.groups.firstWhere((g) => g.id == g1.id);
+          final updatedG2 = service.groups.firstWhere((g) => g.id == g2.id);
 
-        expect(updatedG1.itemPaths, ['/a.mp4']);
-        // Destination should not have duplicate /overlap.mp4
-        expect(updatedG2.itemPaths, ['/overlap.mp4', '/c.mp4', '/b.mp4']);
-      });
+          expect(updatedG1.itemPaths, ['/a.mp4']);
+          // Destination should not have duplicate /overlap.mp4
+          expect(updatedG2.itemPaths, ['/overlap.mp4', '/c.mp4', '/b.mp4']);
+        },
+      );
     });
 
     // =========================================================================
@@ -449,7 +537,7 @@ void main() {
         final reloadedService = MediaGroupService();
         int attempts = 0;
         while (!reloadedService.isLoaded && attempts < 20) {
-          await Future.delayed(const Duration(milliseconds: 25));
+          await Future<void>.delayed(const Duration(milliseconds: 25));
           attempts++;
         }
 
@@ -469,21 +557,34 @@ void main() {
         }
 
         // Verify g0 contents in reloaded service
-        final reloadedG0 = reloadedService.groups.firstWhere((g) => g.id == g0.id);
+        final reloadedG0 = reloadedService.groups.firstWhere(
+          (g) => g.id == g0.id,
+        );
         expect(reloadedG0.itemPaths.length, 32); // 2 + 30 moved
-        expect(reloadedG0.itemPaths.take(2).toList(), ['/g0/new1.mp4', '/g0/new2.mp4']);
+        expect(reloadedG0.itemPaths.take(2).toList(), [
+          '/g0/new1.mp4',
+          '/g0/new2.mp4',
+        ]);
 
         // Verify g1 contents in reloaded service
-        final reloadedG1 = reloadedService.groups.firstWhere((g) => g.id == g1.id);
+        final reloadedG1 = reloadedService.groups.firstWhere(
+          (g) => g.id == g1.id,
+        );
         expect(reloadedG1.itemPaths.length, 120); // 150 - 30 moved
 
         // Verify g2 contents in reloaded service
-        final reloadedG2 = reloadedService.groups.firstWhere((g) => g.id == g2.id);
+        final reloadedG2 = reloadedService.groups.firstWhere(
+          (g) => g.id == g2.id,
+        );
         expect(reloadedG2.itemPaths.length, 30); // 50 - 20 removed
       });
 
       test('High volume (1,000 paths) persistence round-trip integrity', () async {
-        final bulk1000 = List.generate(1000, (i) => '/storage/emulated/0/DCIM/Camera/VID_20261104_${i.toString().padLeft(6, '0')}.mp4');
+        final bulk1000 = List.generate(
+          1000,
+          (i) =>
+              '/storage/emulated/0/DCIM/Camera/VID_20261104_${i.toString().padLeft(6, '0')}.mp4',
+        );
         final group = await service.createGroup(
           title: 'High Vol Persistence',
           initialPaths: bulk1000,
@@ -503,12 +604,14 @@ void main() {
         final freshService = MediaGroupService();
         int attempts = 0;
         while (!freshService.isLoaded && attempts < 20) {
-          await Future.delayed(const Duration(milliseconds: 25));
+          await Future<void>.delayed(const Duration(milliseconds: 25));
           attempts++;
         }
 
         expect(freshService.isLoaded, isTrue);
-        final reloadedGroup = freshService.groups.firstWhere((g) => g.id == group.id);
+        final reloadedGroup = freshService.groups.firstWhere(
+          (g) => g.id == group.id,
+        );
         expect(reloadedGroup.itemPaths.length, 1000);
         expect(reloadedGroup.itemPaths, equals(bulk1000));
       });

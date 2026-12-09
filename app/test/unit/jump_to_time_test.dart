@@ -19,17 +19,17 @@ void main() {
         JumpToTimeParser.parse('25:10'),
         const Duration(minutes: 25, seconds: 10),
       );
-      expect(
-        JumpToTimeParser.parse('02:00'),
-        const Duration(minutes: 2),
-      );
+      expect(JumpToTimeParser.parse('02:00'), const Duration(minutes: 2));
     });
 
     test('Parses plain numbers and units (s, m, h)', () {
       expect(JumpToTimeParser.parse('90'), const Duration(seconds: 90));
       expect(JumpToTimeParser.parse('45s'), const Duration(seconds: 45));
       expect(JumpToTimeParser.parse('15m'), const Duration(minutes: 15));
-      expect(JumpToTimeParser.parse('1.5h'), const Duration(hours: 1, minutes: 30));
+      expect(
+        JumpToTimeParser.parse('1.5h'),
+        const Duration(hours: 1, minutes: 30),
+      );
     });
 
     test('Parses percentage expressions relative to totalDuration', () {
@@ -53,17 +53,29 @@ void main() {
     test('Parses relative offsets (+/-) based on currentPosition', () {
       // currentPos = 45m -> +15m = 60m (1h)
       expect(
-        JumpToTimeParser.parse('+15m', currentPosition: currentPos, totalDuration: totalDuration),
+        JumpToTimeParser.parse(
+          '+15m',
+          currentPosition: currentPos,
+          totalDuration: totalDuration,
+        ),
         const Duration(hours: 1),
       );
       // currentPos = 45m -> -10m = 35m
       expect(
-        JumpToTimeParser.parse('-10m', currentPosition: currentPos, totalDuration: totalDuration),
+        JumpToTimeParser.parse(
+          '-10m',
+          currentPosition: currentPos,
+          totalDuration: totalDuration,
+        ),
         const Duration(minutes: 35),
       );
       // currentPos = 45m -> +30s = 45m 30s
       expect(
-        JumpToTimeParser.parse('+30s', currentPosition: currentPos, totalDuration: totalDuration),
+        JumpToTimeParser.parse(
+          '+30s',
+          currentPosition: currentPos,
+          totalDuration: totalDuration,
+        ),
         const Duration(minutes: 45, seconds: 30),
       );
     });
@@ -71,7 +83,11 @@ void main() {
     test('Clamps out-of-bounds targets to Duration.zero and totalDuration', () {
       // Negative relative jump clamps to zero
       expect(
-        JumpToTimeParser.parse('-2h', currentPosition: currentPos, totalDuration: totalDuration),
+        JumpToTimeParser.parse(
+          '-2h',
+          currentPosition: currentPos,
+          totalDuration: totalDuration,
+        ),
         Duration.zero,
       );
       // Beyond total duration clamps to totalDuration
@@ -85,12 +101,23 @@ void main() {
       expect(JumpToTimeParser.parse(''), isNull);
       expect(JumpToTimeParser.parse('   '), isNull);
       expect(JumpToTimeParser.parse('invalid_string'), isNull);
-      expect(JumpToTimeParser.parse('12:75:99'), isNull); // 75 mins / 99 secs is invalid
+      expect(
+        JumpToTimeParser.parse('12:75:99'),
+        isNull,
+      ); // 75 mins / 99 secs is invalid
     });
 
     test('Formats durations into readable strings', () {
-      expect(JumpToTimeParser.format(const Duration(minutes: 4, seconds: 20)), '04:20');
-      expect(JumpToTimeParser.format(const Duration(hours: 1, minutes: 30, seconds: 5)), '1:30:05');
+      expect(
+        JumpToTimeParser.format(const Duration(minutes: 4, seconds: 20)),
+        '04:20',
+      );
+      expect(
+        JumpToTimeParser.format(
+          const Duration(hours: 1, minutes: 30, seconds: 5),
+        ),
+        '1:30:05',
+      );
     });
   });
 }

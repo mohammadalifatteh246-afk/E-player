@@ -1,5 +1,7 @@
 import 'dart:io';
+
 import 'package:path/path.dart' as p;
+
 import '../../../core/models/media_library_models.dart';
 
 /// Segment representation for breadcrumb navigation bar.
@@ -7,10 +9,7 @@ class BreadcrumbSegment {
   final String name;
   final String path;
 
-  const BreadcrumbSegment({
-    required this.name,
-    required this.path,
-  });
+  const BreadcrumbSegment({required this.name, required this.path});
 
   @override
   String toString() => 'BreadcrumbSegment(name: $name, path: $path)';
@@ -32,15 +31,36 @@ abstract class FileSystemService {
 /// Production implementation of FileSystemService.
 class DefaultFileSystemService implements FileSystemService {
   static const Set<String> videoExtensions = {
-    '.mp4', '.mkv', '.avi', '.mov', '.flv', '.wmv', '.webm', '.m4v', '.3gp', '.ts',
+    '.mp4',
+    '.mkv',
+    '.avi',
+    '.mov',
+    '.flv',
+    '.wmv',
+    '.webm',
+    '.m4v',
+    '.3gp',
+    '.ts',
   };
 
   static const Set<String> audioExtensions = {
-    '.mp3', '.flac', '.wav', '.aac', '.m4a', '.ogg', '.wma', '.opus', '.alac',
+    '.mp3',
+    '.flac',
+    '.wav',
+    '.aac',
+    '.m4a',
+    '.ogg',
+    '.wma',
+    '.opus',
+    '.alac',
   };
 
   static const Set<String> subtitleExtensions = {
-    '.srt', '.vtt', '.ass', '.ssa', '.sub',
+    '.srt',
+    '.vtt',
+    '.ass',
+    '.ssa',
+    '.sub',
   };
 
   const DefaultFileSystemService();
@@ -108,7 +128,10 @@ class DefaultFileSystemService implements FileSystemService {
         segments.add(BreadcrumbSegment(name: root, path: root));
       }
       final relativePart = normalized.substring(root.length);
-      final parts = relativePart.split(p.separator).where((s) => s.isNotEmpty).toList();
+      final parts = relativePart
+          .split(p.separator)
+          .where((s) => s.isNotEmpty)
+          .toList();
       var currentPath = root;
 
       for (final part in parts) {
@@ -146,7 +169,9 @@ class DefaultFileSystemService implements FileSystemService {
   FileNodeType determineNodeType(String path, {required bool isDirectory}) {
     if (isDirectory) {
       final root = p.rootPrefix(path);
-      if (path == root || path == '/' || (Platform.isWindows && path.endsWith(r':\'))) {
+      if (path == root ||
+          path == '/' ||
+          (Platform.isWindows && path.endsWith(r':\'))) {
         return FileNodeType.drive;
       }
       return FileNodeType.directory;
@@ -176,7 +201,9 @@ class DefaultFileSystemService implements FileSystemService {
       final visitedCanonicalPaths = <String>{};
       final nodes = <FileSystemNode>[];
 
-      final entries = await dir.list(recursive: false, followLinks: false).toList();
+      final entries = await dir
+          .list(recursive: false, followLinks: false)
+          .toList();
 
       for (final entry in entries) {
         final basename = p.basename(entry.path);
@@ -222,27 +249,36 @@ class DefaultFileSystemService implements FileSystemService {
           // Quick non-recursive probe to check if folder has children and media count
           try {
             final childDir = Directory(entry.path);
-            final childEntries = await childDir.list(recursive: false, followLinks: false).take(50).toList();
+            final childEntries = await childDir
+                .list(recursive: false, followLinks: false)
+                .take(50)
+                .toList();
             hasChildren = childEntries.isNotEmpty;
             for (final child in childEntries) {
-              final childType = determineNodeType(child.path, isDirectory: child is Directory);
-              if (childType == FileNodeType.videoFile || childType == FileNodeType.audioFile) {
+              final childType = determineNodeType(
+                child.path,
+                isDirectory: child is Directory,
+              );
+              if (childType == FileNodeType.videoFile ||
+                  childType == FileNodeType.audioFile) {
                 childMediaCount++;
               }
             }
           } catch (_) {}
         }
 
-        nodes.add(FileSystemNode(
-          path: entry.path,
-          name: basename,
-          type: type,
-          sizeBytes: sizeBytes,
-          modifiedDate: modifiedDate,
-          isHidden: isHidden || hasNoMediaMarker,
-          hasChildren: hasChildren,
-          childMediaCount: childMediaCount,
-        ));
+        nodes.add(
+          FileSystemNode(
+            path: entry.path,
+            name: basename,
+            type: type,
+            sizeBytes: sizeBytes,
+            modifiedDate: modifiedDate,
+            isHidden: isHidden || hasNoMediaMarker,
+            hasChildren: hasChildren,
+            childMediaCount: childMediaCount,
+          ),
+        );
       }
 
       // Sort directories first, then files alphabetically

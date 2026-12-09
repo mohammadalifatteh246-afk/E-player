@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:media_kit/media_kit.dart';
+
 import '../../../../ui/theme/e_design_tokens.dart';
 import '../domain/dual_audio_models.dart';
 import '../domain/dual_audio_service.dart';
@@ -9,11 +10,7 @@ class DualAudioSheet extends StatefulWidget {
   final DualAudioService service;
   final Player? player;
 
-  const DualAudioSheet({
-    super.key,
-    required this.service,
-    this.player,
-  });
+  const DualAudioSheet({super.key, required this.service, this.player});
 
   static Future<void> show(
     BuildContext context, {
@@ -24,10 +21,7 @@ class DualAudioSheet extends StatefulWidget {
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
-      builder: (context) => DualAudioSheet(
-        service: service,
-        player: player,
-      ),
+      builder: (context) => DualAudioSheet(service: service, player: player),
     );
   }
 
@@ -55,7 +49,9 @@ class _DualAudioSheetState extends State<DualAudioSheet> {
           decoration: BoxDecoration(
             color: EDesign.surface.withValues(alpha: 0.98),
             borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-            border: Border.all(color: EDesign.primaryCyan.withValues(alpha: 0.3)),
+            border: Border.all(
+              color: EDesign.primaryCyan.withValues(alpha: 0.3),
+            ),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: 0.7),
@@ -92,9 +88,15 @@ class _DualAudioSheetState extends State<DualAudioSheet> {
                         decoration: BoxDecoration(
                           color: EDesign.primaryCyan.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: EDesign.primaryCyan.withValues(alpha: 0.3)),
+                          border: Border.all(
+                            color: EDesign.primaryCyan.withValues(alpha: 0.3),
+                          ),
                         ),
-                        child: const Icon(Icons.speaker_group_rounded, color: EDesign.primaryCyan, size: 22),
+                        child: const Icon(
+                          Icons.speaker_group_rounded,
+                          color: EDesign.primaryCyan,
+                          size: 22,
+                        ),
                       ),
                       const SizedBox(width: 12),
                       const Expanded(
@@ -111,7 +113,10 @@ class _DualAudioSheetState extends State<DualAudioSheet> {
                             ),
                             Text(
                               'Multi-device soundcard & Bluetooth sync',
-                              style: TextStyle(color: EDesign.textSecondary, fontSize: 12),
+                              style: TextStyle(
+                                color: EDesign.textSecondary,
+                                fontSize: 12,
+                              ),
                             ),
                           ],
                         ),
@@ -121,7 +126,13 @@ class _DualAudioSheetState extends State<DualAudioSheet> {
                         onPressed: () {
                           widget.service.reset(widget.player);
                         },
-                        child: const Text('Reset', style: TextStyle(color: EDesign.primaryCyan, fontSize: 13)),
+                        child: const Text(
+                          'Reset',
+                          style: TextStyle(
+                            color: EDesign.primaryCyan,
+                            fontSize: 13,
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -133,7 +144,11 @@ class _DualAudioSheetState extends State<DualAudioSheet> {
                     key: const Key('dual_audio_enable_switch'),
                     title: const Text(
                       'Enable Dual Audio Output',
-                      style: TextStyle(color: EDesign.textPrimary, fontSize: 14, fontWeight: FontWeight.w600),
+                      style: TextStyle(
+                        color: EDesign.textPrimary,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                     subtitle: const Text(
                       'Concurrently output audio to two independent soundcards or Bluetooth devices',
@@ -141,7 +156,9 @@ class _DualAudioSheetState extends State<DualAudioSheet> {
                     ),
                     value: config.enabled,
                     activeThumbColor: EDesign.primaryCyan,
-                    activeTrackColor: EDesign.primaryCyan.withValues(alpha: 0.4),
+                    activeTrackColor: EDesign.primaryCyan.withValues(
+                      alpha: 0.4,
+                    ),
                     contentPadding: EdgeInsets.zero,
                     onChanged: (val) {
                       widget.service.toggleEnabled(widget.player);
@@ -154,7 +171,11 @@ class _DualAudioSheetState extends State<DualAudioSheet> {
                     // Routing Mode Chips
                     const Text(
                       'Audio Routing Mode',
-                      style: TextStyle(color: EDesign.textSecondary, fontSize: 12, fontWeight: FontWeight.w600),
+                      style: TextStyle(
+                        color: EDesign.textSecondary,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                     const SizedBox(height: 8),
 
@@ -164,20 +185,31 @@ class _DualAudioSheetState extends State<DualAudioSheet> {
                           child: ChoiceChip(
                             key: const Key('dual_audio_mode_mirror'),
                             label: const Text('Mirror Duplicate'),
-                            selected: config.routingMode == DualAudioRoutingMode.mirrorDuplicate,
-                            selectedColor: EDesign.primaryCyan.withValues(alpha: 0.2),
+                            selected:
+                                config.routingMode ==
+                                DualAudioRoutingMode.mirrorDuplicate,
+                            selectedColor: EDesign.primaryCyan.withValues(
+                              alpha: 0.2,
+                            ),
                             labelStyle: TextStyle(
-                              color: config.routingMode == DualAudioRoutingMode.mirrorDuplicate
+                              color:
+                                  config.routingMode ==
+                                      DualAudioRoutingMode.mirrorDuplicate
                                   ? EDesign.primaryCyan
                                   : EDesign.textSecondary,
-                              fontWeight: config.routingMode == DualAudioRoutingMode.mirrorDuplicate
+                              fontWeight:
+                                  config.routingMode ==
+                                      DualAudioRoutingMode.mirrorDuplicate
                                   ? FontWeight.bold
                                   : FontWeight.normal,
                               fontSize: 12,
                             ),
                             onSelected: (val) {
                               if (val) {
-                                widget.service.setRoutingMode(DualAudioRoutingMode.mirrorDuplicate, widget.player);
+                                widget.service.setRoutingMode(
+                                  DualAudioRoutingMode.mirrorDuplicate,
+                                  widget.player,
+                                );
                               }
                             },
                           ),
@@ -187,20 +219,31 @@ class _DualAudioSheetState extends State<DualAudioSheet> {
                           child: ChoiceChip(
                             key: const Key('dual_audio_mode_dubbing'),
                             label: const Text('Dual-Track Dubbing'),
-                            selected: config.routingMode == DualAudioRoutingMode.dualTrackDubbing,
-                            selectedColor: EDesign.primaryCyan.withValues(alpha: 0.2),
+                            selected:
+                                config.routingMode ==
+                                DualAudioRoutingMode.dualTrackDubbing,
+                            selectedColor: EDesign.primaryCyan.withValues(
+                              alpha: 0.2,
+                            ),
                             labelStyle: TextStyle(
-                              color: config.routingMode == DualAudioRoutingMode.dualTrackDubbing
+                              color:
+                                  config.routingMode ==
+                                      DualAudioRoutingMode.dualTrackDubbing
                                   ? EDesign.primaryCyan
                                   : EDesign.textSecondary,
-                              fontWeight: config.routingMode == DualAudioRoutingMode.dualTrackDubbing
+                              fontWeight:
+                                  config.routingMode ==
+                                      DualAudioRoutingMode.dualTrackDubbing
                                   ? FontWeight.bold
                                   : FontWeight.normal,
                               fontSize: 12,
                             ),
                             onSelected: (val) {
                               if (val) {
-                                widget.service.setRoutingMode(DualAudioRoutingMode.dualTrackDubbing, widget.player);
+                                widget.service.setRoutingMode(
+                                  DualAudioRoutingMode.dualTrackDubbing,
+                                  widget.player,
+                                );
                               }
                             },
                           ),
@@ -216,12 +259,16 @@ class _DualAudioSheetState extends State<DualAudioSheet> {
                       icon: Icons.speaker_rounded,
                       selectedId: config.primaryDeviceId,
                       devices: devices,
-                      dropdownKey: const Key('dual_audio_primary_device_dropdown'),
+                      dropdownKey: const Key(
+                        'dual_audio_primary_device_dropdown',
+                      ),
                       volumeKey: const Key('dual_audio_primary_volume_slider'),
                       volume: config.primaryVolume,
                       isMuted: false,
-                      onDeviceSelected: (id) => widget.service.setPrimaryDevice(id, widget.player),
-                      onVolumeChanged: (vol) => widget.service.setPrimaryVolume(vol, widget.player),
+                      onDeviceSelected: (id) =>
+                          widget.service.setPrimaryDevice(id, widget.player),
+                      onVolumeChanged: (vol) =>
+                          widget.service.setPrimaryVolume(vol, widget.player),
                       onMuteToggled: null,
                     ),
 
@@ -231,15 +278,25 @@ class _DualAudioSheetState extends State<DualAudioSheet> {
                     _buildDeviceCard(
                       title: 'Secondary Device (Headset / Bluetooth)',
                       icon: Icons.headphones_rounded,
-                      selectedId: config.secondaryDeviceId ?? (devices.length > 2 ? devices[2].id : devices.last.id),
+                      selectedId:
+                          config.secondaryDeviceId ??
+                          (devices.length > 2
+                              ? devices[2].id
+                              : devices.last.id),
                       devices: devices,
-                      dropdownKey: const Key('dual_audio_secondary_device_dropdown'),
-                      volumeKey: const Key('dual_audio_secondary_volume_slider'),
+                      dropdownKey: const Key(
+                        'dual_audio_secondary_device_dropdown',
+                      ),
+                      volumeKey: const Key(
+                        'dual_audio_secondary_volume_slider',
+                      ),
                       volume: config.secondaryVolume,
                       isMuted: config.isSecondaryMuted,
                       muteKey: const Key('dual_audio_secondary_mute_button'),
-                      onDeviceSelected: (id) => widget.service.setSecondaryDevice(id, widget.player),
-                      onVolumeChanged: (vol) => widget.service.setSecondaryVolume(vol),
+                      onDeviceSelected: (id) =>
+                          widget.service.setSecondaryDevice(id, widget.player),
+                      onVolumeChanged: (vol) =>
+                          widget.service.setSecondaryVolume(vol),
                       onMuteToggled: () => widget.service.toggleSecondaryMute(),
                     ),
 
@@ -251,11 +308,18 @@ class _DualAudioSheetState extends State<DualAudioSheet> {
                       children: [
                         const Text(
                           'Bluetooth Latency Sync (Offset)',
-                          style: TextStyle(color: EDesign.textSecondary, fontSize: 13),
+                          style: TextStyle(
+                            color: EDesign.textSecondary,
+                            fontSize: 13,
+                          ),
                         ),
                         Text(
                           '${config.secondaryDelayMs > 0 ? "+" : ""}${config.secondaryDelayMs.round()} ms',
-                          style: const TextStyle(color: EDesign.primaryCyan, fontSize: 13, fontWeight: FontWeight.bold),
+                          style: const TextStyle(
+                            color: EDesign.primaryCyan,
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ],
                     ),
@@ -264,7 +328,9 @@ class _DualAudioSheetState extends State<DualAudioSheet> {
                         activeTrackColor: EDesign.primaryCyan,
                         inactiveTrackColor: EDesign.border,
                         thumbColor: EDesign.primaryCyan,
-                        overlayColor: EDesign.primaryCyan.withValues(alpha: 0.2),
+                        overlayColor: EDesign.primaryCyan.withValues(
+                          alpha: 0.2,
+                        ),
                         trackHeight: 3,
                       ),
                       child: Slider(
@@ -323,14 +389,20 @@ class _DualAudioSheetState extends State<DualAudioSheet> {
               Expanded(
                 child: Text(
                   title,
-                  style: const TextStyle(color: EDesign.textPrimary, fontSize: 13, fontWeight: FontWeight.w600),
+                  style: const TextStyle(
+                    color: EDesign.textPrimary,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
               if (onMuteToggled != null && muteKey != null)
                 IconButton(
                   key: muteKey,
                   icon: Icon(
-                    isMuted ? Icons.volume_off_rounded : Icons.volume_up_rounded,
+                    isMuted
+                        ? Icons.volume_off_rounded
+                        : Icons.volume_up_rounded,
                     color: isMuted ? Colors.redAccent : EDesign.primaryCyan,
                     size: 18,
                   ),
@@ -355,7 +427,10 @@ class _DualAudioSheetState extends State<DualAudioSheet> {
                 value: validSelection,
                 isExpanded: true,
                 dropdownColor: EDesign.surface,
-                icon: const Icon(Icons.arrow_drop_down, color: EDesign.primaryCyan),
+                icon: const Icon(
+                  Icons.arrow_drop_down,
+                  color: EDesign.primaryCyan,
+                ),
                 items: devices.map((d) {
                   return DropdownMenuItem<String>(
                     value: d.id,
@@ -364,17 +439,28 @@ class _DualAudioSheetState extends State<DualAudioSheet> {
                         if (d.isBluetooth)
                           const Padding(
                             padding: EdgeInsets.only(right: 6),
-                            child: Icon(Icons.bluetooth_rounded, size: 14, color: Colors.blueAccent),
+                            child: Icon(
+                              Icons.bluetooth_rounded,
+                              size: 14,
+                              color: Colors.blueAccent,
+                            ),
                           )
                         else if (d.isUsb)
                           const Padding(
                             padding: EdgeInsets.only(right: 6),
-                            child: Icon(Icons.usb_rounded, size: 14, color: Colors.greenAccent),
+                            child: Icon(
+                              Icons.usb_rounded,
+                              size: 14,
+                              color: Colors.greenAccent,
+                            ),
                           ),
                         Expanded(
                           child: Text(
                             d.name,
-                            style: const TextStyle(color: EDesign.textPrimary, fontSize: 13),
+                            style: const TextStyle(
+                              color: EDesign.textPrimary,
+                              fontSize: 13,
+                            ),
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
@@ -405,9 +491,13 @@ class _DualAudioSheetState extends State<DualAudioSheet> {
               Expanded(
                 child: SliderTheme(
                   data: SliderTheme.of(context).copyWith(
-                    activeTrackColor: isMuted ? EDesign.border : EDesign.primaryCyan,
+                    activeTrackColor: isMuted
+                        ? EDesign.border
+                        : EDesign.primaryCyan,
                     inactiveTrackColor: EDesign.border,
-                    thumbColor: isMuted ? EDesign.textMuted : EDesign.primaryCyan,
+                    thumbColor: isMuted
+                        ? EDesign.textMuted
+                        : EDesign.primaryCyan,
                     trackHeight: 2,
                   ),
                   child: Slider(

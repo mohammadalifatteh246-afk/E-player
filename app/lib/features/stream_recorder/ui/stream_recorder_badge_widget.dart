@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../../ui/theme/e_design_tokens.dart';
 import '../data/stream_recorder_controller.dart';
 import 'stream_recorder_sheet.dart';
@@ -8,13 +9,11 @@ import 'stream_recorder_sheet.dart';
 class StreamRecorderBadgeWidget extends StatefulWidget {
   final StreamRecorderController controller;
 
-  const StreamRecorderBadgeWidget({
-    super.key,
-    required this.controller,
-  });
+  const StreamRecorderBadgeWidget({super.key, required this.controller});
 
   @override
-  State<StreamRecorderBadgeWidget> createState() => _StreamRecorderBadgeWidgetState();
+  State<StreamRecorderBadgeWidget> createState() =>
+      _StreamRecorderBadgeWidgetState();
 }
 
 class _StreamRecorderBadgeWidgetState extends State<StreamRecorderBadgeWidget>
@@ -67,15 +66,19 @@ class _StreamRecorderBadgeWidgetState extends State<StreamRecorderBadgeWidget>
             child: InkWell(
               borderRadius: BorderRadius.circular(20),
               onTap: () {
-                showModalBottomSheet(
+                showModalBottomSheet<void>(
                   context: context,
                   isScrollControlled: true,
                   backgroundColor: Colors.transparent,
-                  builder: (_) => StreamRecorderSheet(controller: widget.controller),
+                  builder: (_) =>
+                      StreamRecorderSheet(controller: widget.controller),
                 );
               },
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.black.withValues(alpha: 0.75),
                   borderRadius: BorderRadius.circular(20),
@@ -102,11 +105,15 @@ class _StreamRecorderBadgeWidgetState extends State<StreamRecorderBadgeWidget>
                           width: 10,
                           height: 10,
                           decoration: BoxDecoration(
-                            color: Colors.redAccent.withValues(alpha: _pulseAnimation.value),
+                            color: Colors.redAccent.withValues(
+                              alpha: _pulseAnimation.value,
+                            ),
                             shape: BoxShape.circle,
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.red.withValues(alpha: _pulseAnimation.value),
+                                color: Colors.red.withValues(
+                                  alpha: _pulseAnimation.value,
+                                ),
                                 blurRadius: 6,
                                 spreadRadius: 1,
                               ),
@@ -143,7 +150,10 @@ class _StreamRecorderBadgeWidgetState extends State<StreamRecorderBadgeWidget>
 
                     // Live Size badge
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.white12,
                         borderRadius: BorderRadius.circular(6),
@@ -165,7 +175,11 @@ class _StreamRecorderBadgeWidgetState extends State<StreamRecorderBadgeWidget>
                       onTap: () => widget.controller.stopRecording(),
                       child: const Padding(
                         padding: EdgeInsets.all(2),
-                        child: Icon(Icons.stop_circle, color: Colors.white70, size: 20),
+                        child: Icon(
+                          Icons.stop_circle,
+                          color: Colors.white70,
+                          size: 20,
+                        ),
                       ),
                     ),
                   ],

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../../ui/theme/e_design_tokens.dart';
 import '../domain/puzzle_wall_controller.dart';
 import '../models/video_effects_config.dart';
@@ -18,7 +19,8 @@ class PuzzleWallSurfaceWidget extends StatefulWidget {
   });
 
   @override
-  State<PuzzleWallSurfaceWidget> createState() => _PuzzleWallSurfaceWidgetState();
+  State<PuzzleWallSurfaceWidget> createState() =>
+      _PuzzleWallSurfaceWidgetState();
 }
 
 class _PuzzleWallSurfaceWidgetState extends State<PuzzleWallSurfaceWidget> {
@@ -111,11 +113,17 @@ class _PuzzleWallSurfaceWidgetState extends State<PuzzleWallSurfaceWidget> {
             right: 0,
             child: Center(
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 12,
+                ),
                 decoration: BoxDecoration(
                   color: const Color(0xE6064E3B), // Emerald dark glass
                   borderRadius: BorderRadius.circular(EDesign.r16),
-                  border: Border.all(color: const Color(0xFF10B981), width: 1.5),
+                  border: Border.all(
+                    color: const Color(0xFF10B981),
+                    width: 1.5,
+                  ),
                   boxShadow: [
                     BoxShadow(
                       color: const Color(0xFF10B981).withValues(alpha: 0.4),
@@ -127,7 +135,11 @@ class _PuzzleWallSurfaceWidgetState extends State<PuzzleWallSurfaceWidget> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.celebration, color: Color(0xFF10B981), size: 24),
+                    const Icon(
+                      Icons.celebration,
+                      color: Color(0xFF10B981),
+                      size: 24,
+                    ),
                     const SizedBox(width: 12),
                     Text(
                       'PUZZLE SOLVED! (${state.moveCount} Moves)',
@@ -143,7 +155,10 @@ class _PuzzleWallSurfaceWidgetState extends State<PuzzleWallSurfaceWidget> {
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF10B981),
                         foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 8,
+                        ),
                       ),
                       onPressed: () => widget.controller.shufflePuzzle(),
                       icon: const Icon(Icons.shuffle, size: 16),
@@ -170,21 +185,34 @@ class _PuzzleWallSurfaceWidgetState extends State<PuzzleWallSurfaceWidget> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(
-                  state.mode == PuzzleGameMode.swap ? Icons.swap_horiz : Icons.grid_view,
+                  state.mode == PuzzleGameMode.swap
+                      ? Icons.swap_horiz
+                      : Icons.grid_view,
                   color: EDesign.primary,
                   size: 16,
                 ),
                 const SizedBox(width: 8),
                 Text(
                   'Mode: ${state.mode == PuzzleGameMode.swap ? "Swap" : "15-Sliding"} • Moves: ${state.moveCount}',
-                  style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 const SizedBox(width: 12),
                 InkWell(
                   onTap: () => widget.controller.shufflePuzzle(),
                   child: const Padding(
                     padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                    child: Text('Shuffle', style: TextStyle(color: EDesign.primary, fontSize: 13, fontWeight: FontWeight.bold)),
+                    child: Text(
+                      'Shuffle',
+                      style: TextStyle(
+                        color: EDesign.primary,
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ),
                 ),
                 const Text(' • ', style: TextStyle(color: Colors.white38)),
@@ -192,7 +220,14 @@ class _PuzzleWallSurfaceWidgetState extends State<PuzzleWallSurfaceWidget> {
                   onTap: () => widget.controller.solvePuzzle(),
                   child: const Padding(
                     padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                    child: Text('Solve', style: TextStyle(color: Colors.amber, fontSize: 13, fontWeight: FontWeight.bold)),
+                    child: Text(
+                      'Solve',
+                      style: TextStyle(
+                        color: Colors.amber,
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -211,7 +246,10 @@ class _PuzzleWallSurfaceWidgetState extends State<PuzzleWallSurfaceWidget> {
               decoration: BoxDecoration(
                 color: Colors.black,
                 borderRadius: BorderRadius.circular(EDesign.r8),
-                border: Border.all(color: EDesign.primary.withValues(alpha: 0.6), width: 1.5),
+                border: Border.all(
+                  color: EDesign.primary.withValues(alpha: 0.6),
+                  width: 1.5,
+                ),
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withValues(alpha: 0.7),
@@ -229,12 +267,18 @@ class _PuzzleWallSurfaceWidgetState extends State<PuzzleWallSurfaceWidget> {
                       top: 4,
                       left: 6,
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 4,
+                          vertical: 2,
+                        ),
                         decoration: BoxDecoration(
                           color: Colors.black.withValues(alpha: 0.6),
                           borderRadius: BorderRadius.circular(4),
                         ),
-                        child: const Text('Target Preview', style: TextStyle(color: Colors.white70, fontSize: 10)),
+                        child: const Text(
+                          'Target Preview',
+                          style: TextStyle(color: Colors.white70, fontSize: 10),
+                        ),
                       ),
                     ),
                   ],
@@ -256,7 +300,8 @@ class _PuzzleWallSurfaceWidgetState extends State<PuzzleWallSurfaceWidget> {
       return const SizedBox.shrink();
     }
 
-    final isSelected = (widget.controller.puzzleState.selectedSlotIndex == slotIndex);
+    final isSelected =
+        (widget.controller.puzzleState.selectedSlotIndex == slotIndex);
     final borderGap = widget.config.puzzleBorder;
 
     if (tile.isBlank) {
@@ -294,8 +339,8 @@ class _PuzzleWallSurfaceWidgetState extends State<PuzzleWallSurfaceWidget> {
             color: isSelected
                 ? const Color(0xFF00E5FF)
                 : (tile.isHome(checkRotation: widget.config.puzzleAllowRotation)
-                    ? const Color(0x5500E5FF)
-                    : const Color(0x44FFFFFF)),
+                      ? const Color(0x5500E5FF)
+                      : const Color(0x44FFFFFF)),
             width: isSelected ? 2.5 : 1.0,
           ),
           boxShadow: isSelected
@@ -367,14 +412,21 @@ class _PuzzleWallSurfaceWidgetState extends State<PuzzleWallSurfaceWidget> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xDD0B1220),
                 foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 10,
+                ),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(EDesign.r12),
                   side: const BorderSide(color: EDesign.primary, width: 1.2),
                 ),
               ),
               onPressed: () => widget.controller.clearWallSolo(),
-              icon: const Icon(Icons.fullscreen_exit, size: 18, color: EDesign.primary),
+              icon: const Icon(
+                Icons.fullscreen_exit,
+                size: 18,
+                color: EDesign.primary,
+              ),
               label: Text('Exit Solo Panel (${srcRow + 1}, ${srcCol + 1})'),
             ),
           ),

@@ -185,16 +185,19 @@ void main() {
       expect(service.isHardwareAccelerated, isTrue);
     });
 
-    test('setMode(sw) sets hwdec=no and deactivates hardware acceleration', () async {
-      fakePlatform.properties['hwdec-current'] = 'no';
-      final result = await service.setMode(DecoderMode.sw);
+    test(
+      'setMode(sw) sets hwdec=no and deactivates hardware acceleration',
+      () async {
+        fakePlatform.properties['hwdec-current'] = 'no';
+        final result = await service.setMode(DecoderMode.sw);
 
-      expect(result.success, isTrue);
-      expect(result.activeMode, DecoderMode.sw);
-      expect(fakePlatform.properties['hwdec'], 'no');
-      expect(service.currentMode, DecoderMode.sw);
-      expect(service.isHardwareAccelerated, isFalse);
-    });
+        expect(result.success, isTrue);
+        expect(result.activeMode, DecoderMode.sw);
+        expect(fakePlatform.properties['hwdec'], 'no');
+        expect(service.currentMode, DecoderMode.sw);
+        expect(service.isHardwareAccelerated, isFalse);
+      },
+    );
   });
 
   group('DecoderPipelineService Dynamic Fallback Cascade', () {
@@ -217,7 +220,9 @@ void main() {
       expect(service.currentMode, DecoderMode.hw);
 
       // 2. First fallback (e.g. 4K 10-bit HEVC crash)
-      final step1 = await service.triggerFallback('4K HEVC hardware decode failure');
+      final step1 = await service.triggerFallback(
+        '4K HEVC hardware decode failure',
+      );
       expect(step1.success, isTrue);
       expect(step1.activeMode, DecoderMode.hwPlus);
       expect(service.currentMode, DecoderMode.hwPlus);
@@ -225,7 +230,9 @@ void main() {
       expect(service.lastFallbackReason, '4K HEVC hardware decode failure');
 
       // 3. Second fallback (e.g. Excessive stutter on copy-back)
-      final step2 = await service.triggerFallback('Severe stutter on 60fps copy-back');
+      final step2 = await service.triggerFallback(
+        'Severe stutter on 60fps copy-back',
+      );
       expect(step2.success, isTrue);
       expect(step2.activeMode, DecoderMode.sw);
       expect(service.currentMode, DecoderMode.sw);
@@ -236,7 +243,10 @@ void main() {
       expect(step3.success, isFalse);
       expect(step3.activeMode, DecoderMode.sw);
       expect(service.currentMode, DecoderMode.sw);
-      expect(service.lastFallbackReason, contains('Terminal decoder tier reached (SW)'));
+      expect(
+        service.lastFallbackReason,
+        contains('Terminal decoder tier reached (SW)'),
+      );
       expect(service.fallbackAuditLog.length, 3);
     });
 
@@ -253,7 +263,9 @@ void main() {
       await service.setMode(DecoderMode.hw);
       expect(service.currentMode, DecoderMode.hw);
 
-      await service.handleDecodeError('mpv: libva error: hardware surface allocation failed');
+      await service.handleDecodeError(
+        'mpv: libva error: hardware surface allocation failed',
+      );
       expect(service.currentMode, DecoderMode.hwPlus);
       expect(service.lastFallbackReason, contains('Player decode error'));
     });
@@ -274,52 +286,88 @@ void main() {
       service.dispose();
     });
 
-    test('Does not trigger fallback when frame drops <= 10 in 2000ms', () async {
-      final baseTime = DateTime(2026, 10, 22, 12, 0, 0);
+    test(
+      'Does not trigger fallback when frame drops <= 10 in 2000ms',
+      () async {
+        final baseTime = DateTime(2026, 10, 22, 12, 0, 0);
 
-      await service.recordFrameDropSample(0, timestamp: baseTime);
-      await service.recordFrameDropSample(4, timestamp: baseTime.add(const Duration(milliseconds: 500)));
-      await service.recordFrameDropSample(8, timestamp: baseTime.add(const Duration(milliseconds: 1200)));
+        await service.recordFrameDropSample(0, timestamp: baseTime);
+        await service.recordFrameDropSample(
+          4,
+          timestamp: baseTime.add(const Duration(milliseconds: 500)),
+        );
+        await service.recordFrameDropSample(
+          8,
+          timestamp: baseTime.add(const Duration(milliseconds: 1200)),
+        );
 
-      // 8 drops total in 1200ms (<= 10 threshold)
-      expect(service.currentMode, DecoderMode.hw);
-      expect(service.droppedFrames, 8);
-    });
+        // 8 drops total in 1200ms (<= 10 threshold)
+        expect(service.currentMode, DecoderMode.hw);
+        expect(service.droppedFrames, 8);
+      },
+    );
 
-    test('Triggers automated fallback when drops > 10 in 2000ms window', () async {
-      final baseTime = DateTime(2026, 10, 22, 12, 0, 0);
+    test(
+      'Triggers automated fallback when drops > 10 in 2000ms window',
+      () async {
+        final baseTime = DateTime(2026, 10, 22, 12, 0, 0);
 
-      await service.recordFrameDropSample(0, timestamp: baseTime);
-      await service.recordFrameDropSample(5, timestamp: baseTime.add(const Duration(milliseconds: 600)));
-      // Jumps to 16 drops (delta = 16 > 10 threshold)
-      await service.recordFrameDropSample(16, timestamp: baseTime.add(const Duration(milliseconds: 1400)));
+        await service.recordFrameDropSample(0, timestamp: baseTime);
+        await service.recordFrameDropSample(
+          5,
+          timestamp: baseTime.add(const Duration(milliseconds: 600)),
+        );
+        // Jumps to 16 drops (delta = 16 > 10 threshold)
+        await service.recordFrameDropSample(
+          16,
+          timestamp: baseTime.add(const Duration(milliseconds: 1400)),
+        );
 
-      // Must have automatically cascaded from HW -> HW+
-      expect(service.currentMode, DecoderMode.hwPlus);
-      expect(service.lastFallbackReason, contains('Excessive frame drops in 2000ms window'));
-    });
+        // Must have automatically cascaded from HW -> HW+
+        expect(service.currentMode, DecoderMode.hwPlus);
+        expect(
+          service.lastFallbackReason,
+          contains('Excessive frame drops in 2000ms window'),
+        );
+      },
+    );
 
-    test('Old drops outside 2000ms window are pruned and do not false-trigger', () async {
-      final baseTime = DateTime(2026, 10, 22, 12, 0, 0);
+    test(
+      'Old drops outside 2000ms window are pruned and do not false-trigger',
+      () async {
+        final baseTime = DateTime(2026, 10, 22, 12, 0, 0);
 
-      // Sample at t=0s: 0 drops
-      await service.recordFrameDropSample(0, timestamp: baseTime);
-      // Sample at t=1s: 8 drops
-      await service.recordFrameDropSample(8, timestamp: baseTime.add(const Duration(milliseconds: 1000)));
-      // Sample at t=3.5s (2500ms after t=1s): 15 drops
-      // The sample at t=0s and t=1s is older than 2000ms from t=3.5s!
-      await service.recordFrameDropSample(15, timestamp: baseTime.add(const Duration(milliseconds: 3500)));
+        // Sample at t=0s: 0 drops
+        await service.recordFrameDropSample(0, timestamp: baseTime);
+        // Sample at t=1s: 8 drops
+        await service.recordFrameDropSample(
+          8,
+          timestamp: baseTime.add(const Duration(milliseconds: 1000)),
+        );
+        // Sample at t=3.5s (2500ms after t=1s): 15 drops
+        // The sample at t=0s and t=1s is older than 2000ms from t=3.5s!
+        await service.recordFrameDropSample(
+          15,
+          timestamp: baseTime.add(const Duration(milliseconds: 3500)),
+        );
 
-      // Delta within the active sliding window is 0 (only 1 sample left)
-      expect(service.currentMode, DecoderMode.hw);
-    });
+        // Delta within the active sliding window is 0 (only 1 sample left)
+        expect(service.currentMode, DecoderMode.hw);
+      },
+    );
 
     test('reportIncrementalDrops accumulates and triggers correctly', () async {
       final baseTime = DateTime(2026, 10, 22, 12, 0, 0);
 
       await service.recordFrameDropSample(0, timestamp: baseTime);
-      await service.reportIncrementalDrops(6, timestamp: baseTime.add(const Duration(milliseconds: 400)));
-      await service.reportIncrementalDrops(7, timestamp: baseTime.add(const Duration(milliseconds: 900)));
+      await service.reportIncrementalDrops(
+        6,
+        timestamp: baseTime.add(const Duration(milliseconds: 400)),
+      );
+      await service.reportIncrementalDrops(
+        7,
+        timestamp: baseTime.add(const Duration(milliseconds: 900)),
+      );
 
       // Total delta = 13 > 10 threshold
       expect(service.currentMode, DecoderMode.hwPlus);
@@ -341,48 +389,54 @@ void main() {
       service.dispose();
     });
 
-    test('Captures position and re-seeks when position drifts beyond 250ms', () async {
-      Duration? soughtTarget;
-      service.onCustomSeek = (target) async {
-        soughtTarget = target;
-      };
+    test(
+      'Captures position and re-seeks when position drifts beyond 250ms',
+      () async {
+        Duration? soughtTarget;
+        service.onCustomSeek = (target) async {
+          soughtTarget = target;
+        };
 
-      // Set initial playing timestamp at 01:24:30 (5070 seconds)
-      const targetPos = Duration(seconds: 5070);
-      service.setCurrentPosition(targetPos);
+        // Set initial playing timestamp at 01:24:30 (5070 seconds)
+        const targetPos = Duration(seconds: 5070);
+        service.setCurrentPosition(targetPos);
 
-      // Simulate that when decoder property switches, video stream reloads and position resets to 0
-      fakePlatform.onSetProperty = (property, value) {
-        if (property == 'hwdec') {
-          service.setCurrentPosition(Duration.zero);
-        }
-      };
+        // Simulate that when decoder property switches, video stream reloads and position resets to 0
+        fakePlatform.onSetProperty = (property, value) {
+          if (property == 'hwdec') {
+            service.setCurrentPosition(Duration.zero);
+          }
+        };
 
-      // Trigger fallback to HW+
-      await service.triggerFallback('Decode stutter at 01:24:30');
+        // Trigger fallback to HW+
+        await service.triggerFallback('Decode stutter at 01:24:30');
 
-      // Verify captured saved position and successful re-seek
-      expect(service.lastSavedPosition, targetPos);
-      expect(soughtTarget, targetPos);
-      expect(service.lastRestoredPosition, targetPos);
-      expect(service.lastSeekDriftMs, lessThanOrEqualTo(250));
-    });
+        // Verify captured saved position and successful re-seek
+        expect(service.lastSavedPosition, targetPos);
+        expect(soughtTarget, targetPos);
+        expect(service.lastRestoredPosition, targetPos);
+        expect(service.lastSeekDriftMs, lessThanOrEqualTo(250));
+      },
+    );
 
-    test('Tolerates minor position variation <= 250ms without unnecessary seek', () async {
-      bool seekCalled = false;
-      service.onCustomSeek = (target) async {
-        seekCalled = true;
-      };
+    test(
+      'Tolerates minor position variation <= 250ms without unnecessary seek',
+      () async {
+        bool seekCalled = false;
+        service.onCustomSeek = (target) async {
+          seekCalled = true;
+        };
 
-      const originalPos = Duration(seconds: 100);
-      service.setCurrentPosition(originalPos);
+        const originalPos = Duration(seconds: 100);
+        service.setCurrentPosition(originalPos);
 
-      // Minor drift within tolerance (e.g. 50ms)
-      await service.setMode(DecoderMode.hwPlus);
+        // Minor drift within tolerance (e.g. 50ms)
+        await service.setMode(DecoderMode.hwPlus);
 
-      expect(seekCalled, isFalse);
-      expect(service.lastSeekDriftMs, lessThanOrEqualTo(250));
-    });
+        expect(seekCalled, isFalse);
+        expect(service.lastSeekDriftMs, lessThanOrEqualTo(250));
+      },
+    );
   });
 
   group('Telemetry Stream & Hardware Acceleration Invariant Tests', () {
@@ -399,24 +453,27 @@ void main() {
       service.dispose();
     });
 
-    test('telemetryStream emits real-time updates upon configuration and drops', () async {
-      final emitted = <DecoderTelemetry>[];
-      final sub = service.telemetryStream.listen(emitted.add);
+    test(
+      'telemetryStream emits real-time updates upon configuration and drops',
+      () async {
+        final emitted = <DecoderTelemetry>[];
+        final sub = service.telemetryStream.listen(emitted.add);
 
-      service.setVideoCodec('av1');
-      await service.setMode(DecoderMode.hw);
-      service.reportIncrementalDrops(5);
+        service.setVideoCodec('av1');
+        await service.setMode(DecoderMode.hw);
+        service.reportIncrementalDrops(5);
 
-      await Future.delayed(const Duration(milliseconds: 50));
-      await sub.cancel();
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+        await sub.cancel();
 
-      expect(emitted.isNotEmpty, isTrue);
-      final latest = emitted.last;
-      expect(latest.codec, 'av1');
-      expect(latest.requestedMode, DecoderMode.hw);
-      expect(latest.droppedFrames, 5);
-      expect(service.currentTelemetry.codec, 'av1');
-    });
+        expect(emitted.isNotEmpty, isTrue);
+        final latest = emitted.last;
+        expect(latest.codec, 'av1');
+        expect(latest.requestedMode, DecoderMode.hw);
+        expect(latest.droppedFrames, 5);
+        expect(service.currentTelemetry.codec, 'av1');
+      },
+    );
 
     test('Offloads color adjustments and geometric filters directly to libmpv [INV-HW-002]', () async {
       expect(service.verifyHardwareOffload(), isTrue);

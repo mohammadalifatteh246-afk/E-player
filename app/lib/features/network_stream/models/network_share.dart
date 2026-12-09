@@ -1,11 +1,5 @@
 /// Supported network streaming and sharing protocols.
-enum NetworkProtocol {
-  smb,
-  upnpDlna,
-  nfs,
-  webdav,
-  http,
-}
+enum NetworkProtocol { smb, upnpDlna, nfs, webdav, http }
 
 /// Represents a local network media share or media server.
 class NetworkShare {
@@ -51,7 +45,9 @@ class NetworkShare {
 
   /// Constructs the canonical URI for accessing this share.
   Uri toUri({String? subPath}) {
-    final scheme = protocol == NetworkProtocol.upnpDlna ? 'http' : protocol.name;
+    final scheme = protocol == NetworkProtocol.upnpDlna
+        ? 'http'
+        : protocol.name;
     final cleanPath = _combinePaths(sharedPath, subPath);
 
     String? userInfo;
@@ -63,7 +59,8 @@ class NetworkShare {
       }
     }
 
-    final isDefaultPort = (protocol == NetworkProtocol.smb && port == 445) ||
+    final isDefaultPort =
+        (protocol == NetworkProtocol.smb && port == 445) ||
         (protocol == NetworkProtocol.http && port == 80) ||
         (protocol == NetworkProtocol.webdav && port == 80);
 
@@ -85,11 +82,19 @@ class NetworkShare {
 
     return NetworkShare(
       id: json['id']?.toString() ?? '',
-      name: json['name']?.toString() ?? json['host']?.toString() ?? 'Network Share',
+      name:
+          json['name']?.toString() ??
+          json['host']?.toString() ??
+          'Network Share',
       host: json['host']?.toString() ?? '',
-      port: json['port'] is int ? json['port'] as int : int.tryParse(json['port']?.toString() ?? '0') ?? 0,
+      port: json['port'] is int
+          ? json['port'] as int
+          : int.tryParse(json['port']?.toString() ?? '0') ?? 0,
       protocol: protocol,
-      sharedPath: json['sharedPath']?.toString() ?? json['shared_path']?.toString() ?? '',
+      sharedPath:
+          json['sharedPath']?.toString() ??
+          json['shared_path']?.toString() ??
+          '',
       username: json['username']?.toString(),
       password: json['password']?.toString(),
       isAnonymous: json['isAnonymous'] == true || json['is_anonymous'] == true,
@@ -155,12 +160,15 @@ class NetworkShare {
   int get hashCode => Object.hash(id, host, port, protocol, sharedPath);
 
   @override
-  String toString() => 'NetworkShare($name, ${protocol.name}://$host:$port/$sharedPath)';
+  String toString() =>
+      'NetworkShare($name, ${protocol.name}://$host:$port/$sharedPath)';
 
   static String _combinePaths(String base, String? sub) {
     if (sub == null || sub.isEmpty) return base;
     if (base.isEmpty) return sub;
-    final cleanBase = base.endsWith('/') ? base.substring(0, base.length - 1) : base;
+    final cleanBase = base.endsWith('/')
+        ? base.substring(0, base.length - 1)
+        : base;
     final cleanSub = sub.startsWith('/') ? sub.substring(1) : sub;
     return '$cleanBase/$cleanSub';
   }
@@ -250,12 +258,16 @@ class NetworkMediaItem {
 
     return NetworkMediaItem(
       id: json['id']?.toString() ?? '',
-      shareId: json['shareId']?.toString() ?? json['share_id']?.toString() ?? '',
+      shareId:
+          json['shareId']?.toString() ?? json['share_id']?.toString() ?? '',
       title: json['title']?.toString() ?? '',
       path: json['path']?.toString() ?? '',
-      streamUrl: json['streamUrl']?.toString() ?? json['stream_url']?.toString() ?? '',
+      streamUrl:
+          json['streamUrl']?.toString() ?? json['stream_url']?.toString() ?? '',
       isDirectory: json['isDirectory'] == true || json['is_directory'] == true,
-      sizeBytes: json['sizeBytes'] is int ? json['sizeBytes'] as int : int.tryParse(json['sizeBytes']?.toString() ?? ''),
+      sizeBytes: json['sizeBytes'] is int
+          ? json['sizeBytes'] as int
+          : int.tryParse(json['sizeBytes']?.toString() ?? ''),
       duration: duration,
       mimeType: json['mimeType']?.toString() ?? json['mime_type']?.toString(),
       children: childrenList,
@@ -273,7 +285,8 @@ class NetworkMediaItem {
       if (sizeBytes != null) 'sizeBytes': sizeBytes,
       if (duration != null) 'durationMs': duration!.inMilliseconds,
       if (mimeType != null) 'mimeType': mimeType,
-      if (children.isNotEmpty) 'children': children.map((c) => c.toJson()).toList(),
+      if (children.isNotEmpty)
+        'children': children.map((c) => c.toJson()).toList(),
     };
   }
 
@@ -317,5 +330,6 @@ class NetworkMediaItem {
   int get hashCode => Object.hash(id, shareId, path, streamUrl);
 
   @override
-  String toString() => 'NetworkMediaItem($title, dir=$isDirectory, url=$streamUrl)';
+  String toString() =>
+      'NetworkMediaItem($title, dir=$isDirectory, url=$streamUrl)';
 }

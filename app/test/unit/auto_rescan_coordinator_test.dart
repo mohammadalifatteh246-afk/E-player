@@ -4,6 +4,7 @@ import 'package:app/core/db/media_library_database.dart';
 import 'package:app/core/db/media_library_repository.dart';
 import 'package:app/core/db/task_queue_repository.dart';
 import 'package:app/features/library/domain/auto_rescan_coordinator.dart';
+
 import '../helpers/eplayer_test_harness.dart';
 
 void main() {
@@ -47,7 +48,10 @@ void main() {
   group('AutoRescanCoordinator Lifecycle & Reconciliation Tests', () {
     test('1. Registers folder and performs initial differential crawl and task processing', () async {
       final mediaDir = harness.createTempDirectory('media_folder_');
-      final video1 = await harness.createMockVideoFile(mediaDir, 'avengers.mp4');
+      final video1 = await harness.createMockVideoFile(
+        mediaDir,
+        'avengers.mp4',
+      );
       final video2 = await harness.createMockVideoFile(mediaDir, 'batman.mkv');
 
       await coordinator.registerFolder(mediaDir.path);
@@ -73,40 +77,49 @@ void main() {
       expect(pendingTasks, equals(0));
     });
 
-    test('2. Unregistering folder marks it banned and hides presence', () async {
-      final mediaDir = harness.createTempDirectory('unreg_folder_');
-      await harness.createMockVideoFile(mediaDir, 'sample.mp4');
+    test(
+      '2. Unregistering folder marks it banned and hides presence',
+      () async {
+        final mediaDir = harness.createTempDirectory('unreg_folder_');
+        await harness.createMockVideoFile(mediaDir, 'sample.mp4');
 
-      await coordinator.registerFolder(mediaDir.path);
-      var folder = await repository.getFolderByPath(mediaDir.path);
-      expect(folder!.isPresent, isTrue);
+        await coordinator.registerFolder(mediaDir.path);
+        var folder = await repository.getFolderByPath(mediaDir.path);
+        expect(folder!.isPresent, isTrue);
 
-      await coordinator.unregisterFolder(mediaDir.path);
-      folder = await repository.getFolderByPath(mediaDir.path);
-      expect(folder!.isBanned, isTrue);
-      expect(folder.isPresent, isFalse);
-    });
+        await coordinator.unregisterFolder(mediaDir.path);
+        folder = await repository.getFolderByPath(mediaDir.path);
+        expect(folder!.isBanned, isTrue);
+        expect(folder.isPresent, isFalse);
+      },
+    );
 
-    test('3. Differential rescan detects file removals and applies soft deletion', () async {
-      final mediaDir = harness.createTempDirectory('diff_remove_');
-      final video = await harness.createMockVideoFile(mediaDir, 'movie_to_delete.mp4');
+    test(
+      '3. Differential rescan detects file removals and applies soft deletion',
+      () async {
+        final mediaDir = harness.createTempDirectory('diff_remove_');
+        final video = await harness.createMockVideoFile(
+          mediaDir,
+          'movie_to_delete.mp4',
+        );
 
-      await coordinator.registerFolder(mediaDir.path);
-      var file = await repository.getFileByMrl(video.path);
-      expect(file!.isPresent, isTrue);
+        await coordinator.registerFolder(mediaDir.path);
+        var file = await repository.getFileByMrl(video.path);
+        expect(file!.isPresent, isTrue);
 
-      // Delete physical file from disk
-      await video.delete();
+        // Delete physical file from disk
+        await video.delete();
 
-      // Trigger manual rescan
-      await coordinator.triggerManualRescan(specificPath: mediaDir.path);
+        // Trigger manual rescan
+        await coordinator.triggerManualRescan(specificPath: mediaDir.path);
 
-      file = await repository.getFileByMrl(video.path);
-      expect(file!.isPresent, isFalse);
+        file = await repository.getFileByMrl(video.path);
+        expect(file!.isPresent, isFalse);
 
-      final media = await repository.getMediaById(file.mediaId);
-      expect(media!.isPresent, isFalse); // Soft-deleted, metadata preserved!
-    });
+        final media = await repository.getMediaById(file.mediaId);
+        expect(media!.isPresent, isFalse); // Soft-deleted, metadata preserved!
+      },
+    );
 
     test('4. Handles device dismount and remount presence toggles', () async {
       final devices = await repository.getAllDevices();

@@ -29,9 +29,21 @@ void main() {
       dispatcher = MockMpvPropertyDispatcher();
       controller = DualSubtitleController(dispatcher: dispatcher);
       sampleTracks = [
-        SubtitleTrack.uri('file:///sub_en.srt', title: 'English [Default]', language: 'eng'),
-        SubtitleTrack.uri('file:///sub_hi.srt', title: 'Hindi [SDH]', language: 'hin'),
-        SubtitleTrack.uri('file:///sub_ja.srt', title: 'Japanese [Original]', language: 'jpn'),
+        SubtitleTrack.uri(
+          'file:///sub_en.srt',
+          title: 'English [Default]',
+          language: 'eng',
+        ),
+        SubtitleTrack.uri(
+          'file:///sub_hi.srt',
+          title: 'Hindi [SDH]',
+          language: 'hin',
+        ),
+        SubtitleTrack.uri(
+          'file:///sub_ja.srt',
+          title: 'Japanese [Original]',
+          language: 'jpn',
+        ),
       ];
     });
 
@@ -46,19 +58,27 @@ void main() {
       );
     }
 
-    testWidgets('1. Renders DualSubtitleSheet with header, switch, and track selectors', (tester) async {
-      await tester.pumpWidget(createTestWidget());
-      await tester.pumpAndSettle();
+    testWidgets(
+      '1. Renders DualSubtitleSheet with header, switch, and track selectors',
+      (tester) async {
+        await tester.pumpWidget(createTestWidget());
+        await tester.pumpAndSettle();
 
-      expect(find.text('Dual Subtitles Studio'), findsOneWidget);
-      expect(find.text('Simultaneous Top & Bottom Tracks (VLC Parity)'), findsOneWidget);
-      expect(find.byType(Switch), findsOneWidget);
-      expect(find.text('PRIMARY SUBTITLE (BOTTOM · 92%)'), findsOneWidget);
-      expect(find.text('Swap Bottom & Top Tracks'), findsOneWidget);
-      expect(find.text('SECONDARY SUBTITLE (TOP · 10%)'), findsOneWidget);
-    });
+        expect(find.text('Dual Subtitles Studio'), findsOneWidget);
+        expect(
+          find.text('Simultaneous Top & Bottom Tracks (VLC Parity)'),
+          findsOneWidget,
+        );
+        expect(find.byType(Switch), findsOneWidget);
+        expect(find.text('PRIMARY SUBTITLE (BOTTOM · 92%)'), findsOneWidget);
+        expect(find.text('Swap Bottom & Top Tracks'), findsOneWidget);
+        expect(find.text('SECONDARY SUBTITLE (TOP · 10%)'), findsOneWidget);
+      },
+    );
 
-    testWidgets('2. Toggling switch updates controller.isEnabled', (tester) async {
+    testWidgets('2. Toggling switch updates controller.isEnabled', (
+      tester,
+    ) async {
       await tester.pumpWidget(createTestWidget());
       await tester.pumpAndSettle();
 
@@ -70,24 +90,29 @@ void main() {
       expect(controller.isEnabled, isTrue);
     });
 
-    testWidgets('3. Tapping Swap Bottom & Top Tracks calls controller.swapTracks()', (tester) async {
-      controller.setPrimaryTrack(sampleTracks[0]);
-      controller.setSecondaryTrack(sampleTracks[1]);
+    testWidgets(
+      '3. Tapping Swap Bottom & Top Tracks calls controller.swapTracks()',
+      (tester) async {
+        controller.setPrimaryTrack(sampleTracks[0]);
+        controller.setSecondaryTrack(sampleTracks[1]);
 
-      await tester.pumpWidget(createTestWidget());
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(createTestWidget());
+        await tester.pumpAndSettle();
 
-      expect(controller.primaryTrack.id, sampleTracks[0].id);
-      expect(controller.secondaryTrack.id, sampleTracks[1].id);
+        expect(controller.primaryTrack.id, sampleTracks[0].id);
+        expect(controller.secondaryTrack.id, sampleTracks[1].id);
 
-      await tester.tap(find.text('Swap Bottom & Top Tracks'));
-      await tester.pumpAndSettle();
+        await tester.tap(find.text('Swap Bottom & Top Tracks'));
+        await tester.pumpAndSettle();
 
-      expect(controller.primaryTrack.id, sampleTracks[1].id);
-      expect(controller.secondaryTrack.id, sampleTracks[0].id);
-    });
+        expect(controller.primaryTrack.id, sampleTracks[1].id);
+        expect(controller.secondaryTrack.id, sampleTracks[0].id);
+      },
+    );
 
-    testWidgets('4. Secondary timing and placement cards appear when enabled', (tester) async {
+    testWidgets('4. Secondary timing and placement cards appear when enabled', (
+      tester,
+    ) async {
       controller.toggleDualSubtitles(true);
 
       await tester.pumpWidget(createTestWidget());

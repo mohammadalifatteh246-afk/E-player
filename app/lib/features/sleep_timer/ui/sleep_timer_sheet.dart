@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../models/sleep_timer_models.dart';
 import '../data/sleep_timer_controller.dart';
 
@@ -7,10 +8,7 @@ import '../data/sleep_timer_controller.dart';
 class SleepTimerSheet extends StatefulWidget {
   final SleepTimerController controller;
 
-  const SleepTimerSheet({
-    super.key,
-    required this.controller,
-  });
+  const SleepTimerSheet({super.key, required this.controller});
 
   static Future<void> show(
     BuildContext context, {
@@ -99,7 +97,10 @@ class _SleepTimerSheetState extends State<SleepTimerSheet> {
             const Divider(height: 1),
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -148,11 +149,15 @@ class _SleepTimerSheetState extends State<SleepTimerSheet> {
                   children: [
                     Text(
                       'Sleep Timer & Power Manager',
-                      style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     Text(
                       'VLC Parity • Auto-pause, Quit E-Player, PC Sleep/Shutdown',
-                      style: theme.textTheme.bodySmall?.copyWith(color: Colors.white70),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: Colors.white70,
+                      ),
                     ),
                   ],
                 ),
@@ -189,7 +194,11 @@ class _SleepTimerSheetState extends State<SleepTimerSheet> {
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.timer_outlined, color: Colors.cyanAccent, size: 20),
+                    const Icon(
+                      Icons.timer_outlined,
+                      color: Colors.cyanAccent,
+                      size: 20,
+                    ),
                     const SizedBox(width: 8),
                     Text(
                       'Active: ${state.formattedRemaining}',
@@ -226,14 +235,18 @@ class _SleepTimerSheetState extends State<SleepTimerSheet> {
                   key: const Key('sleep_timer_extend_10m_btn'),
                   icon: const Icon(Icons.add, size: 16),
                   label: const Text('+10 Min'),
-                  onPressed: () => widget.controller.extendTimer(const Duration(minutes: 10)),
+                  onPressed: () => widget.controller.extendTimer(
+                    const Duration(minutes: 10),
+                  ),
                 ),
                 const SizedBox(width: 8),
                 FilledButton.tonalIcon(
                   key: const Key('sleep_timer_cancel_btn'),
                   icon: const Icon(Icons.cancel_outlined, size: 16),
                   label: const Text('Cancel Timer'),
-                  style: FilledButton.styleFrom(foregroundColor: Colors.redAccent),
+                  style: FilledButton.styleFrom(
+                    foregroundColor: Colors.redAccent,
+                  ),
                   onPressed: () => widget.controller.cancelTimer(),
                 ),
               ],
@@ -252,7 +265,11 @@ class _SleepTimerSheetState extends State<SleepTimerSheet> {
       children: [
         const Text(
           'Timer Duration',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Colors.cyanAccent),
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 13,
+            color: Colors.cyanAccent,
+          ),
         ),
         const SizedBox(height: 8),
         Wrap(
@@ -312,7 +329,10 @@ class _SleepTimerSheetState extends State<SleepTimerSheet> {
                 width: 60,
                 child: Text(
                   '$_selectedMinutes min',
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 12,
+                  ),
                   textAlign: TextAlign.end,
                 ),
               ),
@@ -329,13 +349,19 @@ class _SleepTimerSheetState extends State<SleepTimerSheet> {
       children: [
         const Text(
           'When Timer Expires',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Colors.cyanAccent),
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 13,
+            color: Colors.cyanAccent,
+          ),
         ),
         const SizedBox(height: 8),
         ...SleepTimerAction.values.map((action) {
           final isSelected = _selectedAction == action;
           return Card(
-            color: isSelected ? Colors.cyanAccent.withValues(alpha: 0.12) : Colors.white.withValues(alpha: 0.04),
+            color: isSelected
+                ? Colors.cyanAccent.withValues(alpha: 0.12)
+                : Colors.white.withValues(alpha: 0.04),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
               side: BorderSide(
@@ -348,12 +374,23 @@ class _SleepTimerSheetState extends State<SleepTimerSheet> {
               key: Key('sleep_timer_action_${action.name}'),
               dense: true,
               leading: Icon(
-                isSelected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
+                isSelected
+                    ? Icons.radio_button_checked
+                    : Icons.radio_button_unchecked,
                 color: isSelected ? Colors.cyanAccent : Colors.white54,
                 size: 20,
               ),
-              title: Text(action.label, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
-              subtitle: Text(action.description, style: const TextStyle(color: Colors.white54, fontSize: 11)),
+              title: Text(
+                action.label,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 13,
+                ),
+              ),
+              subtitle: Text(
+                action.description,
+                style: const TextStyle(color: Colors.white54, fontSize: 11),
+              ),
               onTap: () => setState(() => _selectedAction = action),
             ),
           );
@@ -368,8 +405,14 @@ class _SleepTimerSheetState extends State<SleepTimerSheet> {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: SwitchListTile(
         key: const Key('sleep_timer_fade_switch'),
-        title: const Text('Smooth Audio Fade-Out', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
-        subtitle: const Text('Gradually reduces sound volume during the final 30 seconds', style: TextStyle(color: Colors.white54, fontSize: 11)),
+        title: const Text(
+          'Smooth Audio Fade-Out',
+          style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+        ),
+        subtitle: const Text(
+          'Gradually reduces sound volume during the final 30 seconds',
+          style: TextStyle(color: Colors.white54, fontSize: 11),
+        ),
         value: _smoothFadeOut,
         activeThumbColor: Colors.cyanAccent,
         onChanged: (val) => setState(() => _smoothFadeOut = val),
@@ -385,7 +428,9 @@ class _SleepTimerSheetState extends State<SleepTimerSheet> {
         key: const Key('sleep_timer_start_button'),
         icon: const Icon(Icons.play_circle_fill_rounded),
         label: Text(
-          _atEndOfTrack ? 'Set Timer (At End of Track)' : 'Start Sleep Timer ($_selectedMinutes min)',
+          _atEndOfTrack
+              ? 'Set Timer (At End of Track)'
+              : 'Start Sleep Timer ($_selectedMinutes min)',
           style: const TextStyle(fontWeight: FontWeight.bold),
         ),
         onPressed: _startTimer,

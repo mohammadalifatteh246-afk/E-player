@@ -11,10 +11,12 @@ void main() {
     setUp(() {
       log.clear();
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(SystemChannels.platform, (MethodCall methodCall) async {
-        log.add(methodCall);
-        return null;
-      });
+          .setMockMethodCallHandler(SystemChannels.platform, (
+            MethodCall methodCall,
+          ) async {
+            log.add(methodCall);
+            return null;
+          });
     });
 
     tearDown(() {
@@ -42,10 +44,22 @@ void main() {
     });
 
     test('getModeLabel returns user-friendly display titles', () {
-      expect(VideoRotationService.getModeLabel(ScreenOrientationMode.sensor), equals('Auto (Sensor)'));
-      expect(VideoRotationService.getModeLabel(ScreenOrientationMode.landscape), equals('Landscape Lock'));
-      expect(VideoRotationService.getModeLabel(ScreenOrientationMode.portrait), equals('Portrait Lock'));
-      expect(VideoRotationService.getModeLabel(ScreenOrientationMode.matchVideo), equals('Match Video Aspect'));
+      expect(
+        VideoRotationService.getModeLabel(ScreenOrientationMode.sensor),
+        equals('Auto (Sensor)'),
+      );
+      expect(
+        VideoRotationService.getModeLabel(ScreenOrientationMode.landscape),
+        equals('Landscape Lock'),
+      );
+      expect(
+        VideoRotationService.getModeLabel(ScreenOrientationMode.portrait),
+        equals('Portrait Lock'),
+      );
+      expect(
+        VideoRotationService.getModeLabel(ScreenOrientationMode.matchVideo),
+        equals('Match Video Aspect'),
+      );
     });
 
     test('getNextQuarterTurns cycles from 0 to 3 and wraps to 0', () {
@@ -55,13 +69,16 @@ void main() {
       expect(VideoRotationService.getNextQuarterTurns(3), equals(0));
     });
 
-    test('getRotationDegrees returns corresponding angles in 90-degree steps', () {
-      expect(VideoRotationService.getRotationDegrees(0), equals(0));
-      expect(VideoRotationService.getRotationDegrees(1), equals(90));
-      expect(VideoRotationService.getRotationDegrees(2), equals(180));
-      expect(VideoRotationService.getRotationDegrees(3), equals(270));
-      expect(VideoRotationService.getRotationDegrees(4), equals(0));
-    });
+    test(
+      'getRotationDegrees returns corresponding angles in 90-degree steps',
+      () {
+        expect(VideoRotationService.getRotationDegrees(0), equals(0));
+        expect(VideoRotationService.getRotationDegrees(1), equals(90));
+        expect(VideoRotationService.getRotationDegrees(2), equals(180));
+        expect(VideoRotationService.getRotationDegrees(3), equals(270));
+        expect(VideoRotationService.getRotationDegrees(4), equals(0));
+      },
+    );
 
     test('isPortraitVideo detects portrait vs landscape aspect ratio', () {
       // Landscape
@@ -81,29 +98,9 @@ void main() {
     });
 
     test('applyOrientation(landscape) invokes platform channel with landscape orientations', () async {
-      await VideoRotationService.applyOrientation(ScreenOrientationMode.landscape);
-
-      expect(log.length, equals(1));
-      expect(log.first.method, equals('SystemChrome.setPreferredOrientations'));
-      expect(
-        log.first.arguments,
-        equals(['DeviceOrientation.landscapeLeft', 'DeviceOrientation.landscapeRight']),
+      await VideoRotationService.applyOrientation(
+        ScreenOrientationMode.landscape,
       );
-    });
-
-    test('applyOrientation(portrait) invokes platform channel with portraitUp', () async {
-      await VideoRotationService.applyOrientation(ScreenOrientationMode.portrait);
-
-      expect(log.length, equals(1));
-      expect(log.first.method, equals('SystemChrome.setPreferredOrientations'));
-      expect(
-        log.first.arguments,
-        equals(['DeviceOrientation.portraitUp']),
-      );
-    });
-
-    test('applyOrientation(sensor) allows landscape and portrait orientations', () async {
-      await VideoRotationService.applyOrientation(ScreenOrientationMode.sensor);
 
       expect(log.length, equals(1));
       expect(log.first.method, equals('SystemChrome.setPreferredOrientations'));
@@ -112,10 +109,48 @@ void main() {
         equals([
           'DeviceOrientation.landscapeLeft',
           'DeviceOrientation.landscapeRight',
-          'DeviceOrientation.portraitUp',
         ]),
       );
     });
+
+    test(
+      'applyOrientation(portrait) invokes platform channel with portraitUp',
+      () async {
+        await VideoRotationService.applyOrientation(
+          ScreenOrientationMode.portrait,
+        );
+
+        expect(log.length, equals(1));
+        expect(
+          log.first.method,
+          equals('SystemChrome.setPreferredOrientations'),
+        );
+        expect(log.first.arguments, equals(['DeviceOrientation.portraitUp']));
+      },
+    );
+
+    test(
+      'applyOrientation(sensor) allows landscape and portrait orientations',
+      () async {
+        await VideoRotationService.applyOrientation(
+          ScreenOrientationMode.sensor,
+        );
+
+        expect(log.length, equals(1));
+        expect(
+          log.first.method,
+          equals('SystemChrome.setPreferredOrientations'),
+        );
+        expect(
+          log.first.arguments,
+          equals([
+            'DeviceOrientation.landscapeLeft',
+            'DeviceOrientation.landscapeRight',
+            'DeviceOrientation.portraitUp',
+          ]),
+        );
+      },
+    );
 
     test('applyOrientation(matchVideo) selects landscape for wide video and portrait for vertical video', () async {
       // 1. Wide video
@@ -127,7 +162,10 @@ void main() {
       expect(log.last.method, equals('SystemChrome.setPreferredOrientations'));
       expect(
         log.last.arguments,
-        equals(['DeviceOrientation.landscapeLeft', 'DeviceOrientation.landscapeRight']),
+        equals([
+          'DeviceOrientation.landscapeLeft',
+          'DeviceOrientation.landscapeRight',
+        ]),
       );
 
       // 2. Vertical video
@@ -137,10 +175,7 @@ void main() {
         videoHeight: 1920,
       );
       expect(log.last.method, equals('SystemChrome.setPreferredOrientations'));
-      expect(
-        log.last.arguments,
-        equals(['DeviceOrientation.portraitUp']),
-      );
+      expect(log.last.arguments, equals(['DeviceOrientation.portraitUp']));
     });
 
     test('resetOrientation restores all DeviceOrientation values', () async {

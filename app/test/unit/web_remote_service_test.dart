@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:app/features/web_remote/data/web_remote_service.dart';
 
@@ -28,20 +29,22 @@ void main() {
       expect(service.isRunning, isTrue);
 
       service.statusProvider = () => const WebRemoteStatus(
-            isPlaying: true,
-            title: 'Cyberpunk Edgerunners E01',
-            positionMs: 45000,
-            durationMs: 1440000,
-            volume: 220.0,
-            aspectRatio: '16:9',
-            isMuted: false,
-            currentAudioTrack: 'Japanese [Dolby Atmos]',
-            currentSubtitleTrack: 'English [Full]',
-            abRepeatState: 'Looping',
-          );
+        isPlaying: true,
+        title: 'Cyberpunk Edgerunners E01',
+        positionMs: 45000,
+        durationMs: 1440000,
+        volume: 220.0,
+        aspectRatio: '16:9',
+        isMuted: false,
+        currentAudioTrack: 'Japanese [Dolby Atmos]',
+        currentSubtitleTrack: 'English [Full]',
+        abRepeatState: 'Looping',
+      );
 
       // Request GET /api/status
-      final req = await client.getUrl(Uri.parse('http://127.0.0.1:${service.port}/api/status'));
+      final req = await client.getUrl(
+        Uri.parse('http://127.0.0.1:${service.port}/api/status'),
+      );
       final res = await req.close();
       expect(res.statusCode, equals(HttpStatus.ok));
 
@@ -59,7 +62,9 @@ void main() {
     test('2. Serves embedded Cyberpunk Web App on GET /', () async {
       await service.start(port: 9872);
 
-      final req = await client.getUrl(Uri.parse('http://127.0.0.1:${service.port}/'));
+      final req = await client.getUrl(
+        Uri.parse('http://127.0.0.1:${service.port}/'),
+      );
       final res = await req.close();
       expect(res.statusCode, equals(HttpStatus.ok));
       expect(res.headers.contentType?.mimeType, equals('text/html'));
@@ -90,43 +95,61 @@ void main() {
       service.onPrevious = () => prevCalled = true;
 
       // POST play-pause
-      var req = await client.postUrl(Uri.parse('http://127.0.0.1:${service.port}/api/playback/play-pause'));
+      var req = await client.postUrl(
+        Uri.parse('http://127.0.0.1:${service.port}/api/playback/play-pause'),
+      );
       var res = await req.close();
       expect(res.statusCode, equals(HttpStatus.ok));
       expect(playPauseCalled, isTrue);
 
       // POST volume
-      req = await client.postUrl(Uri.parse('http://127.0.0.1:${service.port}/api/playback/volume?value=275.5'));
+      req = await client.postUrl(
+        Uri.parse(
+          'http://127.0.0.1:${service.port}/api/playback/volume?value=275.5',
+        ),
+      );
       res = await req.close();
       expect(res.statusCode, equals(HttpStatus.ok));
       expect(updatedVolume, equals(275.5));
 
       // POST seek
-      req = await client.postUrl(Uri.parse('http://127.0.0.1:${service.port}/api/playback/seek?position=98000'));
+      req = await client.postUrl(
+        Uri.parse(
+          'http://127.0.0.1:${service.port}/api/playback/seek?position=98000',
+        ),
+      );
       res = await req.close();
       expect(res.statusCode, equals(HttpStatus.ok));
       expect(seekPosition, equals(98000));
 
       // POST crop
-      req = await client.postUrl(Uri.parse('http://127.0.0.1:${service.port}/api/playback/crop'));
+      req = await client.postUrl(
+        Uri.parse('http://127.0.0.1:${service.port}/api/playback/crop'),
+      );
       res = await req.close();
       expect(res.statusCode, equals(HttpStatus.ok));
       expect(cropCalled, isTrue);
 
       // POST step-frame
-      req = await client.postUrl(Uri.parse('http://127.0.0.1:${service.port}/api/playback/step-frame'));
+      req = await client.postUrl(
+        Uri.parse('http://127.0.0.1:${service.port}/api/playback/step-frame'),
+      );
       res = await req.close();
       expect(res.statusCode, equals(HttpStatus.ok));
       expect(stepFrameCalled, isTrue);
 
       // POST next
-      req = await client.postUrl(Uri.parse('http://127.0.0.1:${service.port}/api/playback/next'));
+      req = await client.postUrl(
+        Uri.parse('http://127.0.0.1:${service.port}/api/playback/next'),
+      );
       res = await req.close();
       expect(res.statusCode, equals(HttpStatus.ok));
       expect(nextCalled, isTrue);
 
       // POST previous
-      req = await client.postUrl(Uri.parse('http://127.0.0.1:${service.port}/api/playback/previous'));
+      req = await client.postUrl(
+        Uri.parse('http://127.0.0.1:${service.port}/api/playback/previous'),
+      );
       res = await req.close();
       expect(res.statusCode, equals(HttpStatus.ok));
       expect(prevCalled, isTrue);
@@ -140,7 +163,8 @@ void main() {
       expect(service.isRunning, isFalse);
 
       expect(
-        () async => await client.getUrl(Uri.parse('http://127.0.0.1:9876/api/status')),
+        () async =>
+            await client.getUrl(Uri.parse('http://127.0.0.1:9876/api/status')),
         throwsA(isA<SocketException>()),
       );
     });

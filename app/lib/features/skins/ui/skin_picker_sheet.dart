@@ -1,6 +1,7 @@
 library;
 
 import 'package:flutter/material.dart';
+
 import '../domain/skin_models.dart';
 import '../data/skin_theme_service.dart';
 
@@ -51,8 +52,12 @@ class _SkinPickerSheetState extends State<SkinPickerSheet> {
       ),
       decoration: BoxDecoration(
         color: activeSkin.surface.withValues(alpha: 0.98),
-        borderRadius: BorderRadius.vertical(top: Radius.circular(activeSkin.borderRadius * 1.5)),
-        border: Border.all(color: activeSkin.primaryAccent.withValues(alpha: 0.3)),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(activeSkin.borderRadius * 1.5),
+        ),
+        border: Border.all(
+          color: activeSkin.primaryAccent.withValues(alpha: 0.3),
+        ),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.7),
@@ -93,7 +98,9 @@ class _SkinPickerSheetState extends State<SkinPickerSheet> {
                       ],
                     ),
                     borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: activeSkin.primaryAccent.withValues(alpha: 0.4)),
+                    border: Border.all(
+                      color: activeSkin.primaryAccent.withValues(alpha: 0.4),
+                    ),
                   ),
                   child: Icon(
                     Icons.palette_rounded,
@@ -156,11 +163,16 @@ class _SkinPickerSheetState extends State<SkinPickerSheet> {
                   ),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: activeSkin.primaryAccent.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: activeSkin.primaryAccent.withValues(alpha: 0.3)),
+                    border: Border.all(
+                      color: activeSkin.primaryAccent.withValues(alpha: 0.3),
+                    ),
                   ),
                   child: Text(
                     activeSkin.name.toUpperCase(),
@@ -233,7 +245,11 @@ class _SkinPickerSheetState extends State<SkinPickerSheet> {
             // Top Row: Preset Icon, Name, and Active Indicator
             Row(
               children: [
-                Icon(skinData.preset.icon, color: skinData.primaryAccent, size: 22),
+                Icon(
+                  skinData.preset.icon,
+                  color: skinData.primaryAccent,
+                  size: 22,
+                ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(
@@ -260,7 +276,10 @@ class _SkinPickerSheetState extends State<SkinPickerSheet> {
                 ),
                 if (isSelected)
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: skinData.primaryAccent,
                       borderRadius: BorderRadius.circular(6),
@@ -268,7 +287,11 @@ class _SkinPickerSheetState extends State<SkinPickerSheet> {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.check_rounded, color: skinData.background, size: 14),
+                        Icon(
+                          Icons.check_rounded,
+                          color: skinData.background,
+                          size: 14,
+                        ),
                         const SizedBox(width: 4),
                         Text(
                           'ACTIVE',
@@ -298,13 +321,19 @@ class _SkinPickerSheetState extends State<SkinPickerSheet> {
                   // Mock Top Title Bar
                   Row(
                     children: [
-                      Icon(Icons.play_circle_fill_rounded, color: skinData.vlcConeOrange, size: 14),
+                      Icon(
+                        Icons.play_circle_fill_rounded,
+                        color: skinData.vlcConeOrange,
+                        size: 14,
+                      ),
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(
                           'Interstellar_4K_Remux.mkv',
                           style: TextStyle(
-                            fontFamily: skinData.hasScanlines ? 'monospace' : null,
+                            fontFamily: skinData.hasScanlines
+                                ? 'monospace'
+                                : null,
                             color: skinData.textPrimary,
                             fontSize: 10,
                             fontWeight: FontWeight.w600,
@@ -327,7 +356,9 @@ class _SkinPickerSheetState extends State<SkinPickerSheet> {
 
                   // Mock Seekbar Line
                   ClipRRect(
-                    borderRadius: BorderRadius.circular(skinData.borderRadius / 2),
+                    borderRadius: BorderRadius.circular(
+                      skinData.borderRadius / 2,
+                    ),
                     child: SizedBox(
                       height: 4,
                       child: Row(
@@ -352,19 +383,36 @@ class _SkinPickerSheetState extends State<SkinPickerSheet> {
                     children: [
                       Row(
                         children: [
-                          Icon(Icons.skip_previous_rounded, color: skinData.textSecondary, size: 14),
+                          Icon(
+                            Icons.skip_previous_rounded,
+                            color: skinData.textSecondary,
+                            size: 14,
+                          ),
                           const SizedBox(width: 6),
-                          Icon(Icons.pause_circle_filled_rounded, color: skinData.primaryAccent, size: 18),
+                          Icon(
+                            Icons.pause_circle_filled_rounded,
+                            color: skinData.primaryAccent,
+                            size: 18,
+                          ),
                           const SizedBox(width: 6),
-                          Icon(Icons.skip_next_rounded, color: skinData.textSecondary, size: 14),
+                          Icon(
+                            Icons.skip_next_rounded,
+                            color: skinData.textSecondary,
+                            size: 14,
+                          ),
                         ],
                       ),
                       Row(
                         children: [
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
                             decoration: BoxDecoration(
-                              color: skinData.vlcConeOrange.withValues(alpha: 0.2),
+                              color: skinData.vlcConeOrange.withValues(
+                                alpha: 0.2,
+                              ),
                               borderRadius: BorderRadius.circular(4),
                             ),
                             child: Text(
@@ -377,7 +425,11 @@ class _SkinPickerSheetState extends State<SkinPickerSheet> {
                             ),
                           ),
                           const SizedBox(width: 6),
-                          Icon(Icons.fullscreen_rounded, color: skinData.secondaryAccent, size: 14),
+                          Icon(
+                            Icons.fullscreen_rounded,
+                            color: skinData.secondaryAccent,
+                            size: 14,
+                          ),
                         ],
                       ),
                     ],

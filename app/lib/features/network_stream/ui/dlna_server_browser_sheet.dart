@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../models/dlna_models.dart';
 import '../models/network_share.dart';
 import '../data/dlna_service.dart';
@@ -56,13 +57,19 @@ class _DlnaServerBrowserSheetState extends State<DlnaServerBrowserSheet> {
     await _loadContainer(server, '0');
   }
 
-  Future<void> _loadContainer(DlnaMediaServer server, String containerId) async {
+  Future<void> _loadContainer(
+    DlnaMediaServer server,
+    String containerId,
+  ) async {
     setState(() {
       _isLoadingItems = true;
       _browseError = null;
     });
     try {
-      final res = await widget.dlnaService.browseContainer(server, objectId: containerId);
+      final res = await widget.dlnaService.browseContainer(
+        server,
+        objectId: containerId,
+      );
       if (mounted) {
         setState(() {
           _currentItems = res.items;
@@ -202,7 +209,10 @@ class _DlnaServerBrowserSheetState extends State<DlnaServerBrowserSheet> {
                   onPressed: _navigateBack,
                 )
               else
-                const Icon(Icons.settings_input_antenna, color: Colors.cyanAccent),
+                const Icon(
+                  Icons.settings_input_antenna,
+                  color: Colors.cyanAccent,
+                ),
               const SizedBox(width: 8),
               Expanded(
                 child: Column(
@@ -292,8 +302,15 @@ class _DlnaServerBrowserSheetState extends State<DlnaServerBrowserSheet> {
               if (servers.isNotEmpty)
                 TextButton.icon(
                   onPressed: () => widget.dlnaService.clearServers(),
-                  icon: const Icon(Icons.delete_outline, size: 16, color: Colors.white54),
-                  label: const Text('Clear', style: TextStyle(color: Colors.white54, fontSize: 12)),
+                  icon: const Icon(
+                    Icons.delete_outline,
+                    size: 16,
+                    color: Colors.white54,
+                  ),
+                  label: const Text(
+                    'Clear',
+                    style: TextStyle(color: Colors.white54, fontSize: 12),
+                  ),
                 ),
             ],
           ),
@@ -328,7 +345,10 @@ class _DlnaServerBrowserSheetState extends State<DlnaServerBrowserSheet> {
           children: [
             const Text(
               'Direct Server Connect',
-              style: TextStyle(fontWeight: FontWeight.bold, color: Colors.cyanAccent),
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                color: Colors.cyanAccent,
+              ),
             ),
             const SizedBox(height: 6),
             const Text(
@@ -347,8 +367,13 @@ class _DlnaServerBrowserSheetState extends State<DlnaServerBrowserSheet> {
                       hintText: 'http://192.168.1.X:port/desc.xml',
                       hintStyle: const TextStyle(color: Colors.white38),
                       isDense: true,
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 10,
+                      ),
                     ),
                   ),
                 ),
@@ -372,7 +397,11 @@ class _DlnaServerBrowserSheetState extends State<DlnaServerBrowserSheet> {
       child: Center(
         child: Column(
           children: [
-            const Icon(Icons.wifi_tethering_off, size: 48, color: Colors.white30),
+            const Icon(
+              Icons.wifi_tethering_off,
+              size: 48,
+              color: Colors.white30,
+            ),
             const SizedBox(height: 12),
             const Text(
               'No DLNA / UPnP Media Servers Found',
@@ -431,9 +460,17 @@ class _DlnaServerBrowserSheetState extends State<DlnaServerBrowserSheet> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.error_outline, size: 40, color: Colors.redAccent),
+              const Icon(
+                Icons.error_outline,
+                size: 40,
+                color: Colors.redAccent,
+              ),
               const SizedBox(height: 12),
-              Text(_browseError!, textAlign: TextAlign.center, style: const TextStyle(color: Colors.redAccent)),
+              Text(
+                _browseError!,
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: Colors.redAccent),
+              ),
               const SizedBox(height: 12),
               ElevatedButton(
                 onPressed: () {
@@ -465,14 +502,18 @@ class _DlnaServerBrowserSheetState extends State<DlnaServerBrowserSheet> {
     return ListView.separated(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       itemCount: _currentItems.length,
-      separatorBuilder: (_, index) => const Divider(height: 1, color: Colors.white10),
+      separatorBuilder: (_, index) =>
+          const Divider(height: 1, color: Colors.white10),
       itemBuilder: (context, index) {
         final item = _currentItems[index];
         if (item.isDirectory) {
           return ListTile(
             key: Key('dlna_item_folder_${item.id}'),
             leading: const Icon(Icons.folder, color: Colors.amberAccent),
-            title: Text(item.title, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+            title: Text(
+              item.title,
+              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+            ),
             trailing: const Icon(Icons.chevron_right, color: Colors.white54),
             onTap: () => _navigateIntoFolder(item),
           );
@@ -482,7 +523,9 @@ class _DlnaServerBrowserSheetState extends State<DlnaServerBrowserSheet> {
         return ListTile(
           key: Key('dlna_item_media_${item.id}'),
           leading: Icon(
-            item.title.endsWith('.mp3') || item.title.endsWith('.flac') || item.title.endsWith('.m4a')
+            item.title.endsWith('.mp3') ||
+                    item.title.endsWith('.flac') ||
+                    item.title.endsWith('.m4a')
                 ? Icons.audio_file
                 : Icons.movie_outlined,
             color: Colors.cyanAccent,
@@ -508,13 +551,20 @@ class _DlnaServerBrowserSheetState extends State<DlnaServerBrowserSheet> {
                   onPressed: () {
                     widget.onEnqueueMediaItem!(item);
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Enqueued: ${item.title}'), duration: const Duration(seconds: 1)),
+                      SnackBar(
+                        content: Text('Enqueued: ${item.title}'),
+                        duration: const Duration(seconds: 1),
+                      ),
                     );
                   },
                 ),
               IconButton(
                 key: Key('dlna_play_${item.id}'),
-                icon: const Icon(Icons.play_circle_fill, size: 28, color: Colors.cyanAccent),
+                icon: const Icon(
+                  Icons.play_circle_fill,
+                  size: 28,
+                  color: Colors.cyanAccent,
+                ),
                 tooltip: 'Play Stream Now',
                 onPressed: () {
                   widget.onPlayMediaItem(item);

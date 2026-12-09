@@ -40,7 +40,7 @@ void main() {
 
       provider = SettingsProvider();
       // Allow async _loadSettings to complete
-      await Future.delayed(const Duration(milliseconds: 50));
+      await Future<void>.delayed(const Duration(milliseconds: 50));
     });
 
     test('Initial settings match expected defaults', () {

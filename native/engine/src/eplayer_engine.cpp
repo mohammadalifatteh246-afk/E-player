@@ -5,6 +5,7 @@
 #include <cstring>
 #include <fstream>
 #include <iostream>
+#include <limits>
 #include <memory>
 #include <mutex>
 #include <string>
@@ -83,6 +84,13 @@ struct EPlayerModel {
 };
 
 namespace {
+
+void decrementQueueDepth(EPlayerEngine* engine) {
+    int expected = engine->queue_depth.load();
+    while (expected > 0 &&
+           !engine->queue_depth.compare_exchange_weak(expected, expected - 1)) {
+    }
+}
 
 // Deterministic edge-preserving bilinear + unsharp detail kernel used per-tile
 void upscaleTileKernel(
@@ -278,10 +286,12 @@ int eplayer_frame_submit_tiled(
 ) {
     if (!engine || !model || !input_frame || !output_frame) return -1;
     if (engine->cancel_requested.load()) {
+        std::lock_guard<std::mutex> lock(engine->mtx);
         engine->last_error = "Job cancelled";
         return -2;
     }
     if (engine->queue_depth.load() >= EPlayerEngine::kMaxQueueDepth) {
+        std::lock_guard<std::mutex> lock(engine->mtx);
         engine->last_error = "Frame queue full (backpressure active)";
         return -3;
     }
@@ -292,12 +302,23 @@ int eplayer_frame_submit_tiled(
     const int in_w = input_frame->width;
     const int in_h = input_frame->height;
     const int ch = input_frame->channels;
+    if (in_w <= 0 || in_h <= 0 || ch <= 0 ||
+        in_w > std::numeric_limits<int>::max() / scale ||
+        in_h > std::numeric_limits<int>::max() / scale ||
+        static_cast<size_t>(in_w) * in_h > std::numeric_limits<size_t>::max() / ch ||
+        input_frame->data.size() < static_cast<size_t>(in_w) * in_h * ch) {
+        decrementQueueDepth(engine);
+        std::lock_guard<std::mutex> lock(engine->mtx);
+        engine->last_error = "Invalid input frame dimensions or buffer";
+        return -1;
+    }
     const int out_w = in_w * scale;
     const int out_h = in_h * scale;
 
     EPFrameHandle out = eplayer_frame_acquire(engine, out_w, out_h, ch);
     if (!out) {
-        engine->queue_depth.fetch_sub(1);
+        decrementQueueDepth(engine);
+        std::lock_guard<std::mutex> lock(engine->mtx);
         engine->last_error = "memory alloc failure in eplayer_frame_submit_tiled";
         return -4;
     }
@@ -312,7 +333,7 @@ int eplayer_frame_submit_tiled(
     for (int ty = 0; ty < in_h; ty += step) {
         if (engine->cancel_requested.load()) {
             eplayer_frame_release(engine, out);
-            engine->queue_depth.fetch_sub(1);
+            decrementQueueDepth(engine);
             return -2;
         }
 
@@ -368,7 +389,7 @@ int eplayer_frame_submit_tiled(
     }
 
     *output_frame = out;
-    engine->queue_depth.fetch_sub(1);
+    decrementQueueDepth(engine);
     return 0;
 }
 
@@ -430,6 +451,7 @@ int eplayer_export_process_chunk(
     std::ofstream out_stream(temp_output_path, mode);
     if (!out_stream.is_open()) {
         eplayer_frame_release(engine, out_frame);
+        std::lock_guard<std::mutex> lock(engine->mtx);
         engine->last_error = "Failed to open temp export file for writing";
         return -5;
     }
@@ -482,7 +504,10 @@ int eplayer_get_queue_depth(EPEngineHandle engine) {
 
 const char* eplayer_get_last_error(EPEngineHandle engine) {
     if (!engine) return "Invalid engine handle";
-    return engine->last_error.c_str();
+    thread_local std::string tls_last_error;
+    std::lock_guard<std::mutex> lock(engine->mtx);
+    tls_last_error = engine->last_error;
+    return tls_last_error.c_str();
 }
 
 // --- Phase 5: RIFE Frame Interpolation Implementations ---

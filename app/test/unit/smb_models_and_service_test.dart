@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:app/features/network_stream/domain/smb_models.dart';
@@ -15,7 +16,10 @@ void main() {
       );
 
       expect(config.toMrl(), 'smb://192.168.1.100/Media/Movies/film.mkv');
-      expect(config.toSafeDisplayMrl(), 'smb://192.168.1.100/Media/Movies/film.mkv');
+      expect(
+        config.toSafeDisplayMrl(),
+        'smb://192.168.1.100/Media/Movies/film.mkv',
+      );
       expect(config.displayTitle, '192.168.1.100/Media');
     });
 
@@ -53,7 +57,10 @@ void main() {
       );
 
       expect(config.toMrl(), 'smb://HOMEGROUP;bob:secret@192.168.1.20/Public');
-      expect(config.toSafeDisplayMrl(), 'smb://HOMEGROUP;bob:****@192.168.1.20/Public');
+      expect(
+        config.toSafeDisplayMrl(),
+        'smb://HOMEGROUP;bob:****@192.168.1.20/Public',
+      );
     });
 
     test('5. JSON round-trip correctly serializes and restores config and recent share', () {
@@ -101,10 +108,9 @@ void main() {
       expect(service.recentShares, isEmpty);
 
       for (int i = 1; i <= 7; i++) {
-        await service.saveRecentShare(SmbShareConfig(
-          host: '192.168.1.$i',
-          shareName: 'Share$i',
-        ));
+        await service.saveRecentShare(
+          SmbShareConfig(host: '192.168.1.$i', shareName: 'Share$i'),
+        );
       }
 
       expect(service.recentShares.length, 5);
@@ -113,45 +119,62 @@ void main() {
       expect(service.recentShares.last.config.host, '192.168.1.3');
     });
 
-    test('7. Deduplicates recent shares with same host and shareName', () async {
-      final service = SmbShareService(prefs: prefs);
+    test(
+      '7. Deduplicates recent shares with same host and shareName',
+      () async {
+        final service = SmbShareService(prefs: prefs);
 
-      await service.saveRecentShare(const SmbShareConfig(
-        host: '192.168.1.50',
-        shareName: 'Movies',
-      ));
-      await service.saveRecentShare(const SmbShareConfig(
-        host: '192.168.1.60',
-        shareName: 'Series',
-      ));
-      // Re-add 192.168.1.50/Movies
-      await service.saveRecentShare(const SmbShareConfig(
-        host: '192.168.1.50',
-        shareName: 'Movies',
-      ));
+        await service.saveRecentShare(
+          const SmbShareConfig(host: '192.168.1.50', shareName: 'Movies'),
+        );
+        await service.saveRecentShare(
+          const SmbShareConfig(host: '192.168.1.60', shareName: 'Series'),
+        );
+        // Re-add 192.168.1.50/Movies
+        await service.saveRecentShare(
+          const SmbShareConfig(host: '192.168.1.50', shareName: 'Movies'),
+        );
 
-      expect(service.recentShares.length, 2);
-      expect(service.recentShares[0].config.host, '192.168.1.50');
-      expect(service.recentShares[1].config.host, '192.168.1.60');
-    });
+        expect(service.recentShares.length, 2);
+        expect(service.recentShares[0].config.host, '192.168.1.50');
+        expect(service.recentShares[1].config.host, '192.168.1.60');
+      },
+    );
 
-    test('8. probeHost returns true when socket connects successfully', () async {
-      // Mock socket connector that returns an open dummy socket
-      Future<Socket> mockConnector(dynamic host, int port, {Duration? timeout}) async {
-        return _MockSocket();
-      }
+    test(
+      '8. probeHost returns true when socket connects successfully',
+      () async {
+        // Mock socket connector that returns an open dummy socket
+        Future<Socket> mockConnector(
+          dynamic host,
+          int port, {
+          Duration? timeout,
+        }) async {
+          return _MockSocket();
+        }
 
-      final service = SmbShareService(prefs: prefs, socketConnector: mockConnector);
-      final reachable = await service.probeHost('192.168.1.100');
-      expect(reachable, isTrue);
-    });
+        final service = SmbShareService(
+          prefs: prefs,
+          socketConnector: mockConnector,
+        );
+        final reachable = await service.probeHost('192.168.1.100');
+        expect(reachable, isTrue);
+      },
+    );
 
     test('9. probeHost returns false when socket connection throws or host is empty', () async {
-      Future<Socket> failingConnector(dynamic host, int port, {Duration? timeout}) async {
+      Future<Socket> failingConnector(
+        dynamic host,
+        int port, {
+        Duration? timeout,
+      }) async {
         throw const SocketException('Connection refused');
       }
 
-      final service = SmbShareService(prefs: prefs, socketConnector: failingConnector);
+      final service = SmbShareService(
+        prefs: prefs,
+        socketConnector: failingConnector,
+      );
       final reachable = await service.probeHost('192.168.1.100');
       expect(reachable, isFalse);
 

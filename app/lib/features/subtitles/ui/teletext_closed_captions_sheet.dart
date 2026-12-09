@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../../ui/theme/e_design_tokens.dart';
 import '../data/teletext_closed_caption_controller.dart';
 import '../models/teletext_closed_caption_models.dart';
@@ -7,10 +8,7 @@ import '../models/teletext_closed_caption_models.dart';
 class TeletextClosedCaptionsSheet extends StatefulWidget {
   final TeletextClosedCaptionController controller;
 
-  const TeletextClosedCaptionsSheet({
-    super.key,
-    required this.controller,
-  });
+  const TeletextClosedCaptionsSheet({super.key, required this.controller});
 
   static Future<void> show(
     BuildContext context, {
@@ -59,7 +57,9 @@ class _TeletextClosedCaptionsSheetState
   Widget build(BuildContext context) {
     return Material(
       color: const Color(0xFF0F172A), // Dark slate surface
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(EDesign.r24)),
+      borderRadius: const BorderRadius.vertical(
+        top: Radius.circular(EDesign.r24),
+      ),
       child: Column(
         children: [
           // Drag handle
@@ -80,7 +80,11 @@ class _TeletextClosedCaptionsSheetState
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
             child: Row(
               children: [
-                const Icon(Icons.closed_caption, color: EDesign.primaryCyan, size: 24),
+                const Icon(
+                  Icons.closed_caption,
+                  color: EDesign.primaryCyan,
+                  size: 24,
+                ),
                 const SizedBox(width: 10),
                 const Text(
                   'Teletext & Closed-Captions',
@@ -106,8 +110,14 @@ class _TeletextClosedCaptionsSheetState
             labelColor: EDesign.primaryCyan,
             unselectedLabelColor: Colors.white60,
             tabs: const [
-              Tab(icon: Icon(Icons.tv, size: 18), text: 'Teletext (VBI / zvbi.c)'),
-              Tab(icon: Icon(Icons.subtitles, size: 18), text: 'Closed-Captions (cc.c)'),
+              Tab(
+                icon: Icon(Icons.tv, size: 18),
+                text: 'Teletext (VBI / zvbi.c)',
+              ),
+              Tab(
+                icon: Icon(Icons.subtitles, size: 18),
+                text: 'Closed-Captions (cc.c)',
+              ),
             ],
           ),
 
@@ -115,10 +125,7 @@ class _TeletextClosedCaptionsSheetState
           Expanded(
             child: TabBarView(
               controller: _tabController,
-              children: [
-                _buildTeletextTab(),
-                _buildClosedCaptionsTab(),
-              ],
+              children: [_buildTeletextTab(), _buildClosedCaptionsTab()],
             ),
           ),
         ],
@@ -136,7 +143,11 @@ class _TeletextClosedCaptionsSheetState
         SwitchListTile(
           title: const Text(
             'Enable Teletext Decoder',
-            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
+            style: TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.bold,
+              fontSize: 15,
+            ),
           ),
           subtitle: const Text(
             'Decodes VBI teletext broadcast stream with retro OSD (zvbi.c parity)',
@@ -159,15 +170,25 @@ class _TeletextClosedCaptionsSheetState
               children: [
                 const Text(
                   'CURRENT TELETEXT PAGE',
-                  style: TextStyle(color: Colors.white54, fontSize: 11, letterSpacing: 1),
+                  style: TextStyle(
+                    color: Colors.white54,
+                    fontSize: 11,
+                    letterSpacing: 1,
+                  ),
                 ),
                 const SizedBox(height: 4),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.black,
                     borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: const Color(0xFFFFEB3B), width: 1.5),
+                    border: Border.all(
+                      color: const Color(0xFFFFEB3B),
+                      width: 1.5,
+                    ),
                   ),
                   child: Text(
                     widget.controller.hasKeypadInput
@@ -193,7 +214,11 @@ class _TeletextClosedCaptionsSheetState
                 const SizedBox(width: 8),
                 Text(
                   '${teletext.subpage.toString().padLeft(2, '0')}/01',
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontFamily: 'Courier'),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontFamily: 'Courier',
+                  ),
                 ),
                 const SizedBox(width: 8),
                 IconButton.filledTonal(
@@ -207,7 +232,14 @@ class _TeletextClosedCaptionsSheetState
         ),
 
         const SizedBox(height: 16),
-        const Text('Quick Page Shortcuts', style: TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.w600)),
+        const Text(
+          'Quick Page Shortcuts',
+          style: TextStyle(
+            color: Colors.white70,
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
         const SizedBox(height: 8),
         Wrap(
           spacing: 8,
@@ -222,7 +254,14 @@ class _TeletextClosedCaptionsSheetState
         ),
 
         const SizedBox(height: 16),
-        const Text('Fastext Navigation Keys', style: TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.w600)),
+        const Text(
+          'Fastext Navigation Keys',
+          style: TextStyle(
+            color: Colors.white70,
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
         const SizedBox(height: 8),
         Row(
           children: [
@@ -261,19 +300,34 @@ class _TeletextClosedCaptionsSheetState
         ),
 
         const SizedBox(height: 16),
-        const Text('Retro Numeric Keypad (Enter 3-Digit Page)', style: TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.w600)),
+        const Text(
+          'Retro Numeric Keypad (Enter 3-Digit Page)',
+          style: TextStyle(
+            color: Colors.white70,
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
         const SizedBox(height: 10),
         _buildNumericKeypad(),
 
         const SizedBox(height: 16),
         SwitchListTile(
-          title: const Text('Opaque Boxed Background', style: TextStyle(color: Colors.white, fontSize: 14)),
-          subtitle: const Text('High-contrast retro black backing box (VLC vbi-opaque parity)', style: TextStyle(color: Colors.white54, fontSize: 12)),
+          title: const Text(
+            'Opaque Boxed Background',
+            style: TextStyle(color: Colors.white, fontSize: 14),
+          ),
+          subtitle: const Text(
+            'High-contrast retro black backing box (VLC vbi-opaque parity)',
+            style: TextStyle(color: Colors.white54, fontSize: 12),
+          ),
           value: teletext.isOpaque,
           activeThumbColor: EDesign.primaryCyan,
           contentPadding: EdgeInsets.zero,
           onChanged: (val) {
-            widget.controller.updateTeletextConfig(teletext.copyWith(isOpaque: val));
+            widget.controller.updateTeletextConfig(
+              teletext.copyWith(isOpaque: val),
+            );
           },
         ),
       ],
@@ -305,7 +359,11 @@ class _TeletextClosedCaptionsSheetState
       onPressed: onTap,
       child: Text(
         label,
-        style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, fontFamily: 'Courier'),
+        style: const TextStyle(
+          fontSize: 10,
+          fontWeight: FontWeight.bold,
+          fontFamily: 'Courier',
+        ),
       ),
     );
   }
@@ -354,7 +412,10 @@ class _TeletextClosedCaptionsSheetState
                     padding: const EdgeInsets.symmetric(vertical: 12),
                   ),
                   onPressed: () => widget.controller.clearKeypad(),
-                  child: const Text('CLR', style: TextStyle(fontWeight: FontWeight.bold)),
+                  child: const Text(
+                    'CLR',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
                 ),
               ),
               const SizedBox(width: 8),
@@ -373,7 +434,10 @@ class _TeletextClosedCaptionsSheetState
                       if (p != null) widget.controller.setTeletextPage(p);
                     }
                   },
-                  child: const Text('GO', style: TextStyle(fontWeight: FontWeight.bold)),
+                  child: const Text(
+                    'GO',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
                 ),
               ),
             ],
@@ -393,12 +457,18 @@ class _TeletextClosedCaptionsSheetState
             backgroundColor: const Color(0xFF1E293B),
             foregroundColor: Colors.white,
             padding: const EdgeInsets.symmetric(vertical: 12),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(6),
+            ),
           ),
           onPressed: () => widget.controller.inputDigit(digit),
           child: Text(
             digit.toString(),
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, fontFamily: 'Courier'),
+            style: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+              fontFamily: 'Courier',
+            ),
           ),
         ),
       ),
@@ -415,7 +485,11 @@ class _TeletextClosedCaptionsSheetState
         SwitchListTile(
           title: const Text(
             'Enable Closed Captions',
-            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
+            style: TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.bold,
+              fontSize: 15,
+            ),
           ),
           subtitle: const Text(
             'EIA-608 & CEA-708 DTVCC decoding with FCC styling (cc.c parity)',
@@ -433,7 +507,14 @@ class _TeletextClosedCaptionsSheetState
 
         const Divider(color: Colors.white12, height: 20),
 
-        const Text('Caption Service / Channel', style: TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.w600)),
+        const Text(
+          'Caption Service / Channel',
+          style: TextStyle(
+            color: Colors.white70,
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
         const SizedBox(height: 8),
 
         // Channel Selector Chips
@@ -455,18 +536,33 @@ class _TeletextClosedCaptionsSheetState
 
         const SizedBox(height: 16),
         SwitchListTile(
-          title: const Text('Opaque Boxed Text', style: TextStyle(color: Colors.white, fontSize: 14)),
-          subtitle: const Text('Renders high-contrast black bounding box (VLC cc-opaque parity)', style: TextStyle(color: Colors.white54, fontSize: 12)),
+          title: const Text(
+            'Opaque Boxed Text',
+            style: TextStyle(color: Colors.white, fontSize: 14),
+          ),
+          subtitle: const Text(
+            'Renders high-contrast black bounding box (VLC cc-opaque parity)',
+            style: TextStyle(color: Colors.white54, fontSize: 12),
+          ),
           value: caption.isOpaque,
           activeThumbColor: EDesign.primaryCyan,
           contentPadding: EdgeInsets.zero,
           onChanged: (val) {
-            widget.controller.updateCaptionConfig(caption.copyWith(isOpaque: val));
+            widget.controller.updateCaptionConfig(
+              caption.copyWith(isOpaque: val),
+            );
           },
         ),
 
         const SizedBox(height: 12),
-        const Text('Font Size', style: TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.w600)),
+        const Text(
+          'Font Size',
+          style: TextStyle(
+            color: Colors.white70,
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
         const SizedBox(height: 8),
         Row(
           children: [
@@ -475,12 +571,22 @@ class _TeletextClosedCaptionsSheetState
                 padding: const EdgeInsets.only(right: 8),
                 child: ChoiceChip(
                   label: Text(
-                    size == 18.0 ? 'Small (75%)' : size == 24.0 ? 'Standard (100%)' : size == 32.0 ? 'Large (150%)' : 'Extra Large (200%)',
+                    size == 18.0
+                        ? 'Small (75%)'
+                        : size == 24.0
+                        ? 'Standard (100%)'
+                        : size == 32.0
+                        ? 'Large (150%)'
+                        : 'Extra Large (200%)',
                   ),
                   selected: caption.fontSize == size,
                   selectedColor: EDesign.primaryCyan.withValues(alpha: 0.3),
                   onSelected: (sel) {
-                    if (sel) widget.controller.updateCaptionConfig(caption.copyWith(fontSize: size));
+                    if (sel) {
+                      widget.controller.updateCaptionConfig(
+                        caption.copyWith(fontSize: size),
+                      );
+                    }
                   },
                 ),
               ),
@@ -488,7 +594,14 @@ class _TeletextClosedCaptionsSheetState
         ),
 
         const SizedBox(height: 16),
-        const Text('Text Edge Style', style: TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.w600)),
+        const Text(
+          'Text Edge Style',
+          style: TextStyle(
+            color: Colors.white70,
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
         const SizedBox(height: 8),
         Wrap(
           spacing: 8,
@@ -499,14 +612,25 @@ class _TeletextClosedCaptionsSheetState
                 selected: caption.edgeStyle == edge,
                 selectedColor: EDesign.primaryCyan.withValues(alpha: 0.3),
                 onSelected: (sel) {
-                  if (sel) widget.controller.updateCaptionConfig(caption.copyWith(edgeStyle: edge));
+                  if (sel) {
+                    widget.controller.updateCaptionConfig(
+                      caption.copyWith(edgeStyle: edge),
+                    );
+                  }
                 },
               ),
           ],
         ),
 
         const SizedBox(height: 20),
-        const Text('Live Closed Caption Preview (FCC Parity)', style: TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.w600)),
+        const Text(
+          'Live Closed Caption Preview (FCC Parity)',
+          style: TextStyle(
+            color: Colors.white70,
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
         const SizedBox(height: 10),
         Container(
           width: double.infinity,
@@ -521,7 +645,9 @@ class _TeletextClosedCaptionsSheetState
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
               decoration: BoxDecoration(
                 color: caption.isOpaque
-                    ? caption.backgroundColor.withValues(alpha: caption.backgroundOpacity)
+                    ? caption.backgroundColor.withValues(
+                        alpha: caption.backgroundOpacity,
+                      )
                     : Colors.transparent,
                 borderRadius: BorderRadius.circular(4),
               ),
@@ -530,10 +656,18 @@ class _TeletextClosedCaptionsSheetState
                 style: TextStyle(
                   fontFamily: caption.fontFamily,
                   fontSize: caption.fontSize * 0.7, // scaled for preview box
-                  color: caption.fontColor.withValues(alpha: caption.fontOpacity),
+                  color: caption.fontColor.withValues(
+                    alpha: caption.fontOpacity,
+                  ),
                   fontWeight: FontWeight.bold,
                   shadows: caption.edgeStyle == CaptionEdgeStyle.dropShadow
-                      ? const [Shadow(color: Colors.black, blurRadius: 4, offset: Offset(2, 2))]
+                      ? const [
+                          Shadow(
+                            color: Colors.black,
+                            blurRadius: 4,
+                            offset: Offset(2, 2),
+                          ),
+                        ]
                       : null,
                 ),
               ),

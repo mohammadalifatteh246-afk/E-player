@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:archive/archive.dart';
 import 'package:app/features/archive/services/archive_media_service.dart';
@@ -11,16 +12,32 @@ void main() {
   late String zipPath;
   late String tarPath;
 
-  final sampleVideoBytes = Uint8List.fromList(List.generate(1024, (i) => i % 256));
-  final sampleAudioBytes = Uint8List.fromList(List.generate(512, (i) => (i * 3) % 256));
+  final sampleVideoBytes = Uint8List.fromList(
+    List.generate(1024, (i) => i % 256),
+  );
+  final sampleAudioBytes = Uint8List.fromList(
+    List.generate(512, (i) => (i * 3) % 256),
+  );
 
   setUp(() async {
     tempDir = await Directory.systemTemp.createTemp('eplayer_archive_test_');
 
     // 1. Create test zip archive
     final zipArchive = Archive()
-      ..addFile(ArchiveFile('episodes/intro.mp4', sampleVideoBytes.length, sampleVideoBytes))
-      ..addFile(ArchiveFile('soundtrack.flac', sampleAudioBytes.length, sampleAudioBytes))
+      ..addFile(
+        ArchiveFile(
+          'episodes/intro.mp4',
+          sampleVideoBytes.length,
+          sampleVideoBytes,
+        ),
+      )
+      ..addFile(
+        ArchiveFile(
+          'soundtrack.flac',
+          sampleAudioBytes.length,
+          sampleAudioBytes,
+        ),
+      )
       ..addFile(ArchiveFile('notes.txt', 12, 'Hello World!'.codeUnits));
 
     final zipData = ZipEncoder().encode(zipArchive);
@@ -30,7 +47,13 @@ void main() {
 
     // 2. Create test tar archive
     final tarArchive = Archive()
-      ..addFile(ArchiveFile('movies/clip.mkv', sampleVideoBytes.length, sampleVideoBytes));
+      ..addFile(
+        ArchiveFile(
+          'movies/clip.mkv',
+          sampleVideoBytes.length,
+          sampleVideoBytes,
+        ),
+      );
     final tarData = TarEncoder().encode(tarArchive);
     final tarFile = File('${tempDir.path}/video_pack.tar');
     await tarFile.writeAsBytes(tarData);
@@ -56,47 +79,64 @@ void main() {
       expect(ArchiveMediaService.isArchive('C:/Playlists/list.m3u8'), isFalse);
     });
 
-    test('2. listMediaInArchive lists video and audio while filtering non-media', () async {
-      final entries = await ArchiveMediaService.listMediaInArchive(zipPath);
+    test(
+      '2. listMediaInArchive lists video and audio while filtering non-media',
+      () async {
+        final entries = await ArchiveMediaService.listMediaInArchive(zipPath);
 
-      expect(entries.length, equals(2));
-      final names = entries.map((e) => e.name).toList();
-      expect(names, contains('intro.mp4'));
-      expect(names, contains('soundtrack.flac'));
-      expect(names, isNot(contains('notes.txt')));
+        expect(entries.length, equals(2));
+        final names = entries.map((e) => e.name).toList();
+        expect(names, contains('intro.mp4'));
+        expect(names, contains('soundtrack.flac'));
+        expect(names, isNot(contains('notes.txt')));
 
-      final videoEntry = entries.firstWhere((e) => e.name == 'intro.mp4');
-      expect(videoEntry.isVideo, isTrue);
-      expect(videoEntry.isAudio, isFalse);
-      expect(videoEntry.uncompressedSize, equals(1024));
+        final videoEntry = entries.firstWhere((e) => e.name == 'intro.mp4');
+        expect(videoEntry.isVideo, isTrue);
+        expect(videoEntry.isAudio, isFalse);
+        expect(videoEntry.uncompressedSize, equals(1024));
 
-      final audioEntry = entries.firstWhere((e) => e.name == 'soundtrack.flac');
-      expect(audioEntry.isAudio, isTrue);
-      expect(audioEntry.isVideo, isFalse);
-    });
+        final audioEntry = entries.firstWhere(
+          (e) => e.name == 'soundtrack.flac',
+        );
+        expect(audioEntry.isAudio, isTrue);
+        expect(audioEntry.isVideo, isFalse);
+      },
+    );
 
-    test('3. extractMedia extracts targeted media file to playable cache', () async {
-      final extractedPath = await ArchiveMediaService.extractMedia(zipPath, 'episodes/intro.mp4');
+    test(
+      '3. extractMedia extracts targeted media file to playable cache',
+      () async {
+        final extractedPath = await ArchiveMediaService.extractMedia(
+          zipPath,
+          'episodes/intro.mp4',
+        );
 
-      expect(extractedPath, isNotNull);
-      final file = File(extractedPath!);
-      expect(await file.exists(), isTrue);
-      expect(await file.length(), equals(1024));
+        expect(extractedPath, isNotNull);
+        final file = File(extractedPath!);
+        expect(await file.exists(), isTrue);
+        expect(await file.length(), equals(1024));
 
-      final readBytes = await file.readAsBytes();
-      expect(readBytes, equals(sampleVideoBytes));
+        final readBytes = await file.readAsBytes();
+        expect(readBytes, equals(sampleVideoBytes));
 
-      // Test cache hit: extracting again returns same path without error
-      final secondPath = await ArchiveMediaService.extractMedia(zipPath, 'episodes/intro.mp4');
-      expect(secondPath, equals(extractedPath));
-    });
+        // Test cache hit: extracting again returns same path without error
+        final secondPath = await ArchiveMediaService.extractMedia(
+          zipPath,
+          'episodes/intro.mp4',
+        );
+        expect(secondPath, equals(extractedPath));
+      },
+    );
 
     test('4. extractMedia extracts from TAR archive accurately', () async {
       final entries = await ArchiveMediaService.listMediaInArchive(tarPath);
       expect(entries.length, equals(1));
       expect(entries.first.name, equals('clip.mkv'));
 
-      final extractedPath = await ArchiveMediaService.extractMedia(tarPath, 'movies/clip.mkv');
+      final extractedPath = await ArchiveMediaService.extractMedia(
+        tarPath,
+        'movies/clip.mkv',
+      );
       expect(extractedPath, isNotNull);
       final file = File(extractedPath!);
       expect(await file.exists(), isTrue);
@@ -104,7 +144,10 @@ void main() {
     });
 
     test('5. cleanupCache deletes temporary cached files cleanly', () async {
-      final extractedPath = await ArchiveMediaService.extractMedia(zipPath, 'episodes/intro.mp4');
+      final extractedPath = await ArchiveMediaService.extractMedia(
+        zipPath,
+        'episodes/intro.mp4',
+      );
       expect(extractedPath, isNotNull);
       expect(await File(extractedPath!).exists(), isTrue);
 

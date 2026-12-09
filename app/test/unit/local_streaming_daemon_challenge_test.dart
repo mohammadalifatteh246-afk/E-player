@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:app/features/casting/domain/local_streaming_daemon.dart';
 import 'package:app/features/casting/domain/cast_models.dart';
@@ -15,7 +16,8 @@ void main() {
     const sampleText = 'Adversarial Subtitle Verification Payload';
     // 2048 bytes of deterministic binary payload
     final sampleBytes = List<int>.generate(2048, (i) => (i * 7) % 256);
-    const sampleSrt = '''1
+    const sampleSrt =
+        '''1
 00:00:01,234 --> 00:00:05,678
 $sampleText
 
@@ -79,7 +81,7 @@ Second Cue For Testing
             'bytes */${sampleBytes.length}',
             reason: 'HTTP 416 must include Content-Range: bytes */total',
           );
-          await resp.drain();
+          await resp.drain<void>();
         }
       });
 
@@ -111,7 +113,7 @@ Second Cue For Testing
             resp.headers.value(HttpHeaders.contentRangeHeader),
             'bytes */${sampleBytes.length}',
           );
-          await resp.drain();
+          await resp.drain<void>();
         }
       });
 
@@ -142,47 +144,59 @@ Second Cue For Testing
             resp.headers.value(HttpHeaders.contentRangeHeader),
             'bytes */${sampleBytes.length}',
           );
-          await resp.drain();
+          await resp.drain<void>();
         }
       });
 
-      test('1.4 Zero-length single byte boundary ranges (0-0, mid-mid, last-last)', () async {
-        await daemon.startSession(
-          filePath: dummyVideo.path,
-          bindAddress: InternetAddress.loopbackIPv4,
-        );
+      test(
+        '1.4 Zero-length single byte boundary ranges (0-0, mid-mid, last-last)',
+        () async {
+          await daemon.startSession(
+            filePath: dummyVideo.path,
+            bindAddress: InternetAddress.loopbackIPv4,
+          );
 
-        // First byte: 0-0
-        var req = await client.getUrl(Uri.parse(daemon.streamUrl!));
-        req.headers.set(HttpHeaders.rangeHeader, 'bytes=0-0');
-        var resp = await req.close();
-        expect(resp.statusCode, HttpStatus.partialContent);
-        expect(resp.contentLength, 1);
-        expect(resp.headers.value(HttpHeaders.contentRangeHeader), 'bytes 0-0/${sampleBytes.length}');
-        var body = await resp.fold<List<int>>([], (a, b) => a..addAll(b));
-        expect(body, [sampleBytes[0]]);
+          // First byte: 0-0
+          var req = await client.getUrl(Uri.parse(daemon.streamUrl!));
+          req.headers.set(HttpHeaders.rangeHeader, 'bytes=0-0');
+          var resp = await req.close();
+          expect(resp.statusCode, HttpStatus.partialContent);
+          expect(resp.contentLength, 1);
+          expect(
+            resp.headers.value(HttpHeaders.contentRangeHeader),
+            'bytes 0-0/${sampleBytes.length}',
+          );
+          var body = await resp.fold<List<int>>([], (a, b) => a..addAll(b));
+          expect(body, [sampleBytes[0]]);
 
-        // Mid byte: 1024-1024
-        req = await client.getUrl(Uri.parse(daemon.streamUrl!));
-        req.headers.set(HttpHeaders.rangeHeader, 'bytes=1024-1024');
-        resp = await req.close();
-        expect(resp.statusCode, HttpStatus.partialContent);
-        expect(resp.contentLength, 1);
-        expect(resp.headers.value(HttpHeaders.contentRangeHeader), 'bytes 1024-1024/${sampleBytes.length}');
-        body = await resp.fold<List<int>>([], (a, b) => a..addAll(b));
-        expect(body, [sampleBytes[1024]]);
+          // Mid byte: 1024-1024
+          req = await client.getUrl(Uri.parse(daemon.streamUrl!));
+          req.headers.set(HttpHeaders.rangeHeader, 'bytes=1024-1024');
+          resp = await req.close();
+          expect(resp.statusCode, HttpStatus.partialContent);
+          expect(resp.contentLength, 1);
+          expect(
+            resp.headers.value(HttpHeaders.contentRangeHeader),
+            'bytes 1024-1024/${sampleBytes.length}',
+          );
+          body = await resp.fold<List<int>>([], (a, b) => a..addAll(b));
+          expect(body, [sampleBytes[1024]]);
 
-        // Last byte: 2047-2047
-        final lastIdx = sampleBytes.length - 1;
-        req = await client.getUrl(Uri.parse(daemon.streamUrl!));
-        req.headers.set(HttpHeaders.rangeHeader, 'bytes=$lastIdx-$lastIdx');
-        resp = await req.close();
-        expect(resp.statusCode, HttpStatus.partialContent);
-        expect(resp.contentLength, 1);
-        expect(resp.headers.value(HttpHeaders.contentRangeHeader), 'bytes $lastIdx-$lastIdx/${sampleBytes.length}');
-        body = await resp.fold<List<int>>([], (a, b) => a..addAll(b));
-        expect(body, [sampleBytes[lastIdx]]);
-      });
+          // Last byte: 2047-2047
+          final lastIdx = sampleBytes.length - 1;
+          req = await client.getUrl(Uri.parse(daemon.streamUrl!));
+          req.headers.set(HttpHeaders.rangeHeader, 'bytes=$lastIdx-$lastIdx');
+          resp = await req.close();
+          expect(resp.statusCode, HttpStatus.partialContent);
+          expect(resp.contentLength, 1);
+          expect(
+            resp.headers.value(HttpHeaders.contentRangeHeader),
+            'bytes $lastIdx-$lastIdx/${sampleBytes.length}',
+          );
+          body = await resp.fold<List<int>>([], (a, b) => a..addAll(b));
+          expect(body, [sampleBytes[lastIdx]]);
+        },
+      );
 
       test('1.5 Open-ended ranges (0-, 1-, last-)', () async {
         await daemon.startSession(
@@ -239,17 +253,18 @@ Second Cue For Testing
               resp.statusCode == HttpStatus.ok,
           isTrue,
         );
-        await resp.drain();
+        await resp.drain<void>();
 
         // Non-numeric range: bytes=abc-xyz
         req = await client.getUrl(Uri.parse(daemon.streamUrl!));
         req.headers.set(HttpHeaders.rangeHeader, 'bytes=abc-xyz');
         resp = await req.close();
         expect(
-          resp.statusCode == HttpStatus.partialContent || resp.statusCode == HttpStatus.ok,
+          resp.statusCode == HttpStatus.partialContent ||
+              resp.statusCode == HttpStatus.ok,
           isTrue,
         );
-        await resp.drain();
+        await resp.drain<void>();
 
         // Multiple dashes: bytes=1-2-3
         req = await client.getUrl(Uri.parse(daemon.streamUrl!));
@@ -261,7 +276,7 @@ Second Cue For Testing
               resp.statusCode == HttpStatus.ok,
           isTrue,
         );
-        await resp.drain();
+        await resp.drain<void>();
       });
     });
 
@@ -269,31 +284,38 @@ Second Cue For Testing
     // SECTION 2: SESSION TOKEN SECURITY ADVERSARIAL CHALLENGES
     // =========================================================================
     group('Section 2: Session Token Security Adversarial Attacks', () {
-      test('2.1 Empty and missing session tokens return 403 Forbidden', () async {
-        await daemon.startSession(
-          filePath: dummyVideo.path,
-          bindAddress: InternetAddress.loopbackIPv4,
-        );
-
-        final emptyEndpoints = [
-          'http://127.0.0.1:${daemon.port}/cast//stream',
-          'http://127.0.0.1:${daemon.port}/cast/',
-          'http://127.0.0.1:${daemon.port}/cast//subtitles/track_0.vtt',
-          'http://127.0.0.1:${daemon.port}/',
-          'http://127.0.0.1:${daemon.port}/stream',
-        ];
-
-        for (final url in emptyEndpoints) {
-          final req = await client.getUrl(Uri.parse(url));
-          final resp = await req.close();
-          expect(
-            resp.statusCode,
-            anyOf(HttpStatus.forbidden, HttpStatus.notFound, HttpStatus.badRequest),
-            reason: 'Empty token on "$url" must be rejected with 403/404/400',
+      test(
+        '2.1 Empty and missing session tokens return 403 Forbidden',
+        () async {
+          await daemon.startSession(
+            filePath: dummyVideo.path,
+            bindAddress: InternetAddress.loopbackIPv4,
           );
-          await resp.drain();
-        }
-      });
+
+          final emptyEndpoints = [
+            'http://127.0.0.1:${daemon.port}/cast//stream',
+            'http://127.0.0.1:${daemon.port}/cast/',
+            'http://127.0.0.1:${daemon.port}/cast//subtitles/track_0.vtt',
+            'http://127.0.0.1:${daemon.port}/',
+            'http://127.0.0.1:${daemon.port}/stream',
+          ];
+
+          for (final url in emptyEndpoints) {
+            final req = await client.getUrl(Uri.parse(url));
+            final resp = await req.close();
+            expect(
+              resp.statusCode,
+              anyOf(
+                HttpStatus.forbidden,
+                HttpStatus.notFound,
+                HttpStatus.badRequest,
+              ),
+              reason: 'Empty token on "$url" must be rejected with 403/404/400',
+            );
+            await resp.drain<void>();
+          }
+        },
+      );
 
       test('2.2 Tokens with path separators return 403 Forbidden or 400 Bad Request', () async {
         await daemon.startSession(
@@ -312,9 +334,13 @@ Second Cue For Testing
           final resp = await req.close();
           expect(
             resp.statusCode,
-            anyOf(HttpStatus.forbidden, HttpStatus.notFound, HttpStatus.badRequest),
+            anyOf(
+              HttpStatus.forbidden,
+              HttpStatus.notFound,
+              HttpStatus.badRequest,
+            ),
           );
-          await resp.drain();
+          await resp.drain<void>();
         }
       });
 
@@ -342,28 +368,31 @@ Second Cue For Testing
         }
       });
 
-      test('2.4 Random 32-char tokens and non-hex tokens return 403 Forbidden', () async {
-        await daemon.startSession(
-          filePath: dummyVideo.path,
-          bindAddress: InternetAddress.loopbackIPv4,
-        );
+      test(
+        '2.4 Random 32-char tokens and non-hex tokens return 403 Forbidden',
+        () async {
+          await daemon.startSession(
+            filePath: dummyVideo.path,
+            bindAddress: InternetAddress.loopbackIPv4,
+          );
 
-        final randomTokens = [
-          '00000000000000000000000000000000',
-          'ffffffffffffffffffffffffffffffff',
-          '11112222333344445555666677778888',
-          'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz', // non-hex
-          '!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!', // punctuation
-        ];
+          final randomTokens = [
+            '00000000000000000000000000000000',
+            'ffffffffffffffffffffffffffffffff',
+            '11112222333344445555666677778888',
+            'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz', // non-hex
+            '!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!', // punctuation
+          ];
 
-        for (final token in randomTokens) {
-          final url = 'http://127.0.0.1:${daemon.port}/cast/$token/stream';
-          final req = await client.getUrl(Uri.parse(url));
-          final resp = await req.close();
-          expect(resp.statusCode, HttpStatus.forbidden);
-          await resp.drain();
-        }
-      });
+          for (final token in randomTokens) {
+            final url = 'http://127.0.0.1:${daemon.port}/cast/$token/stream';
+            final req = await client.getUrl(Uri.parse(url));
+            final resp = await req.close();
+            expect(resp.statusCode, HttpStatus.forbidden);
+            await resp.drain<void>();
+          }
+        },
+      );
 
       test('2.5 URL-encoded tokens with control chars or non-matching representations', () async {
         await daemon.startSession(
@@ -386,7 +415,7 @@ Second Cue For Testing
             resp.statusCode,
             anyOf(HttpStatus.forbidden, HttpStatus.badRequest),
           );
-          await resp.drain();
+          await resp.drain<void>();
         }
       });
     });
@@ -413,10 +442,14 @@ Second Cue For Testing
           final resp = await req.close();
           expect(
             resp.statusCode,
-            anyOf(HttpStatus.badRequest, HttpStatus.forbidden, HttpStatus.notFound),
+            anyOf(
+              HttpStatus.badRequest,
+              HttpStatus.forbidden,
+              HttpStatus.notFound,
+            ),
             reason: 'Traversal url "$url" must be rejected',
           );
-          await resp.drain();
+          await resp.drain<void>();
         }
       });
 
@@ -427,7 +460,9 @@ Second Cue For Testing
         );
 
         final socket = await Socket.connect('127.0.0.1', daemon.port!);
-        socket.write('GET /cast/${daemon.sessionToken}/../../../etc/passwd HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n');
+        socket.write(
+          'GET /cast/${daemon.sessionToken}/../../../etc/passwd HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n',
+        );
         await socket.flush();
 
         final bytes = await socket.fold<List<int>>([], (a, b) => a..addAll(b));
@@ -449,7 +484,9 @@ Second Cue For Testing
         );
 
         final socket = await Socket.connect('127.0.0.1', daemon.port!);
-        socket.write('GET /cast/${daemon.sessionToken}/..%2f..%2fsecret HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n');
+        socket.write(
+          'GET /cast/${daemon.sessionToken}/..%2f..%2fsecret HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n',
+        );
         await socket.flush();
 
         final bytes = await socket.fold<List<int>>([], (a, b) => a..addAll(b));
@@ -471,7 +508,9 @@ Second Cue For Testing
         );
 
         final socket = await Socket.connect('127.0.0.1', daemon.port!);
-        socket.write('GET /cast/%2e%2e/%2e%2e/stream HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n');
+        socket.write(
+          'GET /cast/%2e%2e/%2e%2e/stream HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n',
+        );
         await socket.flush();
 
         final bytes = await socket.fold<List<int>>([], (a, b) => a..addAll(b));
@@ -493,7 +532,9 @@ Second Cue For Testing
         );
 
         final socket = await Socket.connect('127.0.0.1', daemon.port!);
-        socket.write('GET /cast/${daemon.sessionToken}/../../../ HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n');
+        socket.write(
+          'GET /cast/${daemon.sessionToken}/../../../ HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n',
+        );
         await socket.flush();
 
         final bytes = await socket.fold<List<int>>([], (a, b) => a..addAll(b));
@@ -504,7 +545,8 @@ Second Cue For Testing
           responseStr.contains('400 Bad Request') ||
               responseStr.contains('403 Forbidden'),
           isTrue,
-          reason: 'Expected 400 Bad Request or 403 Forbidden, got: $responseStr',
+          reason:
+              'Expected 400 Bad Request or 403 Forbidden, got: $responseStr',
         );
       });
 
@@ -515,7 +557,9 @@ Second Cue For Testing
         );
 
         final socket = await Socket.connect('127.0.0.1', daemon.port!);
-        socket.write('GET /cast/${daemon.sessionToken}/stream?param=../../secret HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n');
+        socket.write(
+          'GET /cast/${daemon.sessionToken}/stream?param=../../secret HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n',
+        );
         await socket.flush();
 
         final bytes = await socket.fold<List<int>>([], (a, b) => a..addAll(b));
@@ -570,38 +614,41 @@ Second Cue For Testing
 
         // Read minimal bytes then abruptly destroy socket
         final sub = socket.listen((data) {});
-        await Future.delayed(const Duration(milliseconds: 20));
+        await Future<void>.delayed(const Duration(milliseconds: 20));
         await sub.cancel();
         socket.destroy();
 
         // Daemon must remain alive and responsive to subsequent requests
-        await Future.delayed(const Duration(milliseconds: 50));
+        await Future<void>.delayed(const Duration(milliseconds: 50));
         expect(daemon.isRunning, isTrue);
 
         final req = await client.getUrl(Uri.parse(daemon.streamUrl!));
         final resp = await req.close();
         expect(resp.statusCode, HttpStatus.ok);
-        await resp.drain();
+        await resp.drain<void>();
       });
 
-      test('4.3 Daemon start and stop recycling handles port reuse cleanly', () async {
-        for (int i = 0; i < 5; i++) {
-          final url = await daemon.startSession(
-            filePath: dummyVideo.path,
-            bindAddress: InternetAddress.loopbackIPv4,
-          );
-          expect(daemon.isRunning, isTrue);
-          expect(url, startsWith('http://127.0.0.1:'));
+      test(
+        '4.3 Daemon start and stop recycling handles port reuse cleanly',
+        () async {
+          for (int i = 0; i < 5; i++) {
+            final url = await daemon.startSession(
+              filePath: dummyVideo.path,
+              bindAddress: InternetAddress.loopbackIPv4,
+            );
+            expect(daemon.isRunning, isTrue);
+            expect(url, startsWith('http://127.0.0.1:'));
 
-          final req = await client.getUrl(Uri.parse(daemon.streamUrl!));
-          final resp = await req.close();
-          expect(resp.statusCode, HttpStatus.ok);
-          await resp.drain();
+            final req = await client.getUrl(Uri.parse(daemon.streamUrl!));
+            final resp = await req.close();
+            expect(resp.statusCode, HttpStatus.ok);
+            await resp.drain<void>();
 
-          await daemon.stopSession();
-          expect(daemon.isRunning, isFalse);
-        }
-      });
+            await daemon.stopSession();
+            expect(daemon.isRunning, isFalse);
+          }
+        },
+      );
 
       test('4.4 Non-existent video file path returns 404 Not Found cleanly without crash', () async {
         await daemon.startSession(
@@ -612,7 +659,7 @@ Second Cue For Testing
         final req = await client.getUrl(Uri.parse(daemon.streamUrl!));
         final resp = await req.close();
         expect(resp.statusCode, HttpStatus.notFound);
-        await resp.drain();
+        await resp.drain<void>();
       });
 
       test('4.5 Non-existent subtitle file falls back to empty valid WEBVTT sidecar', () async {
@@ -641,20 +688,23 @@ Second Cue For Testing
         final req1 = await client.getUrl(Uri.parse(daemon.streamUrl!));
         req1.headers.set(HttpHeaders.rangeHeader, 'bytes=0-127');
         final resp1 = await req1.close();
-        await resp1.drain();
+        await resp1.drain<void>();
 
         final req2 = await client.getUrl(Uri.parse(daemon.streamUrl!));
         req2.headers.set(HttpHeaders.rangeHeader, 'bytes=9999-9999'); // 416
         final resp2 = await req2.close();
-        await resp2.drain();
+        await resp2.drain<void>();
 
-        await Future.delayed(const Duration(milliseconds: 50));
+        await Future<void>.delayed(const Duration(milliseconds: 50));
         await sub.cancel();
 
         expect(telemetryEvents.length, 2);
         expect(telemetryEvents[0].statusCode, HttpStatus.partialContent);
         expect(telemetryEvents[0].bytesTransferred, 128);
-        expect(telemetryEvents[1].statusCode, HttpStatus.requestedRangeNotSatisfiable);
+        expect(
+          telemetryEvents[1].statusCode,
+          HttpStatus.requestedRangeNotSatisfiable,
+        );
       });
 
       test('4.7 Zero-byte media file handles full stream (200 OK) and range (416) safely', () async {
@@ -680,7 +730,7 @@ Second Cue For Testing
         resp = await req.close();
         expect(resp.statusCode, HttpStatus.requestedRangeNotSatisfiable);
         expect(resp.headers.value(HttpHeaders.contentRangeHeader), 'bytes */0');
-        await resp.drain();
+        await resp.drain<void>();
       });
     });
   });

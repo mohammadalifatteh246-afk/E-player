@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../widgets/e_player_components.dart';
 import '../ui/theme/e_design_tokens.dart';
 import '../../features/home/ui/home_screen.dart';
@@ -51,61 +52,107 @@ class _MainScaffoldState extends State<MainScaffold> {
           backgroundColor: EDesign.elevatedBackground,
           selectedItemColor: EDesign.primary,
           unselectedItemColor: EDesign.textMuted,
-          selectedLabelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 11),
-          unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w500, fontSize: 11),
+          selectedLabelStyle: const TextStyle(
+            fontWeight: FontWeight.w700,
+            fontSize: 11,
+          ),
+          unselectedLabelStyle: const TextStyle(
+            fontWeight: FontWeight.w500,
+            fontSize: 11,
+          ),
           items: const [
             BottomNavigationBarItem(
               icon: Padding(
                 padding: EdgeInsets.only(bottom: 4),
-                child: EVectorIcon(name: 'home', size: 20, color: EDesign.textMuted),
+                child: EVectorIcon(
+                  name: 'home',
+                  size: 20,
+                  color: EDesign.textMuted,
+                ),
               ),
               activeIcon: Padding(
                 padding: EdgeInsets.only(bottom: 4),
-                child: EVectorIcon(name: 'home', size: 20, color: EDesign.primary),
+                child: EVectorIcon(
+                  name: 'home',
+                  size: 20,
+                  color: EDesign.primary,
+                ),
               ),
               label: 'Home',
             ),
             BottomNavigationBarItem(
               icon: Padding(
                 padding: EdgeInsets.only(bottom: 4),
-                child: EVectorIcon(name: 'library', size: 20, color: EDesign.textMuted),
+                child: EVectorIcon(
+                  name: 'library',
+                  size: 20,
+                  color: EDesign.textMuted,
+                ),
               ),
               activeIcon: Padding(
                 padding: EdgeInsets.only(bottom: 4),
-                child: EVectorIcon(name: 'library', size: 20, color: EDesign.primary),
+                child: EVectorIcon(
+                  name: 'library',
+                  size: 20,
+                  color: EDesign.primary,
+                ),
               ),
               label: 'Library',
             ),
             BottomNavigationBarItem(
               icon: Padding(
                 padding: EdgeInsets.only(bottom: 4),
-                child: EVectorIcon(name: 'enhance', size: 20, color: EDesign.textMuted),
+                child: EVectorIcon(
+                  name: 'enhance',
+                  size: 20,
+                  color: EDesign.textMuted,
+                ),
               ),
               activeIcon: Padding(
                 padding: EdgeInsets.only(bottom: 4),
-                child: EVectorIcon(name: 'enhance', size: 20, color: EDesign.primary),
+                child: EVectorIcon(
+                  name: 'enhance',
+                  size: 20,
+                  color: EDesign.primary,
+                ),
               ),
               label: 'Enhance',
             ),
             BottomNavigationBarItem(
               icon: Padding(
                 padding: EdgeInsets.only(bottom: 4),
-                child: EVectorIcon(name: 'cast', size: 20, color: EDesign.textMuted),
+                child: EVectorIcon(
+                  name: 'cast',
+                  size: 20,
+                  color: EDesign.textMuted,
+                ),
               ),
               activeIcon: Padding(
                 padding: EdgeInsets.only(bottom: 4),
-                child: EVectorIcon(name: 'cast', size: 20, color: EDesign.primary),
+                child: EVectorIcon(
+                  name: 'cast',
+                  size: 20,
+                  color: EDesign.primary,
+                ),
               ),
               label: 'Casting',
             ),
             BottomNavigationBarItem(
               icon: Padding(
                 padding: EdgeInsets.only(bottom: 4),
-                child: EVectorIcon(name: 'settings', size: 20, color: EDesign.textMuted),
+                child: EVectorIcon(
+                  name: 'settings',
+                  size: 20,
+                  color: EDesign.textMuted,
+                ),
               ),
               activeIcon: Padding(
                 padding: EdgeInsets.only(bottom: 4),
-                child: EVectorIcon(name: 'settings', size: 20, color: EDesign.primary),
+                child: EVectorIcon(
+                  name: 'settings',
+                  size: 20,
+                  color: EDesign.primary,
+                ),
               ),
               label: 'Settings',
             ),

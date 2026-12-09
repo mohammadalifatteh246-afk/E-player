@@ -69,74 +69,101 @@ void main() {
 
       expect(jsonOutput, contains('"mediaTitle": "Sample Media"'));
       expect(jsonOutput, contains('"label": "Intro Theme"'));
-      expect(jsonOutput, contains('"note": "Main theme acoustic guitar intro begins."'));
+      expect(
+        jsonOutput,
+        contains('"note": "Main theme acoustic guitar intro begins."'),
+      );
       expect(jsonOutput, contains('"category": "highlight"'));
     });
 
-    test('Export to Markdown format produces readable notes with timestamps', () {
-      final mdOutput = BookmarkExportService.exportToString(
-        sampleBookmarks,
-        BookmarkExportFormat.markdown,
-        mediaTitle: 'Test Movie',
-      );
+    test(
+      'Export to Markdown format produces readable notes with timestamps',
+      () {
+        final mdOutput = BookmarkExportService.exportToString(
+          sampleBookmarks,
+          BookmarkExportFormat.markdown,
+          mediaTitle: 'Test Movie',
+        );
 
-      expect(mdOutput, contains('# Bookmarks & Annotations: Test Movie'));
-      expect(mdOutput, contains('**[00:45]** Intro Theme'));
-      expect(mdOutput, contains('Main theme acoustic guitar intro begins.'));
-      expect(mdOutput, contains('**[05:20 - 06:00]** Important Dialogue'));
-    });
+        expect(mdOutput, contains('# Bookmarks & Annotations: Test Movie'));
+        expect(mdOutput, contains('**[00:45]** Intro Theme'));
+        expect(mdOutput, contains('Main theme acoustic guitar intro begins.'));
+        expect(mdOutput, contains('**[05:20 - 06:00]** Important Dialogue'));
+      },
+    );
 
-    test('Export to CSV format contains header and comma-separated records', () {
-      final csvOutput = BookmarkExportService.exportToString(
-        sampleBookmarks,
-        BookmarkExportFormat.csv,
-      );
+    test(
+      'Export to CSV format contains header and comma-separated records',
+      () {
+        final csvOutput = BookmarkExportService.exportToString(
+          sampleBookmarks,
+          BookmarkExportFormat.csv,
+        );
 
-      final lines = csvOutput.trim().split('\n');
-      expect(lines.first.trim(), equals('TimestampMs,Time,EndTime,Label,Category,Notes'));
-      expect(lines.length, equals(3));
-      expect(lines[1], contains('45000,00:45,,Intro Theme,highlight'));
-    });
+        final lines = csvOutput.trim().split('\n');
+        expect(
+          lines.first.trim(),
+          equals('TimestampMs,Time,EndTime,Label,Category,Notes'),
+        );
+        expect(lines.length, equals(3));
+        expect(lines[1], contains('45000,00:45,,Intro Theme,highlight'));
+      },
+    );
 
-    test('Export to VLC XSPF Playlist format creates valid VLC bookmark nodes', () {
-      final xspfOutput = BookmarkExportService.exportToString(
-        sampleBookmarks,
-        BookmarkExportFormat.vlcXspf,
-        mediaTitle: 'Sample Clip',
-      );
+    test(
+      'Export to VLC XSPF Playlist format creates valid VLC bookmark nodes',
+      () {
+        final xspfOutput = BookmarkExportService.exportToString(
+          sampleBookmarks,
+          BookmarkExportFormat.vlcXspf,
+          mediaTitle: 'Sample Clip',
+        );
 
-      expect(xspfOutput, contains('<?xml version="1.0" encoding="UTF-8"?>'));
-      expect(xspfOutput, contains('<playlist version="1" xmlns="http://xspf.org/ns/0/"'));
-      expect(xspfOutput, contains('http://www.videolan.org/vlc/playlist/0'));
-      expect(xspfOutput, contains('<vlc:node title="bookmarks">'));
-      expect(xspfOutput, contains('time="45"'));
-      expect(xspfOutput, contains('name="Intro Theme"'));
-      expect(xspfOutput, contains('description="Main theme acoustic guitar intro begins."'));
-    });
+        expect(xspfOutput, contains('<?xml version="1.0" encoding="UTF-8"?>'));
+        expect(
+          xspfOutput,
+          contains('<playlist version="1" xmlns="http://xspf.org/ns/0/"'),
+        );
+        expect(xspfOutput, contains('http://www.videolan.org/vlc/playlist/0'));
+        expect(xspfOutput, contains('<vlc:node title="bookmarks">'));
+        expect(xspfOutput, contains('time="45"'));
+        expect(xspfOutput, contains('name="Intro Theme"'));
+        expect(
+          xspfOutput,
+          contains('description="Main theme acoustic guitar intro begins."'),
+        );
+      },
+    );
 
-    test('Export to FFmpeg chapters format creates valid FFMETADATA chapters', () {
-      final ffOutput = BookmarkExportService.exportToString(
-        sampleBookmarks,
-        BookmarkExportFormat.ffmpegChapters,
-      );
+    test(
+      'Export to FFmpeg chapters format creates valid FFMETADATA chapters',
+      () {
+        final ffOutput = BookmarkExportService.exportToString(
+          sampleBookmarks,
+          BookmarkExportFormat.ffmpegChapters,
+        );
 
-      expect(ffOutput, contains(';FFMETADATA1'));
-      expect(ffOutput, contains('[CHAPTER]'));
-      expect(ffOutput, contains('TIMEBASE=1/1000'));
-      expect(ffOutput, contains('START=45000'));
-      expect(ffOutput, contains('title=Intro Theme'));
-    });
+        expect(ffOutput, contains(';FFMETADATA1'));
+        expect(ffOutput, contains('[CHAPTER]'));
+        expect(ffOutput, contains('TIMEBASE=1/1000'));
+        expect(ffOutput, contains('START=45000'));
+        expect(ffOutput, contains('title=Intro Theme'));
+      },
+    );
 
-    test('Export to SRT subtitle format generates timestamped annotation cues', () {
-      final srtOutput = BookmarkExportService.exportToString(
-        sampleBookmarks,
-        BookmarkExportFormat.srt,
-      );
+    test(
+      'Export to SRT subtitle format generates timestamped annotation cues',
+      () {
+        final srtOutput = BookmarkExportService.exportToString(
+          sampleBookmarks,
+          BookmarkExportFormat.srt,
+        );
 
-      expect(srtOutput, contains('1\n00:00:45,000 -->'));
-      expect(srtOutput, contains('[Intro Theme]'));
-      expect(srtOutput, contains('Main theme acoustic guitar intro begins.'));
-    });
+        expect(srtOutput, contains('1\n00:00:45,000 -->'));
+        expect(srtOutput, contains('[Intro Theme]'));
+        expect(srtOutput, contains('Main theme acoustic guitar intro begins.'));
+      },
+    );
 
     test('Import from JSON restores all annotations accurately', () {
       final jsonOutput = BookmarkExportService.exportToString(
@@ -152,7 +179,10 @@ void main() {
       expect(imported.length, equals(2));
       expect(imported[0].mediaId, equals('new_video_id'));
       expect(imported[0].label, equals('Intro Theme'));
-      expect(imported[0].note, equals('Main theme acoustic guitar intro begins.'));
+      expect(
+        imported[0].note,
+        equals('Main theme acoustic guitar intro begins.'),
+      );
       expect(imported[0].category, equals('highlight'));
       expect(imported[1].endPosition, equals(const Duration(minutes: 6)));
     });

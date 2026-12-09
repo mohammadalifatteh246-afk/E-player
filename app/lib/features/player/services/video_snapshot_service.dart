@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'dart:typed_data';
+
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:media_kit/media_kit.dart';
@@ -24,8 +25,14 @@ class SnapshotResult {
 
   String get formattedPosition {
     final hours = timestamp.inHours;
-    final minutes = timestamp.inMinutes.remainder(60).toString().padLeft(2, '0');
-    final seconds = timestamp.inSeconds.remainder(60).toString().padLeft(2, '0');
+    final minutes = timestamp.inMinutes
+        .remainder(60)
+        .toString()
+        .padLeft(2, '0');
+    final seconds = timestamp.inSeconds
+        .remainder(60)
+        .toString()
+        .padLeft(2, '0');
     if (hours > 0) {
       return '${hours.toString().padLeft(2, '0')}:$minutes:$seconds';
     }
@@ -38,7 +45,8 @@ class SnapshotResult {
 /// outputting standardized `vlcsnap-YYYY-MM-DD-HHmmss.png` frames.
 class VideoSnapshotService {
   static VideoSnapshotService? _instance;
-  static VideoSnapshotService get instance => _instance ??= VideoSnapshotService();
+  static VideoSnapshotService get instance =>
+      _instance ??= VideoSnapshotService();
 
   final Directory? customStorageDir;
 
@@ -67,7 +75,9 @@ class VideoSnapshotService {
       }
       return targetDir;
     } catch (_) {
-      final fallback = Directory('${Directory.systemTemp.path}/E-Player Snapshots');
+      final fallback = Directory(
+        '${Directory.systemTemp.path}/E-Player Snapshots',
+      );
       if (!fallback.existsSync()) {
         fallback.createSync(recursive: true);
       }

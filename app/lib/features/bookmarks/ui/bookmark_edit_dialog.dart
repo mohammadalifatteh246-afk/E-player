@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../ui/theme/e_design_tokens.dart';
 import '../domain/bookmark_models.dart';
 
@@ -20,10 +21,7 @@ class BookmarkEditDialog extends StatefulWidget {
   }) {
     return showDialog(
       context: context,
-      builder: (_) => BookmarkEditDialog(
-        bookmark: bookmark,
-        onSave: onSave,
-      ),
+      builder: (_) => BookmarkEditDialog(bookmark: bookmark, onSave: onSave),
     );
   }
 
@@ -95,7 +93,11 @@ class _BookmarkEditDialogState extends State<BookmarkEditDialog> {
               color: EDesign.primary.withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(EDesign.r8),
             ),
-            child: const Icon(Icons.bookmark_border_rounded, color: EDesign.primary, size: 20),
+            child: const Icon(
+              Icons.bookmark_border_rounded,
+              color: EDesign.primary,
+              size: 20,
+            ),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -112,7 +114,10 @@ class _BookmarkEditDialogState extends State<BookmarkEditDialog> {
                 ),
                 Text(
                   'Timestamp: ${widget.bookmark.formattedRange}',
-                  style: const TextStyle(color: EDesign.textMuted, fontSize: 11),
+                  style: const TextStyle(
+                    color: EDesign.textMuted,
+                    fontSize: 11,
+                  ),
                 ),
               ],
             ),
@@ -129,12 +134,19 @@ class _BookmarkEditDialogState extends State<BookmarkEditDialog> {
               // Label / Title
               const Text(
                 'Label / Title',
-                style: TextStyle(color: EDesign.textSecondary, fontSize: 12, fontWeight: FontWeight.w600),
+                style: TextStyle(
+                  color: EDesign.textSecondary,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
               const SizedBox(height: 6),
               TextField(
                 controller: _labelController,
-                style: const TextStyle(color: EDesign.textPrimary, fontSize: 14),
+                style: const TextStyle(
+                  color: EDesign.textPrimary,
+                  fontSize: 14,
+                ),
                 decoration: InputDecoration(
                   hintText: 'e.g. Key Scene, Guitar Solo',
                   hintStyle: const TextStyle(color: EDesign.textMuted),
@@ -144,7 +156,10 @@ class _BookmarkEditDialogState extends State<BookmarkEditDialog> {
                     borderRadius: BorderRadius.circular(EDesign.r8),
                     borderSide: const BorderSide(color: EDesign.border),
                   ),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
                 ),
               ),
               const SizedBox(height: 14),
@@ -152,7 +167,11 @@ class _BookmarkEditDialogState extends State<BookmarkEditDialog> {
               // Category Selector
               const Text(
                 'Category',
-                style: TextStyle(color: EDesign.textSecondary, fontSize: 12, fontWeight: FontWeight.w600),
+                style: TextStyle(
+                  color: EDesign.textSecondary,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
               const SizedBox(height: 6),
               Wrap(
@@ -166,7 +185,9 @@ class _BookmarkEditDialogState extends State<BookmarkEditDialog> {
                       style: TextStyle(
                         fontSize: 10.5,
                         fontWeight: FontWeight.bold,
-                        color: isSelected ? Colors.white : EDesign.textSecondary,
+                        color: isSelected
+                            ? Colors.white
+                            : EDesign.textSecondary,
                       ),
                     ),
                     selected: isSelected,
@@ -187,7 +208,11 @@ class _BookmarkEditDialogState extends State<BookmarkEditDialog> {
               // Color Tag
               const Text(
                 'Color Tag',
-                style: TextStyle(color: EDesign.textSecondary, fontSize: 12, fontWeight: FontWeight.w600),
+                style: TextStyle(
+                  color: EDesign.textSecondary,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
               const SizedBox(height: 8),
               Row(
@@ -208,7 +233,12 @@ class _BookmarkEditDialogState extends State<BookmarkEditDialog> {
                           width: 2,
                         ),
                         boxShadow: isSelected
-                            ? [BoxShadow(color: color.withValues(alpha: 0.6), blurRadius: 6)]
+                            ? [
+                                BoxShadow(
+                                  color: color.withValues(alpha: 0.6),
+                                  blurRadius: 6,
+                                ),
+                              ]
                             : null,
                       ),
                     ),
@@ -220,13 +250,20 @@ class _BookmarkEditDialogState extends State<BookmarkEditDialog> {
               // Multi-line Detailed Notes
               const Text(
                 'Annotation Note (Markdown Supported)',
-                style: TextStyle(color: EDesign.textSecondary, fontSize: 12, fontWeight: FontWeight.w600),
+                style: TextStyle(
+                  color: EDesign.textSecondary,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
               const SizedBox(height: 6),
               TextField(
                 controller: _noteController,
                 maxLines: 4,
-                style: const TextStyle(color: EDesign.textPrimary, fontSize: 13),
+                style: const TextStyle(
+                  color: EDesign.textPrimary,
+                  fontSize: 13,
+                ),
                 decoration: InputDecoration(
                   hintText: 'Add detailed commentary, study notes, or observations...',
                   hintStyle: const TextStyle(color: EDesign.textMuted),
@@ -246,7 +283,10 @@ class _BookmarkEditDialogState extends State<BookmarkEditDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel', style: TextStyle(color: EDesign.textMuted)),
+          child: const Text(
+            'Cancel',
+            style: TextStyle(color: EDesign.textMuted),
+          ),
         ),
         ElevatedButton(
           style: ElevatedButton.styleFrom(
@@ -270,7 +310,10 @@ class _BookmarkEditDialogState extends State<BookmarkEditDialog> {
             widget.onSave(updated);
             Navigator.pop(context);
           },
-          child: const Text('Save Changes', style: TextStyle(fontWeight: FontWeight.bold)),
+          child: const Text(
+            'Save Changes',
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
         ),
       ],
     );

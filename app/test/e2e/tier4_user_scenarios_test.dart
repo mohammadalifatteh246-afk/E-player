@@ -1,17 +1,18 @@
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:crypto/crypto.dart';
 
 import 'package:app/features/player/domain/decoder_models.dart';
 import 'package:app/features/video_effects/models/video_effects_config.dart';
-import 'package:app/features/casting/domain/cast_service.dart';
 import 'package:app/core/models/media_item.dart';
 import 'package:app/core/db/database_helper.dart';
 import 'package:app/features/library/domain/media_scanner_service.dart';
 import 'package:app/features/media_info/domain/media_info_service.dart';
 import 'package:app/features/vault/domain/vault_service.dart';
+
 import '../helpers/eplayer_test_harness.dart';
 
 void main() {
@@ -40,9 +41,24 @@ void main() {
     // =========================================================================
     test('Journey 1: Media Library Scanner -> SQLite persistence -> Playback initiation -> HUD controls', () async {
       // Step 1: Synthesize real media files and non-media noise in test directory
-      final video1 = await harness.createMockVideoFile(tempDir, 'sci_fi_movie.mp4', sizeBytes: 128 * 1024, format: 'mp4');
-      final video2 = await harness.createMockVideoFile(tempDir, 'nature_doc.mkv', sizeBytes: 96 * 1024, format: 'mkv');
-      final video3 = await harness.createMockVideoFile(tempDir, 'vintage_clip.avi', sizeBytes: 64 * 1024, format: 'avi');
+      final video1 = await harness.createMockVideoFile(
+        tempDir,
+        'sci_fi_movie.mp4',
+        sizeBytes: 128 * 1024,
+        format: 'mp4',
+      );
+      final video2 = await harness.createMockVideoFile(
+        tempDir,
+        'nature_doc.mkv',
+        sizeBytes: 96 * 1024,
+        format: 'mkv',
+      );
+      final video3 = await harness.createMockVideoFile(
+        tempDir,
+        'vintage_clip.avi',
+        sizeBytes: 64 * 1024,
+        format: 'avi',
+      );
       final nonMediaFile = File('${tempDir.path}/notes.txt');
       await nonMediaFile.writeAsString('Just text notes, not a video');
 
@@ -96,14 +112,18 @@ void main() {
       expect(foundItem.durationMs, 7200000);
 
       // Step 5: Filter by folder
-      final folderItems = await DatabaseHelper.instance.getItemsByFolder(tempDir.path);
+      final folderItems = await DatabaseHelper.instance.getItemsByFolder(
+        tempDir.path,
+      );
       expect(folderItems.length, 3);
 
       // Step 6: Mark as favorite and update
       final favorited = foundItem.copyWith(isFavorite: true);
       await DatabaseHelper.instance.insertOrUpdateItem(favorited);
       final updatedList = await DatabaseHelper.instance.getAllItems();
-      final updatedItem = updatedList.firstWhere((it) => it.path == video1.path);
+      final updatedItem = updatedList.firstWhere(
+        (it) => it.path == video1.path,
+      );
       expect(updatedItem.isFavorite, isTrue);
 
       // Step 7: Simulate player HUD initiation
@@ -128,21 +148,32 @@ void main() {
 
       // 1. Horizontal scrub gesture (+400 px)
       const scrubDeltaX = 400.0;
-      final scrubSeekDelta = Duration(seconds: (scrubDeltaX * 0.5).toInt()); // +200s
+      final scrubSeekDelta = Duration(
+        seconds: (scrubDeltaX * 0.5).toInt(),
+      ); // +200s
       final scrubbedPosition = currentPosition + scrubSeekDelta;
-      currentPosition = GestureArbitratorMath.clampDuration(scrubbedPosition, mediaDuration);
+      currentPosition = GestureArbitratorMath.clampDuration(
+        scrubbedPosition,
+        mediaDuration,
+      );
       expect(currentPosition, const Duration(seconds: 800)); // 13m 20s
 
       // 2. Right-wing double-tap (+10s forward jump)
       const touchXRight = 1700.0; // Right wing (x > 0.66 * 1920 = 1267)
       expect(touchXRight, greaterThan(viewportSize.width * 0.66));
-      currentPosition = GestureArbitratorMath.clampDuration(currentPosition + const Duration(seconds: 10), mediaDuration);
+      currentPosition = GestureArbitratorMath.clampDuration(
+        currentPosition + const Duration(seconds: 10),
+        mediaDuration,
+      );
       expect(currentPosition, const Duration(seconds: 810));
 
       // 3. Left-wing double-tap (-10s rewind jump)
       const touchXLeft = 200.0; // Left wing (x < 0.33 * 1920 = 633)
       expect(touchXLeft, lessThan(viewportSize.width * 0.33));
-      currentPosition = GestureArbitratorMath.clampDuration(currentPosition - const Duration(seconds: 10), mediaDuration);
+      currentPosition = GestureArbitratorMath.clampDuration(
+        currentPosition - const Duration(seconds: 10),
+        mediaDuration,
+      );
       expect(currentPosition, const Duration(seconds: 800));
 
       // 4. Left-side vertical drag: display brightness slider
@@ -151,7 +182,10 @@ void main() {
       final brightnessChange = -dragDeltaYLeft / 500.0; // +0.15
       brightness = (brightness + brightnessChange).clamp(0.0, 1.0);
       expect(brightness, closeTo(0.65, 0.001));
-      await EPlayerTestHarness.brightnessChannel.invokeMethod('setBrightness', brightness);
+      await EPlayerTestHarness.brightnessChannel.invokeMethod(
+        'setBrightness',
+        brightness,
+      );
       expect(harness.systemBrightness, closeTo(0.65, 0.001));
 
       // 5. Right-side vertical drag: volume slider
@@ -164,15 +198,27 @@ void main() {
       // 6. Pinch-to-zoom to 3.0x and pan offset clamping
       const zoomScale = 3.0;
       final requestedPan = const Offset(1200, -800);
-      final clampedPan = GestureArbitratorMath.clampPanOffset(requestedPan, zoomScale, viewportSize);
-      final maxPanX = (zoomScale - 1.0) * viewportSize.width / 2.0; // 2.0 * 1920 / 2 = 1920
-      final maxPanY = (zoomScale - 1.0) * viewportSize.height / 2.0; // 2.0 * 1080 / 2 = 1080
+      final clampedPan = GestureArbitratorMath.clampPanOffset(
+        requestedPan,
+        zoomScale,
+        viewportSize,
+      );
+      final maxPanX =
+          (zoomScale - 1.0) * viewportSize.width / 2.0; // 2.0 * 1920 / 2 = 1920
+      final maxPanY =
+          (zoomScale - 1.0) *
+          viewportSize.height /
+          2.0; // 2.0 * 1080 / 2 = 1080
       expect(clampedPan.dx.abs(), lessThanOrEqualTo(maxPanX));
       expect(clampedPan.dy.abs(), lessThanOrEqualTo(maxPanY));
 
       // 7. Center double-tap: reset zoom & pan to neutral
       const touchXCenter = 960.0;
-      expect(touchXCenter >= viewportSize.width * 0.33 && touchXCenter <= viewportSize.width * 0.66, isTrue);
+      expect(
+        touchXCenter >= viewportSize.width * 0.33 &&
+            touchXCenter <= viewportSize.width * 0.66,
+        isTrue,
+      );
       const resetScale = 1.0;
       const resetPan = Offset.zero;
       expect(resetScale, 1.0);
@@ -195,9 +241,15 @@ void main() {
       // Step 2: Calculate PiP aspect ratio and enter PiP mode
       final pipRatio = PipMath.calculateAspectRatio(1920, 1080);
       expect(pipRatio, closeTo(16 / 9, 0.01));
-      expect(pipRatio >= PipMath.minAspectRatio && pipRatio <= PipMath.maxAspectRatio, isTrue);
+      expect(
+        pipRatio >= PipMath.minAspectRatio &&
+            pipRatio <= PipMath.maxAspectRatio,
+        isTrue,
+      );
 
-      await EPlayerTestHarness.pipChannel.invokeMethod('enterPictureInPictureMode');
+      await EPlayerTestHarness.pipChannel.invokeMethod(
+        'enterPictureInPictureMode',
+      );
       expect(harness.isInPipMode, isTrue);
 
       // Step 3: HUD immediately hides in PiP mode
@@ -250,13 +302,20 @@ void main() {
     // User Journey 4: Wireless Casting Complete Workflow
     // =========================================================================
     test('Journey 4: Wireless Casting complete workflow (discovery -> connect -> ephemeral server -> HTTP 206 -> WebVTT sidecar -> remote sync -> disconnect)', () async {
-      final castService = CastService();
+      final castService = EPlayerTestHarness.createTestCastService(
+        seedDefaultSinks: true,
+      );
       expect(castService.connectedDevice, isNull);
 
       // 1. Discovery and verification of offline target IP
       final targetDevice = castService.devices.first;
       expect(targetDevice.ipAddress, startsWith('192.168.'));
-      expect(OfflineSecurityValidator.isStrictlyOfflineUri(Uri.parse('http://${targetDevice.ipAddress}')), isTrue);
+      expect(
+        OfflineSecurityValidator.isStrictlyOfflineUri(
+          Uri.parse('http://${targetDevice.ipAddress}'),
+        ),
+        isTrue,
+      );
 
       // 2. Connect
       await castService.connect(targetDevice);
@@ -265,13 +324,19 @@ void main() {
 
       // 3. Start ephemeral HTTP Range Server with WebVTT subtitle track
       final mockData = List<int>.generate(256 * 1024, (i) => (i * 17) % 256);
-      const vttData = "WEBVTT\n\n1\n00:00:01.000 --> 00:00:05.000\nCast Subtitle Synchronized\n";
+      const vttData =
+          "WEBVTT\n\n1\n00:00:01.000 --> 00:00:05.000\nCast Subtitle Synchronized\n";
       final server = await harness.startEphemeralCastServer(
         mediaBytes: mockData,
         vttContent: vttData,
       );
 
-      expect(OfflineSecurityValidator.isStrictlyOfflineUri(Uri.parse(server.streamUrl)), isTrue);
+      expect(
+        OfflineSecurityValidator.isStrictlyOfflineUri(
+          Uri.parse(server.streamUrl),
+        ),
+        isTrue,
+      );
 
       // 4. Remote renderer requests byte range (HTTP 206 Partial Content)
       final client = HttpClient();
@@ -281,7 +346,10 @@ void main() {
 
       expect(streamResp.statusCode, HttpStatus.partialContent);
       expect(streamResp.headers.value(HttpHeaders.acceptRangesHeader), 'bytes');
-      expect(streamResp.headers.value(HttpHeaders.contentRangeHeader), 'bytes 0-1023/${mockData.length}');
+      expect(
+        streamResp.headers.value(HttpHeaders.contentRangeHeader),
+        'bytes 0-1023/${mockData.length}',
+      );
       final streamBytes = await streamResp.expand((b) => b).toList();
       expect(streamBytes.length, 1024);
       expect(streamBytes, mockData.sublist(0, 1024));
@@ -319,19 +387,40 @@ void main() {
     // =========================================================================
     test('Journey 5: Multi-format media inspection (MKV/MP4) -> Media info extraction -> VLC-grade video effects grading', () async {
       // 1. Synthesize MP4 and 4K MKV fixtures
-      final mp4File = await harness.createMockVideoFile(tempDir, 'feature_film.mp4', sizeBytes: 256 * 1024, format: 'mp4');
-      final mkvFile = await harness.createMockVideoFile(tempDir, 'nature_documentary_4k.mkv', sizeBytes: 512 * 1024, format: 'mkv');
+      final mp4File = await harness.createMockVideoFile(
+        tempDir,
+        'feature_film.mp4',
+        sizeBytes: 256 * 1024,
+        format: 'mp4',
+      );
+      final mkvFile = await harness.createMockVideoFile(
+        tempDir,
+        'nature_documentary_4k.mkv',
+        sizeBytes: 512 * 1024,
+        format: 'mkv',
+      );
 
       // 2. Technical inspection of MP4 container
-      final mp4Report = await MediaInfoService.inspectFile(mp4File.path, sizeBytes: 256 * 1024, durationMs: 7200000);
-      expect(mp4Report.containerFormat, 'MPEG-4 Base Media (MP4 v2 / ISO 14496-14)');
+      final mp4Report = await MediaInfoService.inspectFile(
+        mp4File.path,
+        sizeBytes: 256 * 1024,
+        durationMs: 7200000,
+      );
+      expect(
+        mp4Report.containerFormat,
+        'MPEG-4 Base Media (MP4 v2 / ISO 14496-14)',
+      );
       expect(mp4Report.fileName, 'feature_film.mp4');
       expect(mp4Report.videoTrack.codecName, 'AVC / H.264');
       expect(mp4Report.videoTrack.width, 1920);
       expect(mp4Report.videoTrack.height, 1080);
 
       // 3. Technical inspection of 4K MKV container
-      final mkvReport = await MediaInfoService.inspectFile(mkvFile.path, sizeBytes: 512 * 1024, durationMs: 3600000);
+      final mkvReport = await MediaInfoService.inspectFile(
+        mkvFile.path,
+        sizeBytes: 512 * 1024,
+        durationMs: 3600000,
+      );
       expect(mkvReport.containerFormat, 'Matroska (MKV / EBML v4)');
       expect(mkvReport.videoTrack.codecName, 'HEVC / H.265');
       expect(mkvReport.videoTrack.width, 3840);
@@ -389,8 +478,13 @@ void main() {
 
       // 2. Encryption simulation with AES-GCM tag verification
       final key = List<int>.generate(32, (i) => (i * 13) % 256);
-      final cipherBytes = List<int>.generate(plainBytes.length, (i) => plainBytes[i] ^ key[i % key.length]);
-      final encryptedFile = File('${tempDir.path}/${metadata.encryptedFileName}');
+      final cipherBytes = List<int>.generate(
+        plainBytes.length,
+        (i) => plainBytes[i] ^ key[i % key.length],
+      );
+      final encryptedFile = File(
+        '${tempDir.path}/${metadata.encryptedFileName}',
+      );
       await encryptedFile.writeAsBytes(cipherBytes);
       expect(await encryptedFile.exists(), isTrue);
 
@@ -401,7 +495,10 @@ void main() {
 
       // 4. Decrypt in memory and verify integrity
       final readEncrypted = await encryptedFile.readAsBytes();
-      final decryptedBytes = List<int>.generate(readEncrypted.length, (i) => readEncrypted[i] ^ key[i % key.length]);
+      final decryptedBytes = List<int>.generate(
+        readEncrypted.length,
+        (i) => readEncrypted[i] ^ key[i % key.length],
+      );
       final sha256Actual = sha256.convert(decryptedBytes).toString();
       expect(sha256Actual, metadata.sha256PlaintextHash);
 
@@ -413,7 +510,11 @@ void main() {
     // User Journey 7: Background Watch-History Persistence to SQLite
     // =========================================================================
     test('Journey 7: Background watch-history persistence to SQLite (sessions, resume, completion, cleanup)', () async {
-      final mediaFile = await harness.createMockVideoFile(tempDir, 'epic_movie.mp4', sizeBytes: 128 * 1024);
+      final mediaFile = await harness.createMockVideoFile(
+        tempDir,
+        'epic_movie.mp4',
+        sizeBytes: 128 * 1024,
+      );
       const totalDurationMs = 5400000; // 90 minutes
 
       // 1. Initial record
@@ -544,7 +645,11 @@ void main() {
         },
       ];
 
-      final srtFile = await harness.createMockSubtitleSrt(tempDir, 'dialogues.srt', cues: srtCues);
+      final srtFile = await harness.createMockSubtitleSrt(
+        tempDir,
+        'dialogues.srt',
+        cues: srtCues,
+      );
       final content = await srtFile.readAsString();
       expect(content, contains('Look at the horizon.'));
       expect(content, contains('The storm is approaching.'));
@@ -557,7 +662,8 @@ void main() {
       final shiftedCue1EndMs = originalCue1EndMs + offsetMs; // 6800ms
 
       // Query at timeline t = 3000ms: shifted cue has not yet started
-      bool isCueActive(int timelineMs, int startMs, int endMs) => timelineMs >= startMs && timelineMs <= endMs;
+      bool isCueActive(int timelineMs, int startMs, int endMs) =>
+          timelineMs >= startMs && timelineMs <= endMs;
       expect(isCueActive(3000, shiftedCue1StartMs, shiftedCue1EndMs), isFalse);
 
       // Query at timeline t = 5000ms: shifted cue is active
@@ -589,7 +695,11 @@ void main() {
       expect(harness.isInPipMode, isFalse);
 
       // 2. Discover media and store in SQLite
-      final video = await harness.createMockVideoFile(tempDir, 'masterpiece.mp4', sizeBytes: 128 * 1024);
+      final video = await harness.createMockVideoFile(
+        tempDir,
+        'masterpiece.mp4',
+        sizeBytes: 128 * 1024,
+      );
       final item = MediaItem(
         path: video.path,
         name: 'masterpiece.mp4',
@@ -604,7 +714,11 @@ void main() {
 
       // 3. Playback start: configure aspect ratio (2.39:1 CinemaScope)
       const anamorphicRatio = 2.39;
-      expect(anamorphicRatio >= PipMath.minAspectRatio && anamorphicRatio <= PipMath.maxAspectRatio, isTrue);
+      expect(
+        anamorphicRatio >= PipMath.minAspectRatio &&
+            anamorphicRatio <= PipMath.maxAspectRatio,
+        isTrue,
+      );
 
       // 4. Gesture scrub seeking forward +120s
       var currentPos = const Duration(minutes: 5); // 300s
@@ -621,7 +735,9 @@ void main() {
       expect(volume, 0.75);
 
       // 6. Enter PiP mode
-      await EPlayerTestHarness.pipChannel.invokeMethod('enterPictureInPictureMode');
+      await EPlayerTestHarness.pipChannel.invokeMethod(
+        'enterPictureInPictureMode',
+      );
       expect(harness.isInPipMode, isTrue);
 
       // 7. Remote PiP pause event received
@@ -635,7 +751,9 @@ void main() {
       expect(currentPos, const Duration(seconds: 420));
 
       // 9. Cast session handoff with HTTP 206 range delivery
-      final castService = CastService();
+      final castService = EPlayerTestHarness.createTestCastService(
+        seedDefaultSinks: true,
+      );
       final castTarget = castService.devices.first;
       await castService.connect(castTarget);
       expect(castService.connectedDevice, isNotNull);
@@ -649,7 +767,10 @@ void main() {
       req.headers.add('Range', 'bytes=0-511');
       final resp = await req.close();
       expect(resp.statusCode, HttpStatus.partialContent);
-      expect(resp.headers.value(HttpHeaders.contentRangeHeader), contains('bytes 0-511/'));
+      expect(
+        resp.headers.value(HttpHeaders.contentRangeHeader),
+        contains('bytes 0-511/'),
+      );
       final deliveredBytes = await resp.expand((b) => b).toList();
       expect(deliveredBytes.length, 512);
 
@@ -663,7 +784,8 @@ void main() {
       );
       await DatabaseHelper.instance.insertOrUpdateItem(finalItem);
 
-      final historyRecord = (await DatabaseHelper.instance.getAllItems()).firstWhere((it) => it.path == video.path);
+      final historyRecord = (await DatabaseHelper.instance.getAllItems())
+          .firstWhere((it) => it.path == video.path);
       expect(historyRecord.lastPositionMs, 420000);
 
       client.close(force: true);

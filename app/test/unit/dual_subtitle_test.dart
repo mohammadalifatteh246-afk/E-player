@@ -58,48 +58,61 @@ void main() {
       expect(dispatcher.properties['sub-pos'], '92');
     });
 
-    test('4. swapTracks successfully exchanges primary and secondary subtitles', () {
-      final enTrack = SubtitleTrack.uri('file:///sub_en.srt', title: 'English');
-      final hiTrack = SubtitleTrack.uri('file:///sub_hi.srt', title: 'Hindi');
+    test(
+      '4. swapTracks successfully exchanges primary and secondary subtitles',
+      () {
+        final enTrack = SubtitleTrack.uri(
+          'file:///sub_en.srt',
+          title: 'English',
+        );
+        final hiTrack = SubtitleTrack.uri('file:///sub_hi.srt', title: 'Hindi');
 
-      controller.setPrimaryTrack(enTrack);
-      controller.setSecondaryTrack(hiTrack);
+        controller.setPrimaryTrack(enTrack);
+        controller.setSecondaryTrack(hiTrack);
 
-      expect(controller.primaryTrack.id, enTrack.id);
-      expect(controller.secondaryTrack.id, hiTrack.id);
+        expect(controller.primaryTrack.id, enTrack.id);
+        expect(controller.secondaryTrack.id, hiTrack.id);
 
-      // Perform 1-tap swap
-      controller.swapTracks();
+        // Perform 1-tap swap
+        controller.swapTracks();
 
-      expect(controller.primaryTrack.id, hiTrack.id);
-      expect(controller.secondaryTrack.id, enTrack.id);
-      expect(dispatcher.lastPrimaryTrack?.id, hiTrack.id);
-      expect(dispatcher.properties['secondary-sid'], enTrack.id);
-    });
+        expect(controller.primaryTrack.id, hiTrack.id);
+        expect(controller.secondaryTrack.id, enTrack.id);
+        expect(dispatcher.lastPrimaryTrack?.id, hiTrack.id);
+        expect(dispatcher.properties['secondary-sid'], enTrack.id);
+      },
+    );
 
-    test('5. Secondary delay adjustment and nudging clamp between -30s and +30s', () {
-      controller.setSecondaryDelay(1.5);
-      expect(controller.secondaryDelay, 1.5);
-      expect(dispatcher.properties['secondary-sub-delay'], '1.50');
+    test(
+      '5. Secondary delay adjustment and nudging clamp between -30s and +30s',
+      () {
+        controller.setSecondaryDelay(1.5);
+        expect(controller.secondaryDelay, 1.5);
+        expect(dispatcher.properties['secondary-sub-delay'], '1.50');
 
-      controller.nudgeSecondaryDelay(-0.5);
-      expect(controller.secondaryDelay, 1.0);
-      expect(dispatcher.properties['secondary-sub-delay'], '1.00');
+        controller.nudgeSecondaryDelay(-0.5);
+        expect(controller.secondaryDelay, 1.0);
+        expect(dispatcher.properties['secondary-sub-delay'], '1.00');
 
-      // Clamping test
-      controller.setSecondaryDelay(50.0);
-      expect(controller.secondaryDelay, 30.0);
+        // Clamping test
+        controller.setSecondaryDelay(50.0);
+        expect(controller.secondaryDelay, 30.0);
 
-      controller.setSecondaryDelay(-45.0);
-      expect(controller.secondaryDelay, -30.0);
-    });
+        controller.setSecondaryDelay(-45.0);
+        expect(controller.secondaryDelay, -30.0);
+      },
+    );
 
     test('6. Secondary position updates', () {
-      controller.setSecondaryPosition(SecondarySubtitlePosition.upperThird.posValue);
+      controller.setSecondaryPosition(
+        SecondarySubtitlePosition.upperThird.posValue,
+      );
       expect(controller.secondaryPosition, 25.0);
       expect(dispatcher.properties['secondary-sub-pos'], '25');
 
-      controller.setSecondaryPosition(SecondarySubtitlePosition.center.posValue);
+      controller.setSecondaryPosition(
+        SecondarySubtitlePosition.center.posValue,
+      );
       expect(controller.secondaryPosition, 50.0);
       expect(dispatcher.properties['secondary-sub-pos'], '50');
     });

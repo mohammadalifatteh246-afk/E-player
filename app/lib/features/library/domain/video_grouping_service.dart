@@ -1,6 +1,8 @@
 import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../../../core/models/media_item.dart';
 
 /// Distinct modes for organizing media collections matching VLC's grouping behavior.
@@ -127,7 +129,9 @@ class VideoGroupingEngine {
   // Linear non-backtracking regexes for episode/season/part extraction
   // Supports S01E01, Season 1 Episode 2, Ep 01, Episode IV, and TV scene standard 1x01 / 01x02
   static final RegExp _seasonEpisodePattern = RegExp(
-    r'\b(?:(?:s(?:eason)?[._\s-]*)?(\d{1,3})?[._\s-]*(?:e(?:p(?:isode)?)?)[._\s-]*(\d{1,3}|' + _romanPattern + r')|(\d{1,2})x(\d{1,3}))\b',
+    r'\b(?:(?:s(?:eason)?[._\s-]*)?(\d{1,3})?[._\s-]*(?:e(?:p(?:isode)?)?)[._\s-]*(\d{1,3}|' +
+        _romanPattern +
+        r')|(\d{1,2})x(\d{1,3}))\b',
     caseSensitive: false,
   );
 
@@ -137,7 +141,9 @@ class VideoGroupingEngine {
   );
 
   static final RegExp _partDiscPattern = RegExp(
-    r'\b(?:part|pt|disc|cd|disk|vol|volume|chapter|ch)[._\s-]*(\d{1,3}|' + _romanPattern + r')\b',
+    r'\b(?:part|pt|disc|cd|disk|vol|volume|chapter|ch)[._\s-]*(\d{1,3}|' +
+        _romanPattern +
+        r')\b',
     caseSensitive: false,
   );
 
@@ -167,7 +173,18 @@ class VideoGroupingEngine {
   static final RegExp _resolutionParensPattern = RegExp(r'\(.*?\d{3,4}p.*?\)');
 
   static const Set<String> _videoExtensions = {
-    'mp4', 'mkv', 'avi', 'mov', 'wmv', 'flv', 'webm', 'm4v', 'ts', '3gp', 'mpg', 'mpeg'
+    'mp4',
+    'mkv',
+    'avi',
+    'mov',
+    'wmv',
+    'flv',
+    'webm',
+    'm4v',
+    'ts',
+    '3gp',
+    'mpg',
+    'mpeg',
   };
 
   /// Compares strings naturally so that e.g. "Episode 2" sorts before "Episode 10".
@@ -241,9 +258,20 @@ class VideoGroupingEngine {
     // Clean trailing punctuation / separators
     while (str.isNotEmpty) {
       final code = str.codeUnitAt(str.length - 1);
-      if (code == 32 || code == 45 || code == 95 || code == 58 || code == 59 ||
-          code == 44 || code == 46 || code == 8211 || code == 8212 || code == 8722 ||
-          code == 47 || code == 92 || code == 124 || code == 126) {
+      if (code == 32 ||
+          code == 45 ||
+          code == 95 ||
+          code == 58 ||
+          code == 59 ||
+          code == 44 ||
+          code == 46 ||
+          code == 8211 ||
+          code == 8212 ||
+          code == 8722 ||
+          code == 47 ||
+          code == 92 ||
+          code == 124 ||
+          code == 126) {
         str = str.substring(0, str.length - 1).trimRight();
         continue;
       }
@@ -271,9 +299,20 @@ class VideoGroupingEngine {
     // Clean leading punctuation / separators
     while (str.isNotEmpty) {
       final code = str.codeUnitAt(0);
-      if (code == 32 || code == 45 || code == 95 || code == 58 || code == 59 ||
-          code == 44 || code == 46 || code == 8211 || code == 8212 || code == 8722 ||
-          code == 47 || code == 92 || code == 124 || code == 126) {
+      if (code == 32 ||
+          code == 45 ||
+          code == 95 ||
+          code == 58 ||
+          code == 59 ||
+          code == 44 ||
+          code == 46 ||
+          code == 8211 ||
+          code == 8212 ||
+          code == 8722 ||
+          code == 47 ||
+          code == 92 ||
+          code == 124 ||
+          code == 126) {
         str = str.substring(1).trimLeft();
         continue;
       }
@@ -301,7 +340,15 @@ class VideoGroupingEngine {
     // Clean trailing conjunctions
     if (str.length >= 4) {
       final lower = str.toLowerCase();
-      for (final conj in const [' and the', ' and', ' the', ' of', ' in', ' a', ' an']) {
+      for (final conj in const [
+        ' and the',
+        ' and',
+        ' the',
+        ' of',
+        ' in',
+        ' a',
+        ' an',
+      ]) {
         if (lower.endsWith(conj)) {
           str = str.substring(0, str.length - conj.length).trimRight();
           break;
@@ -309,14 +356,28 @@ class VideoGroupingEngine {
       }
       while (str.isNotEmpty) {
         final code = str.codeUnitAt(str.length - 1);
-        if (code == 32 || code == 45 || code == 95 || code == 58 || code == 59 ||
-            code == 44 || code == 46 || code == 8211 || code == 8212 || code == 8722 ||
-            code == 47 || code == 92 || code == 124 || code == 126 ||
-            code == 40 || code == 91 || code == 123 || code == 60) {
+        if (code == 32 ||
+            code == 45 ||
+            code == 95 ||
+            code == 58 ||
+            code == 59 ||
+            code == 44 ||
+            code == 46 ||
+            code == 8211 ||
+            code == 8212 ||
+            code == 8722 ||
+            code == 47 ||
+            code == 92 ||
+            code == 124 ||
+            code == 126 ||
+            code == 40 ||
+            code == 91 ||
+            code == 123 ||
+            code == 60) {
           str = str.substring(0, str.length - 1).trimRight();
         } else if ((code == 41 && !str.contains('(')) ||
-                   (code == 93 && !str.contains('[')) ||
-                   (code == 125 && !str.contains('{'))) {
+            (code == 93 && !str.contains('[')) ||
+            (code == 125 && !str.contains('{'))) {
           str = str.substring(0, str.length - 1).trimRight();
         } else {
           break;
@@ -359,18 +420,26 @@ class VideoGroupingEngine {
     // 1. Check leading episode patterns on pre-spaced trimmed name before separator stripping
     final rawTrimmed = name.trim();
     final code0 = rawTrimmed.isNotEmpty ? rawTrimmed.codeUnitAt(0) : 0;
-    final isPossibleLeading = (code0 >= 48 && code0 <= 57) || // '0'-'9'
-        code0 == 91 || code0 == 40 || // '[', '('
-        code0 == 69 || code0 == 101 || // 'E', 'e'
-        code0 == 83 || code0 == 115; // 'S', 's'
+    final isPossibleLeading =
+        (code0 >= 48 && code0 <= 57) || // '0'-'9'
+        code0 == 91 ||
+        code0 == 40 || // '[', '('
+        code0 == 69 ||
+        code0 == 101 || // 'E', 'e'
+        code0 == 83 ||
+        code0 == 115; // 'S', 's'
 
     if (isPossibleLeading) {
-      final leadingExplicit = _leadingExplicitEpisodePattern.firstMatch(rawTrimmed);
+      final leadingExplicit = _leadingExplicitEpisodePattern.firstMatch(
+        rawTrimmed,
+      );
       if (leadingExplicit != null) {
         final titlePart = cleanDelimiters(leadingExplicit.group(2) ?? '');
         if (titlePart.length >= 2) return titlePart;
       }
-      final leadingSeparated = _leadingSeparatedNumberPattern.firstMatch(rawTrimmed);
+      final leadingSeparated = _leadingSeparatedNumberPattern.firstMatch(
+        rawTrimmed,
+      );
       if (leadingSeparated != null) {
         final titlePart = cleanDelimiters(leadingSeparated.group(5) ?? '');
         if (titlePart.length >= 2) return titlePart;
@@ -479,7 +548,8 @@ class VideoGroupingEngine {
     for (int i = 0; i < items.length; i++) {
       final item = items[i];
       var rawPath = item.parentFolder.trim();
-      while (rawPath.length > 1 && (rawPath.endsWith('/') || rawPath.endsWith('\\'))) {
+      while (rawPath.length > 1 &&
+          (rawPath.endsWith('/') || rawPath.endsWith('\\'))) {
         rawPath = rawPath.substring(0, rawPath.length - 1);
       }
       final key = rawPath.toLowerCase();
@@ -499,17 +569,19 @@ class VideoGroupingEngine {
       final folderPath = originalPathMap[key]!;
       group.items.sort((a, b) => naturalCompare(a.name, b.name));
 
-      groups.add(VideoGroup(
-        id: 'folder_$key',
-        title: group.title,
-        subtitle: folderPath,
-        folderPath: folderPath,
-        mode: GroupMode.byFolder,
-        items: group.items,
-        totalDurationMs: group.totalDuration,
-        totalSizeBytes: group.totalSize,
-        latestDate: DateTime.fromMillisecondsSinceEpoch(group.latestMs),
-      ));
+      groups.add(
+        VideoGroup(
+          id: 'folder_$key',
+          title: group.title,
+          subtitle: folderPath,
+          folderPath: folderPath,
+          mode: GroupMode.byFolder,
+          items: group.items,
+          totalDurationMs: group.totalDuration,
+          totalSizeBytes: group.totalSize,
+          latestDate: DateTime.fromMillisecondsSinceEpoch(group.latestMs),
+        ),
+      );
     });
 
     groups.sort((a, b) => naturalCompare(a.title, b.title));
@@ -619,8 +691,12 @@ class VideoGroupingEngine {
               final keyNext = remainingSingleKeys[k];
               if (!consumedKeys.contains(keyNext)) {
                 final groupNext = stemMap[keyNext]!;
-                final nextPrefix = findCommonWordPrefix(groupA.title, groupNext.title);
-                if ((nextPrefix != null && nextPrefix.toLowerCase().trim() == prefixKey) ||
+                final nextPrefix = findCommonWordPrefix(
+                  groupA.title,
+                  groupNext.title,
+                );
+                if ((nextPrefix != null &&
+                        nextPrefix.toLowerCase().trim() == prefixKey) ||
                     keyNext.startsWith(prefixWordBoundary)) {
                   cluster.add(groupNext);
                   consumedKeys.add(keyNext);
@@ -666,7 +742,9 @@ class VideoGroupingEngine {
       final title = group.title.isNotEmpty ? group.title : key;
       final subtitle = group.items.length > 1
           ? '${group.items.length} videos · Collection'
-          : (group.items.isNotEmpty ? fastBasename(group.items.first.parentFolder) : '');
+          : (group.items.isNotEmpty
+                ? fastBasename(group.items.first.parentFolder)
+                : '');
 
       final vg = VideoGroup(
         id: 'name_$key',
@@ -746,7 +824,10 @@ class VideoGroupingService extends ChangeNotifier {
   }
 
   /// Groups items in-memory with sub-16ms latency.
-  List<VideoGroup> groupMedia(List<MediaItem> items, [GroupMode? overrideMode]) {
+  List<VideoGroup> groupMedia(
+    List<MediaItem> items, [
+    GroupMode? overrideMode,
+  ]) {
     final mode = overrideMode ?? _groupMode;
     return VideoGroupingEngine.group(items, mode);
   }

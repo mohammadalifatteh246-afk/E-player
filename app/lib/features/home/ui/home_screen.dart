@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:path/path.dart' as p;
@@ -50,7 +51,8 @@ class _HomeScreenState extends State<HomeScreen> {
   final Set<String> _selectedGroupIds = {};
   final Set<String> _selectedItemPaths = {};
 
-  int get _selectedCount => _selectedGroupIds.length + _selectedItemPaths.length;
+  int get _selectedCount =>
+      _selectedGroupIds.length + _selectedItemPaths.length;
 
   StreamSubscription<DroppedMediaEvent>? _dragDropSubscription;
 
@@ -58,8 +60,9 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     DesktopDragDropService.instance.initialize();
-    _dragDropSubscription =
-        DesktopDragDropService.instance.stream.listen(_handleDroppedMedia);
+    _dragDropSubscription = DesktopDragDropService.instance.stream.listen(
+      _handleDroppedMedia,
+    );
   }
 
   void _handleDroppedMedia(DroppedMediaEvent event) {
@@ -68,7 +71,9 @@ class _HomeScreenState extends State<HomeScreen> {
       final mediaPath = event.videoAudioItems.first.path;
       Navigator.push(
         context,
-        MaterialPageRoute(builder: (_) => PlayerScreen(mediaPath: mediaPath)),
+        MaterialPageRoute<void>(
+          builder: (_) => PlayerScreen(mediaPath: mediaPath),
+        ),
       );
     }
   }
@@ -111,7 +116,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _toggleSelectAll(MediaGroupService groupService) {
     final allGroupIds = groupService.groups.map((g) => g.id).toSet();
-    final bool isAllSelected = allGroupIds.isNotEmpty && _selectedGroupIds.length >= allGroupIds.length;
+    final bool isAllSelected =
+        allGroupIds.isNotEmpty &&
+        _selectedGroupIds.length >= allGroupIds.length;
     setState(() {
       if (isAllSelected) {
         _selectedGroupIds.clear();
@@ -130,7 +137,7 @@ class _HomeScreenState extends State<HomeScreen> {
     LibraryProvider provider,
   ) {
     final count = _selectedCount;
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (dialogCtx) => AlertDialog(
         backgroundColor: EDesign.surface,
@@ -146,7 +153,10 @@ class _HomeScreenState extends State<HomeScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogCtx),
-            child: const Text('Cancel', style: TextStyle(color: EDesign.textSecondary)),
+            child: const Text(
+              'Cancel',
+              style: TextStyle(color: EDesign.textSecondary),
+            ),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -158,7 +168,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 await groupService.deleteGroups(_selectedGroupIds);
               }
               if (_selectedItemPaths.isNotEmpty) {
-                await DatabaseHelper.instance.deleteBatch(_selectedItemPaths.toList());
+                await DatabaseHelper.instance.deleteBatch(
+                  _selectedItemPaths.toList(),
+                );
                 await provider.refreshLibrary();
               }
               if (dialogCtx.mounted) {
@@ -173,8 +185,11 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  void _showMoveToGroupDialog(BuildContext context, MediaGroupService groupService) {
-    showDialog(
+  void _showMoveToGroupDialog(
+    BuildContext context,
+    MediaGroupService groupService,
+  ) {
+    showDialog<void>(
       context: context,
       builder: (dialogCtx) => AlertDialog(
         backgroundColor: EDesign.surface,
@@ -201,19 +216,28 @@ class _HomeScreenState extends State<HomeScreen> {
                     return ListTile(
                       leading: Icon(Icons.folder, color: targetGroup.color),
                       title: Text(targetGroup.title, style: EDesign.body),
-                      subtitle: Text('${targetGroup.itemPaths.length} items', style: EDesign.caption),
+                      subtitle: Text(
+                        '${targetGroup.itemPaths.length} items',
+                        style: EDesign.caption,
+                      ),
                       onTap: () async {
                         if (_selectedItemPaths.isNotEmpty) {
-                          await groupService.addItemsToGroup(targetGroup.id, _selectedItemPaths.toList());
+                          await groupService.addItemsToGroup(
+                            targetGroup.id,
+                            _selectedItemPaths.toList(),
+                          );
                         }
                         if (_selectedGroupIds.isNotEmpty) {
                           for (final srcId in _selectedGroupIds) {
                             if (srcId == targetGroup.id) continue;
-                            final srcGroup = groupService.groups.cast<MediaGroup?>().firstWhere(
+                            final srcGroup = groupService.groups
+                                .cast<MediaGroup?>()
+                                .firstWhere(
                                   (g) => g?.id == srcId,
                                   orElse: () => null,
                                 );
-                            if (srcGroup != null && srcGroup.itemPaths.isNotEmpty) {
+                            if (srcGroup != null &&
+                                srcGroup.itemPaths.isNotEmpty) {
                               await groupService.moveItemsBetweenGroups(
                                 fromGroupId: srcId,
                                 toGroupId: targetGroup.id,
@@ -234,7 +258,10 @@ class _HomeScreenState extends State<HomeScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogCtx),
-            child: const Text('Cancel', style: TextStyle(color: EDesign.textSecondary)),
+            child: const Text(
+              'Cancel',
+              style: TextStyle(color: EDesign.textSecondary),
+            ),
           ),
         ],
       ),
@@ -247,7 +274,9 @@ class _HomeScreenState extends State<HomeScreen> {
     LibraryProvider provider,
   ) {
     final allGroupIds = groupService.groups.map((g) => g.id).toSet();
-    final bool isAllSelected = allGroupIds.isNotEmpty && _selectedGroupIds.length >= allGroupIds.length;
+    final bool isAllSelected =
+        allGroupIds.isNotEmpty &&
+        _selectedGroupIds.length >= allGroupIds.length;
 
     return AppBar(
       backgroundColor: EDesign.surface,
@@ -257,17 +286,17 @@ class _HomeScreenState extends State<HomeScreen> {
         tooltip: 'Exit Selection',
         onPressed: _exitSelectionMode,
       ),
-      title: Text(
-        '$_selectedCount Selected',
-        style: EDesign.h2,
-      ),
+      title: Text('$_selectedCount Selected', style: EDesign.h2),
       centerTitle: false,
       actions: [
         TextButton(
           onPressed: () => _toggleSelectAll(groupService),
           child: Text(
             isAllSelected ? 'None' : 'Select All',
-            style: const TextStyle(color: EDesign.primary, fontWeight: FontWeight.bold),
+            style: const TextStyle(
+              color: EDesign.primary,
+              fontWeight: FontWeight.bold,
+            ),
           ),
         ),
         IconButton(
@@ -278,7 +307,8 @@ class _HomeScreenState extends State<HomeScreen> {
         IconButton(
           icon: const Icon(Icons.delete, color: EDesign.danger),
           tooltip: 'Delete Selected',
-          onPressed: () => _confirmDeleteSelected(context, groupService, provider),
+          onPressed: () =>
+              _confirmDeleteSelected(context, groupService, provider),
         ),
         const SizedBox(width: 8),
       ],
@@ -318,73 +348,97 @@ class _HomeScreenState extends State<HomeScreen> {
             backgroundColor: EDesign.appBackground,
             appBar: _buildAppBar(context, provider, groupService),
             body: LayoutBuilder(
-            builder: (context, constraints) {
-              final isDesktop = constraints.maxWidth >= 850;
-              final maxContentWidth = isDesktop ? 1200.0 : double.infinity;
-              final horizontalPadding = isDesktop ? 32.0 : 16.0;
+              builder: (context, constraints) {
+                final isDesktop = constraints.maxWidth >= 850;
+                final maxContentWidth = isDesktop ? 1200.0 : double.infinity;
+                final horizontalPadding = isDesktop ? 32.0 : 16.0;
 
-              return Center(
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: maxContentWidth),
-                  child: RefreshIndicator(
-                    color: EDesign.primary,
-                    backgroundColor: EDesign.elevatedSurface,
-                    onRefresh: () => provider.refreshLibrary(),
-                    child: SingleChildScrollView(
-                      physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
-                      padding: EdgeInsets.symmetric(
-                        horizontal: horizontalPadding,
-                        vertical: 12,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // 1. Quick Category Chips
-                          if (!_isSelectionMode) ...[
-                            _buildCategoryChips(),
-                            const SizedBox(height: 16),
-                          ],
-
-                          // Search Results or Normal Content
-                          if (_isSearching && _searchQuery.isNotEmpty)
-                            _buildSearchResults(context, provider)
-                          else ...[
-                            // 2. Section: History (Compact & Responsive)
-                            _buildHistorySection(context, provider, isDesktop),
-                            const SizedBox(height: 20),
-
-                            // 3. Section: Create Group & Videos (Quick Actions based on sketch)
-                            _buildActionCardsRow(context, provider, groupService, isDesktop),
-                            const SizedBox(height: 24),
-
-                            // 4. Custom Groups Carousel (if user created any)
-                            if (groupService.groups.isNotEmpty) ...[
-                              _buildCustomGroupsSection(context, groupService, provider, isDesktop),
-                              const SizedBox(height: 24),
+                return Center(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: maxContentWidth),
+                    child: RefreshIndicator(
+                      color: EDesign.primary,
+                      backgroundColor: EDesign.elevatedSurface,
+                      onRefresh: () => provider.refreshLibrary(),
+                      child: SingleChildScrollView(
+                        physics: const AlwaysScrollableScrollPhysics(
+                          parent: BouncingScrollPhysics(),
+                        ),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: horizontalPadding,
+                          vertical: 12,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // 1. Quick Category Chips
+                            if (!_isSelectionMode) ...[
+                              _buildCategoryChips(),
+                              const SizedBox(height: 16),
                             ],
 
-                            // 5. Section: Media Library (Video-Only & Folders - R5)
-                            _buildMediaLibrarySection(context, provider, isDesktop),
-                            const SizedBox(height: 24),
+                            // Search Results or Normal Content
+                            if (_isSearching && _searchQuery.isNotEmpty)
+                              _buildSearchResults(context, provider)
+                            else ...[
+                              // 2. Section: History (Compact & Responsive)
+                              _buildHistorySection(
+                                context,
+                                provider,
+                                isDesktop,
+                              ),
+                              const SizedBox(height: 20),
 
-                            // 6. Favorites Rail (if any exist)
-                            if (provider.favorites.isNotEmpty) ...[
-                              _buildFavoritesRail(context, provider, isDesktop),
+                              // 3. Section: Create Group & Videos (Quick Actions based on sketch)
+                              _buildActionCardsRow(
+                                context,
+                                provider,
+                                groupService,
+                                isDesktop,
+                              ),
                               const SizedBox(height: 24),
+
+                              // 4. Custom Groups Carousel (if user created any)
+                              if (groupService.groups.isNotEmpty) ...[
+                                _buildCustomGroupsSection(
+                                  context,
+                                  groupService,
+                                  provider,
+                                  isDesktop,
+                                ),
+                                const SizedBox(height: 24),
+                              ],
+
+                              // 5. Section: Media Library (Video-Only & Folders - R5)
+                              _buildMediaLibrarySection(
+                                context,
+                                provider,
+                                isDesktop,
+                              ),
+                              const SizedBox(height: 24),
+
+                              // 6. Favorites Rail (if any exist)
+                              if (provider.favorites.isNotEmpty) ...[
+                                _buildFavoritesRail(
+                                  context,
+                                  provider,
+                                  isDesktop,
+                                ),
+                                const SizedBox(height: 24),
+                              ],
                             ],
                           ],
-                        ],
+                        ),
                       ),
                     ),
                   ),
-                ),
-              );
-            },
+                );
+              },
+            ),
           ),
-        ),
-      );
-    },
-  );
+        );
+      },
+    );
   }
 
   // --- APP BAR ---
@@ -412,16 +466,30 @@ class _HomeScreenState extends State<HomeScreen> {
               child: TextField(
                 controller: _searchController,
                 autofocus: true,
-                style: const TextStyle(color: EDesign.textPrimary, fontSize: 14),
+                style: const TextStyle(
+                  color: EDesign.textPrimary,
+                  fontSize: 14,
+                ),
                 decoration: InputDecoration(
                   hintText: 'Search videos, audio, series...',
-                  hintStyle: const TextStyle(color: EDesign.textMuted, fontSize: 13),
+                  hintStyle: const TextStyle(
+                    color: EDesign.textMuted,
+                    fontSize: 13,
+                  ),
                   prefixIcon: const Padding(
                     padding: EdgeInsets.all(10),
-                    child: EVectorIcon(name: 'search', size: 16, color: EDesign.primary),
+                    child: EVectorIcon(
+                      name: 'search',
+                      size: 16,
+                      color: EDesign.primary,
+                    ),
                   ),
                   suffixIcon: IconButton(
-                    icon: const Icon(Icons.close_rounded, size: 18, color: EDesign.textSecondary),
+                    icon: const Icon(
+                      Icons.close_rounded,
+                      size: 18,
+                      color: EDesign.textSecondary,
+                    ),
                     onPressed: () {
                       setState(() {
                         _isSearching = false;
@@ -438,38 +506,55 @@ class _HomeScreenState extends State<HomeScreen> {
                 },
               ),
             )
-          : Row(
-              children: [
-                const EPlayerLogo(height: 26, markOnly: true),
-                const SizedBox(width: 10),
-                const Text(
-                  'E-Player',
-                  style: TextStyle(
-                    color: EDesign.textPrimary,
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: -0.4,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: EDesign.primary.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(4),
-                    border: Border.all(color: EDesign.primary.withValues(alpha: 0.4)),
-                  ),
-                  child: const Text(
-                    'PRO',
-                    style: TextStyle(
-                      color: EDesign.primary,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.5,
+          : LayoutBuilder(
+              builder: (context, _) {
+                final isNarrow = MediaQuery.of(context).size.width < 380;
+                return Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const EPlayerLogo(height: 26, markOnly: true),
+                    const SizedBox(width: 8),
+                    const Flexible(
+                      child: Text(
+                        'E-Player',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: EDesign.textPrimary,
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: -0.4,
+                        ),
+                      ),
                     ),
-                  ),
-                ),
-              ],
+                    if (!isNarrow) ...[
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: EDesign.primary.withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(4),
+                          border: Border.all(
+                            color: EDesign.primary.withValues(alpha: 0.4),
+                          ),
+                        ),
+                        child: const Text(
+                          'PRO',
+                          style: TextStyle(
+                            color: EDesign.primary,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 0.5,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                );
+              },
             ),
       actions: [
         if (!_isSearching) ...[
@@ -480,32 +565,51 @@ class _HomeScreenState extends State<HomeScreen> {
               borderRadius: BorderRadius.circular(8),
               onTap: () => _showFilterSheet(context, provider),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                padding: EdgeInsets.symmetric(
+                  horizontal: MediaQuery.of(context).size.width < 380 ? 8 : 10,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: EDesign.surface,
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(color: EDesign.border),
                 ),
-                child: const Row(
+                child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    EVectorIcon(name: 'filter', size: 14, color: EDesign.primary),
-                    SizedBox(width: 6),
-                    Text(
-                      'Filter',
-                      style: TextStyle(
-                        color: EDesign.textPrimary,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                      ),
+                    const EVectorIcon(
+                      name: 'filter',
+                      size: 14,
+                      color: EDesign.primary,
                     ),
+                    if (MediaQuery.of(context).size.width >= 380) ...[
+                      const SizedBox(width: 6),
+                      const Text(
+                        'Filter',
+                        style: TextStyle(
+                          color: EDesign.textPrimary,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
             ),
           ),
           IconButton(
-            icon: const Icon(Icons.refresh_rounded, size: 20, color: EDesign.textPrimary),
+            constraints: MediaQuery.of(context).size.width < 380
+                ? const BoxConstraints(minWidth: 36, minHeight: 36)
+                : null,
+            padding: MediaQuery.of(context).size.width < 380
+                ? EdgeInsets.zero
+                : const EdgeInsets.all(8),
+            icon: const Icon(
+              Icons.refresh_rounded,
+              size: 20,
+              color: EDesign.textPrimary,
+            ),
             tooltip: 'Refresh Media Library',
             onPressed: () async {
               ScaffoldMessenger.of(context).showSnackBar(
@@ -519,31 +623,61 @@ class _HomeScreenState extends State<HomeScreen> {
             },
           ),
           IconButton(
-            icon: const EVectorIcon(name: 'search', size: 19, color: EDesign.textPrimary),
+            constraints: MediaQuery.of(context).size.width < 380
+                ? const BoxConstraints(minWidth: 36, minHeight: 36)
+                : null,
+            padding: MediaQuery.of(context).size.width < 380
+                ? EdgeInsets.zero
+                : const EdgeInsets.all(8),
+            icon: const EVectorIcon(
+              name: 'search',
+              size: 19,
+              color: EDesign.textPrimary,
+            ),
             tooltip: 'Search Media',
             onPressed: () => setState(() => _isSearching = true),
           ),
           IconButton(
-            icon: const EVectorIcon(name: 'cast', size: 19, color: EDesign.textPrimary),
+            constraints: MediaQuery.of(context).size.width < 380
+                ? const BoxConstraints(minWidth: 36, minHeight: 36)
+                : null,
+            padding: MediaQuery.of(context).size.width < 380
+                ? EdgeInsets.zero
+                : const EdgeInsets.all(8),
+            icon: const EVectorIcon(
+              name: 'cast',
+              size: 19,
+              color: EDesign.textPrimary,
+            ),
             tooltip: 'Cast Media',
             onPressed: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (_) => const CastingScreen()),
+                MaterialPageRoute<void>(builder: (_) => const CastingScreen()),
               );
             },
           ),
           IconButton(
-            icon: const EVectorIcon(name: 'settings', size: 19, color: EDesign.textPrimary),
+            constraints: MediaQuery.of(context).size.width < 380
+                ? const BoxConstraints(minWidth: 36, minHeight: 36)
+                : null,
+            padding: MediaQuery.of(context).size.width < 380
+                ? EdgeInsets.zero
+                : const EdgeInsets.all(8),
+            icon: const EVectorIcon(
+              name: 'settings',
+              size: 19,
+              color: EDesign.textPrimary,
+            ),
             tooltip: 'Settings',
             onPressed: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (_) => const SettingsScreen()),
+                MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
               );
             },
           ),
-          const SizedBox(width: 8),
+          SizedBox(width: MediaQuery.of(context).size.width < 380 ? 2 : 8),
         ],
       ],
     );
@@ -608,8 +742,14 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   // --- 2. HISTORY SECTION (SCROLLABLE 5-ITEM CAP - R4) ---
-  Widget _buildHistorySection(BuildContext context, LibraryProvider provider, bool isDesktop) {
-    if (_selectedCategory != 'All' && _selectedCategory != 'History' && _selectedCategory != 'Recent') {
+  Widget _buildHistorySection(
+    BuildContext context,
+    LibraryProvider provider,
+    bool isDesktop,
+  ) {
+    if (_selectedCategory != 'All' &&
+        _selectedCategory != 'History' &&
+        _selectedCategory != 'Recent') {
       return const SizedBox.shrink();
     }
 
@@ -658,7 +798,10 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   onSelected: (mode) => provider.setGroupMode(mode),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: provider.groupMode != GroupMode.none
                           ? EDesign.primary.withValues(alpha: 0.15)
@@ -678,8 +821,8 @@ class _HomeScreenState extends State<HomeScreen> {
                           provider.groupMode == GroupMode.byFolder
                               ? Icons.folder_outlined
                               : provider.groupMode == GroupMode.byName
-                                  ? Icons.auto_awesome_motion_outlined
-                                  : Icons.workspaces_outlined,
+                              ? Icons.auto_awesome_motion_outlined
+                              : Icons.workspaces_outlined,
                           size: 13,
                           color: provider.groupMode != GroupMode.none
                               ? EDesign.primary
@@ -687,7 +830,9 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                         const SizedBox(width: 4),
                         Text(
-                          provider.groupMode == GroupMode.none ? 'Group' : provider.groupMode.label,
+                          provider.groupMode == GroupMode.none
+                              ? 'Group'
+                              : provider.groupMode.label,
                           style: TextStyle(
                             color: provider.groupMode != GroupMode.none
                                 ? EDesign.primary
@@ -708,19 +853,29 @@ class _HomeScreenState extends State<HomeScreen> {
                             Icon(
                               mode.icon,
                               size: 16,
-                              color: mode == provider.groupMode ? EDesign.primary : EDesign.textSecondary,
+                              color: mode == provider.groupMode
+                                  ? EDesign.primary
+                                  : EDesign.textSecondary,
                             ),
                             const SizedBox(width: 8),
                             Text(
                               mode.label,
                               style: TextStyle(
-                                color: mode == provider.groupMode ? EDesign.primary : EDesign.textPrimary,
-                                fontWeight: mode == provider.groupMode ? FontWeight.bold : FontWeight.normal,
+                                color: mode == provider.groupMode
+                                    ? EDesign.primary
+                                    : EDesign.textPrimary,
+                                fontWeight: mode == provider.groupMode
+                                    ? FontWeight.bold
+                                    : FontWeight.normal,
                               ),
                             ),
                             if (mode == provider.groupMode) ...[
                               const Spacer(),
-                              const Icon(Icons.check, size: 14, color: EDesign.primary),
+                              const Icon(
+                                Icons.check,
+                                size: 14,
+                                color: EDesign.primary,
+                              ),
                             ],
                           ],
                         ),
@@ -733,7 +888,8 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         const SizedBox(height: 10),
 
-        if (provider.groupMode != GroupMode.none && provider.groupedRecentFiles.isNotEmpty) ...[
+        if (provider.groupMode != GroupMode.none &&
+            provider.groupedRecentFiles.isNotEmpty) ...[
           // Grouped mode: capped at 5 groups
           ...provider.groupedRecentFiles.take(5).map((group) {
             return VideoGroupCard(
@@ -769,11 +925,18 @@ class _HomeScreenState extends State<HomeScreen> {
     LibraryProvider provider,
   ) {
     final bool hasRealRecent = item != null;
-    final String title = hasRealRecent ? item.name : 'The Last Horizon (4K Remaster)';
+    final String title = hasRealRecent
+        ? item.name
+        : 'The Last Horizon (4K Remaster)';
     final int positionMs = hasRealRecent ? item.lastPositionMs : 5056000;
-    final int durationMs = hasRealRecent && item.durationMs > 0 ? item.durationMs : 8130000;
-    final double progressValue = (durationMs > 0) ? (positionMs / durationMs).clamp(0.0, 1.0) : 0.62;
-    final String timeLabel = '${_formatDuration(positionMs)} / ${_formatDuration(durationMs)}';
+    final int durationMs = hasRealRecent && item.durationMs > 0
+        ? item.durationMs
+        : 8130000;
+    final double progressValue = (durationMs > 0)
+        ? (positionMs / durationMs).clamp(0.0, 1.0)
+        : 0.62;
+    final String timeLabel =
+        '${_formatDuration(positionMs)} / ${_formatDuration(durationMs)}';
 
     return InkWell(
       borderRadius: BorderRadius.circular(14),
@@ -782,19 +945,26 @@ class _HomeScreenState extends State<HomeScreen> {
         if (hasRealRecent) {
           Navigator.push(
             context,
-            MaterialPageRoute(builder: (_) => PlayerScreen(mediaPath: item.path)),
+            MaterialPageRoute<void>(
+              builder: (_) => PlayerScreen(mediaPath: item.path),
+            ),
           );
         } else if (provider.allFiles.isNotEmpty) {
           Navigator.push(
             context,
-            MaterialPageRoute(builder: (_) => PlayerScreen(mediaPath: provider.allFiles.first.path)),
+            MaterialPageRoute<void>(
+              builder: (_) =>
+                  PlayerScreen(mediaPath: provider.allFiles.first.path),
+            ),
           );
         } else {
           const demoPath = 'D:\\E-player\\test.mp4';
           if (File(demoPath).existsSync()) {
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (_) => const PlayerScreen(mediaPath: demoPath)),
+              MaterialPageRoute<void>(
+                builder: (_) => const PlayerScreen(mediaPath: demoPath),
+              ),
             );
           }
         }
@@ -866,7 +1036,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     top: 6,
                     left: 6,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 5,
+                        vertical: 2,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.black.withValues(alpha: 0.7),
                         borderRadius: BorderRadius.circular(4),
@@ -897,7 +1070,10 @@ class _HomeScreenState extends State<HomeScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
                           decoration: BoxDecoration(
                             color: EDesign.primary.withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(4),
@@ -942,6 +1118,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   color: EDesign.textMuted,
                                   fontSize: 11,
                                   fontWeight: FontWeight.w500,
+                                  fontFeatures: EDesign.tabularFigures,
                                 ),
                               ),
                             ),
@@ -952,6 +1129,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 color: EDesign.primary,
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,
+                                fontFeatures: EDesign.tabularFigures,
                               ),
                             ),
                           ],
@@ -963,7 +1141,9 @@ class _HomeScreenState extends State<HomeScreen> {
                             value: progressValue,
                             minHeight: 3,
                             backgroundColor: Colors.white12,
-                            valueColor: const AlwaysStoppedAnimation<Color>(EDesign.primary),
+                            valueColor: const AlwaysStoppedAnimation<Color>(
+                              EDesign.primary,
+                            ),
                           ),
                         ),
                       ],
@@ -985,7 +1165,10 @@ class _HomeScreenState extends State<HomeScreen> {
     MediaGroupService groupService,
     bool isDesktop,
   ) {
-    if (_selectedCategory != 'All' && _selectedCategory != 'Groups' && _selectedCategory != 'Videos' && _selectedCategory != 'Folders') {
+    if (_selectedCategory != 'All' &&
+        _selectedCategory != 'Groups' &&
+        _selectedCategory != 'Videos' &&
+        _selectedCategory != 'Folders') {
       return const SizedBox.shrink();
     }
 
@@ -1021,7 +1204,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 onTap: () {
                   Navigator.push(
                     context,
-                    MaterialPageRoute(
+                    MaterialPageRoute<void>(
                       builder: (_) => FolderDetailScreen(
                         folderName: 'All Videos',
                         items: provider.allFiles,
@@ -1078,9 +1261,15 @@ class _HomeScreenState extends State<HomeScreen> {
                   decoration: BoxDecoration(
                     color: accentColor.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: accentColor.withValues(alpha: 0.3)),
+                    border: Border.all(
+                      color: accentColor.withValues(alpha: 0.3),
+                    ),
                   ),
-                  child: EVectorIcon(name: iconName, size: 18, color: accentColor),
+                  child: EVectorIcon(
+                    name: iconName,
+                    size: 18,
+                    color: accentColor,
+                  ),
                 ),
 
                 // Tactical Plus Button in Rounded Box (As drawn in sketch)
@@ -1094,10 +1283,17 @@ class _HomeScreenState extends State<HomeScreen> {
                     decoration: BoxDecoration(
                       color: accentColor.withValues(alpha: 0.18),
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: accentColor.withValues(alpha: 0.6), width: 1.2),
+                      border: Border.all(
+                        color: accentColor.withValues(alpha: 0.6),
+                        width: 1.2,
+                      ),
                     ),
                     child: Center(
-                      child: EVectorIcon(name: 'plus', size: 14, color: accentColor),
+                      child: EVectorIcon(
+                        name: 'plus',
+                        size: 14,
+                        color: accentColor,
+                      ),
                     ),
                   ),
                 ),
@@ -1159,7 +1355,11 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
             IconButton(
-              icon: const EVectorIcon(name: 'plus', size: 16, color: EDesign.primary),
+              icon: const EVectorIcon(
+                name: 'plus',
+                size: 16,
+                color: EDesign.primary,
+              ),
               tooltip: 'Create New Group',
               onPressed: () => _showCreateGroupDialog(context, groupService),
             ),
@@ -1175,7 +1375,9 @@ class _HomeScreenState extends State<HomeScreen> {
             separatorBuilder: (context, index) => const SizedBox(width: 10),
             itemBuilder: (context, index) {
               final group = groupService.groups[index];
-              final groupItems = provider.allFiles.where((f) => group.itemPaths.contains(f.path)).toList();
+              final groupItems = provider.allFiles
+                  .where((f) => group.itemPaths.contains(f.path))
+                  .toList();
 
               final isSelected = _selectedGroupIds.contains(group.id);
 
@@ -1188,7 +1390,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   } else {
                     Navigator.push(
                       context,
-                      MaterialPageRoute(
+                      MaterialPageRoute<void>(
                         builder: (_) => FolderDetailScreen(
                           folderName: group.title,
                           items: groupItems,
@@ -1202,10 +1404,14 @@ class _HomeScreenState extends State<HomeScreen> {
                   width: 180,
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: isSelected ? EDesign.elevatedSurface : EDesign.surface,
+                    color: isSelected
+                        ? EDesign.elevatedSurface
+                        : EDesign.surface,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: isSelected ? EDesign.primary : group.color.withValues(alpha: 0.4),
+                      color: isSelected
+                          ? EDesign.primary
+                          : group.color.withValues(alpha: 0.4),
                       width: isSelected ? 2.0 : 1.0,
                     ),
                   ),
@@ -1219,7 +1425,11 @@ class _HomeScreenState extends State<HomeScreen> {
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Center(
-                          child: EVectorIcon(name: group.iconName, size: 20, color: group.color),
+                          child: EVectorIcon(
+                            name: group.iconName,
+                            size: 20,
+                            color: group.color,
+                          ),
                         ),
                       ),
                       const SizedBox(width: 10),
@@ -1231,7 +1441,9 @@ class _HomeScreenState extends State<HomeScreen> {
                             Text(
                               group.title,
                               style: TextStyle(
-                                color: isSelected ? EDesign.primary : EDesign.textPrimary,
+                                color: isSelected
+                                    ? EDesign.primary
+                                    : EDesign.textPrimary,
                                 fontSize: 13,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -1253,9 +1465,13 @@ class _HomeScreenState extends State<HomeScreen> {
                         Padding(
                           padding: const EdgeInsets.only(left: 4),
                           child: Icon(
-                            isSelected ? Icons.check_circle : Icons.radio_button_unchecked,
+                            isSelected
+                                ? Icons.check_circle
+                                : Icons.radio_button_unchecked,
                             size: 20,
-                            color: isSelected ? EDesign.primary : EDesign.textMuted,
+                            color: isSelected
+                                ? EDesign.primary
+                                : EDesign.textMuted,
                           ),
                         ),
                     ],
@@ -1270,8 +1486,14 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   // --- 5. MEDIA LIBRARY SECTION (VIDEO-ONLY & FOLDERS - R5) ---
-  Widget _buildMediaLibrarySection(BuildContext context, LibraryProvider provider, bool isDesktop) {
-    if (_selectedCategory != 'All' && _selectedCategory != 'Videos' && _selectedCategory != 'Folders') {
+  Widget _buildMediaLibrarySection(
+    BuildContext context,
+    LibraryProvider provider,
+    bool isDesktop,
+  ) {
+    if (_selectedCategory != 'All' &&
+        _selectedCategory != 'Videos' &&
+        _selectedCategory != 'Folders') {
       return const SizedBox.shrink();
     }
 
@@ -1286,16 +1508,21 @@ class _HomeScreenState extends State<HomeScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              provider.groupMode == GroupMode.none
-                  ? 'Media Library'
-                  : 'Media Library (${provider.groupMode.label})',
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-                color: EDesign.textPrimary,
+            Expanded(
+              child: Text(
+                provider.groupMode == GroupMode.none
+                    ? 'Media Library'
+                    : 'Media Library (${provider.groupMode.label})',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  color: EDesign.textPrimary,
+                ),
               ),
             ),
+            const SizedBox(width: 8),
             PopupMenuButton<GroupMode>(
               tooltip: 'Group Media Library',
               color: EDesign.elevatedSurface,
@@ -1325,8 +1552,8 @@ class _HomeScreenState extends State<HomeScreen> {
                       provider.groupMode == GroupMode.byFolder
                           ? Icons.folder_outlined
                           : provider.groupMode == GroupMode.byName
-                              ? Icons.auto_awesome_motion_outlined
-                              : Icons.workspaces_outlined,
+                          ? Icons.auto_awesome_motion_outlined
+                          : Icons.workspaces_outlined,
                       size: 13,
                       color: provider.groupMode != GroupMode.none
                           ? EDesign.primary
@@ -1334,7 +1561,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                     const SizedBox(width: 4),
                     Text(
-                      provider.groupMode == GroupMode.none ? 'Group' : provider.groupMode.label,
+                      provider.groupMode == GroupMode.none
+                          ? 'Group'
+                          : provider.groupMode.label,
                       style: TextStyle(
                         color: provider.groupMode != GroupMode.none
                             ? EDesign.primary
@@ -1355,19 +1584,29 @@ class _HomeScreenState extends State<HomeScreen> {
                         Icon(
                           mode.icon,
                           size: 16,
-                          color: mode == provider.groupMode ? EDesign.primary : EDesign.textSecondary,
+                          color: mode == provider.groupMode
+                              ? EDesign.primary
+                              : EDesign.textSecondary,
                         ),
                         const SizedBox(width: 8),
                         Text(
                           mode.label,
                           style: TextStyle(
-                            color: mode == provider.groupMode ? EDesign.primary : EDesign.textPrimary,
-                            fontWeight: mode == provider.groupMode ? FontWeight.bold : FontWeight.normal,
+                            color: mode == provider.groupMode
+                                ? EDesign.primary
+                                : EDesign.textPrimary,
+                            fontWeight: mode == provider.groupMode
+                                ? FontWeight.bold
+                                : FontWeight.normal,
                           ),
                         ),
                         if (mode == provider.groupMode) ...[
                           const Spacer(),
-                          const Icon(Icons.check, size: 14, color: EDesign.primary),
+                          const Icon(
+                            Icons.check,
+                            size: 14,
+                            color: EDesign.primary,
+                          ),
                         ],
                       ],
                     ),
@@ -1389,9 +1628,19 @@ class _HomeScreenState extends State<HomeScreen> {
             child: const Center(
               child: Column(
                 children: [
-                  Icon(Icons.video_library_outlined, size: 36, color: EDesign.textMuted),
+                  Icon(
+                    Icons.video_library_outlined,
+                    size: 36,
+                    color: EDesign.textMuted,
+                  ),
                   SizedBox(height: 8),
-                  Text('No video media indexed', style: TextStyle(color: EDesign.textSecondary, fontSize: 13)),
+                  Text(
+                    'No video media indexed',
+                    style: TextStyle(
+                      color: EDesign.textSecondary,
+                      fontSize: 13,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -1404,7 +1653,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 : provider.groupMode;
             List<VideoGroup> videoGroups = const [];
             try {
-              videoGroups = provider.groupCustomItems(videoFiles, effectiveMode);
+              videoGroups = provider.groupCustomItems(
+                videoFiles,
+                effectiveMode,
+              );
             } catch (_) {
               videoGroups = const [];
             }
@@ -1422,7 +1674,11 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   // --- 6. FAVORITES RAIL ---
-  Widget _buildFavoritesRail(BuildContext context, LibraryProvider provider, bool isDesktop) {
+  Widget _buildFavoritesRail(
+    BuildContext context,
+    LibraryProvider provider,
+    bool isDesktop,
+  ) {
     if (_selectedCategory != 'All' && _selectedCategory != 'Favorites') {
       return const SizedBox.shrink();
     }
@@ -1459,14 +1715,18 @@ class _HomeScreenState extends State<HomeScreen> {
                   } else {
                     Navigator.push(
                       context,
-                      MaterialPageRoute(builder: (_) => PlayerScreen(mediaPath: item.path)),
+                      MaterialPageRoute<void>(
+                        builder: (_) => PlayerScreen(mediaPath: item.path),
+                      ),
                     );
                   }
                 },
                 child: Container(
                   width: 130,
                   decoration: BoxDecoration(
-                    color: isSelected ? EDesign.elevatedSurface : EDesign.surface,
+                    color: isSelected
+                        ? EDesign.elevatedSurface
+                        : EDesign.surface,
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
                       color: isSelected ? EDesign.primary : EDesign.border,
@@ -1482,7 +1742,9 @@ class _HomeScreenState extends State<HomeScreen> {
                           fit: StackFit.expand,
                           children: [
                             const Image(
-                              image: AssetImage('assets/thumbnails/demo_landscape.png'),
+                              image: AssetImage(
+                                'assets/thumbnails/demo_landscape.png',
+                              ),
                               fit: BoxFit.cover,
                             ),
                             Center(
@@ -1510,8 +1772,12 @@ class _HomeScreenState extends State<HomeScreen> {
                                     shape: BoxShape.circle,
                                   ),
                                   child: Icon(
-                                    isSelected ? Icons.check_circle : Icons.radio_button_unchecked,
-                                    color: isSelected ? EDesign.primary : EDesign.textMuted,
+                                    isSelected
+                                        ? Icons.check_circle
+                                        : Icons.radio_button_unchecked,
+                                    color: isSelected
+                                        ? EDesign.primary
+                                        : EDesign.textMuted,
                                     size: 20,
                                   ),
                                 ),
@@ -1555,11 +1821,18 @@ class _HomeScreenState extends State<HomeScreen> {
         child: Center(
           child: Column(
             children: [
-              const EVectorIcon(name: 'search', size: 36, color: EDesign.textMuted),
+              const EVectorIcon(
+                name: 'search',
+                size: 36,
+                color: EDesign.textMuted,
+              ),
               const SizedBox(height: 12),
               Text(
                 'No media matching "$_searchQuery"',
-                style: const TextStyle(color: EDesign.textSecondary, fontSize: 14),
+                style: const TextStyle(
+                  color: EDesign.textSecondary,
+                  fontSize: 14,
+                ),
               ),
             ],
           ),
@@ -1571,7 +1844,8 @@ class _HomeScreenState extends State<HomeScreen> {
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       itemCount: filtered.length,
-      separatorBuilder: (context, index) => const Divider(color: EDesign.border, height: 1),
+      separatorBuilder: (context, index) =>
+          const Divider(color: EDesign.border, height: 1),
       itemBuilder: (context, index) {
         final item = filtered[index];
         return ListTile(
@@ -1585,12 +1859,20 @@ class _HomeScreenState extends State<HomeScreen> {
               borderRadius: BorderRadius.circular(6),
             ),
             child: const Center(
-              child: EVectorIcon(name: 'video', size: 16, color: EDesign.primary),
+              child: EVectorIcon(
+                name: 'video',
+                size: 16,
+                color: EDesign.primary,
+              ),
             ),
           ),
           title: Text(
             item.name,
-            style: const TextStyle(color: EDesign.textPrimary, fontSize: 13, fontWeight: FontWeight.w600),
+            style: const TextStyle(
+              color: EDesign.textPrimary,
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+            ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -1600,11 +1882,17 @@ class _HomeScreenState extends State<HomeScreen> {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
-          trailing: const Icon(Icons.play_circle_fill_rounded, color: EDesign.primary, size: 24),
+          trailing: const Icon(
+            Icons.play_circle_fill_rounded,
+            color: EDesign.primary,
+            size: 24,
+          ),
           onTap: () {
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (_) => PlayerScreen(mediaPath: item.path)),
+              MaterialPageRoute<void>(
+                builder: (_) => PlayerScreen(mediaPath: item.path),
+              ),
             );
           },
         );
@@ -1616,7 +1904,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   /// Opens the Cyber-Stitch Filter Sheet (triggered by top right 'filter' button)
   void _showFilterSheet(BuildContext context, LibraryProvider provider) {
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       backgroundColor: EDesign.elevatedBackground,
       shape: const RoundedRectangleBorder(
@@ -1636,75 +1924,145 @@ class _HomeScreenState extends State<HomeScreen> {
                     children: [
                       const Row(
                         children: [
-                          EVectorIcon(name: 'filter', size: 18, color: EDesign.primary),
+                          EVectorIcon(
+                            name: 'filter',
+                            size: 18,
+                            color: EDesign.primary,
+                          ),
                           SizedBox(width: 8),
                           Text('Filter & Sort Library', style: EDesign.h3),
                         ],
                       ),
                       IconButton(
-                        icon: const Icon(Icons.close_rounded, color: EDesign.textMuted),
+                        icon: const Icon(
+                          Icons.close_rounded,
+                          color: EDesign.textMuted,
+                        ),
                         onPressed: () => Navigator.pop(ctx),
                       ),
                     ],
                   ),
                   const SizedBox(height: 16),
-                  const Text('Sort By', style: TextStyle(color: EDesign.textSecondary, fontSize: 13, fontWeight: FontWeight.bold)),
+                  const Text(
+                    'Sort By',
+                    style: TextStyle(
+                      color: EDesign.textSecondary,
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                   const SizedBox(height: 8),
                   Wrap(
                     spacing: 8,
                     children: [
-                      _buildFilterChip('Recently Played', _currentSort == SortField.date, () {
-                        setModalState(() => _currentSort = SortField.date);
-                        provider.setSort(SortField.date, _currentOrder);
-                      }),
-                      _buildFilterChip('Name (A-Z)', _currentSort == SortField.name, () {
-                        setModalState(() => _currentSort = SortField.name);
-                        provider.setSort(SortField.name, _currentOrder);
-                      }),
-                      _buildFilterChip('Duration', _currentSort == SortField.duration, () {
-                        setModalState(() => _currentSort = SortField.duration);
-                        provider.setSort(SortField.duration, _currentOrder);
-                      }),
-                      _buildFilterChip('File Size', _currentSort == SortField.size, () {
-                        setModalState(() => _currentSort = SortField.size);
-                        provider.setSort(SortField.size, _currentOrder);
-                      }),
+                      _buildFilterChip(
+                        'Recently Played',
+                        _currentSort == SortField.date,
+                        () {
+                          setModalState(() => _currentSort = SortField.date);
+                          provider.setSort(SortField.date, _currentOrder);
+                        },
+                      ),
+                      _buildFilterChip(
+                        'Name (A-Z)',
+                        _currentSort == SortField.name,
+                        () {
+                          setModalState(() => _currentSort = SortField.name);
+                          provider.setSort(SortField.name, _currentOrder);
+                        },
+                      ),
+                      _buildFilterChip(
+                        'Duration',
+                        _currentSort == SortField.duration,
+                        () {
+                          setModalState(
+                            () => _currentSort = SortField.duration,
+                          );
+                          provider.setSort(SortField.duration, _currentOrder);
+                        },
+                      ),
+                      _buildFilterChip(
+                        'File Size',
+                        _currentSort == SortField.size,
+                        () {
+                          setModalState(() => _currentSort = SortField.size);
+                          provider.setSort(SortField.size, _currentOrder);
+                        },
+                      ),
                     ],
                   ),
                   const SizedBox(height: 16),
-                  const Text('Order', style: TextStyle(color: EDesign.textSecondary, fontSize: 13, fontWeight: FontWeight.bold)),
+                  const Text(
+                    'Order',
+                    style: TextStyle(
+                      color: EDesign.textSecondary,
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                   const SizedBox(height: 8),
                   Row(
                     children: [
-                      _buildFilterChip('Descending (Newest / Largest)', _currentOrder == SortOrder.descending, () {
-                        setModalState(() => _currentOrder = SortOrder.descending);
-                        provider.setSort(_currentSort, SortOrder.descending);
-                      }),
+                      _buildFilterChip(
+                        'Descending (Newest / Largest)',
+                        _currentOrder == SortOrder.descending,
+                        () {
+                          setModalState(
+                            () => _currentOrder = SortOrder.descending,
+                          );
+                          provider.setSort(_currentSort, SortOrder.descending);
+                        },
+                      ),
                       const SizedBox(width: 8),
-                      _buildFilterChip('Ascending', _currentOrder == SortOrder.ascending, () {
-                        setModalState(() => _currentOrder = SortOrder.ascending);
-                        provider.setSort(_currentSort, SortOrder.ascending);
-                      }),
+                      _buildFilterChip(
+                        'Ascending',
+                        _currentOrder == SortOrder.ascending,
+                        () {
+                          setModalState(
+                            () => _currentOrder = SortOrder.ascending,
+                          );
+                          provider.setSort(_currentSort, SortOrder.ascending);
+                        },
+                      ),
                     ],
                   ),
                   const SizedBox(height: 16),
-                  const Text('Group Videos (VLC Parity)', style: TextStyle(color: EDesign.textSecondary, fontSize: 13, fontWeight: FontWeight.bold)),
+                  const Text(
+                    'Group Videos (VLC Parity)',
+                    style: TextStyle(
+                      color: EDesign.textSecondary,
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                   const SizedBox(height: 8),
                   Wrap(
                     spacing: 8,
                     children: [
-                      _buildFilterChip('None (Flat)', provider.groupMode == GroupMode.none, () {
-                        setModalState(() {});
-                        provider.setGroupMode(GroupMode.none);
-                      }),
-                      _buildFilterChip('By Folder', provider.groupMode == GroupMode.byFolder, () {
-                        setModalState(() {});
-                        provider.setGroupMode(GroupMode.byFolder);
-                      }),
-                      _buildFilterChip('By Name', provider.groupMode == GroupMode.byName, () {
-                        setModalState(() {});
-                        provider.setGroupMode(GroupMode.byName);
-                      }),
+                      _buildFilterChip(
+                        'None (Flat)',
+                        provider.groupMode == GroupMode.none,
+                        () {
+                          setModalState(() {});
+                          provider.setGroupMode(GroupMode.none);
+                        },
+                      ),
+                      _buildFilterChip(
+                        'By Folder',
+                        provider.groupMode == GroupMode.byFolder,
+                        () {
+                          setModalState(() {});
+                          provider.setGroupMode(GroupMode.byFolder);
+                        },
+                      ),
+                      _buildFilterChip(
+                        'By Name',
+                        provider.groupMode == GroupMode.byName,
+                        () {
+                          setModalState(() {});
+                          provider.setGroupMode(GroupMode.byName);
+                        },
+                      ),
                     ],
                   ),
                   const SizedBox(height: 20),
@@ -1734,7 +2092,10 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   /// Opens the Create Group Dialog (triggered by Create Group '+' button)
-  void _showCreateGroupDialog(BuildContext context, MediaGroupService groupService) {
+  void _showCreateGroupDialog(
+    BuildContext context,
+    MediaGroupService groupService,
+  ) {
     final titleController = TextEditingController();
     Color selectedColor = const Color(0xFF00E5FF);
     final colors = [
@@ -1746,7 +2107,7 @@ class _HomeScreenState extends State<HomeScreen> {
       const Color(0xFFE741FF),
     ];
 
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (ctx) {
         return StatefulBuilder(
@@ -1761,22 +2122,41 @@ class _HomeScreenState extends State<HomeScreen> {
                 children: [
                   EVectorIcon(name: 'group', size: 20, color: EDesign.primary),
                   SizedBox(width: 8),
-                  Text('Create New Group', style: TextStyle(color: EDesign.textPrimary, fontSize: 17, fontWeight: FontWeight.bold)),
+                  Text(
+                    'Create New Group',
+                    style: TextStyle(
+                      color: EDesign.textPrimary,
+                      fontSize: 17,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ],
               ),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Group Title', style: TextStyle(color: EDesign.textSecondary, fontSize: 12)),
+                  const Text(
+                    'Group Title',
+                    style: TextStyle(
+                      color: EDesign.textSecondary,
+                      fontSize: 12,
+                    ),
+                  ),
                   const SizedBox(height: 6),
                   TextField(
                     controller: titleController,
                     autofocus: true,
-                    style: const TextStyle(color: EDesign.textPrimary, fontSize: 14),
+                    style: const TextStyle(
+                      color: EDesign.textPrimary,
+                      fontSize: 14,
+                    ),
                     decoration: InputDecoration(
                       hintText: 'e.g. 4K Anime, Study Beats...',
-                      hintStyle: const TextStyle(color: EDesign.textMuted, fontSize: 13),
+                      hintStyle: const TextStyle(
+                        color: EDesign.textMuted,
+                        fontSize: 13,
+                      ),
                       filled: true,
                       fillColor: EDesign.appBackground,
                       border: OutlineInputBorder(
@@ -1791,11 +2171,20 @@ class _HomeScreenState extends State<HomeScreen> {
                         borderRadius: BorderRadius.circular(8),
                         borderSide: const BorderSide(color: EDesign.primary),
                       ),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 10,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 16),
-                  const Text('Accent Color', style: TextStyle(color: EDesign.textSecondary, fontSize: 12)),
+                  const Text(
+                    'Accent Color',
+                    style: TextStyle(
+                      color: EDesign.textSecondary,
+                      fontSize: 12,
+                    ),
+                  ),
                   const SizedBox(height: 8),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1810,7 +2199,9 @@ class _HomeScreenState extends State<HomeScreen> {
                             color: col,
                             shape: BoxShape.circle,
                             border: Border.all(
-                              color: isPicked ? Colors.white : Colors.transparent,
+                              color: isPicked
+                                  ? Colors.white
+                                  : Colors.transparent,
                               width: 2.5,
                             ),
                           ),
@@ -1823,13 +2214,18 @@ class _HomeScreenState extends State<HomeScreen> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(ctx),
-                  child: const Text('Cancel', style: TextStyle(color: EDesign.textMuted)),
+                  child: const Text(
+                    'Cancel',
+                    style: TextStyle(color: EDesign.textMuted),
+                  ),
                 ),
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: EDesign.primary,
                     foregroundColor: Colors.black,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
                   ),
                   onPressed: () async {
                     final name = titleController.text.trim();
@@ -1841,7 +2237,10 @@ class _HomeScreenState extends State<HomeScreen> {
                       if (context.mounted) Navigator.pop(ctx);
                     }
                   },
-                  child: const Text('Create', style: TextStyle(fontWeight: FontWeight.bold)),
+                  child: const Text(
+                    'Create',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
                 ),
               ],
             );
@@ -1853,7 +2252,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   /// Opens the Add Videos action sheet (triggered by Videos '+' button)
   void _showAddVideosSheet(BuildContext context, LibraryProvider provider) {
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       backgroundColor: EDesign.elevatedBackground,
       shape: const RoundedRectangleBorder(
@@ -1881,10 +2280,23 @@ class _HomeScreenState extends State<HomeScreen> {
                     color: EDesign.primaryCyan.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: const Icon(Icons.storage_rounded, size: 20, color: EDesign.primaryCyan),
+                  child: const Icon(
+                    Icons.storage_rounded,
+                    size: 20,
+                    color: EDesign.primaryCyan,
+                  ),
                 ),
-                title: const Text('Multi-Drive & Partition Studio', style: TextStyle(color: EDesign.textPrimary, fontWeight: FontWeight.bold)),
-                subtitle: const Text('Scan multiple drives (C:, D:, USB) & unscanned drives', style: TextStyle(color: EDesign.textMuted, fontSize: 12)),
+                title: const Text(
+                  'Multi-Drive & Partition Studio',
+                  style: TextStyle(
+                    color: EDesign.textPrimary,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                subtitle: const Text(
+                  'Scan multiple drives (C:, D:, USB) & unscanned drives',
+                  style: TextStyle(color: EDesign.textMuted, fontSize: 12),
+                ),
                 onTap: () {
                   Navigator.pop(ctx);
                   DriveScannerStudioSheet.show(context, provider: provider);
@@ -1898,10 +2310,23 @@ class _HomeScreenState extends State<HomeScreen> {
                     color: EDesign.primary.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: const EVectorIcon(name: 'folder', size: 20, color: EDesign.primary),
+                  child: const EVectorIcon(
+                    name: 'folder',
+                    size: 20,
+                    color: EDesign.primary,
+                  ),
                 ),
-                title: const Text('Scan Folder', style: TextStyle(color: EDesign.textPrimary, fontWeight: FontWeight.bold)),
-                subtitle: const Text('Auto-detect all video and audio files in directory', style: TextStyle(color: EDesign.textMuted, fontSize: 12)),
+                title: const Text(
+                  'Scan Folder',
+                  style: TextStyle(
+                    color: EDesign.textPrimary,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                subtitle: const Text(
+                  'Auto-detect all video and audio files in directory',
+                  style: TextStyle(color: EDesign.textMuted, fontSize: 12),
+                ),
                 onTap: () async {
                   Navigator.pop(ctx);
                   await provider.scanDirectory();
@@ -1915,10 +2340,23 @@ class _HomeScreenState extends State<HomeScreen> {
                     color: EDesign.success.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: const EVectorIcon(name: 'video', size: 20, color: EDesign.success),
+                  child: const EVectorIcon(
+                    name: 'video',
+                    size: 20,
+                    color: EDesign.success,
+                  ),
                 ),
-                title: const Text('Add Single Video File', style: TextStyle(color: EDesign.textPrimary, fontWeight: FontWeight.bold)),
-                subtitle: const Text('Pick MKV, MP4, AVI, WebM file directly', style: TextStyle(color: EDesign.textMuted, fontSize: 12)),
+                title: const Text(
+                  'Add Single Video File',
+                  style: TextStyle(
+                    color: EDesign.textPrimary,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                subtitle: const Text(
+                  'Pick MKV, MP4, AVI, WebM file directly',
+                  style: TextStyle(color: EDesign.textMuted, fontSize: 12),
+                ),
                 onTap: () async {
                   Navigator.pop(ctx);
                   await provider.pickFile();
@@ -1946,4 +2384,3 @@ class _HistoryListView extends ListView {
   @override
   Type get runtimeType => ScrollView;
 }
-

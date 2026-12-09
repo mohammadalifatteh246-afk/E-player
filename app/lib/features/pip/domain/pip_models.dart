@@ -1,12 +1,7 @@
 import 'dart:ui' show Size;
 
 /// Operational lifecycle status of Picture-in-Picture mode.
-enum PipStatus {
-  stopped,
-  entering,
-  active,
-  exiting,
-}
+enum PipStatus { stopped, entering, active, exiting }
 
 /// Remote playback action intents dispatched by Picture-in-Picture controls.
 enum PipAction {
@@ -51,11 +46,7 @@ class PipDimensions {
   /// Factory calculating clamped aspect ratio from video resolution width and height.
   factory PipDimensions.fromSize(int width, int height) {
     final ratio = PipMath.calculateAspectRatio(width, height);
-    return PipDimensions(
-      width: width,
-      height: height,
-      aspectRatio: ratio,
-    );
+    return PipDimensions(width: width, height: height, aspectRatio: ratio);
   }
 
   @override
@@ -93,7 +84,11 @@ class PipMath {
   static bool canAutoEnter(bool isPlaying) => isPlaying;
 
   /// Calculates desktop overlay window size preserving video aspect ratio.
-  static Size calculateOverlaySize(int width, int height, [double baseWidth = 480.0]) {
+  static Size calculateOverlaySize(
+    int width,
+    int height, [
+    double baseWidth = 480.0,
+  ]) {
     final ratio = calculateAspectRatio(width, height);
     return Size(baseWidth, (baseWidth / ratio).roundToDouble());
   }

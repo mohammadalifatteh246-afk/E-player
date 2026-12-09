@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 
 /// E-Player V3 Stitch Design System Tokens
@@ -157,6 +160,46 @@ class EDesign {
         ],
       ),
     );
+  }
+
+  /// Tabular numeric font feature for jitter-free timers, speeds, FPS, and counters.
+  static const List<FontFeature> tabularFigures = [
+    FontFeature.tabularFigures(),
+  ];
+
+  /// Translates raw platform/engine exceptions into plain-English user instructions.
+  static String friendlyErrorMessage(
+    Object error, {
+    required String fallbackAction,
+  }) {
+    if (error is TimeoutException) {
+      return '$fallbackAction timed out. Check your connection or drive and try again.';
+    }
+    if (error is SocketException) {
+      return '$fallbackAction could not connect. Verify Wi-Fi / LAN access and try again.';
+    }
+    if (error is FileSystemException) {
+      final msg = error.message.toLowerCase();
+      if (msg.contains('permission') || msg.contains('access')) {
+        return '$fallbackAction failed due to storage permissions. Grant folder access and retry.';
+      }
+      if (msg.contains('no such file') || msg.contains('cannot find')) {
+        return '$fallbackAction failed because the selected file was moved or deleted.';
+      }
+      return '$fallbackAction could not access storage. Check free space and file lock status.';
+    }
+    final text = error.toString().toLowerCase();
+    if (text.contains('tamper') ||
+        text.contains('auth tag') ||
+        text.contains('authentication') ||
+        RegExp(r'\bmac\b').hasMatch(text)) {
+      return 'Security check failed: wrong PIN or modified vault data.';
+    }
+    if (text.contains('vault is locked') ||
+        RegExp(r'\blocked\b').hasMatch(text)) {
+      return 'Vault is locked. Unlock with your PIN or recovery key to continue.';
+    }
+    return '$fallbackAction Please try again.';
   }
 
   static String formatBytes(int bytes) {

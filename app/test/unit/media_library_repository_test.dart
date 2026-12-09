@@ -4,6 +4,7 @@ import 'package:app/core/models/media_library_models.dart';
 import 'package:app/core/db/media_library_database.dart';
 import 'package:app/core/db/media_library_repository.dart';
 import 'package:app/core/db/task_queue_repository.dart';
+
 import '../helpers/eplayer_test_harness.dart';
 
 void main() {
@@ -39,26 +40,30 @@ void main() {
   group('MediaLibraryRepository & TaskQueueRepository Tests', () {
     test('1. Device and Folder CRUD operations', () async {
       final now = DateTime.now();
-      final devId = await repository.upsertDevice(DeviceRecord(
-        uuid: 'test_drive_uuid',
-        scheme: 'file://',
-        isRemovable: true,
-        lastSeen: now,
-      ));
+      final devId = await repository.upsertDevice(
+        DeviceRecord(
+          uuid: 'test_drive_uuid',
+          scheme: 'file://',
+          isRemovable: true,
+          lastSeen: now,
+        ),
+      );
       expect(devId, greaterThan(0));
 
       final dev = await repository.getDeviceByUuid('test_drive_uuid');
       expect(dev, isNotNull);
       expect(dev!.isRemovable, isTrue);
 
-      final folderId = await repository.upsertFolder(FolderRecord(
-        path: 'D:\\Media',
-        name: 'Media',
-        deviceId: devId,
-        mtime: now.millisecondsSinceEpoch,
-        isPresent: true,
-        isBanned: false,
-      ));
+      final folderId = await repository.upsertFolder(
+        FolderRecord(
+          path: 'D:\\Media',
+          name: 'Media',
+          deviceId: devId,
+          mtime: now.millisecondsSinceEpoch,
+          isPresent: true,
+          isBanned: false,
+        ),
+      );
       expect(folderId, greaterThan(0));
 
       final folder = await repository.getFolderByPath('D:\\Media');
@@ -73,12 +78,14 @@ void main() {
 
     test('2. Media and File CRUD, favorites and playback updates', () async {
       final now = DateTime.now();
-      final mediaId = await repository.insertMedia(MediaRecord(
-        type: MediaType.video,
-        title: 'The Dark Knight',
-        duration: 9000000,
-        insertionDate: now,
-      ));
+      final mediaId = await repository.insertMedia(
+        MediaRecord(
+          type: MediaType.video,
+          title: 'The Dark Knight',
+          duration: 9000000,
+          insertionDate: now,
+        ),
+      );
       expect(mediaId, greaterThan(0));
 
       final media = await repository.getMediaById(mediaId);
@@ -91,21 +98,29 @@ void main() {
       expect(favMedia!.isFavorite, isTrue);
 
       // Update playback progress
-      await repository.updateMediaPlayback(mediaId, position: 150000, duration: 9000000);
+      await repository.updateMediaPlayback(
+        mediaId,
+        position: 150000,
+        duration: 9000000,
+      );
       final playedMedia = await repository.getMediaById(mediaId);
       expect(playedMedia!.lastPosition, equals(150000));
       expect(playedMedia.playCount, equals(1));
 
       // Upsert File
-      final fileId = await repository.upsertFile(FileRecord(
-        mediaId: mediaId,
-        mrl: 'D:\\Media\\TheDarkKnight.mkv',
-        mtime: now.millisecondsSinceEpoch,
-        size: 2048000,
-      ));
+      final fileId = await repository.upsertFile(
+        FileRecord(
+          mediaId: mediaId,
+          mrl: 'D:\\Media\\TheDarkKnight.mkv',
+          mtime: now.millisecondsSinceEpoch,
+          size: 2048000,
+        ),
+      );
       expect(fileId, greaterThan(0));
 
-      final file = await repository.getFileByMrl('D:\\Media\\TheDarkKnight.mkv');
+      final file = await repository.getFileByMrl(
+        'D:\\Media\\TheDarkKnight.mkv',
+      );
       expect(file, isNotNull);
       expect(file!.mediaId, equals(mediaId));
     });
@@ -114,11 +129,13 @@ void main() {
       final now = DateTime.now();
       // Seed 100 media records
       for (int i = 1; i <= 100; i++) {
-        await repository.insertMedia(MediaRecord(
-          type: MediaType.video,
-          title: 'Movie ${i.toString().padLeft(3, '0')}',
-          insertionDate: now,
-        ));
+        await repository.insertMedia(
+          MediaRecord(
+            type: MediaType.video,
+            title: 'Movie ${i.toString().padLeft(3, '0')}',
+            insertionDate: now,
+          ),
+        );
       }
 
       final totalCount = await repository.getMediaCount();
@@ -141,46 +158,56 @@ void main() {
       expect(searchResults.any((m) => m.title == 'Movie 050'), isTrue);
     });
 
-    test('4. Task queue persistence, retry escalation and completion', () async {
-      final now = DateTime.now();
-      final mediaId = await repository.insertMedia(MediaRecord(
-        type: MediaType.video,
-        title: 'Task Video',
-        insertionDate: now,
-      ));
-      final fileId = await repository.upsertFile(FileRecord(
-        mediaId: mediaId,
-        mrl: 'C:\\Videos\\TaskVideo.mp4',
-        mtime: now.millisecondsSinceEpoch,
-        size: 500000,
-      ));
+    test(
+      '4. Task queue persistence, retry escalation and completion',
+      () async {
+        final now = DateTime.now();
+        final mediaId = await repository.insertMedia(
+          MediaRecord(
+            type: MediaType.video,
+            title: 'Task Video',
+            insertionDate: now,
+          ),
+        );
+        final fileId = await repository.upsertFile(
+          FileRecord(
+            mediaId: mediaId,
+            mrl: 'C:\\Videos\\TaskVideo.mp4',
+            mtime: now.millisecondsSinceEpoch,
+            size: 500000,
+          ),
+        );
 
-      final taskId = await taskQueue.enqueueTask(fileId);
-      expect(taskId, greaterThan(0));
+        final taskId = await taskQueue.enqueueTask(fileId);
+        expect(taskId, greaterThan(0));
 
-      var pendingCount = await taskQueue.getPendingCount();
-      expect(pendingCount, equals(1));
+        var pendingCount = await taskQueue.getPendingCount();
+        expect(pendingCount, equals(1));
 
-      final task = await taskQueue.getNextPendingTask();
-      expect(task, isNotNull);
-      expect(task!.fileId, equals(fileId));
-      expect(task.step, equals(TaskStep.discovered));
+        final task = await taskQueue.getNextPendingTask();
+        expect(task, isNotNull);
+        expect(task!.fileId, equals(fileId));
+        expect(task.step, equals(TaskStep.discovered));
 
-      // Advance step
-      await taskQueue.updateTaskStep(task.idTask!, TaskStep.metadataExtraction);
-      final updated = await taskQueue.getNextPendingTask();
-      expect(updated!.step, equals(TaskStep.metadataExtraction));
+        // Advance step
+        await taskQueue.updateTaskStep(
+          task.idTask!,
+          TaskStep.metadataExtraction,
+        );
+        final updated = await taskQueue.getNextPendingTask();
+        expect(updated!.step, equals(TaskStep.metadataExtraction));
 
-      // Increment retries
-      await taskQueue.incrementRetry(task.idTask!);
-      final retried = await taskQueue.getNextPendingTask();
-      expect(retried!.retryCount, equals(1));
+        // Increment retries
+        await taskQueue.incrementRetry(task.idTask!);
+        final retried = await taskQueue.getNextPendingTask();
+        expect(retried!.retryCount, equals(1));
 
-      // Mark complete and delete
-      await taskQueue.deleteTask(task.idTask!);
-      pendingCount = await taskQueue.getPendingCount();
-      expect(pendingCount, equals(0));
-    });
+        // Mark complete and delete
+        await taskQueue.deleteTask(task.idTask!);
+        pendingCount = await taskQueue.getPendingCount();
+        expect(pendingCount, equals(0));
+      },
+    );
 
     test('5. Transaction rollbacks preserve referential integrity', () async {
       final now = DateTime.now();

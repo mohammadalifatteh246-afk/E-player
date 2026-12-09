@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:io';
+
 import 'package:flutter/foundation.dart';
+
 import '../models/sleep_timer_models.dart';
 
 /// Abstraction for OS-level power management and process execution (mockable for unit tests).
@@ -17,7 +19,10 @@ class DefaultPlatformPowerExecutor implements PlatformPowerExecutor {
   Future<void> executeSleep() async {
     try {
       if (Platform.isWindows) {
-        await Process.run('rundll32.exe', ['powrprof.dll,SetSuspendState', '0,1,0']);
+        await Process.run('rundll32.exe', [
+          'powrprof.dll,SetSuspendState',
+          '0,1,0',
+        ]);
       } else if (Platform.isMacOS) {
         await Process.run('pmset', ['sleepnow']);
       } else if (Platform.isLinux) {
@@ -32,9 +37,18 @@ class DefaultPlatformPowerExecutor implements PlatformPowerExecutor {
   Future<void> executeShutdown() async {
     try {
       if (Platform.isWindows) {
-        await Process.run('shutdown', ['/s', '/t', '30', '/c', 'E-Player Sleep Timer initiated shutdown.']);
+        await Process.run('shutdown', [
+          '/s',
+          '/t',
+          '30',
+          '/c',
+          'E-Player Sleep Timer initiated shutdown.',
+        ]);
       } else if (Platform.isMacOS) {
-        await Process.run('osascript', ['-e', 'tell app "System Events" to shut down']);
+        await Process.run('osascript', [
+          '-e',
+          'tell app "System Events" to shut down',
+        ]);
       } else if (Platform.isLinux) {
         await Process.run('systemctl', ['poweroff']);
       }

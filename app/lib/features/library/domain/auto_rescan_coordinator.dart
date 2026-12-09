@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
+
 import '../../../core/models/media_library_models.dart';
 import '../../../core/db/media_library_repository.dart';
 import '../../../core/db/task_queue_repository.dart';
@@ -44,7 +46,8 @@ abstract class IAutoRescanCoordinator {
 
 /// Central coordinator managing directory watchers, differential set reconciliation,
 /// stability probing, task queue processing, and SQLite persistence.
-class AutoRescanCoordinator extends ChangeNotifier implements IAutoRescanCoordinator {
+class AutoRescanCoordinator extends ChangeNotifier
+    implements IAutoRescanCoordinator {
   final MediaLibraryRepository repository;
   final TaskQueueRepository taskQueue;
   final IDirectoryWatcherService watcherService;
@@ -70,14 +73,17 @@ class AutoRescanCoordinator extends ChangeNotifier implements IAutoRescanCoordin
     IDifferentialReconciler? reconciler,
     FileSystemService? fileSystemService,
     this.periodicRescanInterval = const Duration(minutes: 10),
-  })  : watcherService = watcherService ?? DirectoryWatcherService(),
-        stabilityProbe = stabilityProbe ?? const StabilityProbeService(),
-        fileSystemService = fileSystemService ?? const DefaultFileSystemService(),
-        reconciler = reconciler ??
-            DifferentialReconciler(
-              repository: repository,
-              fileSystemService: fileSystemService ?? const DefaultFileSystemService(),
-            );
+  }) : watcherService = watcherService ?? DirectoryWatcherService(),
+       stabilityProbe = stabilityProbe ?? const StabilityProbeService(),
+       fileSystemService =
+           fileSystemService ?? const DefaultFileSystemService(),
+       reconciler =
+           reconciler ??
+           DifferentialReconciler(
+             repository: repository,
+             fileSystemService:
+                 fileSystemService ?? const DefaultFileSystemService(),
+           );
 
   @override
   Stream<ScanProgress> get progressStream => _progressController.stream;
@@ -96,18 +102,22 @@ class AutoRescanCoordinator extends ChangeNotifier implements IAutoRescanCoordin
   /// Initialize default device, start watching registered folders, and run initial rescan.
   @override
   Future<void> initializeLibrary() async {
-    _updateProgress(const ScanProgress(status: 'Initializing library...', isScanning: true));
+    _updateProgress(
+      const ScanProgress(status: 'Initializing library...', isScanning: true),
+    );
 
     // 1. Ensure default local fixed volume exists
     var defaultDevice = await repository.getDeviceByUuid('local_fixed_volume');
     if (defaultDevice == null) {
-      await repository.upsertDevice(DeviceRecord(
-        uuid: 'local_fixed_volume',
-        scheme: 'file://',
-        isRemovable: false,
-        isPresent: true,
-        lastSeen: DateTime.now(),
-      ));
+      await repository.upsertDevice(
+        DeviceRecord(
+          uuid: 'local_fixed_volume',
+          scheme: 'file://',
+          isRemovable: false,
+          isPresent: true,
+          lastSeen: DateTime.now(),
+        ),
+      );
     }
 
     // 2. Fetch all registered non-banned folders
@@ -141,7 +151,9 @@ class AutoRescanCoordinator extends ChangeNotifier implements IAutoRescanCoordin
     // 5. Kick off background task queue processing
     _processTaskQueue();
 
-    _updateProgress(const ScanProgress(status: 'Library ready', isScanning: false));
+    _updateProgress(
+      const ScanProgress(status: 'Library ready', isScanning: false),
+    );
   }
 
   /// Register and start monitoring a directory folder in the media library.
@@ -159,15 +171,19 @@ class AutoRescanCoordinator extends ChangeNotifier implements IAutoRescanCoordin
     final stat = await dir.stat();
     final existingFolder = await repository.getFolderByPath(normalized);
 
-    final folderId = await repository.upsertFolder(FolderRecord(
-      idFolder: existingFolder?.idFolder,
-      path: normalized,
-      name: p.basename(normalized).isEmpty ? normalized : p.basename(normalized),
-      deviceId: deviceId,
-      mtime: stat.modified.millisecondsSinceEpoch,
-      isPresent: true,
-      isBanned: false,
-    ));
+    final folderId = await repository.upsertFolder(
+      FolderRecord(
+        idFolder: existingFolder?.idFolder,
+        path: normalized,
+        name: p.basename(normalized).isEmpty
+            ? normalized
+            : p.basename(normalized),
+        deviceId: deviceId,
+        mtime: stat.modified.millisecondsSinceEpoch,
+        isPresent: true,
+        isBanned: false,
+      ),
+    );
 
     // Start watching
     await watcherService.startWatching([normalized]);
@@ -195,7 +211,9 @@ class AutoRescanCoordinator extends ChangeNotifier implements IAutoRescanCoordin
   /// Trigger manual differential rescan across all registered folders (or a specific directory).
   @override
   Future<void> triggerManualRescan({String? specificPath}) async {
-    _updateProgress(const ScanProgress(status: 'Scanning media library...', isScanning: true));
+    _updateProgress(
+      const ScanProgress(status: 'Scanning media library...', isScanning: true),
+    );
 
     final folders = await repository.getAllFolders(onlyPresent: true);
     for (final folder in folders) {
@@ -211,7 +229,9 @@ class AutoRescanCoordinator extends ChangeNotifier implements IAutoRescanCoordin
     // Process queued tasks
     await _processTaskQueue();
 
-    _updateProgress(const ScanProgress(status: 'Scan complete', isScanning: false));
+    _updateProgress(
+      const ScanProgress(status: 'Scan complete', isScanning: false),
+    );
   }
 
   Future<void> _reconcileSingleFolder(String folderPath, int folderId) async {
@@ -219,7 +239,10 @@ class AutoRescanCoordinator extends ChangeNotifier implements IAutoRescanCoordin
     if (!await dir.exists()) {
       await watcherService.stopWatching(folderPath);
       await repository.setFolderPresence(folderId, false);
-      final dbFiles = await repository.getFilesByFolder(folderId, onlyPresent: true);
+      final dbFiles = await repository.getFilesByFolder(
+        folderId,
+        onlyPresent: true,
+      );
       for (final removed in dbFiles) {
         if (removed.idFile != null) {
           await repository.setFilePresence(removed.idFile!, false);
@@ -269,23 +292,27 @@ class AutoRescanCoordinator extends ChangeNotifier implements IAutoRescanCoordin
       final ext = p.extension(addedPath).toLowerCase();
       final isVideo = DefaultFileSystemService.videoExtensions.contains(ext);
 
-      final mediaId = await repository.insertMedia(MediaRecord(
-        type: isVideo ? MediaType.video : MediaType.audio,
-        title: p.basenameWithoutExtension(basename),
-        insertionDate: DateTime.now(),
-        isPresent: true,
-      ));
+      final mediaId = await repository.insertMedia(
+        MediaRecord(
+          type: isVideo ? MediaType.video : MediaType.audio,
+          title: p.basenameWithoutExtension(basename),
+          insertionDate: DateTime.now(),
+          isPresent: true,
+        ),
+      );
 
       // Create File record
-      final fileId = await repository.upsertFile(FileRecord(
-        mediaId: mediaId,
-        folderId: folderId,
-        mrl: addedPath,
-        type: FileType.main,
-        mtime: mtime,
-        size: size,
-        isPresent: true,
-      ));
+      final fileId = await repository.upsertFile(
+        FileRecord(
+          mediaId: mediaId,
+          folderId: folderId,
+          mrl: addedPath,
+          type: FileType.main,
+          mtime: mtime,
+          size: size,
+          isPresent: true,
+        ),
+      );
 
       // Enqueue task for background metadata extraction
       await taskQueue.enqueueTask(fileId);
@@ -311,7 +338,10 @@ class AutoRescanCoordinator extends ChangeNotifier implements IAutoRescanCoordin
     }
 
     // Update folder media count
-    final presentFiles = await repository.getFilesByFolder(folderId, onlyPresent: true);
+    final presentFiles = await repository.getFilesByFolder(
+      folderId,
+      onlyPresent: true,
+    );
     await repository.updateFolderMediaCount(folderId, presentFiles.length);
   }
 
@@ -344,7 +374,8 @@ class AutoRescanCoordinator extends ChangeNotifier implements IAutoRescanCoordin
           event.path,
           isDirectory: event.isDirectory,
         );
-        if (nodeType != FileNodeType.videoFile && nodeType != FileNodeType.audioFile) {
+        if (nodeType != FileNodeType.videoFile &&
+            nodeType != FileNodeType.audioFile) {
           return;
         }
 
@@ -366,31 +397,39 @@ class AutoRescanCoordinator extends ChangeNotifier implements IAutoRescanCoordin
 
         if (existingFile == null) {
           final ext = p.extension(event.path).toLowerCase();
-          final isVideo = DefaultFileSystemService.videoExtensions.contains(ext);
+          final isVideo = DefaultFileSystemService.videoExtensions.contains(
+            ext,
+          );
 
-          final mediaId = await repository.insertMedia(MediaRecord(
-            type: isVideo ? MediaType.video : MediaType.audio,
-            title: p.basenameWithoutExtension(event.path),
-            insertionDate: DateTime.now(),
-            isPresent: true,
-          ));
+          final mediaId = await repository.insertMedia(
+            MediaRecord(
+              type: isVideo ? MediaType.video : MediaType.audio,
+              title: p.basenameWithoutExtension(event.path),
+              insertionDate: DateTime.now(),
+              isPresent: true,
+            ),
+          );
 
-          final fileId = await repository.upsertFile(FileRecord(
-            mediaId: mediaId,
-            folderId: folderId,
-            mrl: event.path,
-            mtime: stat.modified.millisecondsSinceEpoch,
-            size: stat.size,
-            isPresent: true,
-          ));
+          final fileId = await repository.upsertFile(
+            FileRecord(
+              mediaId: mediaId,
+              folderId: folderId,
+              mrl: event.path,
+              mtime: stat.modified.millisecondsSinceEpoch,
+              size: stat.size,
+              isPresent: true,
+            ),
+          );
 
           await taskQueue.enqueueTask(fileId);
         } else {
-          await repository.upsertFile(existingFile.copyWith(
-            mtime: stat.modified.millisecondsSinceEpoch,
-            size: stat.size,
-            isPresent: true,
-          ));
+          await repository.upsertFile(
+            existingFile.copyWith(
+              mtime: stat.modified.millisecondsSinceEpoch,
+              size: stat.size,
+              isPresent: true,
+            ),
+          );
           if (existingFile.idFile != null) {
             await repository.setFilePresence(existingFile.idFile!, true);
           }
@@ -425,14 +464,16 @@ class AutoRescanCoordinator extends ChangeNotifier implements IAutoRescanCoordin
         if (event.destinationPath != null) {
           final oldFile = await repository.getFileByMrl(event.path);
           if (oldFile != null) {
-            await repository.upsertFile(oldFile.copyWith(
-              mrl: event.destinationPath!,
-            ));
+            await repository.upsertFile(
+              oldFile.copyWith(mrl: event.destinationPath!),
+            );
             final media = await repository.getMediaById(oldFile.mediaId);
             if (media != null) {
-              await repository.updateMedia(media.copyWith(
-                title: p.basenameWithoutExtension(event.destinationPath!),
-              ));
+              await repository.updateMedia(
+                media.copyWith(
+                  title: p.basenameWithoutExtension(event.destinationPath!),
+                ),
+              );
             }
           }
         }
@@ -462,7 +503,10 @@ class AutoRescanCoordinator extends ChangeNotifier implements IAutoRescanCoordin
         }
 
         // 1. Verify stability
-        await taskQueue.updateTaskStep(task.idTask!, TaskStep.metadataExtraction);
+        await taskQueue.updateTaskStep(
+          task.idTask!,
+          TaskStep.metadataExtraction,
+        );
         final stable = await stabilityProbe.probeFileStability(
           fileRecord.mrl,
           maxRetries: 2,
@@ -481,30 +525,38 @@ class AutoRescanCoordinator extends ChangeNotifier implements IAutoRescanCoordin
 
         if (isVideo) {
           // Add default VideoTrack if not existing
-          final existingTracks = await repository.getVideoTracks(fileRecord.mediaId);
+          final existingTracks = await repository.getVideoTracks(
+            fileRecord.mediaId,
+          );
           if (existingTracks.isEmpty) {
-            await repository.insertVideoTrack(VideoTrackRecord(
-              mediaId: fileRecord.mediaId,
-              codec: 'H264',
-              width: 1920,
-              height: 1080,
-              fpsNum: 60,
-              fpsDen: 1,
-              bitrate: 4500000,
-            ));
+            await repository.insertVideoTrack(
+              VideoTrackRecord(
+                mediaId: fileRecord.mediaId,
+                codec: 'H264',
+                width: 1920,
+                height: 1080,
+                fpsNum: 60,
+                fpsDen: 1,
+                bitrate: 4500000,
+              ),
+            );
           }
         } else {
           // Add default AudioTrack if not existing
-          final existingTracks = await repository.getAudioTracks(fileRecord.mediaId);
+          final existingTracks = await repository.getAudioTracks(
+            fileRecord.mediaId,
+          );
           if (existingTracks.isEmpty) {
-            await repository.insertAudioTrack(AudioTrackRecord(
-              mediaId: fileRecord.mediaId,
-              codec: 'AAC',
-              bitrate: 320000,
-              samplerate: 48000,
-              nbChannels: 2,
-              language: 'eng',
-            ));
+            await repository.insertAudioTrack(
+              AudioTrackRecord(
+                mediaId: fileRecord.mediaId,
+                codec: 'AAC',
+                bitrate: 320000,
+                samplerate: 48000,
+                nbChannels: 2,
+                language: 'eng',
+              ),
+            );
           }
         }
 

@@ -3,15 +3,12 @@ library;
 import 'dart:convert';
 import 'dart:math';
 import 'dart:typed_data';
+
 import 'package:crypto/crypto.dart';
 import 'package:encrypt/encrypt.dart' as enc;
 
 /// Storage category for a Portable E-Player Vault root directory.
-enum VaultStorageType {
-  internalApp,
-  externalDrive,
-  customFolder,
-}
+enum VaultStorageType { internalApp, externalDrive, customFolder }
 
 /// Discovery & status metadata for a vault location (Internal SSD, D:\, SD Card, USB).
 class VaultLocationInfo {
@@ -56,13 +53,13 @@ class WrappedKeySlot {
   });
 
   Map<String, dynamic> toJson() => {
-        'saltB64': saltB64,
-        'ivB64': ivB64,
-        'wrappedMasterKeyB64': wrappedMasterKeyB64,
-        'kekVerifierSha256': kekVerifierSha256,
-        'iterations': iterations,
-        if (hint != null) 'hint': hint,
-      };
+    'saltB64': saltB64,
+    'ivB64': ivB64,
+    'wrappedMasterKeyB64': wrappedMasterKeyB64,
+    'kekVerifierSha256': kekVerifierSha256,
+    'iterations': iterations,
+    if (hint != null) 'hint': hint,
+  };
 
   factory WrappedKeySlot.fromJson(Map<String, dynamic> json) {
     return WrappedKeySlot(
@@ -95,25 +92,27 @@ class VaultKeyEnvelope {
   });
 
   Map<String, dynamic> toJson() => {
-        'version': version,
-        'vaultId': vaultId,
-        'createdAt': createdAt.toIso8601String(),
-        if (pinSlot != null) 'pinSlot': pinSlot!.toJson(),
-        if (recoverySlot != null) 'recoverySlot': recoverySlot!.toJson(),
-      };
+    'version': version,
+    'vaultId': vaultId,
+    'createdAt': createdAt.toIso8601String(),
+    if (pinSlot != null) 'pinSlot': pinSlot!.toJson(),
+    if (recoverySlot != null) 'recoverySlot': recoverySlot!.toJson(),
+  };
 
   factory VaultKeyEnvelope.fromJson(Map<String, dynamic> json) {
     return VaultKeyEnvelope(
       version: (json['version'] as num?)?.toInt() ?? 2,
       vaultId: json['vaultId'] as String? ?? '',
       createdAt:
-          DateTime.tryParse(json['createdAt'] as String? ?? '') ?? DateTime.now(),
+          DateTime.tryParse(json['createdAt'] as String? ?? '') ??
+          DateTime.now(),
       pinSlot: json['pinSlot'] is Map<String, dynamic>
           ? WrappedKeySlot.fromJson(json['pinSlot'] as Map<String, dynamic>)
           : null,
       recoverySlot: json['recoverySlot'] is Map<String, dynamic>
           ? WrappedKeySlot.fromJson(
-              json['recoverySlot'] as Map<String, dynamic>)
+              json['recoverySlot'] as Map<String, dynamic>,
+            )
           : null,
     );
   }
@@ -211,8 +210,9 @@ class VaultKeystoreCrypto {
     final kek = deriveKek(secret, salt, iterations: iterations);
     final verifier = sha256.convert(kek).toString();
 
-    final encrypter =
-        enc.Encrypter(enc.AES(enc.Key(kek), mode: enc.AESMode.gcm));
+    final encrypter = enc.Encrypter(
+      enc.AES(enc.Key(kek), mode: enc.AESMode.gcm),
+    );
     final encrypted = encrypter.encryptBytes(masterKey.bytes, iv: iv);
 
     return WrappedKeySlot(
@@ -245,8 +245,9 @@ class VaultKeystoreCrypto {
 
       final iv = enc.IV.fromBase64(slot.ivB64);
       final cipher = enc.Encrypted.fromBase64(slot.wrappedMasterKeyB64);
-      final encrypter =
-          enc.Encrypter(enc.AES(enc.Key(kek), mode: enc.AESMode.gcm));
+      final encrypter = enc.Encrypter(
+        enc.AES(enc.Key(kek), mode: enc.AESMode.gcm),
+      );
       final plainBytes = encrypter.decryptBytes(cipher, iv: iv);
       if (plainBytes.length != 32) return null;
       return enc.Key(Uint8List.fromList(plainBytes));

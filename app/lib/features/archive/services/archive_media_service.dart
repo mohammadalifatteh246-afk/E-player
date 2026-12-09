@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as p;
 import 'package:archive/archive.dart';
@@ -27,15 +28,35 @@ class ArchiveMediaEntry {
 /// without requiring manual archive extraction by the user.
 class ArchiveMediaService {
   static const Set<String> _videoExtensions = {
-    'mp4', 'mkv', 'avi', 'mov', 'wmv', 'flv', 'ts', 'm2ts', 'webm', 'vob', 'm4v',
+    'mp4',
+    'mkv',
+    'avi',
+    'mov',
+    'wmv',
+    'flv',
+    'ts',
+    'm2ts',
+    'webm',
+    'vob',
+    'm4v',
   };
 
   static const Set<String> _audioExtensions = {
-    'mp3', 'flac', 'wav', 'aac', 'm4a', 'opus', 'ogg', 'wma',
+    'mp3',
+    'flac',
+    'wav',
+    'aac',
+    'm4a',
+    'opus',
+    'ogg',
+    'wma',
   };
 
   static const Set<String> supportedArchiveExtensions = {
-    'zip', 'tar', 'gz', 'tgz',
+    'zip',
+    'tar',
+    'gz',
+    'tgz',
   };
 
   /// Returns true if [filePath] points to a supported archive (.zip, .tar, .tgz, .tar.gz)
@@ -47,10 +68,14 @@ class ArchiveMediaService {
   }
 
   /// Lists all playable media items found within [archivePath]
-  static Future<List<ArchiveMediaEntry>> listMediaInArchive(String archivePath) async {
+  static Future<List<ArchiveMediaEntry>> listMediaInArchive(
+    String archivePath,
+  ) async {
     final file = File(archivePath);
     if (!await file.exists()) {
-      debugPrint('[ArchiveMediaService] Archive file does not exist: $archivePath');
+      debugPrint(
+        '[ArchiveMediaService] Archive file does not exist: $archivePath',
+      );
       return [];
     }
 
@@ -98,7 +123,8 @@ class ArchiveMediaService {
     if (!await file.exists()) return null;
 
     try {
-      final cacheDir = customCacheDir ?? await getArchiveCacheDirectory(archivePath);
+      final cacheDir =
+          customCacheDir ?? await getArchiveCacheDirectory(archivePath);
       if (!await cacheDir.exists()) {
         await cacheDir.create(recursive: true);
       }
@@ -108,7 +134,9 @@ class ArchiveMediaService {
 
       // If already extracted and non-empty, reuse it
       if (await cachedFile.exists() && await cachedFile.length() > 0) {
-        debugPrint('[ArchiveMediaService] Cache hit for $pathInArchive -> ${cachedFile.path}');
+        debugPrint(
+          '[ArchiveMediaService] Cache hit for $pathInArchive -> ${cachedFile.path}',
+        );
         return cachedFile.path;
       }
 
@@ -117,15 +145,21 @@ class ArchiveMediaService {
       if (archive == null) return null;
 
       for (final item in archive) {
-        if (item.isFile && (item.name == pathInArchive || p.basename(item.name) == targetFileName)) {
+        if (item.isFile &&
+            (item.name == pathInArchive ||
+                p.basename(item.name) == targetFileName)) {
           final content = item.content as List<int>;
           await cachedFile.writeAsBytes(content, flush: true);
-          debugPrint('[ArchiveMediaService] Extracted ${cachedFile.path} (${content.length} bytes)');
+          debugPrint(
+            '[ArchiveMediaService] Extracted ${cachedFile.path} (${content.length} bytes)',
+          );
           return cachedFile.path;
         }
       }
 
-      debugPrint('[ArchiveMediaService] Entry not found in archive: $pathInArchive');
+      debugPrint(
+        '[ArchiveMediaService] Entry not found in archive: $pathInArchive',
+      );
       return null;
     } catch (e) {
       debugPrint('[ArchiveMediaService] Failed to extract media: $e');
@@ -150,7 +184,9 @@ class ArchiveMediaService {
           debugPrint('[ArchiveMediaService] Cleaned cache for: $archivePath');
         }
       } else {
-        final baseCacheDir = Directory(p.join(Directory.systemTemp.path, 'eplayer_archive_cache'));
+        final baseCacheDir = Directory(
+          p.join(Directory.systemTemp.path, 'eplayer_archive_cache'),
+        );
         if (await baseCacheDir.exists()) {
           await baseCacheDir.delete(recursive: true);
           debugPrint('[ArchiveMediaService] Cleaned entire archive cache');

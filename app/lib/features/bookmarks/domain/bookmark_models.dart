@@ -128,15 +128,15 @@ class MediaBookmark {
 
   @override
   int get hashCode => Object.hash(
-        id,
-        mediaId,
-        position,
-        endPosition,
-        label,
-        note,
-        category,
-        colorHex,
-      );
+    id,
+    mediaId,
+    position,
+    endPosition,
+    label,
+    note,
+    category,
+    colorHex,
+  );
 
   @override
   String toString() =>

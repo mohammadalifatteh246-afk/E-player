@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,9 +11,11 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:provider/provider.dart';
 
+import 'package:app/core/db/database_helper.dart';
 import 'package:app/theme/e_player_theme.dart';
 import 'package:app/features/library/domain/library_provider.dart';
 import 'package:app/features/settings/domain/settings_provider.dart';
+import 'package:app/features/cast/data/cast_discovery_service.dart';
 import 'package:app/features/casting/domain/cast_service.dart';
 import 'package:app/features/home/domain/media_group_service.dart';
 import 'package:app/features/export/domain/export_service.dart';
@@ -37,7 +41,8 @@ class EphemeralCastServer {
   String get host => server.address.address;
   int get port => server.port;
   String get streamUrl => 'http://$host:$port/cast/$sessionToken/stream';
-  String get subtitleUrl => 'http://$host:$port/cast/$sessionToken/subtitles/track_1.vtt';
+  String get subtitleUrl =>
+      'http://$host:$port/cast/$sessionToken/subtitles/track_1.vtt';
 
   Future<void> close() async {
     await server.close(force: true);
@@ -66,8 +71,12 @@ class EPlayerTestHarness {
   double systemBrightness = 0.5;
 
   static const MethodChannel pipChannel = MethodChannel('com.example.app/pip');
-  static const MethodChannel brightnessChannel = MethodChannel('com.example.app/system_brightness');
-  static const MethodChannel scannerChannel = MethodChannel('com.example.app/media_scanner');
+  static const MethodChannel brightnessChannel = MethodChannel(
+    'com.example.app/system_brightness',
+  );
+  static const MethodChannel scannerChannel = MethodChannel(
+    'com.example.app/media_scanner',
+  );
   static bool _sqfliteInitialized = false;
 
   /// Set up in-memory SQLite FFI, mock SharedPreferences, and native platform bindings.
@@ -81,6 +90,7 @@ class EPlayerTestHarness {
       databaseFactory = databaseFactoryFfi;
       _sqfliteInitialized = true;
     }
+    await DatabaseHelper.instance.resetForTesting(path: inMemoryDatabasePath);
 
     // 2. In-Memory SharedPreferences
     SharedPreferences.setMockInitialValues({
@@ -94,9 +104,12 @@ class EPlayerTestHarness {
 
     // 3. Platform Channel Interception
     platformCalls.clear();
-    final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
 
-    messenger.setMockMethodCallHandler(SystemChannels.platform, (MethodCall call) async {
+    messenger.setMockMethodCallHandler(SystemChannels.platform, (
+      MethodCall call,
+    ) async {
       platformCalls.add(call);
       if (call.method == 'SystemChrome.setPreferredOrientations') {
         return null;
@@ -104,7 +117,9 @@ class EPlayerTestHarness {
       return null;
     });
 
-    messenger.setMockMethodCallHandler(brightnessChannel, (MethodCall call) async {
+    messenger.setMockMethodCallHandler(brightnessChannel, (
+      MethodCall call,
+    ) async {
       platformCalls.add(call);
       if (call.method == 'setBrightness') {
         final val = (call.arguments as num).toDouble();
@@ -160,10 +175,37 @@ class EPlayerTestHarness {
 
     if (format.toLowerCase() == 'mp4') {
       // Standard ISO Base Media File ftyp atom header
-      bytes.add([0x00, 0x00, 0x00, 0x18, 0x66, 0x74, 0x79, 0x70, 0x69, 0x73, 0x6F, 0x6D]);
+      bytes.add([
+        0x00,
+        0x00,
+        0x00,
+        0x18,
+        0x66,
+        0x74,
+        0x79,
+        0x70,
+        0x69,
+        0x73,
+        0x6F,
+        0x6D,
+      ]);
     } else if (format.toLowerCase() == 'mkv') {
       // Matroska EBML header [0x1A, 0x45, 0xDF, 0xA3]
-      bytes.add([0x1A, 0x45, 0xDF, 0xA3, 0x9F, 0x42, 0x86, 0x81, 0x01, 0x42, 0xF7, 0x81, 0x01]);
+      bytes.add([
+        0x1A,
+        0x45,
+        0xDF,
+        0xA3,
+        0x9F,
+        0x42,
+        0x86,
+        0x81,
+        0x01,
+        0x42,
+        0xF7,
+        0x81,
+        0x01,
+      ]);
     } else if (format.toLowerCase() == 'avi') {
       // RIFF AVI header
       bytes.add(utf8.encode('RIFF....AVI LIST'));
@@ -199,20 +241,22 @@ class EPlayerTestHarness {
     final file = File('${dir.path}/$filename');
     final buffer = StringBuffer();
 
-    final actualCues = cues ?? [
-      {
-        'index': '1',
-        'start': '00:00:01,000',
-        'end': '00:00:04,500',
-        'text': 'Welcome to E-Player Offline Engine.',
-      },
-      {
-        'index': '2',
-        'start': '00:00:05,000',
-        'end': '00:00:09,000',
-        'text': 'Hardware-accelerated zero-copy playback.',
-      },
-    ];
+    final actualCues =
+        cues ??
+        [
+          {
+            'index': '1',
+            'start': '00:00:01,000',
+            'end': '00:00:04,500',
+            'text': 'Welcome to E-Player Offline Engine.',
+          },
+          {
+            'index': '2',
+            'start': '00:00:05,000',
+            'end': '00:00:09,000',
+            'text': 'Hardware-accelerated zero-copy playback.',
+          },
+        ];
 
     for (final cue in actualCues) {
       buffer.writeln(cue['index']);
@@ -236,18 +280,20 @@ class EPlayerTestHarness {
     buffer.writeln('WEBVTT');
     buffer.writeln();
 
-    final actualCues = cues ?? [
-      {
-        'start': '00:00:01.000',
-        'end': '00:00:04.500',
-        'text': 'E-Player Tokenized WebVTT Sidecar.',
-      },
-      {
-        'start': '00:00:05.000',
-        'end': '00:00:09.000',
-        'text': 'High-fidelity offline subtitle streaming.',
-      },
-    ];
+    final actualCues =
+        cues ??
+        [
+          {
+            'start': '00:00:01.000',
+            'end': '00:00:04.500',
+            'text': 'E-Player Tokenized WebVTT Sidecar.',
+          },
+          {
+            'start': '00:00:05.000',
+            'end': '00:00:09.000',
+            'text': 'High-fidelity offline subtitle streaming.',
+          },
+        ];
 
     for (var i = 0; i < actualCues.length; i++) {
       final cue = actualCues[i];
@@ -267,8 +313,11 @@ class EPlayerTestHarness {
     List<int>? mediaBytes,
     String? vttContent,
   }) async {
-    final actualMedia = mediaBytes ?? List<int>.generate(128 * 1024, (i) => i % 256);
-    final actualVtt = vttContent ?? "WEBVTT\n\n00:00:01.000 --> 00:00:04.000\nCast Subtitle Track\n";
+    final actualMedia =
+        mediaBytes ?? List<int>.generate(128 * 1024, (i) => i % 256);
+    final actualVtt =
+        vttContent ??
+        "WEBVTT\n\n00:00:01.000 --> 00:00:04.000\nCast Subtitle Track\n";
 
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
 
@@ -286,9 +335,13 @@ class EPlayerTestHarness {
       final segments = request.uri.pathSegments;
 
       // 1. Token validation: must match /cast/{sessionToken}/...
-      if (segments.length < 2 || segments[0] != 'cast' || segments[1] != sessionToken) {
+      if (segments.length < 2 ||
+          segments[0] != 'cast' ||
+          segments[1] != sessionToken) {
         request.response.statusCode = HttpStatus.forbidden;
-        request.response.write('403 Forbidden: Invalid or missing session token');
+        request.response.write(
+          '403 Forbidden: Invalid or missing session token',
+        );
         await request.response.close();
         return;
       }
@@ -304,7 +357,11 @@ class EPlayerTestHarness {
       // 3. Subtitles endpoint: /cast/{token}/subtitles/{id}.vtt
       if (segments.length >= 4 && segments[2] == 'subtitles') {
         request.response.statusCode = HttpStatus.ok;
-        request.response.headers.contentType = ContentType('text', 'vtt', charset: 'utf-8');
+        request.response.headers.contentType = ContentType(
+          'text',
+          'vtt',
+          charset: 'utf-8',
+        );
         request.response.headers.set('Cache-Control', 'no-cache');
         request.response.write(actualVtt);
         await request.response.close();
@@ -334,15 +391,22 @@ class EPlayerTestHarness {
           }
 
           if (start > end || start >= totalSize || end >= totalSize) {
-            request.response.statusCode = HttpStatus.requestedRangeNotSatisfiable;
-            request.response.headers.set(HttpHeaders.contentRangeHeader, 'bytes */$totalSize');
+            request.response.statusCode =
+                HttpStatus.requestedRangeNotSatisfiable;
+            request.response.headers.set(
+              HttpHeaders.contentRangeHeader,
+              'bytes */$totalSize',
+            );
             await request.response.close();
             return;
           }
 
           final contentLength = end - start + 1;
           request.response.statusCode = HttpStatus.partialContent;
-          request.response.headers.set(HttpHeaders.contentRangeHeader, 'bytes $start-$end/$totalSize');
+          request.response.headers.set(
+            HttpHeaders.contentRangeHeader,
+            'bytes $start-$end/$totalSize',
+          );
           request.response.headers.contentLength = contentLength;
           request.response.headers.contentType = ContentType('video', 'mp4');
 
@@ -382,13 +446,27 @@ class EPlayerTestHarness {
   }) {
     return MultiProvider(
       providers: [
-        ChangeNotifierProvider<LibraryProvider>(create: (_) => libraryProvider ?? LibraryProvider()),
-        ChangeNotifierProvider<SettingsProvider>(create: (_) => settingsProvider ?? SettingsProvider()),
-        ChangeNotifierProvider<CastService>(create: (_) => castService ?? CastService()),
-        ChangeNotifierProvider<MediaGroupService>(create: (_) => mediaGroupService ?? MediaGroupService()),
-        ChangeNotifierProvider<ExportService>(create: (_) => exportService ?? ExportService()),
-        ChangeNotifierProvider<VaultService>(create: (_) => vaultService ?? VaultService()),
-        ChangeNotifierProvider<TrashService>(create: (_) => trashService ?? TrashService()),
+        ChangeNotifierProvider<LibraryProvider>(
+          create: (_) => libraryProvider ?? LibraryProvider(),
+        ),
+        ChangeNotifierProvider<SettingsProvider>(
+          create: (_) => settingsProvider ?? SettingsProvider(),
+        ),
+        ChangeNotifierProvider<CastService>(
+          create: (_) => castService ?? CastService(),
+        ),
+        ChangeNotifierProvider<MediaGroupService>(
+          create: (_) => mediaGroupService ?? MediaGroupService(),
+        ),
+        ChangeNotifierProvider<ExportService>(
+          create: (_) => exportService ?? ExportService(),
+        ),
+        ChangeNotifierProvider<VaultService>(
+          create: (_) => vaultService ?? VaultService(),
+        ),
+        ChangeNotifierProvider<TrashService>(
+          create: (_) => trashService ?? TrashService(),
+        ),
       ],
       child: MaterialApp(
         theme: EPlayerTheme.darkTheme,
@@ -415,15 +493,99 @@ class EPlayerTestHarness {
     _tempDirs.clear();
   }
 
+  /// Create an isolated CastService backed by an in-memory socket transport
+  /// so tests never open host UDP multicast sockets. Optionally seeds sample LAN sinks.
+  static CastService createTestCastService({bool seedDefaultSinks = false}) {
+    final service = CastService(
+      discoveryService: CastDiscoveryService(
+        transport: _NoOpTestCastTransport(),
+      ),
+    );
+    if (seedDefaultSinks) {
+      service.registerDevice(
+        CastDevice(
+          id: 'test_chromecast_1',
+          name: 'Living Room TV',
+          protocol: CastProtocol.chromecast,
+          model: 'Google Chromecast Ultra 4K',
+          ipAddress: '192.168.1.104',
+          signalPercentage: 100,
+          resolutionCapability: '4K UHD · 60 FPS',
+        ),
+      );
+      service.registerDevice(
+        CastDevice(
+          id: 'test_airplay_1',
+          name: 'Bedroom Apple TV',
+          protocol: CastProtocol.airplay,
+          model: 'Apple TV 4K',
+          ipAddress: '192.168.1.118',
+          signalPercentage: 92,
+          resolutionCapability: '4K Dolby Vision',
+        ),
+      );
+      service.registerDevice(
+        CastDevice(
+          id: 'test_dlna_1',
+          name: 'Studio Sony Bravia',
+          protocol: CastProtocol.dlna,
+          model: 'Sony Bravia XR',
+          ipAddress: '192.168.1.150',
+          signalPercentage: 95,
+          resolutionCapability: '4K HDR10',
+        ),
+      );
+      service.registerDevice(
+        CastDevice(
+          id: 'test_miracast_1',
+          name: 'Office Smart Monitor',
+          protocol: CastProtocol.miracast,
+          model: 'Wi-Fi Display Sink',
+          ipAddress: '192.168.1.175',
+          signalPercentage: 88,
+          resolutionCapability: '1080p60',
+        ),
+      );
+    }
+    return service;
+  }
+
   /// Full teardown unbinding platform mock handlers.
   Future<void> tearDownAll() async {
     await tearDown();
-    final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    await DatabaseHelper.instance.close();
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(SystemChannels.platform, null);
     messenger.setMockMethodCallHandler(brightnessChannel, null);
     messenger.setMockMethodCallHandler(pipChannel, null);
     messenger.setMockMethodCallHandler(scannerChannel, null);
     platformCalls.clear();
+  }
+}
+
+class _NoOpTestCastTransport implements CastSocketTransport {
+  final StreamController<RawSocketEventData> _controller =
+      StreamController<RawSocketEventData>.broadcast();
+
+  @override
+  Future<void> bind() async {}
+
+  @override
+  Future<void> sendQuery(
+    Uint8List packet,
+    InternetAddress address,
+    int port,
+  ) async {}
+
+  @override
+  Stream<RawSocketEventData> get incomingEvents => _controller.stream;
+
+  @override
+  Future<void> close() async {
+    if (!_controller.isClosed) {
+      await _controller.close();
+    }
   }
 }
 
@@ -505,7 +667,10 @@ class DecoderModeValidator {
     }
   }
 
-  static bool shouldTriggerFallback({required int droppedFrames, required Duration window}) {
+  static bool shouldTriggerFallback({
+    required int droppedFrames,
+    required Duration window,
+  }) {
     return droppedFrames > 10 && window <= const Duration(seconds: 2);
   }
 

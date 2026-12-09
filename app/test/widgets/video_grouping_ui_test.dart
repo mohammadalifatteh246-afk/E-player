@@ -23,13 +23,23 @@ Widget _buildTestWrapper({
 }) {
   return MultiProvider(
     providers: [
-      ChangeNotifierProvider<LibraryProvider>(create: (_) => libraryProvider ?? LibraryProvider()),
-      ChangeNotifierProvider<SettingsProvider>(create: (_) => SettingsProvider()),
+      ChangeNotifierProvider<LibraryProvider>(
+        create: (_) => libraryProvider ?? LibraryProvider(),
+      ),
+      ChangeNotifierProvider<SettingsProvider>(
+        create: (_) => SettingsProvider(),
+      ),
       ChangeNotifierProvider<CastService>(create: (_) => CastService()),
-      ChangeNotifierProvider<MediaGroupService>(create: (_) => MediaGroupService()),
+      ChangeNotifierProvider<MediaGroupService>(
+        create: (_) => MediaGroupService(),
+      ),
       ChangeNotifierProvider<ExportService>(create: (_) => ExportService()),
-      ChangeNotifierProvider<VaultService>(create: (_) => vaultService ?? VaultService()),
-      ChangeNotifierProvider<TrashService>(create: (_) => trashService ?? TrashService()),
+      ChangeNotifierProvider<VaultService>(
+        create: (_) => vaultService ?? VaultService(),
+      ),
+      ChangeNotifierProvider<TrashService>(
+        create: (_) => trashService ?? TrashService(),
+      ),
     ],
     child: MaterialApp(
       theme: EPlayerTheme.darkTheme,
@@ -82,7 +92,9 @@ void main() {
       latestDate: now,
     );
 
-    testWidgets('Renders group card header with title, badges and metadata', (tester) async {
+    testWidgets('Renders group card header with title, badges and metadata', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         _buildTestWrapper(
           child: VideoGroupCard(group: group, isGridView: true),
@@ -96,43 +108,46 @@ void main() {
       expect(find.byIcon(Icons.keyboard_arrow_down_rounded), findsOneWidget);
     });
 
-    testWidgets('Expands when tapped to reveal child episode items and collapses on second tap', (tester) async {
-      bool? expansionState;
+    testWidgets(
+      'Expands when tapped to reveal child episode items and collapses on second tap',
+      (tester) async {
+        bool? expansionState;
 
-      await tester.pumpWidget(
-        _buildTestWrapper(
-          child: VideoGroupCard(
-            group: group,
-            isGridView: true,
-            initiallyExpanded: false,
-            onExpansionChanged: (val) => expansionState = val,
+        await tester.pumpWidget(
+          _buildTestWrapper(
+            child: VideoGroupCard(
+              group: group,
+              isGridView: true,
+              initiallyExpanded: false,
+              onExpansionChanged: (val) => expansionState = val,
+            ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      expect(expansionState, isNull);
+        expect(expansionState, isNull);
 
-      // Verify child items are NOT mounted in the widget tree when collapsed (UI memory efficiency)
-      expect(find.text('Dune Part 1.mp4'), findsNothing);
+        // Verify child items are NOT mounted in the widget tree when collapsed (UI memory efficiency)
+        expect(find.text('Dune Part 1.mp4'), findsNothing);
 
-      // Tap card header to expand
-      await tester.tap(find.text('Dune'));
-      await tester.pumpAndSettle();
+        // Tap card header to expand
+        await tester.tap(find.text('Dune'));
+        await tester.pumpAndSettle();
 
-      expect(expansionState, isTrue);
-      expect(find.text('1'), findsOneWidget);
-      expect(find.text('2'), findsOneWidget);
-      expect(find.text('Dune Part 1.mp4'), findsOneWidget);
-      expect(find.text('Dune Part 2.mp4'), findsOneWidget);
+        expect(expansionState, isTrue);
+        expect(find.text('1'), findsOneWidget);
+        expect(find.text('2'), findsOneWidget);
+        expect(find.text('Dune Part 1.mp4'), findsOneWidget);
+        expect(find.text('Dune Part 2.mp4'), findsOneWidget);
 
-      // Tap card header again to collapse
-      await tester.tap(find.text('Dune'));
-      await tester.pumpAndSettle();
+        // Tap card header again to collapse
+        await tester.tap(find.text('Dune'));
+        await tester.pumpAndSettle();
 
-      expect(expansionState, isFalse);
-      expect(find.text('Dune Part 1.mp4'), findsNothing);
-    });
+        expect(expansionState, isFalse);
+        expect(find.text('Dune Part 1.mp4'), findsNothing);
+      },
+    );
   });
 
   group('FolderDetailScreen Grouping Controls Tests', () {
@@ -164,13 +179,12 @@ void main() {
       ),
     ];
 
-    testWidgets('Allows toggling grouping mode via AppBar popup menu', (tester) async {
+    testWidgets('Allows toggling grouping mode via AppBar popup menu', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         _buildTestWrapper(
-          child: FolderDetailScreen(
-            folderName: 'shows',
-            items: folderItems,
-          ),
+          child: FolderDetailScreen(folderName: 'shows', items: folderItems),
         ),
       );
       await tester.pumpAndSettle();

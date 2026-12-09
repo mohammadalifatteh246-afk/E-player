@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -44,9 +45,7 @@ class FakePlatformPlayer extends PlatformPlayer {
         AudioTrack('1', 'English Surround 5.1', 'eng'),
         AudioTrack('2', 'Japanese Stereo', 'jpn'),
       ],
-      subtitle: [
-        SubtitleTrack('1', 'English Full', 'eng'),
-      ],
+      subtitle: [SubtitleTrack('1', 'English Full', 'eng')],
     );
 
     final resolvedTracks = initialTracks ?? defaultTracks;
@@ -57,7 +56,8 @@ class FakePlatformPlayer extends PlatformPlayer {
       rate: initialRate,
       playing: initialPlaying,
       tracks: resolvedTracks,
-      track: initialTrack ??
+      track:
+          initialTrack ??
           Track(
             audio: resolvedTracks.audio.first,
             subtitle: resolvedTracks.subtitle.first,
@@ -87,12 +87,16 @@ class FakePlatformPlayer extends PlatformPlayer {
 
   // --- mpv Command Interop ---
 
-  Future<void> command(List<String> command, {bool waitForInitialization = true}) async {
+  Future<void> command(
+    List<String> command, {
+    bool waitForInitialization = true,
+  }) async {
     commandCalls.add(List<String>.from(command));
     onCommand?.call(command);
   }
 
-  bool hasCommand(String cmd) => commandCalls.any((c) => c.isNotEmpty && c.first == cmd);
+  bool hasCommand(String cmd) =>
+      commandCalls.any((c) => c.isNotEmpty && c.first == cmd);
 
   // --- Playback Controls ---
 
@@ -190,9 +194,15 @@ class FakePlatformPlayer extends PlatformPlayer {
 /// 3-color safety indicator resolving nominal gain, software pre-amp boost,
 /// and high over-amplification danger tier.
 class VolumeSafetyColors {
-  static const Color green = Color(0xFF22C55E);   // 0% - 100% (Standard unity gain)
-  static const Color amber = Color(0xFFF59E0B);   // 101% - 200% (Software pre-amp boost)
-  static const Color softRed = Color(0xFFEF4444); // 201% - 300% (High over-amplification warning)
+  static const Color green = Color(
+    0xFF22C55E,
+  ); // 0% - 100% (Standard unity gain)
+  static const Color amber = Color(
+    0xFFF59E0B,
+  ); // 101% - 200% (Software pre-amp boost)
+  static const Color softRed = Color(
+    0xFFEF4444,
+  ); // 201% - 300% (High over-amplification warning)
 
   static Color resolve(double volume) {
     if (volume <= 100.0) return green;
@@ -257,7 +267,9 @@ class ABRepeatController {
           _pointB = currentPosition;
         }
         _state = ABRepeatState.looping;
-        onMessage?.call('A-B Loop: Active (${_formatDuration(_pointA!)} -> ${_formatDuration(_pointB!)})');
+        onMessage?.call(
+          'A-B Loop: Active (${_formatDuration(_pointA!)} -> ${_formatDuration(_pointB!)})',
+        );
         onUpdate?.call();
         return true;
 
@@ -335,7 +347,9 @@ class AspectCropController {
   CropPreset get current => presets[_currentIndex];
   int get currentIndex => _currentIndex;
 
-  Future<void> cycleNext({void Function(CropPreset preset)? onCropChanged}) async {
+  Future<void> cycleNext({
+    void Function(CropPreset preset)? onCropChanged,
+  }) async {
     _currentIndex = (_currentIndex + 1) % presets.length;
     final selected = presets[_currentIndex];
     final dynamic platform = player.platform;
@@ -343,7 +357,10 @@ class AspectCropController {
     onCropChanged?.call(selected);
   }
 
-  Future<void> setPreset(CropPreset preset, {void Function(CropPreset preset)? onCropChanged}) async {
+  Future<void> setPreset(
+    CropPreset preset, {
+    void Function(CropPreset preset)? onCropChanged,
+  }) async {
     _currentIndex = presets.indexOf(preset);
     if (_currentIndex == -1) _currentIndex = 5;
     final dynamic platform = player.platform;
@@ -355,7 +372,7 @@ class AspectCropController {
 /// Network and disk buffer caching settings controller conforming to R5 specification.
 class BufferCachingSettingsController {
   int _networkCachingMs = 1000; // 500ms to 10000ms, default 1000ms
-  int _demuxerCacheMb = 32;     // 16, 32, 64, 128 MB, default 32MB
+  int _demuxerCacheMb = 32; // 16, 32, 64, 128 MB, default 32MB
 
   int get networkCachingMs => _networkCachingMs;
   int get demuxerCacheMb => _demuxerCacheMb;
@@ -365,7 +382,11 @@ class BufferCachingSettingsController {
     _demuxerCacheMb = prefs.getInt('demuxerCacheMb') ?? 32;
   }
 
-  Future<void> setNetworkCachingMs(int ms, SharedPreferences prefs, {Player? player}) async {
+  Future<void> setNetworkCachingMs(
+    int ms,
+    SharedPreferences prefs, {
+    Player? player,
+  }) async {
     final clamped = ms.clamp(500, 10000);
     _networkCachingMs = clamped;
     await prefs.setInt('networkCachingMs', clamped);
@@ -376,7 +397,11 @@ class BufferCachingSettingsController {
     }
   }
 
-  Future<void> setDemuxerCacheMb(int mb, SharedPreferences prefs, {Player? player}) async {
+  Future<void> setDemuxerCacheMb(
+    int mb,
+    SharedPreferences prefs, {
+    Player? player,
+  }) async {
     const valid = [16, 32, 64, 128];
     final resolved = valid.contains(mb) ? mb : 32;
     _demuxerCacheMb = resolved;
@@ -423,7 +448,8 @@ class Phase2PlayerTestWrapper extends StatefulWidget {
   });
 
   @override
-  State<Phase2PlayerTestWrapper> createState() => Phase2PlayerTestWrapperState();
+  State<Phase2PlayerTestWrapper> createState() =>
+      Phase2PlayerTestWrapperState();
 }
 
 class Phase2PlayerTestWrapperState extends State<Phase2PlayerTestWrapper> {
@@ -436,9 +462,9 @@ class Phase2PlayerTestWrapperState extends State<Phase2PlayerTestWrapper> {
   IconData? _osdIcon;
   Color? _osdColor;
   Timer? _osdTimer;
-  StreamSubscription? _posSub;
-  StreamSubscription? _volSub;
-  StreamSubscription? _playSub;
+  StreamSubscription<Duration>? _posSub;
+  StreamSubscription<double>? _volSub;
+  StreamSubscription<bool>? _playSub;
 
   int frameStepCount = 0;
   String currentAspectRatio = 'Fit';
@@ -458,9 +484,12 @@ class Phase2PlayerTestWrapperState extends State<Phase2PlayerTestWrapper> {
 
     // Listen to position stream for A-B looping
     _posSub = widget.player.stream.position.listen((pos) {
-      abController.checkPosition(pos, onSeek: (target) async {
-        await widget.player.seek(target);
-      });
+      abController.checkPosition(
+        pos,
+        onSeek: (target) async {
+          await widget.player.seek(target);
+        },
+      );
     });
 
     // Reactive streams for volume and playing state updates
@@ -522,10 +551,12 @@ class Phase2PlayerTestWrapperState extends State<Phase2PlayerTestWrapper> {
 
     // 2. Aspect Ratio Crop cycling ('c')
     if (event.logicalKey == LogicalKeyboardKey.keyC) {
-      cropController.cycleNext(onCropChanged: (preset) {
-        showOsd('Crop: ${preset.label}', Icons.crop_rounded, EDesign.primary);
-        setState(() {});
-      });
+      cropController.cycleNext(
+        onCropChanged: (preset) {
+          showOsd('Crop: ${preset.label}', Icons.crop_rounded, EDesign.primary);
+          setState(() {});
+        },
+      );
       return KeyEventResult.handled;
     }
 
@@ -576,7 +607,10 @@ class Phase2PlayerTestWrapperState extends State<Phase2PlayerTestWrapper> {
     if (event.logicalKey == LogicalKeyboardKey.space) {
       widget.player.playOrPause();
       final playing = !widget.player.state.playing;
-      showOsd(playing ? 'Play' : 'Pause', playing ? Icons.play_arrow_rounded : Icons.pause_rounded);
+      showOsd(
+        playing ? 'Play' : 'Pause',
+        playing ? Icons.play_arrow_rounded : Icons.pause_rounded,
+      );
       setState(() {});
       return KeyEventResult.handled;
     }
@@ -610,7 +644,10 @@ class Phase2PlayerTestWrapperState extends State<Phase2PlayerTestWrapper> {
           return GestureDetector(
             behavior: HitTestBehavior.opaque,
             onVerticalDragUpdate: (details) {
-              handleVerticalVolumeSwipe(details.delta.dy, constraints.maxHeight);
+              handleVerticalVolumeSwipe(
+                details.delta.dy,
+                constraints.maxHeight,
+              );
             },
             child: Container(
               color: Colors.black,
@@ -637,7 +674,10 @@ class Phase2PlayerTestWrapperState extends State<Phase2PlayerTestWrapper> {
                         // Volume Badge with 3-Color Safety Indicator
                         Container(
                           key: const Key('hud_volume_badge'),
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
                           decoration: BoxDecoration(
                             color: Colors.black54,
                             borderRadius: BorderRadius.circular(EDesign.r8),
@@ -647,7 +687,9 @@ class Phase2PlayerTestWrapperState extends State<Phase2PlayerTestWrapper> {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Icon(
-                                vol > 200 ? Icons.warning_amber_rounded : Icons.volume_up_rounded,
+                                vol > 200
+                                    ? Icons.warning_amber_rounded
+                                    : Icons.volume_up_rounded,
                                 color: safetyColor,
                                 size: 16,
                               ),
@@ -667,18 +709,25 @@ class Phase2PlayerTestWrapperState extends State<Phase2PlayerTestWrapper> {
                         // A-B Repeat Status Badge
                         Container(
                           key: const Key('hud_ab_state_badge'),
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
                           decoration: BoxDecoration(
                             color: Colors.black54,
                             borderRadius: BorderRadius.circular(EDesign.r8),
                             border: Border.all(
-                              color: abController.state == ABRepeatState.looping ? EDesign.primary : Colors.white24,
+                              color: abController.state == ABRepeatState.looping
+                                  ? EDesign.primary
+                                  : Colors.white24,
                             ),
                           ),
                           child: Text(
                             'A-B: ${abController.state.name.toUpperCase()}',
                             style: TextStyle(
-                              color: abController.state == ABRepeatState.looping ? EDesign.primary : Colors.white70,
+                              color: abController.state == ABRepeatState.looping
+                                  ? EDesign.primary
+                                  : Colors.white70,
                               fontWeight: FontWeight.bold,
                               fontSize: 12,
                             ),
@@ -688,7 +737,10 @@ class Phase2PlayerTestWrapperState extends State<Phase2PlayerTestWrapper> {
                         // Crop Ratio Badge
                         Container(
                           key: const Key('hud_crop_badge'),
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
                           decoration: BoxDecoration(
                             color: Colors.black54,
                             borderRadius: BorderRadius.circular(EDesign.r8),
@@ -696,7 +748,10 @@ class Phase2PlayerTestWrapperState extends State<Phase2PlayerTestWrapper> {
                           ),
                           child: Text(
                             'Crop: ${cropController.current.label}',
-                            style: const TextStyle(color: Colors.white70, fontSize: 12),
+                            style: const TextStyle(
+                              color: Colors.white70,
+                              fontSize: 12,
+                            ),
                           ),
                         ),
                       ],
@@ -709,7 +764,10 @@ class Phase2PlayerTestWrapperState extends State<Phase2PlayerTestWrapper> {
                     left: 20,
                     right: 20,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 8,
+                      ),
                       decoration: BoxDecoration(
                         color: EDesign.surface.withValues(alpha: 0.9),
                         borderRadius: BorderRadius.circular(EDesign.r16),
@@ -722,7 +780,9 @@ class Phase2PlayerTestWrapperState extends State<Phase2PlayerTestWrapper> {
                           IconButton(
                             key: const Key('hud_play_pause_button'),
                             icon: Icon(
-                              widget.player.state.playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                              widget.player.state.playing
+                                  ? Icons.pause_rounded
+                                  : Icons.play_arrow_rounded,
                               color: Colors.white,
                             ),
                             onPressed: () {
@@ -735,7 +795,10 @@ class Phase2PlayerTestWrapperState extends State<Phase2PlayerTestWrapper> {
                           IconButton(
                             key: const Key('hud_frame_step_button'),
                             tooltip: 'Step 1 Frame (e)',
-                            icon: const Icon(Icons.skip_next_rounded, color: EDesign.primary),
+                            icon: const Icon(
+                              Icons.skip_next_rounded,
+                              color: EDesign.primary,
+                            ),
                             onPressed: stepFrame,
                           ),
 
@@ -746,16 +809,24 @@ class Phase2PlayerTestWrapperState extends State<Phase2PlayerTestWrapper> {
                             icon: Icon(
                               abController.state == ABRepeatState.looping
                                   ? Icons.repeat_on_rounded
-                                  : (abController.state == ABRepeatState.pointA ? Icons.repeat_one_rounded : Icons.repeat_rounded),
+                                  : (abController.state == ABRepeatState.pointA
+                                        ? Icons.repeat_one_rounded
+                                        : Icons.repeat_rounded),
                               color: abController.state == ABRepeatState.looping
                                   ? EDesign.primary
-                                  : (abController.state == ABRepeatState.pointA ? EDesign.warning : Colors.white70),
+                                  : (abController.state == ABRepeatState.pointA
+                                        ? EDesign.warning
+                                        : Colors.white70),
                             ),
                             onPressed: () {
                               abController.cycle(
                                 widget.player.state.position,
                                 onUpdate: () => setState(() {}),
-                                onMessage: (msg) => showOsd(msg, Icons.repeat_rounded, EDesign.primary),
+                                onMessage: (msg) => showOsd(
+                                  msg,
+                                  Icons.repeat_rounded,
+                                  EDesign.primary,
+                                ),
                               );
                             },
                           ),
@@ -764,12 +835,21 @@ class Phase2PlayerTestWrapperState extends State<Phase2PlayerTestWrapper> {
                           IconButton(
                             key: const Key('hud_crop_button'),
                             tooltip: 'Aspect Ratio Crop (c)',
-                            icon: const Icon(Icons.crop_rounded, color: Colors.white70),
+                            icon: const Icon(
+                              Icons.crop_rounded,
+                              color: Colors.white70,
+                            ),
                             onPressed: () {
-                              cropController.cycleNext(onCropChanged: (preset) {
-                                showOsd('Crop: ${preset.label}', Icons.crop_rounded, EDesign.primary);
-                                setState(() {});
-                              });
+                              cropController.cycleNext(
+                                onCropChanged: (preset) {
+                                  showOsd(
+                                    'Crop: ${preset.label}',
+                                    Icons.crop_rounded,
+                                    EDesign.primary,
+                                  );
+                                  setState(() {});
+                                },
+                              );
                             },
                           ),
                         ],
@@ -783,14 +863,22 @@ class Phase2PlayerTestWrapperState extends State<Phase2PlayerTestWrapper> {
                       child: Container(
                         key: const Key('osd_feedback_pill'),
                         constraints: const BoxConstraints(maxWidth: 500),
-                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 20,
+                          vertical: 12,
+                        ),
                         decoration: BoxDecoration(
                           color: Colors.black.withValues(alpha: 0.85),
                           borderRadius: BorderRadius.circular(EDesign.r24),
-                          border: Border.all(color: _osdColor ?? Colors.white, width: 2),
+                          border: Border.all(
+                            color: _osdColor ?? Colors.white,
+                            width: 2,
+                          ),
                           boxShadow: [
                             BoxShadow(
-                              color: (_osdColor ?? Colors.white).withValues(alpha: 0.4),
+                              color: (_osdColor ?? Colors.white).withValues(
+                                alpha: 0.4,
+                              ),
                               blurRadius: 16,
                               spreadRadius: 2,
                             ),
@@ -833,15 +921,14 @@ class Phase2PlayerTestWrapperState extends State<Phase2PlayerTestWrapper> {
 Widget wrapWithPhase2App({required Widget child}) {
   return MultiProvider(
     providers: [
-      ChangeNotifierProvider<SettingsProvider>(create: (_) => SettingsProvider()),
+      ChangeNotifierProvider<SettingsProvider>(
+        create: (_) => SettingsProvider(),
+      ),
     ],
     child: MaterialApp(
       theme: EPlayerTheme.darkTheme,
       debugShowCheckedModeBanner: false,
-      home: Scaffold(
-        backgroundColor: Colors.black,
-        body: child,
-      ),
+      home: Scaffold(backgroundColor: Colors.black, body: child),
     ),
   );
 }
@@ -887,7 +974,9 @@ void main() {
     final originalOnError = FlutterError.onError;
     FlutterError.onError = (details) {
       final msg = details.exceptionAsString();
-      if (msg.contains('ListTile background color or ink splashes may be invisible')) {
+      if (msg.contains(
+        'ListTile background color or ink splashes may be invisible',
+      )) {
         return;
       }
       originalOnError?.call(details);
@@ -901,58 +990,70 @@ void main() {
     // -------------------------------------------------------------------------
     // T1.1: libmpv volume-max configuration (5 tests)
     // -------------------------------------------------------------------------
-    test('T1.1.1: libmpv volume-max is configured to 300.0 on player init', () async {
-      final fake = FakePlatformPlayer();
-      final player = Player(platformPlayer: fake);
+    test(
+      'T1.1.1: libmpv volume-max is configured to 300.0 on player init',
+      () async {
+        final fake = FakePlatformPlayer();
+        final player = Player(platformPlayer: fake);
 
-      // Wrapper sets volume-max to 300.0 on init
-      final dynamic platform = player.platform;
-      await platform.setProperty('volume-max', '300.0');
+        // Wrapper sets volume-max to 300.0 on init
+        final dynamic platform = player.platform;
+        await platform.setProperty('volume-max', '300.0');
 
-      expect(fake.properties['volume-max'], equals('300.0'));
-      expect(fake.setPropertyCalls, contains('volume-max=300.0'));
-      await player.dispose();
-    });
+        expect(fake.properties['volume-max'], equals('300.0'));
+        expect(fake.setPropertyCalls, contains('volume-max=300.0'));
+        await player.dispose();
+      },
+    );
 
-    test('T1.1.2: setProperty volume-max updates libmpv property store', () async {
-      final fake = FakePlatformPlayer();
-      final player = Player(platformPlayer: fake);
-      final dynamic platform = player.platform;
+    test(
+      'T1.1.2: setProperty volume-max updates libmpv property store',
+      () async {
+        final fake = FakePlatformPlayer();
+        final player = Player(platformPlayer: fake);
+        final dynamic platform = player.platform;
 
-      await platform.setProperty('volume-max', '300.0');
-      final val = await platform.getProperty('volume-max');
+        await platform.setProperty('volume-max', '300.0');
+        final val = await platform.getProperty('volume-max');
 
-      expect(val, equals('300.0'));
-      await player.dispose();
-    });
+        expect(val, equals('300.0'));
+        await player.dispose();
+      },
+    );
 
-    test('T1.1.3: setVolume can reach up to 300.0 without Dart-side truncation', () async {
-      final fake = FakePlatformPlayer(initialVolume: 100.0);
-      final player = Player(platformPlayer: fake);
+    test(
+      'T1.1.3: setVolume can reach up to 300.0 without Dart-side truncation',
+      () async {
+        final fake = FakePlatformPlayer(initialVolume: 100.0);
+        final player = Player(platformPlayer: fake);
 
-      await player.setVolume(250.0);
-      expect(player.state.volume, equals(250.0));
-      expect(fake.properties['volume'], equals('250.0'));
+        await player.setVolume(250.0);
+        expect(player.state.volume, equals(250.0));
+        expect(fake.properties['volume'], equals('250.0'));
 
-      await player.setVolume(300.0);
-      expect(player.state.volume, equals(300.0));
-      expect(fake.volumeCalls.last, equals(300.0));
-      await player.dispose();
-    });
+        await player.setVolume(300.0);
+        expect(player.state.volume, equals(300.0));
+        expect(fake.volumeCalls.last, equals(300.0));
+        await player.dispose();
+      },
+    );
 
-    test('T1.1.4: volume-max property persists across playback state changes', () async {
-      final fake = FakePlatformPlayer();
-      final player = Player(platformPlayer: fake);
-      final dynamic platform = player.platform;
+    test(
+      'T1.1.4: volume-max property persists across playback state changes',
+      () async {
+        final fake = FakePlatformPlayer();
+        final player = Player(platformPlayer: fake);
+        final dynamic platform = player.platform;
 
-      await platform.setProperty('volume-max', '300.0');
-      await player.play();
-      await player.pause();
-      await player.seek(const Duration(minutes: 5));
+        await platform.setProperty('volume-max', '300.0');
+        await player.play();
+        await player.pause();
+        await player.seek(const Duration(minutes: 5));
 
-      expect(fake.properties['volume-max'], equals('300.0'));
-      await player.dispose();
-    });
+        expect(fake.properties['volume-max'], equals('300.0'));
+        await player.dispose();
+      },
+    );
 
     test('T1.1.5: volume property in libmpv store reflects active volume up to 300.0', () async {
       final fake = FakePlatformPlayer();
@@ -968,86 +1069,120 @@ void main() {
     // -------------------------------------------------------------------------
     // T1.2: Volume scaling 0% to 300% via swipe physics & keyboard step (5 tests)
     // -------------------------------------------------------------------------
-    testWidgets('T1.2.1: ArrowUp increases volume in 5.0% increments across 0% to 300%', (tester) async {
-      final fake = FakePlatformPlayer(initialVolume: 100.0);
-      final player = Player(platformPlayer: fake);
+    testWidgets(
+      'T1.2.1: ArrowUp increases volume in 5.0% increments across 0% to 300%',
+      (tester) async {
+        final fake = FakePlatformPlayer(initialVolume: 100.0);
+        final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)),
+        );
+        await tester.pumpAndSettle();
 
-      await simulateShortcut(tester, key: LogicalKeyboardKey.arrowUp);
-      expect(player.state.volume, equals(105.0));
+        await simulateShortcut(tester, key: LogicalKeyboardKey.arrowUp);
+        expect(player.state.volume, equals(105.0));
 
-      await simulateShortcut(tester, key: LogicalKeyboardKey.arrowUp);
-      expect(player.state.volume, equals(110.0));
-      await player.dispose();
-    });
+        await simulateShortcut(tester, key: LogicalKeyboardKey.arrowUp);
+        expect(player.state.volume, equals(110.0));
+        await player.dispose();
+      },
+    );
 
-    testWidgets('T1.2.2: ArrowDown decreases volume in 5.0% increments across 300% to 0%', (tester) async {
-      final fake = FakePlatformPlayer(initialVolume: 110.0);
-      final player = Player(platformPlayer: fake);
+    testWidgets(
+      'T1.2.2: ArrowDown decreases volume in 5.0% increments across 300% to 0%',
+      (tester) async {
+        final fake = FakePlatformPlayer(initialVolume: 110.0);
+        final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)),
+        );
+        await tester.pumpAndSettle();
 
-      await simulateShortcut(tester, key: LogicalKeyboardKey.arrowDown);
-      expect(player.state.volume, equals(105.0));
+        await simulateShortcut(tester, key: LogicalKeyboardKey.arrowDown);
+        expect(player.state.volume, equals(105.0));
 
-      await simulateShortcut(tester, key: LogicalKeyboardKey.arrowDown);
-      expect(player.state.volume, equals(100.0));
-      await player.dispose();
-    });
+        await simulateShortcut(tester, key: LogicalKeyboardKey.arrowDown);
+        expect(player.state.volume, equals(100.0));
+        await player.dispose();
+      },
+    );
 
-    testWidgets('T1.2.3: Vertical swipe gesture scales volume smoothly with K=150.0 factor', (tester) async {
-      final fake = FakePlatformPlayer(initialVolume: 100.0);
-      final player = Player(platformPlayer: fake);
+    testWidgets(
+      'T1.2.3: Vertical swipe gesture scales volume smoothly with K=150.0 factor',
+      (tester) async {
+        final fake = FakePlatformPlayer(initialVolume: 100.0);
+        final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)),
+        );
+        await tester.pumpAndSettle();
 
-      // Drag upwards (negative dy) by 70 pixels on 700px viewport:
-      // delta = (-(-70) / (700 * 0.7)) * 150 = (70 / 490) * 150 ≈ +21.4%
-      await tester.drag(find.byType(GestureDetector).first, const Offset(0, -70));
-      await tester.pumpAndSettle();
+        // Drag upwards (negative dy) by 70 pixels on 700px viewport:
+        // delta = (-(-70) / (700 * 0.7)) * 150 = (70 / 490) * 150 ≈ +21.4%
+        await tester.drag(
+          find.byType(GestureDetector).first,
+          const Offset(0, -70),
+        );
+        await tester.pumpAndSettle();
 
-      expect(player.state.volume, greaterThan(115.0));
-      expect(player.state.volume, lessThan(130.0));
-      await player.dispose();
-    });
+        expect(player.state.volume, greaterThan(115.0));
+        expect(player.state.volume, lessThan(130.0));
+        await player.dispose();
+      },
+    );
 
-    testWidgets('T1.2.4: Multiple swipe gestures incrementally scale from 0% to 150% and 150% to 300%', (tester) async {
-      final fake = FakePlatformPlayer(initialVolume: 0.0);
-      final player = Player(platformPlayer: fake);
+    testWidgets(
+      'T1.2.4: Multiple swipe gestures incrementally scale from 0% to 150% and 150% to 300%',
+      (tester) async {
+        final fake = FakePlatformPlayer(initialVolume: 0.0);
+        final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)),
+        );
+        await tester.pumpAndSettle();
 
-      // Swipe up twice significantly
-      await tester.drag(find.byType(GestureDetector).first, const Offset(0, -350));
-      await tester.pumpAndSettle();
-      expect(player.state.volume, greaterThan(80.0));
+        // Swipe up twice significantly
+        await tester.drag(
+          find.byType(GestureDetector).first,
+          const Offset(0, -350),
+        );
+        await tester.pumpAndSettle();
+        expect(player.state.volume, greaterThan(80.0));
 
-      await tester.drag(find.byType(GestureDetector).first, const Offset(0, -500));
-      await tester.pumpAndSettle();
-      expect(player.state.volume, greaterThan(180.0));
-      await player.dispose();
-    });
+        await tester.drag(
+          find.byType(GestureDetector).first,
+          const Offset(0, -500),
+        );
+        await tester.pumpAndSettle();
+        expect(player.state.volume, greaterThan(180.0));
+        await player.dispose();
+      },
+    );
 
-    testWidgets('T1.2.5: Zero jump discontinuity when crossing 100% boundary on keyboard or swipe', (tester) async {
-      final fake = FakePlatformPlayer(initialVolume: 95.0);
-      final player = Player(platformPlayer: fake);
+    testWidgets(
+      'T1.2.5: Zero jump discontinuity when crossing 100% boundary on keyboard or swipe',
+      (tester) async {
+        final fake = FakePlatformPlayer(initialVolume: 95.0);
+        final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)),
+        );
+        await tester.pumpAndSettle();
 
-      await simulateShortcut(tester, key: LogicalKeyboardKey.arrowUp);
-      expect(player.state.volume, equals(100.0));
+        await simulateShortcut(tester, key: LogicalKeyboardKey.arrowUp);
+        expect(player.state.volume, equals(100.0));
 
-      await simulateShortcut(tester, key: LogicalKeyboardKey.arrowUp);
-      expect(player.state.volume, equals(105.0));
-      // Continuous step delta remains exactly 5.0 across the 100% boundary
-      await player.dispose();
-    });
+        await simulateShortcut(tester, key: LogicalKeyboardKey.arrowUp);
+        expect(player.state.volume, equals(105.0));
+        // Continuous step delta remains exactly 5.0 across the 100% boundary
+        await player.dispose();
+      },
+    );
 
     // -------------------------------------------------------------------------
     // T1.3: 3-color safety indicator (Green, Amber, Soft Red) (5 tests)
@@ -1055,22 +1190,46 @@ void main() {
     test('T1.3.1: VolumeSafetyColors returns Green (#22C55E) for nominal volume (0% to 100%)', () {
       expect(VolumeSafetyColors.resolve(0.0), equals(const Color(0xFF22C55E)));
       expect(VolumeSafetyColors.resolve(50.0), equals(const Color(0xFF22C55E)));
-      expect(VolumeSafetyColors.resolve(100.0), equals(const Color(0xFF22C55E)));
+      expect(
+        VolumeSafetyColors.resolve(100.0),
+        equals(const Color(0xFF22C55E)),
+      );
       expect(VolumeSafetyColors.getTierLabel(80.0), equals('Standard'));
     });
 
     test('T1.3.2: VolumeSafetyColors returns Amber (#F59E0B) for boosted volume (101% to 200%)', () {
-      expect(VolumeSafetyColors.resolve(101.0), equals(const Color(0xFFF59E0B)));
-      expect(VolumeSafetyColors.resolve(150.0), equals(const Color(0xFFF59E0B)));
-      expect(VolumeSafetyColors.resolve(200.0), equals(const Color(0xFFF59E0B)));
+      expect(
+        VolumeSafetyColors.resolve(101.0),
+        equals(const Color(0xFFF59E0B)),
+      );
+      expect(
+        VolumeSafetyColors.resolve(150.0),
+        equals(const Color(0xFFF59E0B)),
+      );
+      expect(
+        VolumeSafetyColors.resolve(200.0),
+        equals(const Color(0xFFF59E0B)),
+      );
       expect(VolumeSafetyColors.getTierLabel(150.0), equals('Pre-Amp Boost'));
     });
 
     test('T1.3.3: VolumeSafetyColors returns Soft Red (#EF4444) for high over-amplification (201% to 300%)', () {
-      expect(VolumeSafetyColors.resolve(201.0), equals(const Color(0xFFEF4444)));
-      expect(VolumeSafetyColors.resolve(250.0), equals(const Color(0xFFEF4444)));
-      expect(VolumeSafetyColors.resolve(300.0), equals(const Color(0xFFEF4444)));
-      expect(VolumeSafetyColors.getTierLabel(250.0), equals('Over-Amplification'));
+      expect(
+        VolumeSafetyColors.resolve(201.0),
+        equals(const Color(0xFFEF4444)),
+      );
+      expect(
+        VolumeSafetyColors.resolve(250.0),
+        equals(const Color(0xFFEF4444)),
+      );
+      expect(
+        VolumeSafetyColors.resolve(300.0),
+        equals(const Color(0xFFEF4444)),
+      );
+      expect(
+        VolumeSafetyColors.getTierLabel(250.0),
+        equals('Over-Amplification'),
+      );
     });
 
     test('T1.3.4: resolveGlow returns matching hue with 0.4 opacity for HUD glow feedback', () {
@@ -1083,36 +1242,45 @@ void main() {
       expect(glowRed.a, closeTo(0.4, 0.05));
     });
 
-    testWidgets('T1.3.5: HUD volume badge and OSD pill dynamically adopt safety color during playback', (tester) async {
-      final fake = FakePlatformPlayer(initialVolume: 80.0);
-      final player = Player(platformPlayer: fake);
+    testWidgets(
+      'T1.3.5: HUD volume badge and OSD pill dynamically adopt safety color during playback',
+      (tester) async {
+        final fake = FakePlatformPlayer(initialVolume: 80.0);
+        final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)),
+        );
+        await tester.pumpAndSettle();
 
-      // Nominal: Green
-      expect(find.text('80% [Standard]'), findsOneWidget);
+        // Nominal: Green
+        expect(find.text('80% [Standard]'), findsOneWidget);
 
-      // Boost to Amber: 150%
-      await player.setVolume(150.0);
-      await tester.pumpAndSettle();
-      expect(find.text('150% [Pre-Amp Boost]'), findsOneWidget);
+        // Boost to Amber: 150%
+        await player.setVolume(150.0);
+        await tester.pumpAndSettle();
+        expect(find.text('150% [Pre-Amp Boost]'), findsOneWidget);
 
-      // Over-Amp to Soft Red: 250%
-      await player.setVolume(250.0);
-      await tester.pumpAndSettle();
-      expect(find.text('250% [Over-Amplification]'), findsOneWidget);
-      await player.dispose();
-    });
+        // Over-Amp to Soft Red: 250%
+        await player.setVolume(250.0);
+        await tester.pumpAndSettle();
+        expect(find.text('250% [Over-Amplification]'), findsOneWidget);
+        await player.dispose();
+      },
+    );
 
     // -------------------------------------------------------------------------
     // T1.4: Frame stepping on 'e' key and HUD button (5 tests)
     // -------------------------------------------------------------------------
-    testWidgets('T1.4.1: Pressing e key issues libmpv frame-step command', (tester) async {
+    testWidgets('T1.4.1: Pressing e key issues libmpv frame-step command', (
+      tester,
+    ) async {
       final fake = FakePlatformPlayer(initialPlaying: false);
       final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)));
+      await tester.pumpWidget(
+        wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)),
+      );
       await tester.pumpAndSettle();
 
       await simulateShortcut(tester, key: LogicalKeyboardKey.keyE);
@@ -1120,144 +1288,194 @@ void main() {
       await player.dispose();
     });
 
-    testWidgets('T1.4.2: Tapping HUD frame-step button issues libmpv frame-step command', (tester) async {
-      final fake = FakePlatformPlayer(initialPlaying: false);
-      final player = Player(platformPlayer: fake);
+    testWidgets(
+      'T1.4.2: Tapping HUD frame-step button issues libmpv frame-step command',
+      (tester) async {
+        final fake = FakePlatformPlayer(initialPlaying: false);
+        final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)),
+        );
+        await tester.pumpAndSettle();
 
-      await tester.tap(find.byKey(const Key('hud_frame_step_button')));
-      await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('hud_frame_step_button')));
+        await tester.pumpAndSettle();
 
-      expect(fake.hasCommand('frame-step'), isTrue);
-      await player.dispose();
-    });
+        expect(fake.hasCommand('frame-step'), isTrue);
+        await player.dispose();
+      },
+    );
 
-    testWidgets('T1.4.3: Multiple consecutive e keypresses issue sequential frame-step commands', (tester) async {
-      final fake = FakePlatformPlayer(initialPlaying: false);
-      final player = Player(platformPlayer: fake);
+    testWidgets(
+      'T1.4.3: Multiple consecutive e keypresses issue sequential frame-step commands',
+      (tester) async {
+        final fake = FakePlatformPlayer(initialPlaying: false);
+        final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)),
+        );
+        await tester.pumpAndSettle();
 
-      for (int i = 0; i < 5; i++) {
+        for (int i = 0; i < 5; i++) {
+          await simulateShortcut(tester, key: LogicalKeyboardKey.keyE);
+        }
+
+        final frameSteps = fake.commandCalls
+            .where((c) => c.isNotEmpty && c.first == 'frame-step')
+            .toList();
+        expect(frameSteps.length, equals(5));
+        await player.dispose();
+      },
+    );
+
+    testWidgets(
+      'T1.4.4: Frame stepping displays OSD feedback Frame Step (+1)',
+      (tester) async {
+        final fake = FakePlatformPlayer(initialPlaying: false);
+        final player = Player(platformPlayer: fake);
+
+        await tester.pumpWidget(
+          wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)),
+        );
+        await tester.pumpAndSettle();
+
         await simulateShortcut(tester, key: LogicalKeyboardKey.keyE);
-      }
+        await tester.pump();
 
-      final frameSteps = fake.commandCalls.where((c) => c.isNotEmpty && c.first == 'frame-step').toList();
-      expect(frameSteps.length, equals(5));
-      await player.dispose();
-    });
+        expect(find.text('Frame Step (+1)'), findsOneWidget);
+        await player.dispose();
+      },
+    );
 
-    testWidgets('T1.4.4: Frame stepping displays OSD feedback Frame Step (+1)', (tester) async {
-      final fake = FakePlatformPlayer(initialPlaying: false);
-      final player = Player(platformPlayer: fake);
+    testWidgets(
+      'T1.4.5: Frame stepping updates internal counter and maintains active widget state',
+      (tester) async {
+        final fake = FakePlatformPlayer(initialPlaying: false);
+        final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)),
+        );
+        await tester.pumpAndSettle();
 
-      await simulateShortcut(tester, key: LogicalKeyboardKey.keyE);
-      await tester.pump();
+        final state = tester.state<Phase2PlayerTestWrapperState>(
+          find.byType(Phase2PlayerTestWrapper),
+        );
+        expect(state.frameStepCount, equals(0));
 
-      expect(find.text('Frame Step (+1)'), findsOneWidget);
-      await player.dispose();
-    });
-
-    testWidgets('T1.4.5: Frame stepping updates internal counter and maintains active widget state', (tester) async {
-      final fake = FakePlatformPlayer(initialPlaying: false);
-      final player = Player(platformPlayer: fake);
-
-      await tester.pumpWidget(wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)));
-      await tester.pumpAndSettle();
-
-      final state = tester.state<Phase2PlayerTestWrapperState>(find.byType(Phase2PlayerTestWrapper));
-      expect(state.frameStepCount, equals(0));
-
-      await simulateShortcut(tester, key: LogicalKeyboardKey.keyE);
-      expect(state.frameStepCount, equals(1));
-      await player.dispose();
-    });
+        await simulateShortcut(tester, key: LogicalKeyboardKey.keyE);
+        expect(state.frameStepCount, equals(1));
+        await player.dispose();
+      },
+    );
 
     // -------------------------------------------------------------------------
     // T1.5: Frame stepping auto-pause behavior (5 tests)
     // -------------------------------------------------------------------------
-    testWidgets('T1.5.1: Stepping frame via e key auto-pauses active playback', (tester) async {
-      final fake = FakePlatformPlayer(initialPlaying: true);
-      final player = Player(platformPlayer: fake);
+    testWidgets(
+      'T1.5.1: Stepping frame via e key auto-pauses active playback',
+      (tester) async {
+        final fake = FakePlatformPlayer(initialPlaying: true);
+        final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)));
-      await tester.pumpAndSettle();
-      expect(player.state.playing, isTrue);
+        await tester.pumpWidget(
+          wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)),
+        );
+        await tester.pumpAndSettle();
+        expect(player.state.playing, isTrue);
 
-      await simulateShortcut(tester, key: LogicalKeyboardKey.keyE);
-      await tester.pumpAndSettle();
+        await simulateShortcut(tester, key: LogicalKeyboardKey.keyE);
+        await tester.pumpAndSettle();
 
-      expect(player.state.playing, isFalse);
-      expect(fake.hasCommand('frame-step'), isTrue);
-      await player.dispose();
-    });
+        expect(player.state.playing, isFalse);
+        expect(fake.hasCommand('frame-step'), isTrue);
+        await player.dispose();
+      },
+    );
 
-    testWidgets('T1.5.2: Stepping frame via HUD button auto-pauses active playback', (tester) async {
-      final fake = FakePlatformPlayer(initialPlaying: true);
-      final player = Player(platformPlayer: fake);
+    testWidgets(
+      'T1.5.2: Stepping frame via HUD button auto-pauses active playback',
+      (tester) async {
+        final fake = FakePlatformPlayer(initialPlaying: true);
+        final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)));
-      await tester.pumpAndSettle();
-      expect(player.state.playing, isTrue);
+        await tester.pumpWidget(
+          wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)),
+        );
+        await tester.pumpAndSettle();
+        expect(player.state.playing, isTrue);
 
-      await tester.tap(find.byKey(const Key('hud_frame_step_button')));
-      await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('hud_frame_step_button')));
+        await tester.pumpAndSettle();
 
-      expect(player.state.playing, isFalse);
-      await player.dispose();
-    });
+        expect(player.state.playing, isFalse);
+        await player.dispose();
+      },
+    );
 
-    testWidgets('T1.5.3: Stepping frame while already paused maintains paused state', (tester) async {
-      final fake = FakePlatformPlayer(initialPlaying: false);
-      final player = Player(platformPlayer: fake);
+    testWidgets(
+      'T1.5.3: Stepping frame while already paused maintains paused state',
+      (tester) async {
+        final fake = FakePlatformPlayer(initialPlaying: false);
+        final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)));
-      await tester.pumpAndSettle();
-      expect(player.state.playing, isFalse);
+        await tester.pumpWidget(
+          wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)),
+        );
+        await tester.pumpAndSettle();
+        expect(player.state.playing, isFalse);
 
-      await simulateShortcut(tester, key: LogicalKeyboardKey.keyE);
-      await tester.pumpAndSettle();
+        await simulateShortcut(tester, key: LogicalKeyboardKey.keyE);
+        await tester.pumpAndSettle();
 
-      expect(player.state.playing, isFalse);
-      await player.dispose();
-    });
+        expect(player.state.playing, isFalse);
+        await player.dispose();
+      },
+    );
 
-    testWidgets('T1.5.4: Position stream reflects exact pause position upon frame step', (tester) async {
-      final fake = FakePlatformPlayer(initialPlaying: true, initialPosition: const Duration(seconds: 45));
-      final player = Player(platformPlayer: fake);
+    testWidgets(
+      'T1.5.4: Position stream reflects exact pause position upon frame step',
+      (tester) async {
+        final fake = FakePlatformPlayer(
+          initialPlaying: true,
+          initialPosition: const Duration(seconds: 45),
+        );
+        final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)),
+        );
+        await tester.pumpAndSettle();
 
-      await simulateShortcut(tester, key: LogicalKeyboardKey.keyE);
-      await tester.pumpAndSettle();
+        await simulateShortcut(tester, key: LogicalKeyboardKey.keyE);
+        await tester.pumpAndSettle();
 
-      expect(player.state.position, equals(const Duration(seconds: 45)));
-      await player.dispose();
-    });
+        expect(player.state.position, equals(const Duration(seconds: 45)));
+        await player.dispose();
+      },
+    );
 
-    test('T1.5.5: Auto-pause triggers playback state stream notification to false', () async {
-      final fake = FakePlatformPlayer(initialPlaying: true);
-      final player = Player(platformPlayer: fake);
-      bool? streamNotified;
-      final sub = fake.playingStream.listen((p) => streamNotified = p);
+    test(
+      'T1.5.5: Auto-pause triggers playback state stream notification to false',
+      () async {
+        final fake = FakePlatformPlayer(initialPlaying: true);
+        final player = Player(platformPlayer: fake);
+        bool? streamNotified;
+        final sub = fake.playingStream.listen((p) => streamNotified = p);
 
-      expect(player.state.playing, isTrue);
+        expect(player.state.playing, isTrue);
 
-      // Auto-pause action
-      await player.pause();
-      expect(player.state.playing, isFalse);
-      expect(streamNotified, isFalse);
+        // Auto-pause action
+        await player.pause();
+        expect(player.state.playing, isFalse);
+        expect(streamNotified, isFalse);
 
-      await sub.cancel();
-      await player.dispose();
-    });
+        await sub.cancel();
+        await player.dispose();
+      },
+    );
 
     // -------------------------------------------------------------------------
     // T1.6: A-B repeat loop 4-state transitions & real-time seek back (5 tests)
@@ -1277,7 +1495,9 @@ void main() {
       final controller = ABRepeatController();
       controller.cycle(const Duration(seconds: 10)); // Set Point A
 
-      final success = controller.cycle(const Duration(seconds: 15)); // Set Point B
+      final success = controller.cycle(
+        const Duration(seconds: 15),
+      ); // Set Point B
       expect(success, isTrue);
       expect(controller.state, equals(ABRepeatState.looping));
       expect(controller.pointA, equals(const Duration(seconds: 10)));
@@ -1311,50 +1531,58 @@ void main() {
       expect(controller.seekCount, equals(1));
     });
 
-    testWidgets('T1.6.5: HUD A-B repeat button updates icon and badge across 4 states', (tester) async {
-      final fake = FakePlatformPlayer(initialPosition: Duration.zero);
-      final player = Player(platformPlayer: fake);
+    testWidgets(
+      'T1.6.5: HUD A-B repeat button updates icon and badge across 4 states',
+      (tester) async {
+        final fake = FakePlatformPlayer(initialPosition: Duration.zero);
+        final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)),
+        );
+        await tester.pumpAndSettle();
 
-      // State 0: OFF
-      expect(find.text('A-B: OFF'), findsOneWidget);
+        // State 0: OFF
+        expect(find.text('A-B: OFF'), findsOneWidget);
 
-      // Tap 1 -> POINTA (at 0s)
-      await tester.tap(find.byKey(const Key('hud_ab_repeat_button')));
-      await tester.pumpAndSettle();
-      expect(find.text('A-B: POINTA'), findsOneWidget);
+        // Tap 1 -> POINTA (at 0s)
+        await tester.tap(find.byKey(const Key('hud_ab_repeat_button')));
+        await tester.pumpAndSettle();
+        expect(find.text('A-B: POINTA'), findsOneWidget);
 
-      // Advance position to 10s and tap 2 -> LOOPING
-      fake.emitPosition(const Duration(seconds: 10));
-      await tester.pump();
-      await tester.tap(find.byKey(const Key('hud_ab_repeat_button')));
-      await tester.pumpAndSettle();
-      expect(find.text('A-B: LOOPING'), findsOneWidget);
+        // Advance position to 10s and tap 2 -> LOOPING
+        fake.emitPosition(const Duration(seconds: 10));
+        await tester.pump();
+        await tester.tap(find.byKey(const Key('hud_ab_repeat_button')));
+        await tester.pumpAndSettle();
+        expect(find.text('A-B: LOOPING'), findsOneWidget);
 
-      // Tap 3 -> OFF
-      await tester.tap(find.byKey(const Key('hud_ab_repeat_button')));
-      await tester.pumpAndSettle();
-      expect(find.text('A-B: OFF'), findsOneWidget);
-      await player.dispose();
-    });
+        // Tap 3 -> OFF
+        await tester.tap(find.byKey(const Key('hud_ab_repeat_button')));
+        await tester.pumpAndSettle();
+        expect(find.text('A-B: OFF'), findsOneWidget);
+        await player.dispose();
+      },
+    );
 
     // -------------------------------------------------------------------------
     // T1.7: Aspect ratio crop cycling ('c' key and mpv crop presets) (5 tests)
     // -------------------------------------------------------------------------
-    test('T1.7.1: Pressing c key cycles from Reset to 16:9 crop filter', () async {
-      final fake = FakePlatformPlayer();
-      final player = Player(platformPlayer: fake);
-      final controller = AspectCropController(player);
+    test(
+      'T1.7.1: Pressing c key cycles from Reset to 16:9 crop filter',
+      () async {
+        final fake = FakePlatformPlayer();
+        final player = Player(platformPlayer: fake);
+        final controller = AspectCropController(player);
 
-      expect(controller.current, equals(CropPreset.reset));
-      await controller.cycleNext();
+        expect(controller.current, equals(CropPreset.reset));
+        await controller.cycleNext();
 
-      expect(controller.current, equals(CropPreset.ratio16_9));
-      expect(fake.properties['vf'], equals('crop=ih*16/9:ih'));
-      await player.dispose();
-    });
+        expect(controller.current, equals(CropPreset.ratio16_9));
+        expect(fake.properties['vf'], equals('crop=ih*16/9:ih'));
+        await player.dispose();
+      },
+    );
 
     test('T1.7.2: Sequential cycleNext calls walk 16:9 -> 16:10 -> 4:3 -> 1.85:1 -> 2.35:1 -> Reset', () async {
       final fake = FakePlatformPlayer();
@@ -1378,38 +1606,47 @@ void main() {
       await player.dispose();
     });
 
-    test('T1.7.3: Crop preset 16:9 sets mpv vf property to crop=ih*16/9:ih', () async {
-      final fake = FakePlatformPlayer();
-      final player = Player(platformPlayer: fake);
-      final controller = AspectCropController(player);
+    test(
+      'T1.7.3: Crop preset 16:9 sets mpv vf property to crop=ih*16/9:ih',
+      () async {
+        final fake = FakePlatformPlayer();
+        final player = Player(platformPlayer: fake);
+        final controller = AspectCropController(player);
 
-      await controller.setPreset(CropPreset.ratio16_9);
-      expect(fake.properties['vf'], equals('crop=ih*16/9:ih'));
-      await player.dispose();
-    });
+        await controller.setPreset(CropPreset.ratio16_9);
+        expect(fake.properties['vf'], equals('crop=ih*16/9:ih'));
+        await player.dispose();
+      },
+    );
 
-    test('T1.7.4: Crop preset 2.35:1 sets mpv vf property to crop=ih*2.35:ih', () async {
-      final fake = FakePlatformPlayer();
-      final player = Player(platformPlayer: fake);
-      final controller = AspectCropController(player);
+    test(
+      'T1.7.4: Crop preset 2.35:1 sets mpv vf property to crop=ih*2.35:ih',
+      () async {
+        final fake = FakePlatformPlayer();
+        final player = Player(platformPlayer: fake);
+        final controller = AspectCropController(player);
 
-      await controller.setPreset(CropPreset.ratio2_35_1);
-      expect(fake.properties['vf'], equals('crop=ih*2.35:ih'));
-      await player.dispose();
-    });
+        await controller.setPreset(CropPreset.ratio2_35_1);
+        expect(fake.properties['vf'], equals('crop=ih*2.35:ih'));
+        await player.dispose();
+      },
+    );
 
-    test('T1.7.5: Crop preset Reset clears mpv vf property to empty string', () async {
-      final fake = FakePlatformPlayer();
-      final player = Player(platformPlayer: fake);
-      final controller = AspectCropController(player);
+    test(
+      'T1.7.5: Crop preset Reset clears mpv vf property to empty string',
+      () async {
+        final fake = FakePlatformPlayer();
+        final player = Player(platformPlayer: fake);
+        final controller = AspectCropController(player);
 
-      await controller.setPreset(CropPreset.ratio4_3);
-      expect(fake.properties['vf'], isNotEmpty);
+        await controller.setPreset(CropPreset.ratio4_3);
+        expect(fake.properties['vf'], isNotEmpty);
 
-      await controller.setPreset(CropPreset.reset);
-      expect(fake.properties['vf'], equals(''));
-      await player.dispose();
-    });
+        await controller.setPreset(CropPreset.reset);
+        expect(fake.properties['vf'], equals(''));
+        await player.dispose();
+      },
+    );
 
     // -------------------------------------------------------------------------
     // T1.8: Network caching buffer slider & demuxer cache selector (5 tests)
@@ -1436,17 +1673,20 @@ void main() {
       await player.dispose();
     });
 
-    test('T1.8.3: Demuxer cache selector sets 16MB, 32MB, 64MB, 128MB options', () async {
-      SharedPreferences.setMockInitialValues({});
-      final prefs = await SharedPreferences.getInstance();
-      final controller = BufferCachingSettingsController();
+    test(
+      'T1.8.3: Demuxer cache selector sets 16MB, 32MB, 64MB, 128MB options',
+      () async {
+        SharedPreferences.setMockInitialValues({});
+        final prefs = await SharedPreferences.getInstance();
+        final controller = BufferCachingSettingsController();
 
-      for (final mb in [16, 32, 64, 128]) {
-        await controller.setDemuxerCacheMb(mb, prefs);
-        expect(controller.demuxerCacheMb, equals(mb));
-        expect(prefs.getInt('demuxerCacheMb'), equals(mb));
-      }
-    });
+        for (final mb in [16, 32, 64, 128]) {
+          await controller.setDemuxerCacheMb(mb, prefs);
+          expect(controller.demuxerCacheMb, equals(mb));
+          expect(prefs.getInt('demuxerCacheMb'), equals(mb));
+        }
+      },
+    );
 
     test('T1.8.4: Selecting demuxer cache size sets mpv demuxer-max-bytes and demuxer-max-back-bytes', () async {
       SharedPreferences.setMockInitialValues({});
@@ -1483,67 +1723,93 @@ void main() {
     // -------------------------------------------------------------------------
     // T2.1: Volume clamp at 0.0% and 300.0% extremes (5 tests)
     // -------------------------------------------------------------------------
-    testWidgets('T2.1.1: ArrowDown at 0.0% volume clamps strictly to 0.0% without going negative', (tester) async {
-      final fake = FakePlatformPlayer(initialVolume: 0.0);
-      final player = Player(platformPlayer: fake);
+    testWidgets(
+      'T2.1.1: ArrowDown at 0.0% volume clamps strictly to 0.0% without going negative',
+      (tester) async {
+        final fake = FakePlatformPlayer(initialVolume: 0.0);
+        final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)),
+        );
+        await tester.pumpAndSettle();
 
-      for (int i = 0; i < 5; i++) {
-        await simulateShortcut(tester, key: LogicalKeyboardKey.arrowDown);
-      }
+        for (int i = 0; i < 5; i++) {
+          await simulateShortcut(tester, key: LogicalKeyboardKey.arrowDown);
+        }
 
-      expect(player.state.volume, equals(0.0));
-      expect(fake.volumeCalls.last, equals(0.0));
-      await player.dispose();
-    });
+        expect(player.state.volume, equals(0.0));
+        expect(fake.volumeCalls.last, equals(0.0));
+        await player.dispose();
+      },
+    );
 
-    testWidgets('T2.1.2: Downward swipe physics at 0.0% volume clamps strictly to 0.0%', (tester) async {
-      final fake = FakePlatformPlayer(initialVolume: 0.0);
-      final player = Player(platformPlayer: fake);
+    testWidgets(
+      'T2.1.2: Downward swipe physics at 0.0% volume clamps strictly to 0.0%',
+      (tester) async {
+        final fake = FakePlatformPlayer(initialVolume: 0.0);
+        final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)),
+        );
+        await tester.pumpAndSettle();
 
-      // Drag downwards (positive dy)
-      await tester.drag(find.byType(GestureDetector).first, const Offset(0, 300));
-      await tester.pumpAndSettle();
+        // Drag downwards (positive dy)
+        await tester.drag(
+          find.byType(GestureDetector).first,
+          const Offset(0, 300),
+        );
+        await tester.pumpAndSettle();
 
-      expect(player.state.volume, equals(0.0));
-      await player.dispose();
-    });
+        expect(player.state.volume, equals(0.0));
+        await player.dispose();
+      },
+    );
 
-    testWidgets('T2.1.3: ArrowUp at 300.0% volume clamps strictly to 300.0% without overflow', (tester) async {
-      final fake = FakePlatformPlayer(initialVolume: 300.0);
-      final player = Player(platformPlayer: fake);
+    testWidgets(
+      'T2.1.3: ArrowUp at 300.0% volume clamps strictly to 300.0% without overflow',
+      (tester) async {
+        final fake = FakePlatformPlayer(initialVolume: 300.0);
+        final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)),
+        );
+        await tester.pumpAndSettle();
 
-      for (int i = 0; i < 5; i++) {
-        await simulateShortcut(tester, key: LogicalKeyboardKey.arrowUp);
-      }
+        for (int i = 0; i < 5; i++) {
+          await simulateShortcut(tester, key: LogicalKeyboardKey.arrowUp);
+        }
 
-      expect(player.state.volume, equals(300.0));
-      expect(fake.volumeCalls.last, equals(300.0));
-      await player.dispose();
-    });
+        expect(player.state.volume, equals(300.0));
+        expect(fake.volumeCalls.last, equals(300.0));
+        await player.dispose();
+      },
+    );
 
-    testWidgets('T2.1.4: Upward swipe physics at 300.0% volume clamps strictly to 300.0%', (tester) async {
-      final fake = FakePlatformPlayer(initialVolume: 300.0);
-      final player = Player(platformPlayer: fake);
+    testWidgets(
+      'T2.1.4: Upward swipe physics at 300.0% volume clamps strictly to 300.0%',
+      (tester) async {
+        final fake = FakePlatformPlayer(initialVolume: 300.0);
+        final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)),
+        );
+        await tester.pumpAndSettle();
 
-      // Drag upwards (negative dy)
-      await tester.drag(find.byType(GestureDetector).first, const Offset(0, -300));
-      await tester.pumpAndSettle();
+        // Drag upwards (negative dy)
+        await tester.drag(
+          find.byType(GestureDetector).first,
+          const Offset(0, -300),
+        );
+        await tester.pumpAndSettle();
 
-      expect(player.state.volume, equals(300.0));
-      await player.dispose();
-    });
+        expect(player.state.volume, equals(300.0));
+        await player.dispose();
+      },
+    );
 
     test('T2.1.5: Direct setExternalVolume calls with extreme inputs (-50.0, 999.0) clamp to [0.0, 300.0]', () {
       double clampVolume(double v) => v.clamp(0.0, 300.0);
@@ -1559,19 +1825,37 @@ void main() {
     // T2.2: Color transition boundaries: 100.0% vs 100.1%, 200.0% vs 200.1% (5 tests)
     // -------------------------------------------------------------------------
     test('T2.2.1: Exact volume 100.0% resolves to Green (nominal limit)', () {
-      expect(VolumeSafetyColors.resolve(100.0), equals(VolumeSafetyColors.green));
+      expect(
+        VolumeSafetyColors.resolve(100.0),
+        equals(VolumeSafetyColors.green),
+      );
     });
 
-    test('T2.2.2: Volume 100.1% transitions immediately to Amber (boost onset)', () {
-      expect(VolumeSafetyColors.resolve(100.1), equals(VolumeSafetyColors.amber));
-    });
+    test(
+      'T2.2.2: Volume 100.1% transitions immediately to Amber (boost onset)',
+      () {
+        expect(
+          VolumeSafetyColors.resolve(100.1),
+          equals(VolumeSafetyColors.amber),
+        );
+      },
+    );
 
-    test('T2.2.3: Exact volume 200.0% resolves to Amber (boost upper limit)', () {
-      expect(VolumeSafetyColors.resolve(200.0), equals(VolumeSafetyColors.amber));
-    });
+    test(
+      'T2.2.3: Exact volume 200.0% resolves to Amber (boost upper limit)',
+      () {
+        expect(
+          VolumeSafetyColors.resolve(200.0),
+          equals(VolumeSafetyColors.amber),
+        );
+      },
+    );
 
     test('T2.2.4: Volume 200.1% transitions immediately to Soft Red (over-amplification warning)', () {
-      expect(VolumeSafetyColors.resolve(200.1), equals(VolumeSafetyColors.softRed));
+      expect(
+        VolumeSafetyColors.resolve(200.1),
+        equals(VolumeSafetyColors.softRed),
+      );
     });
 
     test('T2.2.5: Volume 0.0% (Mute) resolves cleanly to Green', () {
@@ -1581,99 +1865,134 @@ void main() {
     // -------------------------------------------------------------------------
     // T2.3: Frame step when already paused, and frame step at EOF (5 tests)
     // -------------------------------------------------------------------------
-    testWidgets('T2.3.1: Frame step when already paused executes command without toggling play state', (tester) async {
-      final fake = FakePlatformPlayer(initialPlaying: false);
-      final player = Player(platformPlayer: fake);
+    testWidgets(
+      'T2.3.1: Frame step when already paused executes command without toggling play state',
+      (tester) async {
+        final fake = FakePlatformPlayer(initialPlaying: false);
+        final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)),
+        );
+        await tester.pumpAndSettle();
 
-      await simulateShortcut(tester, key: LogicalKeyboardKey.keyE);
-      expect(player.state.playing, isFalse);
-      expect(fake.commandCalls.last, equals(['frame-step']));
-      await player.dispose();
-    });
-
-    testWidgets('T2.3.2: Rapid consecutive frame steps when paused maintain paused state throughout', (tester) async {
-      final fake = FakePlatformPlayer(initialPlaying: false);
-      final player = Player(platformPlayer: fake);
-
-      await tester.pumpWidget(wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)));
-      await tester.pumpAndSettle();
-
-      for (int i = 0; i < 10; i++) {
         await simulateShortcut(tester, key: LogicalKeyboardKey.keyE);
-      }
+        expect(player.state.playing, isFalse);
+        expect(fake.commandCalls.last, equals(['frame-step']));
+        await player.dispose();
+      },
+    );
 
-      expect(player.state.playing, isFalse);
-      expect(fake.commandCalls.where((c) => c.first == 'frame-step').length, equals(10));
-      await player.dispose();
-    });
+    testWidgets(
+      'T2.3.2: Rapid consecutive frame steps when paused maintain paused state throughout',
+      (tester) async {
+        final fake = FakePlatformPlayer(initialPlaying: false);
+        final player = Player(platformPlayer: fake);
 
-    testWidgets('T2.3.3: Frame step at position equal to duration (EOF) does not crash or throw', (tester) async {
-      final fake = FakePlatformPlayer(
-        initialPlaying: false,
-        initialDuration: const Duration(minutes: 60),
-        initialPosition: const Duration(minutes: 60),
-      );
-      final player = Player(platformPlayer: fake);
+        await tester.pumpWidget(
+          wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)),
+        );
+        await tester.pumpAndSettle();
 
-      await tester.pumpWidget(wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)));
-      await tester.pumpAndSettle();
+        for (int i = 0; i < 10; i++) {
+          await simulateShortcut(tester, key: LogicalKeyboardKey.keyE);
+        }
 
-      expect(() async => await simulateShortcut(tester, key: LogicalKeyboardKey.keyE), returnsNormally);
-      await player.dispose();
-    });
+        expect(player.state.playing, isFalse);
+        expect(
+          fake.commandCalls.where((c) => c.first == 'frame-step').length,
+          equals(10),
+        );
+        await player.dispose();
+      },
+    );
 
-    testWidgets('T2.3.4: Frame step at EOF does not cause seek position to exceed duration', (tester) async {
-      final fake = FakePlatformPlayer(
-        initialPlaying: false,
-        initialDuration: const Duration(minutes: 60),
-        initialPosition: const Duration(minutes: 60),
-      );
-      final player = Player(platformPlayer: fake);
+    testWidgets(
+      'T2.3.3: Frame step at position equal to duration (EOF) does not crash or throw',
+      (tester) async {
+        final fake = FakePlatformPlayer(
+          initialPlaying: false,
+          initialDuration: const Duration(minutes: 60),
+          initialPosition: const Duration(minutes: 60),
+        );
+        final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)),
+        );
+        await tester.pumpAndSettle();
 
-      await simulateShortcut(tester, key: LogicalKeyboardKey.keyE);
-      expect(player.state.position, lessThanOrEqualTo(player.state.duration));
-      await player.dispose();
-    });
+        expect(
+          () async =>
+              await simulateShortcut(tester, key: LogicalKeyboardKey.keyE),
+          returnsNormally,
+        );
+        await player.dispose();
+      },
+    );
 
-    testWidgets('T2.3.5: Frame step at position zero (BOF) executes without error', (tester) async {
-      final fake = FakePlatformPlayer(
-        initialPlaying: false,
-        initialPosition: Duration.zero,
-      );
-      final player = Player(platformPlayer: fake);
+    testWidgets(
+      'T2.3.4: Frame step at EOF does not cause seek position to exceed duration',
+      (tester) async {
+        final fake = FakePlatformPlayer(
+          initialPlaying: false,
+          initialDuration: const Duration(minutes: 60),
+          initialPosition: const Duration(minutes: 60),
+        );
+        final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)),
+        );
+        await tester.pumpAndSettle();
 
-      await simulateShortcut(tester, key: LogicalKeyboardKey.keyE);
-      expect(fake.hasCommand('frame-step'), isTrue);
-      await player.dispose();
-    });
+        await simulateShortcut(tester, key: LogicalKeyboardKey.keyE);
+        expect(player.state.position, lessThanOrEqualTo(player.state.duration));
+        await player.dispose();
+      },
+    );
+
+    testWidgets(
+      'T2.3.5: Frame step at position zero (BOF) executes without error',
+      (tester) async {
+        final fake = FakePlatformPlayer(
+          initialPlaying: false,
+          initialPosition: Duration.zero,
+        );
+        final player = Player(platformPlayer: fake);
+
+        await tester.pumpWidget(
+          wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)),
+        );
+        await tester.pumpAndSettle();
+
+        await simulateShortcut(tester, key: LogicalKeyboardKey.keyE);
+        expect(fake.hasCommand('frame-step'), isTrue);
+        await player.dispose();
+      },
+    );
 
     // -------------------------------------------------------------------------
     // T2.4: A-B repeat invalid state prevention (5 tests)
     // -------------------------------------------------------------------------
-    test('T2.4.1: Attempting to set Point B earlier than Point A is rejected', () {
-      final controller = ABRepeatController();
-      controller.cycle(const Duration(seconds: 30)); // Set Point A at 30s
+    test(
+      'T2.4.1: Attempting to set Point B earlier than Point A is rejected',
+      () {
+        final controller = ABRepeatController();
+        controller.cycle(const Duration(seconds: 30)); // Set Point A at 30s
 
-      String? rejectMessage;
-      final success = controller.cycle(
-        const Duration(seconds: 15), // Earlier than Point A!
-        onMessage: (msg) => rejectMessage = msg,
-      );
+        String? rejectMessage;
+        final success = controller.cycle(
+          const Duration(seconds: 15), // Earlier than Point A!
+          onMessage: (msg) => rejectMessage = msg,
+        );
 
-      expect(success, isFalse);
-      expect(controller.state, equals(ABRepeatState.pointA));
-      expect(controller.pointB, isNull);
-      expect(rejectMessage, contains('Point B cannot be earlier'));
-    });
+        expect(success, isFalse);
+        expect(controller.state, equals(ABRepeatState.pointA));
+        expect(controller.pointB, isNull);
+        expect(rejectMessage, contains('Point B cannot be earlier'));
+      },
+    );
 
     test('T2.4.2: Attempting to set Point B equal to Point A is rejected', () {
       final controller = ABRepeatController();
@@ -1688,11 +2007,16 @@ void main() {
       final controller = ABRepeatController();
       controller.cycle(const Duration(seconds: 30));
 
-      final success = controller.cycle(const Duration(milliseconds: 30200)); // only 200ms delta!
+      final success = controller.cycle(
+        const Duration(milliseconds: 30200),
+      ); // only 200ms delta!
       expect(success, isTrue);
       expect(controller.state, equals(ABRepeatState.looping));
       // Enforced minimum 500ms
-      expect(controller.pointB! - controller.pointA!, greaterThanOrEqualTo(const Duration(milliseconds: 500)));
+      expect(
+        controller.pointB! - controller.pointA!,
+        greaterThanOrEqualTo(const Duration(milliseconds: 500)),
+      );
     });
 
     test('T2.4.4: Anti-thrashing guard prevents duplicate seek triggers on rapid successive position ticks past Point B', () async {
@@ -1719,46 +2043,61 @@ void main() {
       controller.cycle(const Duration(seconds: 15));
 
       int seekCalls = 0;
-      await controller.checkPosition(const Duration(seconds: 15), onSeek: (t) async => seekCalls++);
+      await controller.checkPosition(
+        const Duration(seconds: 15),
+        onSeek: (t) async => seekCalls++,
+      );
       expect(seekCalls, equals(1));
       expect(controller.isLoopSeeking, isTrue);
 
       // Position stream rewinds to Point A + 100ms
-      await controller.checkPosition(const Duration(milliseconds: 10100), onSeek: (t) async => seekCalls++);
+      await controller.checkPosition(
+        const Duration(milliseconds: 10100),
+        onSeek: (t) async => seekCalls++,
+      );
       expect(controller.isLoopSeeking, isFalse);
 
       // Next time position reaches Point B, seek triggers again
-      await controller.checkPosition(const Duration(seconds: 15), onSeek: (t) async => seekCalls++);
+      await controller.checkPosition(
+        const Duration(seconds: 15),
+        onSeek: (t) async => seekCalls++,
+      );
       expect(seekCalls, equals(2));
     });
 
     // -------------------------------------------------------------------------
     // T2.5: Crop cycling wraparound from Reset back to 16:9 (5 tests)
     // -------------------------------------------------------------------------
-    test('T2.5.1: Cycling past Reset wraps around to 16:9 preset seamlessly', () async {
-      final fake = FakePlatformPlayer();
-      final player = Player(platformPlayer: fake);
-      final controller = AspectCropController(player);
+    test(
+      'T2.5.1: Cycling past Reset wraps around to 16:9 preset seamlessly',
+      () async {
+        final fake = FakePlatformPlayer();
+        final player = Player(platformPlayer: fake);
+        final controller = AspectCropController(player);
 
-      await controller.setPreset(CropPreset.reset);
-      expect(controller.current, equals(CropPreset.reset));
+        await controller.setPreset(CropPreset.reset);
+        expect(controller.current, equals(CropPreset.reset));
 
-      await controller.cycleNext();
-      expect(controller.current, equals(CropPreset.ratio16_9));
-      await player.dispose();
-    });
+        await controller.cycleNext();
+        expect(controller.current, equals(CropPreset.ratio16_9));
+        await player.dispose();
+      },
+    );
 
-    test('T2.5.2: Wraparound from Reset correctly reapplies 16:9 mpv vf filter', () async {
-      final fake = FakePlatformPlayer();
-      final player = Player(platformPlayer: fake);
-      final controller = AspectCropController(player);
+    test(
+      'T2.5.2: Wraparound from Reset correctly reapplies 16:9 mpv vf filter',
+      () async {
+        final fake = FakePlatformPlayer();
+        final player = Player(platformPlayer: fake);
+        final controller = AspectCropController(player);
 
-      await controller.setPreset(CropPreset.reset);
-      await controller.cycleNext();
+        await controller.setPreset(CropPreset.reset);
+        await controller.cycleNext();
 
-      expect(fake.properties['vf'], equals('crop=ih*16/9:ih'));
-      await player.dispose();
-    });
+        expect(fake.properties['vf'], equals('crop=ih*16/9:ih'));
+        await player.dispose();
+      },
+    );
 
     test('T2.5.3: Multiple full cycles (12 keypresses) return to original preset deterministically', () async {
       final fake = FakePlatformPlayer();
@@ -1774,16 +2113,19 @@ void main() {
       await player.dispose();
     });
 
-    test('T2.5.4: Setting preset directly by enum updates currentIndex accurately', () async {
-      final fake = FakePlatformPlayer();
-      final player = Player(platformPlayer: fake);
-      final controller = AspectCropController(player);
+    test(
+      'T2.5.4: Setting preset directly by enum updates currentIndex accurately',
+      () async {
+        final fake = FakePlatformPlayer();
+        final player = Player(platformPlayer: fake);
+        final controller = AspectCropController(player);
 
-      await controller.setPreset(CropPreset.ratio1_85_1);
-      expect(controller.currentIndex, equals(3));
-      expect(controller.current, equals(CropPreset.ratio1_85_1));
-      await player.dispose();
-    });
+        await controller.setPreset(CropPreset.ratio1_85_1);
+        expect(controller.currentIndex, equals(3));
+        expect(controller.current, equals(CropPreset.ratio1_85_1));
+        await player.dispose();
+      },
+    );
 
     test('T2.5.5: Empty filter string on Reset removes any existing crop vf filter', () async {
       final fake = FakePlatformPlayer();
@@ -1870,123 +2212,185 @@ void main() {
   // TIER 3: CROSS-FEATURE COMBINATIONS (6 TESTS)
   // ===========================================================================
   group('Tier 3: Cross-Feature Combinations', () {
-    testWidgets('T3.1: High volume boost (250% Soft Red) active while stepping frames with e', (tester) async {
-      final fake = FakePlatformPlayer(initialVolume: 250.0, initialPlaying: true);
+    testWidgets(
+      'T3.1: High volume boost (250% Soft Red) active while stepping frames with e',
+      (tester) async {
+        final fake = FakePlatformPlayer(
+          initialVolume: 250.0,
+          initialPlaying: true,
+        );
+        final player = Player(platformPlayer: fake);
+
+        await tester.pumpWidget(
+          wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)),
+        );
+        await tester.pumpAndSettle();
+
+        // Check Soft Red indicator
+        expect(find.text('250% [Over-Amplification]'), findsOneWidget);
+
+        // Step frame
+        await simulateShortcut(tester, key: LogicalKeyboardKey.keyE);
+        await tester.pumpAndSettle();
+
+        // Auto-pauses but volume and red warning remain preserved
+        expect(player.state.playing, isFalse);
+        expect(player.state.volume, equals(250.0));
+        expect(
+          VolumeSafetyColors.resolve(player.state.volume),
+          equals(VolumeSafetyColors.softRed),
+        );
+        expect(fake.hasCommand('frame-step'), isTrue);
+        await player.dispose();
+      },
+    );
+
+    testWidgets(
+      'T3.2: A-B repeat looping active while crop aspect ratio changes',
+      (tester) async {
+        final fake = FakePlatformPlayer();
+        final player = Player(platformPlayer: fake);
+
+        await tester.pumpWidget(
+          wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)),
+        );
+        await tester.pumpAndSettle();
+
+        final state = tester.state<Phase2PlayerTestWrapperState>(
+          find.byType(Phase2PlayerTestWrapper),
+        );
+
+        // Setup A-B Loop (10s -> 20s)
+        state.abController.cycle(const Duration(seconds: 10));
+        state.abController.cycle(const Duration(seconds: 20));
+        expect(state.abController.state, equals(ABRepeatState.looping));
+
+        // Change crop ratio via 'c'
+        await simulateShortcut(tester, key: LogicalKeyboardKey.keyC);
+        await tester.pumpAndSettle();
+
+        expect(state.cropController.current, equals(CropPreset.ratio16_9));
+        expect(fake.properties['vf'], equals('crop=ih*16/9:ih'));
+
+        // Verify loop still triggers seek when reaching Point B
+        Duration? sought;
+        await state.abController.checkPosition(
+          const Duration(seconds: 20),
+          onSeek: (t) async => sought = t,
+        );
+        expect(sought, equals(const Duration(seconds: 10)));
+        await player.dispose();
+      },
+    );
+
+    testWidgets(
+      'T3.3: Frame stepping during active A-B looping respects loop boundaries',
+      (tester) async {
+        final fake = FakePlatformPlayer(
+          initialPlaying: true,
+          initialPosition: const Duration(seconds: 12),
+        );
+        final player = Player(platformPlayer: fake);
+
+        await tester.pumpWidget(
+          wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)),
+        );
+        await tester.pumpAndSettle();
+
+        final state = tester.state<Phase2PlayerTestWrapperState>(
+          find.byType(Phase2PlayerTestWrapper),
+        );
+        state.abController.cycle(const Duration(seconds: 10));
+        state.abController.cycle(const Duration(seconds: 20));
+
+        // Step frame: pauses playback
+        await simulateShortcut(tester, key: LogicalKeyboardKey.keyE);
+        expect(player.state.playing, isFalse);
+
+        // Stepping within bounds [10s, 20s] does not cause false seek
+        expect(state.abController.seekCount, equals(0));
+        await player.dispose();
+      },
+    );
+
+    testWidgets(
+      'T3.4: Dynamic network caching adjustment during active playback',
+      (tester) async {
+        SharedPreferences.setMockInitialValues({});
+        final prefs = await SharedPreferences.getInstance();
+        final fake = FakePlatformPlayer(initialPlaying: true);
+        final player = Player(platformPlayer: fake);
+
+        await tester.pumpWidget(
+          wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)),
+        );
+        await tester.pumpAndSettle();
+
+        final state = tester.state<Phase2PlayerTestWrapperState>(
+          find.byType(Phase2PlayerTestWrapper),
+        );
+        await state.cachingController.setNetworkCachingMs(
+          4000,
+          prefs,
+          player: player,
+        );
+
+        expect(fake.properties['cache-secs'], equals('4.00'));
+        expect(player.state.playing, isTrue); // Playback continues smoothly
+        await player.dispose();
+      },
+    );
+
+    testWidgets(
+      'T3.5: Keyboard shortcut c (crop) and a (aspect ratio) non-collision',
+      (tester) async {
+        final fake = FakePlatformPlayer();
+        final player = Player(platformPlayer: fake);
+
+        await tester.pumpWidget(
+          wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)),
+        );
+        await tester.pumpAndSettle();
+
+        final state = tester.state<Phase2PlayerTestWrapperState>(
+          find.byType(Phase2PlayerTestWrapper),
+        );
+
+        // Press 'c' -> changes crop filter
+        await simulateShortcut(tester, key: LogicalKeyboardKey.keyC);
+        expect(state.cropController.current, equals(CropPreset.ratio16_9));
+        expect(state.currentAspectRatio, equals('Fit')); // Layout unchanged
+
+        // Press 'a' -> changes layout aspect ratio
+        await simulateShortcut(tester, key: LogicalKeyboardKey.keyA);
+        expect(state.currentAspectRatio, equals('Crop')); // Layout changed
+        expect(
+          state.cropController.current,
+          equals(CropPreset.ratio16_9),
+        ); // Filter unchanged
+        await player.dispose();
+      },
+    );
+
+    testWidgets('T3.6: Concurrent volume swipe and HUD frame-step', (
+      tester,
+    ) async {
+      final fake = FakePlatformPlayer(
+        initialVolume: 100.0,
+        initialPlaying: true,
+      );
       final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)));
-      await tester.pumpAndSettle();
-
-      // Check Soft Red indicator
-      expect(find.text('250% [Over-Amplification]'), findsOneWidget);
-
-      // Step frame
-      await simulateShortcut(tester, key: LogicalKeyboardKey.keyE);
-      await tester.pumpAndSettle();
-
-      // Auto-pauses but volume and red warning remain preserved
-      expect(player.state.playing, isFalse);
-      expect(player.state.volume, equals(250.0));
-      expect(VolumeSafetyColors.resolve(player.state.volume), equals(VolumeSafetyColors.softRed));
-      expect(fake.hasCommand('frame-step'), isTrue);
-      await player.dispose();
-    });
-
-    testWidgets('T3.2: A-B repeat looping active while crop aspect ratio changes', (tester) async {
-      final fake = FakePlatformPlayer();
-      final player = Player(platformPlayer: fake);
-
-      await tester.pumpWidget(wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)));
-      await tester.pumpAndSettle();
-
-      final state = tester.state<Phase2PlayerTestWrapperState>(find.byType(Phase2PlayerTestWrapper));
-
-      // Setup A-B Loop (10s -> 20s)
-      state.abController.cycle(const Duration(seconds: 10));
-      state.abController.cycle(const Duration(seconds: 20));
-      expect(state.abController.state, equals(ABRepeatState.looping));
-
-      // Change crop ratio via 'c'
-      await simulateShortcut(tester, key: LogicalKeyboardKey.keyC);
-      await tester.pumpAndSettle();
-
-      expect(state.cropController.current, equals(CropPreset.ratio16_9));
-      expect(fake.properties['vf'], equals('crop=ih*16/9:ih'));
-
-      // Verify loop still triggers seek when reaching Point B
-      Duration? sought;
-      await state.abController.checkPosition(const Duration(seconds: 20), onSeek: (t) async => sought = t);
-      expect(sought, equals(const Duration(seconds: 10)));
-      await player.dispose();
-    });
-
-    testWidgets('T3.3: Frame stepping during active A-B looping respects loop boundaries', (tester) async {
-      final fake = FakePlatformPlayer(initialPlaying: true, initialPosition: const Duration(seconds: 12));
-      final player = Player(platformPlayer: fake);
-
-      await tester.pumpWidget(wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)));
-      await tester.pumpAndSettle();
-
-      final state = tester.state<Phase2PlayerTestWrapperState>(find.byType(Phase2PlayerTestWrapper));
-      state.abController.cycle(const Duration(seconds: 10));
-      state.abController.cycle(const Duration(seconds: 20));
-
-      // Step frame: pauses playback
-      await simulateShortcut(tester, key: LogicalKeyboardKey.keyE);
-      expect(player.state.playing, isFalse);
-
-      // Stepping within bounds [10s, 20s] does not cause false seek
-      expect(state.abController.seekCount, equals(0));
-      await player.dispose();
-    });
-
-    testWidgets('T3.4: Dynamic network caching adjustment during active playback', (tester) async {
-      SharedPreferences.setMockInitialValues({});
-      final prefs = await SharedPreferences.getInstance();
-      final fake = FakePlatformPlayer(initialPlaying: true);
-      final player = Player(platformPlayer: fake);
-
-      await tester.pumpWidget(wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)));
-      await tester.pumpAndSettle();
-
-      final state = tester.state<Phase2PlayerTestWrapperState>(find.byType(Phase2PlayerTestWrapper));
-      await state.cachingController.setNetworkCachingMs(4000, prefs, player: player);
-
-      expect(fake.properties['cache-secs'], equals('4.00'));
-      expect(player.state.playing, isTrue); // Playback continues smoothly
-      await player.dispose();
-    });
-
-    testWidgets('T3.5: Keyboard shortcut c (crop) and a (aspect ratio) non-collision', (tester) async {
-      final fake = FakePlatformPlayer();
-      final player = Player(platformPlayer: fake);
-
-      await tester.pumpWidget(wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)));
-      await tester.pumpAndSettle();
-
-      final state = tester.state<Phase2PlayerTestWrapperState>(find.byType(Phase2PlayerTestWrapper));
-
-      // Press 'c' -> changes crop filter
-      await simulateShortcut(tester, key: LogicalKeyboardKey.keyC);
-      expect(state.cropController.current, equals(CropPreset.ratio16_9));
-      expect(state.currentAspectRatio, equals('Fit')); // Layout unchanged
-
-      // Press 'a' -> changes layout aspect ratio
-      await simulateShortcut(tester, key: LogicalKeyboardKey.keyA);
-      expect(state.currentAspectRatio, equals('Crop')); // Layout changed
-      expect(state.cropController.current, equals(CropPreset.ratio16_9)); // Filter unchanged
-      await player.dispose();
-    });
-
-    testWidgets('T3.6: Concurrent volume swipe and HUD frame-step', (tester) async {
-      final fake = FakePlatformPlayer(initialVolume: 100.0, initialPlaying: true);
-      final player = Player(platformPlayer: fake);
-
-      await tester.pumpWidget(wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)));
+      await tester.pumpWidget(
+        wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)),
+      );
       await tester.pumpAndSettle();
 
       // Swipe volume upwards to Amber
-      await tester.drag(find.byType(GestureDetector).first, const Offset(0, -150));
+      await tester.drag(
+        find.byType(GestureDetector).first,
+        const Offset(0, -150),
+      );
       await tester.pumpAndSettle();
       expect(player.state.volume, greaterThan(130.0));
 
@@ -2005,144 +2409,208 @@ void main() {
   // TIER 4: REAL-WORLD APPLICATION WORKFLOWS (5 TESTS)
   // ===========================================================================
   group('Tier 4: Real-World Application Workflows', () {
-    testWidgets('T4.1: Dialog clarification workflow: quiet video boosted to 220% (Soft Red), A-B loop across dialogue, frame step for lip sync', (tester) async {
-      final fake = FakePlatformPlayer(
-        initialPlaying: true,
-        initialVolume: 80.0,
-        initialPosition: const Duration(minutes: 14, seconds: 10),
-      );
-      final player = Player(platformPlayer: fake);
+    testWidgets(
+      'T4.1: Dialog clarification workflow: quiet video boosted to 220% (Soft Red), A-B loop across dialogue, frame step for lip sync',
+      (tester) async {
+        final fake = FakePlatformPlayer(
+          initialPlaying: true,
+          initialVolume: 80.0,
+          initialPosition: const Duration(minutes: 14, seconds: 10),
+        );
+        final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)),
+        );
+        await tester.pumpAndSettle();
 
-      final state = tester.state<Phase2PlayerTestWrapperState>(find.byType(Phase2PlayerTestWrapper));
+        final state = tester.state<Phase2PlayerTestWrapperState>(
+          find.byType(Phase2PlayerTestWrapper),
+        );
 
-      // 1. Boost volume to 220% using ArrowUp shortcuts
-      for (int i = 0; i < 28; i++) {
-        await simulateShortcut(tester, key: LogicalKeyboardKey.arrowUp);
-      }
-      expect(player.state.volume, equals(220.0));
-      expect(VolumeSafetyColors.resolve(player.state.volume), equals(VolumeSafetyColors.softRed));
+        // 1. Boost volume to 220% using ArrowUp shortcuts
+        for (int i = 0; i < 28; i++) {
+          await simulateShortcut(tester, key: LogicalKeyboardKey.arrowUp);
+        }
+        expect(player.state.volume, equals(220.0));
+        expect(
+          VolumeSafetyColors.resolve(player.state.volume),
+          equals(VolumeSafetyColors.softRed),
+        );
 
-      // 2. Mark Point A at dialogue start
-      state.abController.cycle(const Duration(minutes: 14, seconds: 10));
-      expect(state.abController.state, equals(ABRepeatState.pointA));
+        // 2. Mark Point A at dialogue start
+        state.abController.cycle(const Duration(minutes: 14, seconds: 10));
+        expect(state.abController.state, equals(ABRepeatState.pointA));
 
-      // 3. Mark Point B at dialogue end
-      state.abController.cycle(const Duration(minutes: 14, seconds: 15));
-      expect(state.abController.state, equals(ABRepeatState.looping));
+        // 3. Mark Point B at dialogue end
+        state.abController.cycle(const Duration(minutes: 14, seconds: 15));
+        expect(state.abController.state, equals(ABRepeatState.looping));
 
-      // 4. Position reaches Point B -> verifies auto seek back to Point A
-      Duration? loopSeekTarget;
-      await state.abController.checkPosition(
-        const Duration(minutes: 14, seconds: 15),
-        onSeek: (t) async => loopSeekTarget = t,
-      );
-      expect(loopSeekTarget, equals(const Duration(minutes: 14, seconds: 10)));
+        // 4. Position reaches Point B -> verifies auto seek back to Point A
+        Duration? loopSeekTarget;
+        await state.abController.checkPosition(
+          const Duration(minutes: 14, seconds: 15),
+          onSeek: (t) async => loopSeekTarget = t,
+        );
+        expect(
+          loopSeekTarget,
+          equals(const Duration(minutes: 14, seconds: 10)),
+        );
 
-      // 5. Step frame to inspect lip sync
-      await simulateShortcut(tester, key: LogicalKeyboardKey.keyE);
-      expect(player.state.playing, isFalse);
-      expect(fake.hasCommand('frame-step'), isTrue);
-      await player.dispose();
-    });
-
-    testWidgets('T4.2: Sports replay analysis: 60fps video frame stepped to goal line, 3s critical replay looped', (tester) async {
-      final fake = FakePlatformPlayer(
-        initialPlaying: true,
-        initialPosition: const Duration(minutes: 88, seconds: 30),
-      );
-      final player = Player(platformPlayer: fake);
-
-      await tester.pumpWidget(wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)));
-      await tester.pumpAndSettle();
-
-      final state = tester.state<Phase2PlayerTestWrapperState>(find.byType(Phase2PlayerTestWrapper));
-
-      // 1. Step 6 frames sequentially across goal line
-      for (int i = 0; i < 6; i++) {
+        // 5. Step frame to inspect lip sync
         await simulateShortcut(tester, key: LogicalKeyboardKey.keyE);
-      }
-      expect(player.state.playing, isFalse);
-      expect(state.frameStepCount, equals(6));
+        expect(player.state.playing, isFalse);
+        expect(fake.hasCommand('frame-step'), isTrue);
+        await player.dispose();
+      },
+    );
 
-      // 2. Mark 3-second critical replay loop [88:28 -> 88:31]
-      state.abController.cycle(const Duration(minutes: 88, seconds: 28));
-      state.abController.cycle(const Duration(minutes: 88, seconds: 31));
-      expect(state.abController.state, equals(ABRepeatState.looping));
+    testWidgets(
+      'T4.2: Sports replay analysis: 60fps video frame stepped to goal line, 3s critical replay looped',
+      (tester) async {
+        final fake = FakePlatformPlayer(
+          initialPlaying: true,
+          initialPosition: const Duration(minutes: 88, seconds: 30),
+        );
+        final player = Player(platformPlayer: fake);
 
-      // 3. Verify continuous looping seek
-      await state.abController.checkPosition(
-        const Duration(minutes: 88, seconds: 31),
-        onSeek: (t) async => await player.seek(t),
+        await tester.pumpWidget(
+          wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)),
+        );
+        await tester.pumpAndSettle();
+
+        final state = tester.state<Phase2PlayerTestWrapperState>(
+          find.byType(Phase2PlayerTestWrapper),
+        );
+
+        // 1. Step 6 frames sequentially across goal line
+        for (int i = 0; i < 6; i++) {
+          await simulateShortcut(tester, key: LogicalKeyboardKey.keyE);
+        }
+        expect(player.state.playing, isFalse);
+        expect(state.frameStepCount, equals(6));
+
+        // 2. Mark 3-second critical replay loop [88:28 -> 88:31]
+        state.abController.cycle(const Duration(minutes: 88, seconds: 28));
+        state.abController.cycle(const Duration(minutes: 88, seconds: 31));
+        expect(state.abController.state, equals(ABRepeatState.looping));
+
+        // 3. Verify continuous looping seek
+        await state.abController.checkPosition(
+          const Duration(minutes: 88, seconds: 31),
+          onSeek: (t) async => await player.seek(t),
+        );
+        expect(
+          fake.seekCalls.last,
+          equals(const Duration(minutes: 88, seconds: 28)),
+        );
+        await player.dispose();
+      },
+    );
+
+    testWidgets(
+      'T4.3: Cinema crop workflow: 2.35:1 anamorphic crop, right-edge volume swipe, chapter navigation',
+      (tester) async {
+        final fake = FakePlatformPlayer(initialVolume: 100.0);
+        final player = Player(platformPlayer: fake);
+
+        await tester.pumpWidget(
+          wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)),
+        );
+        await tester.pumpAndSettle();
+
+        final state = tester.state<Phase2PlayerTestWrapperState>(
+          find.byType(Phase2PlayerTestWrapper),
+        );
+
+        // 1. Apply 2.35:1 Cinema crop
+        await state.cropController.setPreset(CropPreset.ratio2_35_1);
+        expect(fake.properties['vf'], equals('crop=ih*2.35:ih'));
+
+        // 2. Adjust volume to 160% Amber via vertical swipe
+        await tester.drag(
+          find.byType(GestureDetector).first,
+          const Offset(0, -200),
+        );
+        await tester.pumpAndSettle();
+        expect(player.state.volume, greaterThan(140.0));
+        expect(
+          VolumeSafetyColors.resolve(player.state.volume),
+          equals(VolumeSafetyColors.amber),
+        );
+
+        // 3. Navigate to next chapter
+        await player.seek(const Duration(minutes: 25));
+        expect(player.state.position, equals(const Duration(minutes: 25)));
+        await player.dispose();
+      },
+    );
+
+    testWidgets(
+      'T4.4: Weak network cellular streaming: caching set to 8000ms, demuxer buffer 128MB, continuous playback',
+      (tester) async {
+        SharedPreferences.setMockInitialValues({});
+        final prefs = await SharedPreferences.getInstance();
+        final fake = FakePlatformPlayer(initialPlaying: true);
+        final player = Player(platformPlayer: fake);
+
+        await tester.pumpWidget(
+          wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)),
+        );
+        await tester.pumpAndSettle();
+
+        final state = tester.state<Phase2PlayerTestWrapperState>(
+          find.byType(Phase2PlayerTestWrapper),
+        );
+
+        // Configure high caching resilience for weak 4G connection
+        await state.cachingController.setNetworkCachingMs(
+          8000,
+          prefs,
+          player: player,
+        );
+        await state.cachingController.setDemuxerCacheMb(
+          128,
+          prefs,
+          player: player,
+        );
+
+        expect(fake.properties['cache-secs'], equals('8.00'));
+        expect(fake.properties['demuxer-max-bytes'], equals('134217728'));
+        expect(player.state.playing, isTrue);
+        await player.dispose();
+      },
+    );
+
+    testWidgets('T4.5: Master end-to-end multi-feature playback workflow', (
+      tester,
+    ) async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final fake = FakePlatformPlayer(
+        initialPlaying: true,
+        initialVolume: 100.0,
       );
-      expect(fake.seekCalls.last, equals(const Duration(minutes: 88, seconds: 28)));
-      await player.dispose();
-    });
-
-    testWidgets('T4.3: Cinema crop workflow: 2.35:1 anamorphic crop, right-edge volume swipe, chapter navigation', (tester) async {
-      final fake = FakePlatformPlayer(initialVolume: 100.0);
       final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)));
+      await tester.pumpWidget(
+        wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)),
+      );
       await tester.pumpAndSettle();
 
-      final state = tester.state<Phase2PlayerTestWrapperState>(find.byType(Phase2PlayerTestWrapper));
-
-      // 1. Apply 2.35:1 Cinema crop
-      await state.cropController.setPreset(CropPreset.ratio2_35_1);
-      expect(fake.properties['vf'], equals('crop=ih*2.35:ih'));
-
-      // 2. Adjust volume to 160% Amber via vertical swipe
-      await tester.drag(find.byType(GestureDetector).first, const Offset(0, -200));
-      await tester.pumpAndSettle();
-      expect(player.state.volume, greaterThan(140.0));
-      expect(VolumeSafetyColors.resolve(player.state.volume), equals(VolumeSafetyColors.amber));
-
-      // 3. Navigate to next chapter
-      await player.seek(const Duration(minutes: 25));
-      expect(player.state.position, equals(const Duration(minutes: 25)));
-      await player.dispose();
-    });
-
-    testWidgets('T4.4: Weak network cellular streaming: caching set to 8000ms, demuxer buffer 128MB, continuous playback', (tester) async {
-      SharedPreferences.setMockInitialValues({});
-      final prefs = await SharedPreferences.getInstance();
-      final fake = FakePlatformPlayer(initialPlaying: true);
-      final player = Player(platformPlayer: fake);
-
-      await tester.pumpWidget(wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)));
-      await tester.pumpAndSettle();
-
-      final state = tester.state<Phase2PlayerTestWrapperState>(find.byType(Phase2PlayerTestWrapper));
-
-      // Configure high caching resilience for weak 4G connection
-      await state.cachingController.setNetworkCachingMs(8000, prefs, player: player);
-      await state.cachingController.setDemuxerCacheMb(128, prefs, player: player);
-
-      expect(fake.properties['cache-secs'], equals('8.00'));
-      expect(fake.properties['demuxer-max-bytes'], equals('134217728'));
-      expect(player.state.playing, isTrue);
-      await player.dispose();
-    });
-
-    testWidgets('T4.5: Master end-to-end multi-feature playback workflow', (tester) async {
-      SharedPreferences.setMockInitialValues({});
-      final prefs = await SharedPreferences.getInstance();
-      final fake = FakePlatformPlayer(initialPlaying: true, initialVolume: 100.0);
-      final player = Player(platformPlayer: fake);
-
-      await tester.pumpWidget(wrapWithPhase2App(child: Phase2PlayerTestWrapper(player: player)));
-      await tester.pumpAndSettle();
-
-      final state = tester.state<Phase2PlayerTestWrapperState>(find.byType(Phase2PlayerTestWrapper));
+      final state = tester.state<Phase2PlayerTestWrapperState>(
+        find.byType(Phase2PlayerTestWrapper),
+      );
 
       // 1. Verify libmpv volume-max initialized to 300.0
       expect(fake.properties['volume-max'], equals('300.0'));
 
       // 2. Configure caching buffer
-      await state.cachingController.setNetworkCachingMs(2000, prefs, player: player);
+      await state.cachingController.setNetworkCachingMs(
+        2000,
+        prefs,
+        player: player,
+      );
       expect(fake.properties['cache-secs'], equals('2.00'));
 
       // 3. Boost volume into Soft Red tier (240%)
@@ -2150,7 +2618,10 @@ void main() {
         await simulateShortcut(tester, key: LogicalKeyboardKey.arrowUp);
       }
       expect(player.state.volume, equals(240.0));
-      expect(VolumeSafetyColors.resolve(player.state.volume), equals(VolumeSafetyColors.softRed));
+      expect(
+        VolumeSafetyColors.resolve(player.state.volume),
+        equals(VolumeSafetyColors.softRed),
+      );
 
       // 4. Mark Point A & Point B for looping
       state.abController.cycle(const Duration(seconds: 5));

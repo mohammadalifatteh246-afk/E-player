@@ -1,6 +1,8 @@
 import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:media_kit/media_kit.dart';
+
 import 'decoder_models.dart';
 
 /// Internal timestamped record for sliding window frame drop analysis.
@@ -99,17 +101,17 @@ class DecoderPipelineService extends ChangeNotifier {
 
   /// Current snapshot of diagnostic telemetry.
   DecoderTelemetry get currentTelemetry => DecoderTelemetry(
-        requestedMode: _requestedMode,
-        activeDecoder: _activeDecoder,
-        codec: _videoCodec,
-        droppedFrames: _droppedFrames,
-        fps: _fps,
-        bitrate: _bitrate,
-        width: _width,
-        height: _height,
-        fallbackReason: _lastFallbackReason,
-        timestamp: DateTime.now(),
-      );
+    requestedMode: _requestedMode,
+    activeDecoder: _activeDecoder,
+    codec: _videoCodec,
+    droppedFrames: _droppedFrames,
+    fps: _fps,
+    bitrate: _bitrate,
+    width: _width,
+    height: _height,
+    fallbackReason: _lastFallbackReason,
+    timestamp: DateTime.now(),
+  );
 
   // ---------------------------------------------------------------------------
   // Lifecycle & Binding
@@ -332,10 +334,14 @@ class DecoderPipelineService extends ChangeNotifier {
     }
 
     _lastFallbackReason = reason;
-    _fallbackAuditLog.add('Cascade: ${_currentMode.label} -> ${nextTier.label} ($reason)');
+    _fallbackAuditLog.add(
+      'Cascade: ${_currentMode.label} -> ${nextTier.label} ($reason)',
+    );
     _dropHistory.clear(); // Reset drop window on fallback
 
-    debugPrint('[DecoderPipelineService] Dynamic Fallback: ${_currentMode.label} -> ${nextTier.label} | Reason: $reason');
+    debugPrint(
+      '[DecoderPipelineService] Dynamic Fallback: ${_currentMode.label} -> ${nextTier.label} | Reason: $reason',
+    );
     return await setMode(nextTier, reason: reason);
   }
 
@@ -355,20 +361,25 @@ class DecoderPipelineService extends ChangeNotifier {
   /// Records a cumulative dropped frame count sample from `vo-drop-frame-count`.
   ///
   /// Checks whether dropped frames in the sliding [kWindowDurationMs] window exceed [kDropThreshold].
-  Future<DecoderSwitchResult?> recordFrameDropSample(int cumulativeDroppedFrames, {DateTime? timestamp}) async {
+  Future<DecoderSwitchResult?> recordFrameDropSample(
+    int cumulativeDroppedFrames, {
+    DateTime? timestamp,
+  }) async {
     final now = timestamp ?? DateTime.now();
     _droppedFrames = cumulativeDroppedFrames;
     _dropHistory.add(_FrameDropRecord(now, cumulativeDroppedFrames));
 
     // Prune samples older than sliding window (2000ms)
-    _dropHistory.removeWhere((r) =>
-        now.difference(r.timestamp).inMilliseconds > kWindowDurationMs);
+    _dropHistory.removeWhere(
+      (r) => now.difference(r.timestamp).inMilliseconds > kWindowDurationMs,
+    );
 
     DecoderSwitchResult? fallbackResult;
     // Compute delta between newest and oldest samples in window
     if (_dropHistory.length >= 2) {
       final windowDrops =
-          _dropHistory.last.cumulativeDrops - _dropHistory.first.cumulativeDrops;
+          _dropHistory.last.cumulativeDrops -
+          _dropHistory.first.cumulativeDrops;
 
       if (windowDrops > kDropThreshold) {
         if (_currentMode.isHardwareAccelerated) {
@@ -386,8 +397,14 @@ class DecoderPipelineService extends ChangeNotifier {
   }
 
   /// Convenience helper to record incremental drops (adds to current [_droppedFrames]).
-  Future<DecoderSwitchResult?> reportIncrementalDrops(int drops, {DateTime? timestamp}) async {
-    return await recordFrameDropSample(_droppedFrames + drops, timestamp: timestamp);
+  Future<DecoderSwitchResult?> reportIncrementalDrops(
+    int drops, {
+    DateTime? timestamp,
+  }) async {
+    return await recordFrameDropSample(
+      _droppedFrames + drops,
+      timestamp: timestamp,
+    );
   }
 
   // ---------------------------------------------------------------------------
@@ -428,7 +445,9 @@ class DecoderPipelineService extends ChangeNotifier {
       try {
         await _customPlatform.setProperty(property, value);
       } catch (e) {
-        debugPrint('[DecoderPipelineService] CustomPlatform setProperty failed: $e');
+        debugPrint(
+          '[DecoderPipelineService] CustomPlatform setProperty failed: $e',
+        );
       }
       return;
     }
@@ -438,7 +457,9 @@ class DecoderPipelineService extends ChangeNotifier {
       try {
         await platform.setProperty(property, value);
       } catch (e) {
-        debugPrint('[DecoderPipelineService] mpv setProperty($property, $value) failed: $e');
+        debugPrint(
+          '[DecoderPipelineService] mpv setProperty($property, $value) failed: $e',
+        );
       }
     }
   }

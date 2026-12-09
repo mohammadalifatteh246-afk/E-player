@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../../ui/theme/e_design_tokens.dart';
 import '../../services/interactive_zoom_controller.dart';
 
@@ -15,7 +16,8 @@ class InteractiveZoomViewfinder extends StatefulWidget {
   });
 
   @override
-  State<InteractiveZoomViewfinder> createState() => _InteractiveZoomViewfinderState();
+  State<InteractiveZoomViewfinder> createState() =>
+      _InteractiveZoomViewfinderState();
 }
 
 class _InteractiveZoomViewfinderState extends State<InteractiveZoomViewfinder> {
@@ -63,7 +65,10 @@ class _InteractiveZoomViewfinderState extends State<InteractiveZoomViewfinder> {
       decoration: BoxDecoration(
         color: const Color(0xCC0B1220), // Frosted dark glass
         borderRadius: BorderRadius.circular(EDesign.r12),
-        border: Border.all(color: EDesign.primary.withValues(alpha: 0.4), width: 1.2),
+        border: Border.all(
+          color: EDesign.primary.withValues(alpha: 0.4),
+          width: 1.2,
+        ),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.6),
@@ -97,7 +102,11 @@ class _InteractiveZoomViewfinderState extends State<InteractiveZoomViewfinder> {
               if (widget.onClose != null)
                 GestureDetector(
                   onTap: widget.onClose,
-                  child: const Icon(Icons.close, color: EDesign.textMuted, size: 14),
+                  child: const Icon(
+                    Icons.close,
+                    color: EDesign.textMuted,
+                    size: 14,
+                  ),
                 ),
             ],
           ),
@@ -118,9 +127,7 @@ class _InteractiveZoomViewfinderState extends State<InteractiveZoomViewfinder> {
                 children: [
                   // Grid guidelines
                   Positioned.fill(
-                    child: CustomPaint(
-                      painter: _MiniMapGridPainter(),
-                    ),
+                    child: CustomPaint(painter: _MiniMapGridPainter()),
                   ),
 
                   // Active Zoom Viewport Box
@@ -133,10 +140,7 @@ class _InteractiveZoomViewfinderState extends State<InteractiveZoomViewfinder> {
                       decoration: BoxDecoration(
                         color: EDesign.primary.withValues(alpha: 0.25),
                         borderRadius: BorderRadius.circular(2),
-                        border: Border.all(
-                          color: EDesign.primary,
-                          width: 1.5,
-                        ),
+                        border: Border.all(color: EDesign.primary, width: 1.5),
                       ),
                       child: const Center(
                         child: Icon(
@@ -156,15 +160,40 @@ class _InteractiveZoomViewfinderState extends State<InteractiveZoomViewfinder> {
           // Quick Zoom Nudge Bar
           Row(
             children: [
-              Expanded(child: _buildSmallButton('-', () => widget.controller.nudgeZoom(-0.5))),
+              Expanded(
+                child: _buildSmallButton(
+                  '-',
+                  () => widget.controller.nudgeZoom(-0.5),
+                ),
+              ),
               const SizedBox(width: 3),
-              Expanded(child: _buildSmallButton('1.0x', () => widget.controller.reset())),
+              Expanded(
+                child: _buildSmallButton(
+                  '1.0x',
+                  () => widget.controller.reset(),
+                ),
+              ),
               const SizedBox(width: 3),
-              Expanded(child: _buildSmallButton('2.0x', () => widget.controller.setZoom(2.0))),
+              Expanded(
+                child: _buildSmallButton(
+                  '2.0x',
+                  () => widget.controller.setZoom(2.0),
+                ),
+              ),
               const SizedBox(width: 3),
-              Expanded(child: _buildSmallButton('4.0x', () => widget.controller.setZoom(4.0))),
+              Expanded(
+                child: _buildSmallButton(
+                  '4.0x',
+                  () => widget.controller.setZoom(4.0),
+                ),
+              ),
               const SizedBox(width: 3),
-              Expanded(child: _buildSmallButton('+', () => widget.controller.nudgeZoom(0.5))),
+              Expanded(
+                child: _buildSmallButton(
+                  '+',
+                  () => widget.controller.nudgeZoom(0.5),
+                ),
+              ),
             ],
           ),
         ],
@@ -206,10 +235,26 @@ class _MiniMapGridPainter extends CustomPainter {
       ..strokeWidth = 0.5;
 
     // Draw horizontal & vertical rule-of-thirds lines
-    canvas.drawLine(Offset(size.width / 3, 0), Offset(size.width / 3, size.height), paint);
-    canvas.drawLine(Offset(size.width * 2 / 3, 0), Offset(size.width * 2 / 3, size.height), paint);
-    canvas.drawLine(Offset(0, size.height / 3), Offset(size.width, size.height / 3), paint);
-    canvas.drawLine(Offset(0, size.height * 2 / 3), Offset(size.width, size.height * 2 / 3), paint);
+    canvas.drawLine(
+      Offset(size.width / 3, 0),
+      Offset(size.width / 3, size.height),
+      paint,
+    );
+    canvas.drawLine(
+      Offset(size.width * 2 / 3, 0),
+      Offset(size.width * 2 / 3, size.height),
+      paint,
+    );
+    canvas.drawLine(
+      Offset(0, size.height / 3),
+      Offset(size.width, size.height / 3),
+      paint,
+    );
+    canvas.drawLine(
+      Offset(0, size.height * 2 / 3),
+      Offset(size.width, size.height * 2 / 3),
+      paint,
+    );
   }
 
   @override

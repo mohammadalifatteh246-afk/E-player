@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../../ui/theme/e_design_tokens.dart';
 import '../data/teletext_closed_caption_controller.dart';
 import '../models/teletext_closed_caption_models.dart';
@@ -15,7 +16,8 @@ class TeletextOsdOverlayWidget extends StatefulWidget {
   });
 
   @override
-  State<TeletextOsdOverlayWidget> createState() => _TeletextOsdOverlayWidgetState();
+  State<TeletextOsdOverlayWidget> createState() =>
+      _TeletextOsdOverlayWidgetState();
 }
 
 class _TeletextOsdOverlayWidgetState extends State<TeletextOsdOverlayWidget> {
@@ -59,13 +61,17 @@ class _TeletextOsdOverlayWidgetState extends State<TeletextOsdOverlayWidget> {
         if (teletext.enabled) _buildTeletextScreen(teletext),
 
         // Closed Captions Channel Badge & Status (cc.c parity)
-        if (caption.isEnabled && !teletext.enabled) _buildClosedCaptionsBadge(caption),
+        if (caption.isEnabled && !teletext.enabled)
+          _buildClosedCaptionsBadge(caption),
       ],
     );
   }
 
   Widget _buildTeletextScreen(TeletextConfig teletext) {
-    final pageContent = TeletextPageContent.generate(teletext.page, teletext.subpage);
+    final pageContent = TeletextPageContent.generate(
+      teletext.page,
+      teletext.subpage,
+    );
     final isOpaque = teletext.isOpaque;
 
     return Center(
@@ -92,7 +98,10 @@ class _TeletextOsdOverlayWidgetState extends State<TeletextOsdOverlayWidget> {
               child: Row(
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: const Color(0xFFFFEB3B),
                       borderRadius: BorderRadius.circular(4),
@@ -121,12 +130,20 @@ class _TeletextOsdOverlayWidgetState extends State<TeletextOsdOverlayWidget> {
                   ),
                   const Spacer(),
                   IconButton(
-                    icon: const Icon(Icons.tune, color: Colors.white70, size: 18),
+                    icon: const Icon(
+                      Icons.tune,
+                      color: Colors.white70,
+                      size: 18,
+                    ),
                     tooltip: 'Teletext & CC Settings',
                     onPressed: widget.onOpenSettings,
                   ),
                   IconButton(
-                    icon: const Icon(Icons.close, color: Colors.white70, size: 18),
+                    icon: const Icon(
+                      Icons.close,
+                      color: Colors.white70,
+                      size: 18,
+                    ),
                     tooltip: 'Close Teletext',
                     onPressed: () => widget.controller.toggleTeletext(false),
                   ),
@@ -151,7 +168,9 @@ class _TeletextOsdOverlayWidgetState extends State<TeletextOsdOverlayWidget> {
                         fontSize: 15,
                         height: 1.25,
                         fontWeight: FontWeight.w600,
-                        color: i < 3 ? pageContent.headerColor : const Color(0xFFFFFFFF),
+                        color: i < 3
+                            ? pageContent.headerColor
+                            : const Color(0xFFFFFFFF),
                         letterSpacing: 0.5,
                       ),
                     );
@@ -255,7 +274,11 @@ class _TeletextOsdOverlayWidgetState extends State<TeletextOsdOverlayWidget> {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.closed_caption, color: Color(0xFF00E5FF), size: 18),
+            const Icon(
+              Icons.closed_caption,
+              color: Color(0xFF00E5FF),
+              size: 18,
+            ),
             const SizedBox(width: 6),
             Text(
               caption.channel.shortCode,

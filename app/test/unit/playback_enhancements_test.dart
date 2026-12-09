@@ -20,7 +20,10 @@ class FakeMpvPlatformPlayer extends PlatformPlayer {
     return properties[property];
   }
 
-  Future<void> command(List<String> command, {bool waitForInitialization = true}) async {
+  Future<void> command(
+    List<String> command, {
+    bool waitForInitialization = true,
+  }) async {
     commandCalls.add(List<String>.from(command));
   }
 
@@ -104,30 +107,33 @@ void main() {
       expect(msg, contains('Cleared'));
     });
 
-    test('checkPosition triggers seek on reaching Point B with debounce', () async {
-      final controller = ABRepeatController();
-      controller.cycle(const Duration(seconds: 5));
-      controller.cycle(const Duration(seconds: 15));
+    test(
+      'checkPosition triggers seek on reaching Point B with debounce',
+      () async {
+        final controller = ABRepeatController();
+        controller.cycle(const Duration(seconds: 5));
+        controller.cycle(const Duration(seconds: 15));
 
-      Duration? target;
-      await controller.checkPosition(
-        const Duration(seconds: 15),
-        onSeek: (t) async => target = t,
-      );
+        Duration? target;
+        await controller.checkPosition(
+          const Duration(seconds: 15),
+          onSeek: (t) async => target = t,
+        );
 
-      expect(target, equals(const Duration(seconds: 5)));
-      expect(controller.seekCount, equals(1));
-      expect(controller.isLoopSeeking, isTrue);
+        expect(target, equals(const Duration(seconds: 5)));
+        expect(controller.seekCount, equals(1));
+        expect(controller.isLoopSeeking, isTrue);
 
-      // Subsequent check throttled
-      target = null;
-      await controller.checkPosition(
-        const Duration(milliseconds: 15100),
-        onSeek: (t) async => target = t,
-      );
-      expect(target, isNull);
-      expect(controller.seekCount, equals(1));
-    });
+        // Subsequent check throttled
+        target = null;
+        await controller.checkPosition(
+          const Duration(milliseconds: 15100),
+          onSeek: (t) async => target = t,
+        );
+        expect(target, isNull);
+        expect(controller.seekCount, equals(1));
+      },
+    );
   });
 
   group('AspectCropController Unit Tests', () {
@@ -203,32 +209,41 @@ void main() {
       player.dispose();
     });
 
-    test('setDemuxerCacheMb selects valid sizes and updates demuxer byte limits', () async {
-      SharedPreferences.setMockInitialValues({});
-      final prefs = await SharedPreferences.getInstance();
-      final fake = FakeMpvPlatformPlayer();
-      final player = Player(platformPlayer: fake);
-      final controller = BufferCachingSettingsController();
+    test(
+      'setDemuxerCacheMb selects valid sizes and updates demuxer byte limits',
+      () async {
+        SharedPreferences.setMockInitialValues({});
+        final prefs = await SharedPreferences.getInstance();
+        final fake = FakeMpvPlatformPlayer();
+        final player = Player(platformPlayer: fake);
+        final controller = BufferCachingSettingsController();
 
-      await controller.setDemuxerCacheMb(64, prefs, player: player);
-      expect(controller.demuxerCacheMb, equals(64));
-      final expectedBytes = (64 * 1024 * 1024).toString();
-      expect(fake.properties['demuxer-max-bytes'], equals(expectedBytes));
-      expect(fake.properties['demuxer-max-back-bytes'], equals(expectedBytes));
-      player.dispose();
-    });
+        await controller.setDemuxerCacheMb(64, prefs, player: player);
+        expect(controller.demuxerCacheMb, equals(64));
+        final expectedBytes = (64 * 1024 * 1024).toString();
+        expect(fake.properties['demuxer-max-bytes'], equals(expectedBytes));
+        expect(
+          fake.properties['demuxer-max-back-bytes'],
+          equals(expectedBytes),
+        );
+        player.dispose();
+      },
+    );
 
-    test('loadFromPrefs restores previously persisted buffer settings', () async {
-      SharedPreferences.setMockInitialValues({
-        'networkCachingMs': 3000,
-        'demuxerCacheMb': 128,
-      });
-      final prefs = await SharedPreferences.getInstance();
-      final controller = BufferCachingSettingsController();
+    test(
+      'loadFromPrefs restores previously persisted buffer settings',
+      () async {
+        SharedPreferences.setMockInitialValues({
+          'networkCachingMs': 3000,
+          'demuxerCacheMb': 128,
+        });
+        final prefs = await SharedPreferences.getInstance();
+        final controller = BufferCachingSettingsController();
 
-      await controller.loadFromPrefs(prefs);
-      expect(controller.networkCachingMs, equals(3000));
-      expect(controller.demuxerCacheMb, equals(128));
-    });
+        await controller.loadFromPrefs(prefs);
+        expect(controller.networkCachingMs, equals(3000));
+        expect(controller.demuxerCacheMb, equals(128));
+      },
+    );
   });
 }

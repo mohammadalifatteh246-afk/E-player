@@ -1,6 +1,8 @@
 import 'dart:io';
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+
 import '../../../core/models/media_item.dart';
 import 'playlist_serializer.dart';
 
@@ -103,7 +105,10 @@ class PlaylistController extends ChangeNotifier {
 
     if (screenSize != null) {
       final maxX = math.max(0.0, screenSize.width - _panelSize.width);
-      final maxY = math.max(0.0, screenSize.height - (_isMinimized ? 48.0 : _panelSize.height));
+      final maxY = math.max(
+        0.0,
+        screenSize.height - (_isMinimized ? 48.0 : _panelSize.height),
+      );
       newX = newX.clamp(0.0, maxX);
       newY = newY.clamp(0.0, maxY);
     }

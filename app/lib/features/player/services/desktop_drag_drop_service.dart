@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:ffi' as ffi;
 import 'dart:io';
+
 import 'package:ffi/ffi.dart';
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
@@ -30,22 +31,48 @@ class DroppedItem {
   });
 
   static const Set<String> _mediaExtensions = {
-    'mp4', 'mkv', 'avi', 'mov', 'flv', 'webm', 'wmv', 'ts', 'm4v', '3gp',
-    'mpg', 'mpeg', 'm2ts', 'vob', 'divx', 'rmvb', 'asf',
-    'mp3', 'm4a', 'flac', 'wav', 'aac', 'ogg', 'wma', 'opus', 'alac', 'aiff',
+    'mp4',
+    'mkv',
+    'avi',
+    'mov',
+    'flv',
+    'webm',
+    'wmv',
+    'ts',
+    'm4v',
+    '3gp',
+    'mpg',
+    'mpeg',
+    'm2ts',
+    'vob',
+    'divx',
+    'rmvb',
+    'asf',
+    'mp3',
+    'm4a',
+    'flac',
+    'wav',
+    'aac',
+    'ogg',
+    'wma',
+    'opus',
+    'alac',
+    'aiff',
   };
 
   static const Set<String> _subtitleExtensions = {
-    'srt', 'vtt', 'ass', 'ssa', 'sub', 'smi', 'txt',
+    'srt',
+    'vtt',
+    'ass',
+    'ssa',
+    'sub',
+    'smi',
+    'txt',
   };
 
-  static const Set<String> _playlistExtensions = {
-    'm3u', 'm3u8', 'xspf',
-  };
+  static const Set<String> _playlistExtensions = {'m3u', 'm3u8', 'xspf'};
 
-  static const Set<String> _archiveExtensions = {
-    'zip', 'tar', 'gz', 'tgz',
-  };
+  static const Set<String> _archiveExtensions = {'zip', 'tar', 'gz', 'tgz'};
 
   factory DroppedItem.fromPath(String filePath) {
     final fileName = p.basename(filePath);
@@ -79,7 +106,8 @@ class DroppedItem {
       );
     }
 
-    if (fileName.toLowerCase().endsWith('.tar.gz') || _archiveExtensions.contains(ext)) {
+    if (fileName.toLowerCase().endsWith('.tar.gz') ||
+        _archiveExtensions.contains(ext)) {
       return DroppedItem(
         path: filePath,
         name: fileName,
@@ -114,10 +142,8 @@ class DroppedMediaEvent {
   final List<DroppedItem> items;
   final DateTime timestamp;
 
-  DroppedMediaEvent({
-    required this.items,
-    DateTime? timestamp,
-  }) : timestamp = timestamp ?? DateTime.now();
+  DroppedMediaEvent({required this.items, DateTime? timestamp})
+    : timestamp = timestamp ?? DateTime.now();
 
   DroppedItem? get primaryItem => items.isNotEmpty ? items.first : null;
 
@@ -152,7 +178,11 @@ class DroppedMediaEvent {
 
 // Win32 FFI Typedefs
 typedef _NativeWndProc = ffi.IntPtr Function(
-    ffi.IntPtr hwnd, ffi.Uint32 uMsg, ffi.IntPtr wParam, ffi.IntPtr lParam);
+  ffi.IntPtr hwnd,
+  ffi.Uint32 uMsg,
+  ffi.IntPtr wParam,
+  ffi.IntPtr lParam,
+);
 
 /// Service providing VLC-grade Desktop Drag-and-Drop Ingestion via pure Dart FFI.
 ///
@@ -205,14 +235,19 @@ class DesktopDragDropService {
       _hwnd = customHwnd ?? _findFlutterHwnd();
       if (_hwnd == 0) {
         debugPrint(
-            '[DesktopDragDrop] Flutter window HWND not found; awaiting window active.');
+          '[DesktopDragDrop] Flutter window HWND not found; awaiting window active.',
+        );
         return;
       }
 
       _enableDragDrop(_hwnd);
-      debugPrint('[DesktopDragDrop] Native Win32 WM_DROPFILES hooked on HWND: $_hwnd');
+      debugPrint(
+        '[DesktopDragDrop] Native Win32 WM_DROPFILES hooked on HWND: $_hwnd',
+      );
     } catch (e, stack) {
-      debugPrint('[DesktopDragDrop] Failed to initialize native Win32 FFI: $e\n$stack');
+      debugPrint(
+        '[DesktopDragDrop] Failed to initialize native Win32 FFI: $e\n$stack',
+      );
     }
   }
 
@@ -221,26 +256,31 @@ class DesktopDragDropService {
 
     // 1. Try GetActiveWindow
     try {
-      final getActive = _user32!.lookupFunction<ffi.IntPtr Function(), int Function()>(
-          'GetActiveWindow');
+      final getActive = _user32!
+          .lookupFunction<ffi.IntPtr Function(), int Function()>(
+            'GetActiveWindow',
+          );
       final hwnd = getActive();
       if (hwnd != 0) return hwnd;
     } catch (_) {}
 
     // 2. Try GetForegroundWindow
     try {
-      final getForeground =
-          _user32!.lookupFunction<ffi.IntPtr Function(), int Function()>(
-              'GetForegroundWindow');
+      final getForeground = _user32!
+          .lookupFunction<ffi.IntPtr Function(), int Function()>(
+            'GetForegroundWindow',
+          );
       final hwnd = getForeground();
       if (hwnd != 0) return hwnd;
     } catch (_) {}
 
     // 3. Try FindWindowW with class FLUTTER_RUNNER_WIN32_WINDOW
     try {
-      final findWindow = _user32!.lookupFunction<
-          ffi.IntPtr Function(ffi.Pointer<Utf16>, ffi.Pointer<Utf16>),
-          int Function(ffi.Pointer<Utf16>, ffi.Pointer<Utf16>)>('FindWindowW');
+      final findWindow = _user32!
+          .lookupFunction<
+            ffi.IntPtr Function(ffi.Pointer<Utf16>, ffi.Pointer<Utf16>),
+            int Function(ffi.Pointer<Utf16>, ffi.Pointer<Utf16>)
+          >('FindWindowW');
       final className = 'FLUTTER_RUNNER_WIN32_WINDOW'.toNativeUtf16();
       final hwnd = findWindow(className, ffi.nullptr);
       calloc.free(className);
@@ -254,9 +294,11 @@ class DesktopDragDropService {
     if (_shell32 == null || _user32 == null) return;
 
     // Enable drag acceptance
-    final dragAcceptFiles = _shell32!.lookupFunction<
-        ffi.Void Function(ffi.IntPtr, ffi.Int32),
-        void Function(int, int)>('DragAcceptFiles');
+    final dragAcceptFiles = _shell32!
+        .lookupFunction<
+          ffi.Void Function(ffi.IntPtr, ffi.Int32),
+          void Function(int, int)
+        >('DragAcceptFiles');
     dragAcceptFiles(hwnd, 1);
 
     // Create native callback for WndProc
@@ -266,20 +308,28 @@ class DesktopDragDropService {
     );
 
     // Subclass WndProc (GWLP_WNDPROC = -4)
-    _oldWndProc = _setWindowLongPtr(hwnd, -4, _nativeCallable!.nativeFunction.address);
+    _oldWndProc = _setWindowLongPtr(
+      hwnd,
+      -4,
+      _nativeCallable!.nativeFunction.address,
+    );
   }
 
   int _setWindowLongPtr(int hwnd, int nIndex, int newLong) {
     if (_user32 == null) return 0;
     try {
-      final func = _user32!.lookupFunction<
-          ffi.IntPtr Function(ffi.IntPtr, ffi.Int32, ffi.IntPtr),
-          int Function(int, int, int)>('SetWindowLongPtrW');
+      final func = _user32!
+          .lookupFunction<
+            ffi.IntPtr Function(ffi.IntPtr, ffi.Int32, ffi.IntPtr),
+            int Function(int, int, int)
+          >('SetWindowLongPtrW');
       return func(hwnd, nIndex, newLong);
     } catch (_) {
-      final func = _user32!.lookupFunction<
-          ffi.Int32 Function(ffi.IntPtr, ffi.Int32, ffi.Int32),
-          int Function(int, int, int)>('SetWindowLongW');
+      final func = _user32!
+          .lookupFunction<
+            ffi.Int32 Function(ffi.IntPtr, ffi.Int32, ffi.Int32),
+            int Function(int, int, int)
+          >('SetWindowLongW');
       return func(hwnd, nIndex, newLong);
     }
   }
@@ -294,10 +344,17 @@ class DesktopDragDropService {
 
     if (_oldWndProc != 0 && _user32 != null) {
       try {
-        final callWindowProc = _user32!.lookupFunction<
-            ffi.IntPtr Function(
-                ffi.IntPtr, ffi.IntPtr, ffi.Uint32, ffi.IntPtr, ffi.IntPtr),
-            int Function(int, int, int, int, int)>('CallWindowProcW');
+        final callWindowProc = _user32!
+            .lookupFunction<
+              ffi.IntPtr Function(
+                ffi.IntPtr,
+                ffi.IntPtr,
+                ffi.Uint32,
+                ffi.IntPtr,
+                ffi.IntPtr,
+              ),
+              int Function(int, int, int, int, int)
+            >('CallWindowProcW');
         return callWindowProc(_oldWndProc, hwnd, uMsg, wParam, lParam);
       } catch (_) {}
     }
@@ -309,12 +366,20 @@ class DesktopDragDropService {
     if (_shell32 == null) return;
 
     try {
-      final dragQueryFile = _shell32!.lookupFunction<
-          ffi.Uint32 Function(
-              ffi.IntPtr, ffi.Uint32, ffi.Pointer<ffi.Void>, ffi.Uint32),
-          int Function(int, int, ffi.Pointer<ffi.Void>, int)>('DragQueryFileW');
-      final dragFinish = _shell32!.lookupFunction<
-          ffi.Void Function(ffi.IntPtr), void Function(int)>('DragFinish');
+      final dragQueryFile = _shell32!
+          .lookupFunction<
+            ffi.Uint32 Function(
+              ffi.IntPtr,
+              ffi.Uint32,
+              ffi.Pointer<ffi.Void>,
+              ffi.Uint32,
+            ),
+            int Function(int, int, ffi.Pointer<ffi.Void>, int)
+          >('DragQueryFileW');
+      final dragFinish = _shell32!
+          .lookupFunction<ffi.Void Function(ffi.IntPtr), void Function(int)>(
+            'DragFinish',
+          );
 
       final fileCount = dragQueryFile(hDrop, 0xFFFFFFFF, ffi.nullptr, 0);
       final paths = <String>[];

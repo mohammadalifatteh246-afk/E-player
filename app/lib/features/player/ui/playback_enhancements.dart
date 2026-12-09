@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -8,12 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// - State 1: Point A set (Waiting for Point B)
 /// - State 2: Point B set (Actively looping from Point A to Point B)
 /// - State 3: Clear / Reset (Returns to normal playback)
-enum ABRepeatState {
-  off,
-  pointA,
-  looping,
-  clear,
-}
+enum ABRepeatState { off, pointA, looping, clear }
 
 class ABRepeatController {
   ABRepeatState _state = ABRepeatState.off;
@@ -58,7 +54,9 @@ class ABRepeatController {
           _pointB = currentPosition;
         }
         _state = ABRepeatState.looping;
-        onMessage?.call('A-B Loop: Active (${_formatDuration(_pointA!)} -> ${_formatDuration(_pointB!)})');
+        onMessage?.call(
+          'A-B Loop: Active (${_formatDuration(_pointA!)} -> ${_formatDuration(_pointB!)})',
+        );
         onUpdate?.call();
         return true;
 
@@ -136,7 +134,9 @@ class AspectCropController {
   CropPreset get current => presets[_currentIndex];
   int get currentIndex => _currentIndex;
 
-  Future<void> cycleNext({void Function(CropPreset preset)? onCropChanged}) async {
+  Future<void> cycleNext({
+    void Function(CropPreset preset)? onCropChanged,
+  }) async {
     _currentIndex = (_currentIndex + 1) % presets.length;
     final selected = presets[_currentIndex];
     final dynamic platform = player.platform;
@@ -144,7 +144,10 @@ class AspectCropController {
     onCropChanged?.call(selected);
   }
 
-  Future<void> setPreset(CropPreset preset, {void Function(CropPreset preset)? onCropChanged}) async {
+  Future<void> setPreset(
+    CropPreset preset, {
+    void Function(CropPreset preset)? onCropChanged,
+  }) async {
     _currentIndex = presets.indexOf(preset);
     if (_currentIndex == -1) _currentIndex = 5;
     final dynamic platform = player.platform;
@@ -156,7 +159,7 @@ class AspectCropController {
 /// Network and disk buffer caching settings controller conforming to Phase 2 R5 specification.
 class BufferCachingSettingsController {
   int _networkCachingMs = 1000; // 500ms to 10000ms, default 1000ms
-  int _demuxerCacheMb = 32;     // 16, 32, 64, 128 MB, default 32MB
+  int _demuxerCacheMb = 32; // 16, 32, 64, 128 MB, default 32MB
 
   int get networkCachingMs => _networkCachingMs;
   int get demuxerCacheMb => _demuxerCacheMb;
@@ -166,7 +169,11 @@ class BufferCachingSettingsController {
     _demuxerCacheMb = prefs.getInt('demuxerCacheMb') ?? 32;
   }
 
-  Future<void> setNetworkCachingMs(int ms, SharedPreferences prefs, {Player? player}) async {
+  Future<void> setNetworkCachingMs(
+    int ms,
+    SharedPreferences prefs, {
+    Player? player,
+  }) async {
     final clamped = ms.clamp(500, 10000);
     _networkCachingMs = clamped;
     await prefs.setInt('networkCachingMs', clamped);
@@ -177,7 +184,11 @@ class BufferCachingSettingsController {
     }
   }
 
-  Future<void> setDemuxerCacheMb(int mb, SharedPreferences prefs, {Player? player}) async {
+  Future<void> setDemuxerCacheMb(
+    int mb,
+    SharedPreferences prefs, {
+    Player? player,
+  }) async {
     const valid = [16, 32, 64, 128];
     final resolved = valid.contains(mb) ? mb : 32;
     _demuxerCacheMb = resolved;

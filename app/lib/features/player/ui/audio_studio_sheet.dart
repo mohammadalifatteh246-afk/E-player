@@ -1,6 +1,8 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:media_kit/media_kit.dart';
+
 import '../../../ui/theme/e_design_tokens.dart';
 import '../../audio/domain/audio_visualizer_engine.dart';
 import '../../audio/domain/spatial_audio_models.dart';
@@ -16,10 +18,43 @@ class AudioConfig {
 
   // 10-band Graphic EQ (dB gain: -20.0 to +20.0 dB)
   // Bands: 60Hz, 170Hz, 310Hz, 600Hz, 1kHz, 3kHz, 6kHz, 12kHz, 14kHz, 16kHz
-  static const List<int> freqs = [60, 170, 310, 600, 1000, 3000, 6000, 12000, 14000, 16000];
-  static const List<String> freqLabels = ['60', '170', '310', '600', '1K', '3K', '6K', '12K', '14K', '16K'];
+  static const List<int> freqs = [
+    60,
+    170,
+    310,
+    600,
+    1000,
+    3000,
+    6000,
+    12000,
+    14000,
+    16000,
+  ];
+  static const List<String> freqLabels = [
+    '60',
+    '170',
+    '310',
+    '600',
+    '1K',
+    '3K',
+    '6K',
+    '12K',
+    '14K',
+    '16K',
+  ];
 
-  List<double> eq = [4.5, 3.0, -1.5, -2.5, -1.0, 2.0, 4.0, 5.5, 6.0, 6.5]; // Default Rock
+  List<double> eq = [
+    4.5,
+    3.0,
+    -1.5,
+    -2.5,
+    -1.0,
+    2.0,
+    4.0,
+    5.5,
+    6.0,
+    6.5,
+  ]; // Default Rock
 
   double bassBoost = 6.0; // 0 to 12 dB
   bool bassBoostEnabled = true;
@@ -47,7 +82,18 @@ class AudioConfig {
     'Club': [0.0, 0.0, 2.0, 3.5, 3.5, 3.5, 2.0, 0.0, 0.0, 0.0],
     // 11 VLC Canonical Presets (Forensically verified against libequalizer_plugin.dll)
     'Full Bass': [-8.0, 9.6, 9.6, 5.6, 1.6, -4.0, -8.0, -10.4, -11.2, -11.2],
-    'Full Bass & Treble': [7.2, 5.6, 0.0, -7.2, -4.8, 1.6, 8.0, 11.2, 12.0, 12.0],
+    'Full Bass & Treble': [
+      7.2,
+      5.6,
+      0.0,
+      -7.2,
+      -4.8,
+      1.6,
+      8.0,
+      11.2,
+      12.0,
+      12.0,
+    ],
     'Full Treble': [-9.6, -9.6, -9.6, -4.0, 2.4, 11.2, 16.0, 16.0, 16.0, 16.8],
     'Headphones': [4.8, 11.2, 5.6, -3.2, -2.4, 1.6, 4.8, 9.6, 12.8, 14.4],
     'Large Hall': [10.4, 10.4, 5.6, 5.6, 0.0, -4.8, -4.8, -4.8, 0.0, 0.0],
@@ -98,7 +144,9 @@ class AudioConfig {
     // Pre-Amplification (MUST precede equalizer bands and DSP)
     if (preamp.abs() > 0.05) {
       final sign = preamp >= 0 ? '+' : '';
-      filters.add('volume=volume=$sign${preamp.toStringAsFixed(1)}dB:precision=fixed');
+      filters.add(
+        'volume=volume=$sign${preamp.toStringAsFixed(1)}dB:precision=fixed',
+      );
     }
 
     // Bass Boost
@@ -142,7 +190,9 @@ class AudioConfig {
     // 10-Band Graphic Equalizer
     for (int i = 0; i < freqs.length; i++) {
       if (eq[i].abs() > 0.05) {
-        filters.add('equalizer=f=${freqs[i]}:width_type=q:width=1.2:g=${eq[i].toStringAsFixed(1)}');
+        filters.add(
+          'equalizer=f=${freqs[i]}:width_type=q:width=1.2:g=${eq[i].toStringAsFixed(1)}',
+        );
       }
     }
 
@@ -155,7 +205,10 @@ class AudioConfig {
     try {
       final dynamic platform = player.platform;
       if (platform == null) return;
-      platform.setProperty('audio-delay', (audioDelay / 1000.0).toStringAsFixed(3));
+      platform.setProperty(
+        'audio-delay',
+        (audioDelay / 1000.0).toStringAsFixed(3),
+      );
     } catch (e) {
       debugPrint('[Audio Studio] mpv audio-delay error: $e');
     }
@@ -207,7 +260,11 @@ class AudioEqualizerScreen extends StatelessWidget {
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white, size: 20),
+          icon: const Icon(
+            Icons.arrow_back_ios_new,
+            color: Colors.white,
+            size: 20,
+          ),
           onPressed: () => Navigator.pop(context),
         ),
         title: const Text(
@@ -302,7 +359,10 @@ class _AudioStudioSheetState extends State<AudioStudioSheet> {
   }
 
   void _nudgeAudioDelay(double deltaMs) {
-    _config.audioDelay = (_config.audioDelay + deltaMs).clamp(-10000.0, 10000.0);
+    _config.audioDelay = (_config.audioDelay + deltaMs).clamp(
+      -10000.0,
+      10000.0,
+    );
     _config.applyAudioDelay(widget.player);
     setState(() {});
   }
@@ -322,7 +382,7 @@ class _AudioStudioSheetState extends State<AudioStudioSheet> {
   }
 
   void _showPresetPicker() {
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
       builder: (context) {
@@ -371,9 +431,14 @@ class _AudioStudioSheetState extends State<AudioStudioSheet> {
                       Navigator.pop(context);
                     },
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 18,
+                        vertical: 9,
+                      ),
                       decoration: BoxDecoration(
-                        color: isSelected ? EDesign.primary : EDesign.elevatedSurface,
+                        color: isSelected
+                            ? EDesign.primary
+                            : EDesign.elevatedSurface,
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(
                           color: isSelected ? EDesign.primary : EDesign.border,
@@ -382,8 +447,12 @@ class _AudioStudioSheetState extends State<AudioStudioSheet> {
                       child: Text(
                         p,
                         style: TextStyle(
-                          color: isSelected ? Colors.black : EDesign.textPrimary,
-                          fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                          color: isSelected
+                              ? Colors.black
+                              : EDesign.textPrimary,
+                          fontWeight: isSelected
+                              ? FontWeight.w700
+                              : FontWeight.w500,
                           fontSize: 13,
                         ),
                       ),
@@ -433,7 +502,11 @@ class _AudioStudioSheetState extends State<AudioStudioSheet> {
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.close, color: Colors.white70, size: 22),
+                  icon: const Icon(
+                    Icons.close,
+                    color: Colors.white70,
+                    size: 22,
+                  ),
                   onPressed: () => Navigator.pop(context),
                 ),
               ],
@@ -494,7 +567,10 @@ class _AudioStudioSheetState extends State<AudioStudioSheet> {
                   borderRadius: BorderRadius.circular(12),
                   onTap: _config.enabled ? _showPresetPicker : null,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 10,
+                    ),
                     decoration: BoxDecoration(
                       color: EDesign.surface,
                       borderRadius: BorderRadius.circular(12),
@@ -506,14 +582,18 @@ class _AudioStudioSheetState extends State<AudioStudioSheet> {
                         Text(
                           _config.preset,
                           style: TextStyle(
-                            color: _config.enabled ? EDesign.primary : EDesign.textMuted,
+                            color: _config.enabled
+                                ? EDesign.primary
+                                : EDesign.textMuted,
                             fontWeight: FontWeight.w700,
                             fontSize: 14,
                           ),
                         ),
                         Icon(
                           Icons.keyboard_arrow_down,
-                          color: _config.enabled ? EDesign.primary : EDesign.textMuted,
+                          color: _config.enabled
+                              ? EDesign.primary
+                              : EDesign.textMuted,
                           size: 20,
                         ),
                       ],
@@ -563,8 +643,22 @@ class _AudioStudioSheetState extends State<AudioStudioSheet> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('+20dB', style: TextStyle(color: EDesign.textMuted, fontSize: 10, fontWeight: FontWeight.w600)),
-                        Text('+20dB', style: TextStyle(color: EDesign.textMuted, fontSize: 10, fontWeight: FontWeight.w600)),
+                        Text(
+                          '+20dB',
+                          style: TextStyle(
+                            color: EDesign.textMuted,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        Text(
+                          '+20dB',
+                          style: TextStyle(
+                            color: EDesign.textMuted,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -603,8 +697,22 @@ class _AudioStudioSheetState extends State<AudioStudioSheet> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('-20dB', style: TextStyle(color: EDesign.textMuted, fontSize: 10, fontWeight: FontWeight.w600)),
-                        Text('-20dB', style: TextStyle(color: EDesign.textMuted, fontSize: 10, fontWeight: FontWeight.w600)),
+                        Text(
+                          '-20dB',
+                          style: TextStyle(
+                            color: EDesign.textMuted,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        Text(
+                          '-20dB',
+                          style: TextStyle(
+                            color: EDesign.textMuted,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -695,10 +803,18 @@ class _AudioStudioSheetState extends State<AudioStudioSheet> {
                 _config.reset(widget.player);
                 setState(() {});
               },
-              icon: const Icon(Icons.refresh, color: EDesign.textSecondary, size: 18),
+              icon: const Icon(
+                Icons.refresh,
+                color: EDesign.textSecondary,
+                size: 18,
+              ),
               label: const Text(
                 'Reset to Flat Defaults',
-                style: TextStyle(color: EDesign.textSecondary, fontSize: 13, fontWeight: FontWeight.w600),
+                style: TextStyle(
+                  color: EDesign.textSecondary,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ),
@@ -739,7 +855,11 @@ class _AudioStudioSheetState extends State<AudioStudioSheet> {
             children: [
               const Row(
                 children: [
-                  Icon(Icons.graphic_eq_rounded, color: EDesign.primary, size: 20),
+                  Icon(
+                    Icons.graphic_eq_rounded,
+                    color: EDesign.primary,
+                    size: 20,
+                  ),
                   SizedBox(width: 8),
                   Text(
                     'Real-Time Spectrum Visualizer',
@@ -780,9 +900,13 @@ class _AudioStudioSheetState extends State<AudioStudioSheet> {
                       selectedColor: EDesign.primary.withValues(alpha: 0.25),
                       backgroundColor: EDesign.elevatedSurface,
                       labelStyle: TextStyle(
-                        color: isSelected ? EDesign.primary : EDesign.textSecondary,
+                        color: isSelected
+                            ? EDesign.primary
+                            : EDesign.textSecondary,
                         fontSize: 11,
-                        fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                        fontWeight: isSelected
+                            ? FontWeight.bold
+                            : FontWeight.normal,
                       ),
                       side: BorderSide(
                         color: isSelected ? EDesign.primary : EDesign.border,
@@ -811,7 +935,11 @@ class _AudioStudioSheetState extends State<AudioStudioSheet> {
               children: [
                 const Text(
                   'Frequency Bands (spect-nbbands)',
-                  style: TextStyle(color: EDesign.textSecondary, fontSize: 12, fontWeight: FontWeight.w600),
+                  style: TextStyle(
+                    color: EDesign.textSecondary,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 Wrap(
                   spacing: 6,
@@ -825,18 +953,28 @@ class _AudioStudioSheetState extends State<AudioStudioSheet> {
                         setState(() {});
                       },
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
                         decoration: BoxDecoration(
-                          color: isSel ? EDesign.primary.withValues(alpha: 0.2) : EDesign.elevatedSurface,
+                          color: isSel
+                              ? EDesign.primary.withValues(alpha: 0.2)
+                              : EDesign.elevatedSurface,
                           borderRadius: BorderRadius.circular(EDesign.r6),
-                          border: Border.all(color: isSel ? EDesign.primary : EDesign.border, width: isSel ? 1.5 : 1.0),
+                          border: Border.all(
+                            color: isSel ? EDesign.primary : EDesign.border,
+                            width: isSel ? 1.5 : 1.0,
+                          ),
                         ),
                         child: Text(
                           '$bands',
                           style: TextStyle(
                             color: isSel ? EDesign.primary : EDesign.textMuted,
                             fontSize: 11,
-                            fontWeight: isSel ? FontWeight.bold : FontWeight.normal,
+                            fontWeight: isSel
+                                ? FontWeight.bold
+                                : FontWeight.normal,
                           ),
                         ),
                       ),
@@ -855,7 +993,10 @@ class _AudioStudioSheetState extends State<AudioStudioSheet> {
                     children: [
                       const Text(
                         'Peak Caps',
-                        style: TextStyle(color: EDesign.textSecondary, fontSize: 12),
+                        style: TextStyle(
+                          color: EDesign.textSecondary,
+                          fontSize: 12,
+                        ),
                       ),
                       const Spacer(),
                       Switch(
@@ -876,7 +1017,10 @@ class _AudioStudioSheetState extends State<AudioStudioSheet> {
                     children: [
                       Text(
                         'Amp: ${_config.visualizerSensitivity.toStringAsFixed(1)}x',
-                        style: const TextStyle(color: EDesign.textSecondary, fontSize: 12),
+                        style: const TextStyle(
+                          color: EDesign.textSecondary,
+                          fontSize: 12,
+                        ),
                       ),
                       Expanded(
                         child: Slider(
@@ -912,7 +1056,9 @@ class _AudioStudioSheetState extends State<AudioStudioSheet> {
         color: EDesign.elevatedBackground,
         borderRadius: BorderRadius.circular(EDesign.r16),
         border: Border.all(
-          color: spatial.enabled ? EDesign.primary.withValues(alpha: 0.4) : EDesign.border,
+          color: spatial.enabled
+              ? EDesign.primary.withValues(alpha: 0.4)
+              : EDesign.border,
           width: 1,
         ),
       ),
@@ -927,7 +1073,11 @@ class _AudioStudioSheetState extends State<AudioStudioSheet> {
                   color: EDesign.primary.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(EDesign.r8),
                 ),
-                child: const Icon(Icons.headphones_outlined, color: EDesign.primary, size: 18),
+                child: const Icon(
+                  Icons.headphones_outlined,
+                  color: EDesign.primary,
+                  size: 18,
+                ),
               ),
               const SizedBox(width: 8),
               const Expanded(
@@ -944,7 +1094,10 @@ class _AudioStudioSheetState extends State<AudioStudioSheet> {
                     ),
                     Text(
                       'Binaural headphone crossfeed & room acoustics (VLC parity)',
-                      style: TextStyle(color: EDesign.textMuted, fontSize: 10.5),
+                      style: TextStyle(
+                        color: EDesign.textMuted,
+                        fontSize: 10.5,
+                      ),
                     ),
                   ],
                 ),
@@ -965,16 +1118,29 @@ class _AudioStudioSheetState extends State<AudioStudioSheet> {
             const SizedBox(height: 12),
             const Text(
               'Binaural Crossfeed Preset (Anti-Fatigue)',
-              style: TextStyle(color: EDesign.textSecondary, fontSize: 11, fontWeight: FontWeight.w600),
+              style: TextStyle(
+                color: EDesign.textSecondary,
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+              ),
             ),
             const SizedBox(height: 6),
             Wrap(
               spacing: 6,
               runSpacing: 6,
               children: [
-                _buildCrossfeedChip('Bauer Std (700Hz/4.5dB)', CrossfeedPreset.bauerDefault),
-                _buildCrossfeedChip('Chu Moy (700Hz/6dB)', CrossfeedPreset.chuMoy),
-                _buildCrossfeedChip('Jan Meier (650Hz/9.5dB)', CrossfeedPreset.janMeier),
+                _buildCrossfeedChip(
+                  'Bauer Std (700Hz/4.5dB)',
+                  CrossfeedPreset.bauerDefault,
+                ),
+                _buildCrossfeedChip(
+                  'Chu Moy (700Hz/6dB)',
+                  CrossfeedPreset.chuMoy,
+                ),
+                _buildCrossfeedChip(
+                  'Jan Meier (650Hz/9.5dB)',
+                  CrossfeedPreset.janMeier,
+                ),
                 _buildCrossfeedChip('Off', CrossfeedPreset.off),
               ],
             ),
@@ -982,8 +1148,18 @@ class _AudioStudioSheetState extends State<AudioStudioSheet> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text('Room Acoustic Size', style: TextStyle(color: EDesign.textSecondary, fontSize: 11)),
-                Text('${(spatial.roomSize * 100).round()}%', style: const TextStyle(color: EDesign.primary, fontSize: 11, fontWeight: FontWeight.bold)),
+                const Text(
+                  'Room Acoustic Size',
+                  style: TextStyle(color: EDesign.textSecondary, fontSize: 11),
+                ),
+                Text(
+                  '${(spatial.roomSize * 100).round()}%',
+                  style: const TextStyle(
+                    color: EDesign.primary,
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ],
             ),
             Slider(
@@ -999,8 +1175,18 @@ class _AudioStudioSheetState extends State<AudioStudioSheet> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text('Stereo Soundstage Width', style: TextStyle(color: EDesign.textSecondary, fontSize: 11)),
-                Text('${spatial.stereoWidth.toStringAsFixed(1)}x', style: const TextStyle(color: EDesign.primary, fontSize: 11, fontWeight: FontWeight.bold)),
+                const Text(
+                  'Stereo Soundstage Width',
+                  style: TextStyle(color: EDesign.textSecondary, fontSize: 11),
+                ),
+                Text(
+                  '${spatial.stereoWidth.toStringAsFixed(1)}x',
+                  style: const TextStyle(
+                    color: EDesign.primary,
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ],
             ),
             Slider(
@@ -1015,12 +1201,19 @@ class _AudioStudioSheetState extends State<AudioStudioSheet> {
             ),
             Row(
               children: [
-                const Icon(Icons.surround_sound, color: EDesign.textMuted, size: 16),
+                const Icon(
+                  Icons.surround_sound,
+                  color: EDesign.textMuted,
+                  size: 16,
+                ),
                 const SizedBox(width: 6),
                 const Expanded(
                   child: Text(
                     'Virtual Multichannel Surround',
-                    style: TextStyle(color: EDesign.textPrimary, fontSize: 11.5),
+                    style: TextStyle(
+                      color: EDesign.textPrimary,
+                      fontSize: 11.5,
+                    ),
                   ),
                 ),
                 Switch.adaptive(
@@ -1081,7 +1274,9 @@ class _AudioStudioSheetState extends State<AudioStudioSheet> {
         color: EDesign.elevatedBackground,
         borderRadius: BorderRadius.circular(EDesign.r16),
         border: Border.all(
-          color: pitch.enabled ? EDesign.primaryCyan.withValues(alpha: 0.4) : EDesign.border,
+          color: pitch.enabled
+              ? EDesign.primaryCyan.withValues(alpha: 0.4)
+              : EDesign.border,
           width: 1,
         ),
       ),
@@ -1096,7 +1291,11 @@ class _AudioStudioSheetState extends State<AudioStudioSheet> {
                   color: EDesign.primaryCyan.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(EDesign.r8),
                 ),
-                child: const Icon(Icons.music_note_rounded, color: EDesign.primaryCyan, size: 18),
+                child: const Icon(
+                  Icons.music_note_rounded,
+                  color: EDesign.primaryCyan,
+                  size: 18,
+                ),
               ),
               const SizedBox(width: 8),
               const Expanded(
@@ -1113,7 +1312,10 @@ class _AudioStudioSheetState extends State<AudioStudioSheet> {
                     ),
                     Text(
                       'Transpose tone without altering playback speed (VLC scaletempo.c)',
-                      style: TextStyle(color: EDesign.textMuted, fontSize: 10.5),
+                      style: TextStyle(
+                        color: EDesign.textMuted,
+                        fontSize: 10.5,
+                      ),
                     ),
                   ],
                 ),
@@ -1134,7 +1336,11 @@ class _AudioStudioSheetState extends State<AudioStudioSheet> {
             const SizedBox(height: 12),
             const Text(
               'Acoustic Pitch Presets',
-              style: TextStyle(color: EDesign.textSecondary, fontSize: 11, fontWeight: FontWeight.w600),
+              style: TextStyle(
+                color: EDesign.textSecondary,
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+              ),
             ),
             const SizedBox(height: 6),
             Wrap(
@@ -1142,25 +1348,51 @@ class _AudioStudioSheetState extends State<AudioStudioSheet> {
               runSpacing: 6,
               children: [
                 _buildPitchPresetChip('Flat', AudioPitchPreset.flat),
-                _buildPitchPresetChip('Chipmunk (+12st)', AudioPitchPreset.chipmunk),
-                _buildPitchPresetChip('Deep Voice (-12st)', AudioPitchPreset.deepVoice),
-                _buildPitchPresetChip('Male->Female (+4st)', AudioPitchPreset.maleToFemale),
-                _buildPitchPresetChip('Female->Male (-4st)', AudioPitchPreset.femaleToMale),
-                _buildPitchPresetChip('A432 Hz', AudioPitchPreset.concertPitch432),
-                _buildPitchPresetChip('Fifth (+7st)', AudioPitchPreset.fifthInterval),
+                _buildPitchPresetChip(
+                  'Chipmunk (+12st)',
+                  AudioPitchPreset.chipmunk,
+                ),
+                _buildPitchPresetChip(
+                  'Deep Voice (-12st)',
+                  AudioPitchPreset.deepVoice,
+                ),
+                _buildPitchPresetChip(
+                  'Male->Female (+4st)',
+                  AudioPitchPreset.maleToFemale,
+                ),
+                _buildPitchPresetChip(
+                  'Female->Male (-4st)',
+                  AudioPitchPreset.femaleToMale,
+                ),
+                _buildPitchPresetChip(
+                  'A432 Hz',
+                  AudioPitchPreset.concertPitch432,
+                ),
+                _buildPitchPresetChip(
+                  'Fifth (+7st)',
+                  AudioPitchPreset.fifthInterval,
+                ),
               ],
             ),
             const SizedBox(height: 14),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text('Semitone Transposition', style: TextStyle(color: EDesign.textSecondary, fontSize: 11)),
+                const Text(
+                  'Semitone Transposition',
+                  style: TextStyle(color: EDesign.textSecondary, fontSize: 11),
+                ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
                     color: EDesign.primaryCyan.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: EDesign.primaryCyan.withValues(alpha: 0.3)),
+                    border: Border.all(
+                      color: EDesign.primaryCyan.withValues(alpha: 0.3),
+                    ),
                   ),
                   child: Text(
                     '$sign$semitones st (${pitch.pitchRatio.toStringAsFixed(2)}x)',
@@ -1177,7 +1409,11 @@ class _AudioStudioSheetState extends State<AudioStudioSheet> {
               children: [
                 IconButton(
                   key: const Key('pitch_nudge_semitone_minus'),
-                  icon: const Icon(Icons.remove_circle_outline, color: EDesign.textSecondary, size: 20),
+                  icon: const Icon(
+                    Icons.remove_circle_outline,
+                    color: EDesign.textSecondary,
+                    size: 20,
+                  ),
                   tooltip: '-1 Semitone',
                   onPressed: () {
                     setState(() => pitch.setSemitones(pitch.semitones - 1));
@@ -1201,7 +1437,11 @@ class _AudioStudioSheetState extends State<AudioStudioSheet> {
                 ),
                 IconButton(
                   key: const Key('pitch_nudge_semitone_plus'),
-                  icon: const Icon(Icons.add_circle_outline, color: EDesign.primaryCyan, size: 20),
+                  icon: const Icon(
+                    Icons.add_circle_outline,
+                    color: EDesign.primaryCyan,
+                    size: 20,
+                  ),
                   tooltip: '+1 Semitone',
                   onPressed: () {
                     setState(() => pitch.setSemitones(pitch.semitones + 1));
@@ -1213,10 +1453,17 @@ class _AudioStudioSheetState extends State<AudioStudioSheet> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text('Fine Tuning (Cents)', style: TextStyle(color: EDesign.textSecondary, fontSize: 11)),
+                const Text(
+                  'Fine Tuning (Cents)',
+                  style: TextStyle(color: EDesign.textSecondary, fontSize: 11),
+                ),
                 Text(
                   '$centsSign${cents.toStringAsFixed(1)} cents',
-                  style: const TextStyle(color: EDesign.primaryCyan, fontSize: 11, fontWeight: FontWeight.bold),
+                  style: const TextStyle(
+                    color: EDesign.primaryCyan,
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ],
             ),
@@ -1238,8 +1485,18 @@ class _AudioStudioSheetState extends State<AudioStudioSheet> {
               children: [
                 TextButton.icon(
                   key: const Key('pitch_reset_button'),
-                  icon: const Icon(Icons.refresh, size: 14, color: EDesign.textSecondary),
-                  label: const Text('Reset Pitch', style: TextStyle(color: EDesign.textSecondary, fontSize: 11)),
+                  icon: const Icon(
+                    Icons.refresh,
+                    size: 14,
+                    color: EDesign.textSecondary,
+                  ),
+                  label: const Text(
+                    'Reset Pitch',
+                    style: TextStyle(
+                      color: EDesign.textSecondary,
+                      fontSize: 11,
+                    ),
+                  ),
                   onPressed: () {
                     setState(() => pitch.reset());
                     _debouncedApply();
@@ -1290,7 +1547,9 @@ class _AudioStudioSheetState extends State<AudioStudioSheet> {
         color: EDesign.elevatedBackground,
         borderRadius: BorderRadius.circular(EDesign.r16),
         border: Border.all(
-          color: comp.enabled ? EDesign.warning.withValues(alpha: 0.4) : EDesign.border,
+          color: comp.enabled
+              ? EDesign.warning.withValues(alpha: 0.4)
+              : EDesign.border,
           width: 1,
         ),
       ),
@@ -1305,7 +1564,11 @@ class _AudioStudioSheetState extends State<AudioStudioSheet> {
                   color: EDesign.warning.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(EDesign.r8),
                 ),
-                child: const Icon(Icons.compress_rounded, color: EDesign.warning, size: 18),
+                child: const Icon(
+                  Icons.compress_rounded,
+                  color: EDesign.warning,
+                  size: 18,
+                ),
               ),
               const SizedBox(width: 8),
               const Expanded(
@@ -1322,7 +1585,10 @@ class _AudioStudioSheetState extends State<AudioStudioSheet> {
                     ),
                     Text(
                       'Tame loud peaks & boost quiet whispers (VLC compressor.c)',
-                      style: TextStyle(color: EDesign.textMuted, fontSize: 10.5),
+                      style: TextStyle(
+                        color: EDesign.textMuted,
+                        fontSize: 10.5,
+                      ),
                     ),
                   ],
                 ),
@@ -1343,19 +1609,41 @@ class _AudioStudioSheetState extends State<AudioStudioSheet> {
             const SizedBox(height: 12),
             const Text(
               'Acoustic Compression Profiles',
-              style: TextStyle(color: EDesign.textSecondary, fontSize: 11, fontWeight: FontWeight.w600),
+              style: TextStyle(
+                color: EDesign.textSecondary,
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+              ),
             ),
             const SizedBox(height: 6),
             Wrap(
               spacing: 6,
               runSpacing: 6,
               children: [
-                _buildCompressorPresetChip('Balanced (Default)', AudioCompressorPreset.balancedDefault),
-                _buildCompressorPresetChip('Night Cinema', AudioCompressorPreset.nightCinema),
-                _buildCompressorPresetChip('Speech / Podcast', AudioCompressorPreset.speechBroadcast),
-                _buildCompressorPresetChip('Hard Limiter', AudioCompressorPreset.hardLimiter),
-                _buildCompressorPresetChip('Subtle Acoustic', AudioCompressorPreset.subtleAcoustic),
-                _buildCompressorPresetChip('Heavy Squeeze', AudioCompressorPreset.heavySqueeze),
+                _buildCompressorPresetChip(
+                  'Balanced (Default)',
+                  AudioCompressorPreset.balancedDefault,
+                ),
+                _buildCompressorPresetChip(
+                  'Night Cinema',
+                  AudioCompressorPreset.nightCinema,
+                ),
+                _buildCompressorPresetChip(
+                  'Speech / Podcast',
+                  AudioCompressorPreset.speechBroadcast,
+                ),
+                _buildCompressorPresetChip(
+                  'Hard Limiter',
+                  AudioCompressorPreset.hardLimiter,
+                ),
+                _buildCompressorPresetChip(
+                  'Subtle Acoustic',
+                  AudioCompressorPreset.subtleAcoustic,
+                ),
+                _buildCompressorPresetChip(
+                  'Heavy Squeeze',
+                  AudioCompressorPreset.heavySqueeze,
+                ),
               ],
             ),
             const SizedBox(height: 14),
@@ -1364,8 +1652,18 @@ class _AudioStudioSheetState extends State<AudioStudioSheet> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text('Threshold (Trigger Level)', style: TextStyle(color: EDesign.textSecondary, fontSize: 11)),
-                Text('${comp.threshold.toStringAsFixed(1)} dB', style: const TextStyle(color: EDesign.warning, fontSize: 11, fontWeight: FontWeight.bold)),
+                const Text(
+                  'Threshold (Trigger Level)',
+                  style: TextStyle(color: EDesign.textSecondary, fontSize: 11),
+                ),
+                Text(
+                  '${comp.threshold.toStringAsFixed(1)} dB',
+                  style: const TextStyle(
+                    color: EDesign.warning,
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ],
             ),
             Slider(
@@ -1386,8 +1684,18 @@ class _AudioStudioSheetState extends State<AudioStudioSheet> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text('Ratio (Compression Slope)', style: TextStyle(color: EDesign.textSecondary, fontSize: 11)),
-                Text('${comp.ratio.toStringAsFixed(1)}:1', style: const TextStyle(color: EDesign.warning, fontSize: 11, fontWeight: FontWeight.bold)),
+                const Text(
+                  'Ratio (Compression Slope)',
+                  style: TextStyle(color: EDesign.textSecondary, fontSize: 11),
+                ),
+                Text(
+                  '${comp.ratio.toStringAsFixed(1)}:1',
+                  style: const TextStyle(
+                    color: EDesign.warning,
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ],
             ),
             Slider(
@@ -1408,8 +1716,18 @@ class _AudioStudioSheetState extends State<AudioStudioSheet> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text('Makeup Gain', style: TextStyle(color: EDesign.textSecondary, fontSize: 11)),
-                Text('+${comp.makeupGain.toStringAsFixed(1)} dB', style: const TextStyle(color: EDesign.warning, fontSize: 11, fontWeight: FontWeight.bold)),
+                const Text(
+                  'Makeup Gain',
+                  style: TextStyle(color: EDesign.textSecondary, fontSize: 11),
+                ),
+                Text(
+                  '+${comp.makeupGain.toStringAsFixed(1)} dB',
+                  style: const TextStyle(
+                    color: EDesign.warning,
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ],
             ),
             Slider(
@@ -1430,8 +1748,18 @@ class _AudioStudioSheetState extends State<AudioStudioSheet> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text('Knee Radius (Soft/Hard Curve)', style: TextStyle(color: EDesign.textSecondary, fontSize: 11)),
-                Text('${comp.knee.toStringAsFixed(1)} dB', style: const TextStyle(color: EDesign.warning, fontSize: 11, fontWeight: FontWeight.bold)),
+                const Text(
+                  'Knee Radius (Soft/Hard Curve)',
+                  style: TextStyle(color: EDesign.textSecondary, fontSize: 11),
+                ),
+                Text(
+                  '${comp.knee.toStringAsFixed(1)} dB',
+                  style: const TextStyle(
+                    color: EDesign.warning,
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ],
             ),
             Slider(
@@ -1458,8 +1786,21 @@ class _AudioStudioSheetState extends State<AudioStudioSheet> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text('Attack', style: TextStyle(color: EDesign.textSecondary, fontSize: 11)),
-                          Text('${comp.attack.round()} ms', style: const TextStyle(color: EDesign.warning, fontSize: 11, fontWeight: FontWeight.bold)),
+                          const Text(
+                            'Attack',
+                            style: TextStyle(
+                              color: EDesign.textSecondary,
+                              fontSize: 11,
+                            ),
+                          ),
+                          Text(
+                            '${comp.attack.round()} ms',
+                            style: const TextStyle(
+                              color: EDesign.warning,
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
                         ],
                       ),
                       Slider(
@@ -1485,8 +1826,21 @@ class _AudioStudioSheetState extends State<AudioStudioSheet> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text('Release', style: TextStyle(color: EDesign.textSecondary, fontSize: 11)),
-                          Text('${comp.release.round()} ms', style: const TextStyle(color: EDesign.warning, fontSize: 11, fontWeight: FontWeight.bold)),
+                          const Text(
+                            'Release',
+                            style: TextStyle(
+                              color: EDesign.textSecondary,
+                              fontSize: 11,
+                            ),
+                          ),
+                          Text(
+                            '${comp.release.round()} ms',
+                            style: const TextStyle(
+                              color: EDesign.warning,
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
                         ],
                       ),
                       Slider(
@@ -1514,7 +1868,13 @@ class _AudioStudioSheetState extends State<AudioStudioSheet> {
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Text('RMS Detection', style: TextStyle(color: EDesign.textSecondary, fontSize: 11)),
+                    const Text(
+                      'RMS Detection',
+                      style: TextStyle(
+                        color: EDesign.textSecondary,
+                        fontSize: 11,
+                      ),
+                    ),
                     const SizedBox(width: 4),
                     Switch.adaptive(
                       key: const Key('compressor_rms_toggle'),
@@ -1530,8 +1890,18 @@ class _AudioStudioSheetState extends State<AudioStudioSheet> {
                 ),
                 TextButton.icon(
                   key: const Key('compressor_reset_button'),
-                  icon: const Icon(Icons.refresh, size: 14, color: EDesign.textSecondary),
-                  label: const Text('Reset DRC', style: TextStyle(color: EDesign.textSecondary, fontSize: 11)),
+                  icon: const Icon(
+                    Icons.refresh,
+                    size: 14,
+                    color: EDesign.textSecondary,
+                  ),
+                  label: const Text(
+                    'Reset DRC',
+                    style: TextStyle(
+                      color: EDesign.textSecondary,
+                      fontSize: 11,
+                    ),
+                  ),
                   onPressed: () {
                     setState(() => comp.reset());
                     _debouncedApply();
@@ -1545,7 +1915,10 @@ class _AudioStudioSheetState extends State<AudioStudioSheet> {
     );
   }
 
-  Widget _buildCompressorPresetChip(String label, AudioCompressorPreset preset) {
+  Widget _buildCompressorPresetChip(
+    String label,
+    AudioCompressorPreset preset,
+  ) {
     final isSelected = _config.compressor.preset == preset;
     return ChoiceChip(
       label: Text(
@@ -1604,7 +1977,10 @@ class _AudioStudioSheetState extends State<AudioStudioSheet> {
               ),
               Container(
                 key: const Key('audio_delay_badge'),
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: EDesign.elevatedSurface,
                   borderRadius: BorderRadius.circular(EDesign.r8),
@@ -1640,8 +2016,12 @@ class _AudioStudioSheetState extends State<AudioStudioSheet> {
                     thumbColor: EDesign.primary,
                     overlayColor: EDesign.primary.withValues(alpha: 0.25),
                     trackHeight: 3.0,
-                    thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6.0),
-                    overlayShape: const RoundSliderOverlayShape(overlayRadius: 14.0),
+                    thumbShape: const RoundSliderThumbShape(
+                      enabledThumbRadius: 6.0,
+                    ),
+                    overlayShape: const RoundSliderOverlayShape(
+                      overlayRadius: 14.0,
+                    ),
                   ),
                   child: Slider(
                     key: const Key('audio_delay_slider'),
@@ -1672,11 +2052,31 @@ class _AudioStudioSheetState extends State<AudioStudioSheet> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              _buildNudgeButton('-100ms', const Key('audio_delay_nudge_minus_100'), () => _nudgeAudioDelay(-100)),
-              _buildNudgeButton('-50ms', const Key('audio_delay_nudge_minus_50'), () => _nudgeAudioDelay(-50)),
-              _buildNudgeButton('Reset', const Key('audio_delay_nudge_reset'), _resetAudioDelay),
-              _buildNudgeButton('+50ms', const Key('audio_delay_nudge_plus_50'), () => _nudgeAudioDelay(50)),
-              _buildNudgeButton('+100ms', const Key('audio_delay_nudge_plus_100'), () => _nudgeAudioDelay(100)),
+              _buildNudgeButton(
+                '-100ms',
+                const Key('audio_delay_nudge_minus_100'),
+                () => _nudgeAudioDelay(-100),
+              ),
+              _buildNudgeButton(
+                '-50ms',
+                const Key('audio_delay_nudge_minus_50'),
+                () => _nudgeAudioDelay(-50),
+              ),
+              _buildNudgeButton(
+                'Reset',
+                const Key('audio_delay_nudge_reset'),
+                _resetAudioDelay,
+              ),
+              _buildNudgeButton(
+                '+50ms',
+                const Key('audio_delay_nudge_plus_50'),
+                () => _nudgeAudioDelay(50),
+              ),
+              _buildNudgeButton(
+                '+100ms',
+                const Key('audio_delay_nudge_plus_100'),
+                () => _nudgeAudioDelay(100),
+              ),
             ],
           ),
         ],
@@ -1739,7 +2139,10 @@ class _AudioStudioSheetState extends State<AudioStudioSheet> {
                 Row(
                   children: [
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
                       decoration: BoxDecoration(
                         color: EDesign.elevatedSurface,
                         borderRadius: BorderRadius.circular(EDesign.r8),
@@ -1792,8 +2195,12 @@ class _AudioStudioSheetState extends State<AudioStudioSheet> {
                       thumbColor: EDesign.primary,
                       overlayColor: EDesign.primary.withValues(alpha: 0.25),
                       trackHeight: 3.0,
-                      thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6.0),
-                      overlayShape: const RoundSliderOverlayShape(overlayRadius: 14.0),
+                      thumbShape: const RoundSliderThumbShape(
+                        enabledThumbRadius: 6.0,
+                      ),
+                      overlayShape: const RoundSliderOverlayShape(
+                        overlayRadius: 14.0,
+                      ),
                     ),
                     child: Slider(
                       value: preampVal.clamp(-20.0, 20.0),
@@ -1861,7 +2268,9 @@ class _AudioStudioSheetState extends State<AudioStudioSheet> {
                 thumbShape: RoundSliderThumbShape(
                   enabledThumbRadius: isFocused ? 7.0 : 5.0,
                 ),
-                overlayShape: const RoundSliderOverlayShape(overlayRadius: 14.0),
+                overlayShape: const RoundSliderOverlayShape(
+                  overlayRadius: 14.0,
+                ),
               ),
               child: Slider(
                 value: value.clamp(-20.0, 20.0),
@@ -2038,7 +2447,10 @@ class AudioDelaySyncCardState extends State<AudioDelaySyncCard> {
     if (widget.player != null) {
       try {
         final dynamic platform = widget.player!.platform;
-        platform.setProperty('audio-delay', (_delayMs / 1000.0).toStringAsFixed(3));
+        platform.setProperty(
+          'audio-delay',
+          (_delayMs / 1000.0).toStringAsFixed(3),
+        );
       } catch (_) {}
     }
     widget.onDelayChanged?.call(_delayMs);
@@ -2085,7 +2497,10 @@ class AudioDelaySyncCardState extends State<AudioDelaySyncCard> {
               ),
               Container(
                 key: const Key('audio_delay_badge'),
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: EDesign.elevatedSurface,
                   borderRadius: BorderRadius.circular(EDesign.r8),
@@ -2105,7 +2520,10 @@ class AudioDelaySyncCardState extends State<AudioDelaySyncCard> {
           const SizedBox(height: 12),
           Row(
             children: [
-              const Text('-10.0s', style: TextStyle(color: EDesign.textMuted, fontSize: 10)),
+              const Text(
+                '-10.0s',
+                style: TextStyle(color: EDesign.textMuted, fontSize: 10),
+              ),
               Expanded(
                 child: SliderTheme(
                   data: SliderTheme.of(context).copyWith(
@@ -2126,18 +2544,41 @@ class AudioDelaySyncCardState extends State<AudioDelaySyncCard> {
                   ),
                 ),
               ),
-              const Text('+10.0s', style: TextStyle(color: EDesign.textMuted, fontSize: 10)),
+              const Text(
+                '+10.0s',
+                style: TextStyle(color: EDesign.textMuted, fontSize: 10),
+              ),
             ],
           ),
           const SizedBox(height: 8),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              _buildNudgeBtn('-100ms', const Key('audio_delay_nudge_minus_100'), () => nudge(-100)),
-              _buildNudgeBtn('-50ms', const Key('audio_delay_nudge_minus_50'), () => nudge(-50)),
-              _buildNudgeBtn('Reset', const Key('audio_delay_nudge_reset'), reset),
-              _buildNudgeBtn('+50ms', const Key('audio_delay_nudge_plus_50'), () => nudge(50)),
-              _buildNudgeBtn('+100ms', const Key('audio_delay_nudge_plus_100'), () => nudge(100)),
+              _buildNudgeBtn(
+                '-100ms',
+                const Key('audio_delay_nudge_minus_100'),
+                () => nudge(-100),
+              ),
+              _buildNudgeBtn(
+                '-50ms',
+                const Key('audio_delay_nudge_minus_50'),
+                () => nudge(-50),
+              ),
+              _buildNudgeBtn(
+                'Reset',
+                const Key('audio_delay_nudge_reset'),
+                reset,
+              ),
+              _buildNudgeBtn(
+                '+50ms',
+                const Key('audio_delay_nudge_plus_50'),
+                () => nudge(50),
+              ),
+              _buildNudgeBtn(
+                '+100ms',
+                const Key('audio_delay_nudge_plus_100'),
+                () => nudge(100),
+              ),
             ],
           ),
         ],
@@ -2155,7 +2596,10 @@ class AudioDelaySyncCardState extends State<AudioDelaySyncCard> {
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         minimumSize: const Size(54, 32),
       ),
-      child: Text(label, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
+      child: Text(
+        label,
+        style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
+      ),
     );
   }
 }

@@ -10,7 +10,8 @@ class MockDlnaHttpTransport implements DlnaHttpTransport {
 
   @override
   Future<String> fetchXml(Uri uri) async {
-    return xmlResponse ?? '''
+    return xmlResponse ??
+        '''
 <root xmlns="urn:schemas-upnp-org:device-1-0">
   <device>
     <deviceType>urn:schemas-upnp-org:device:MediaServer:1</deviceType>
@@ -28,7 +29,8 @@ class MockDlnaHttpTransport implements DlnaHttpTransport {
 
   @override
   Future<String> postSoap(Uri uri, String soapAction, String body) async {
-    return soapResponse ?? '''
+    return soapResponse ??
+        '''
 <s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/">
   <s:Body>
     <u:BrowseResponse xmlns:u="urn:schemas-upnp-org:service:ContentDirectory:1">
@@ -63,7 +65,9 @@ void main() {
       service = DlnaService(transport: transport, includeDemoServers: true);
     });
 
-    testWidgets('1. Renders server list and displays discovered servers', (tester) async {
+    testWidgets('1. Renders server list and displays discovered servers', (
+      tester,
+    ) async {
       await tester.binding.setSurfaceSize(const Size(800, 1000));
       addTearDown(() => tester.binding.setSurfaceSize(null));
 
@@ -82,12 +86,17 @@ void main() {
 
       expect(find.text('DLNA / UPnP Media Servers'), findsOneWidget);
       expect(find.byKey(const Key('dlna_scan_button')), findsOneWidget);
-      expect(find.byKey(const Key('dlna_manual_connect_button')), findsOneWidget);
+      expect(
+        find.byKey(const Key('dlna_manual_connect_button')),
+        findsOneWidget,
+      );
       expect(find.text('Plex Media Server (Living Room)'), findsOneWidget);
       expect(find.text('Synology NAS (DiskStation)'), findsOneWidget);
     });
 
-    testWidgets('2. Selects server, browses folder, and plays stream item', (tester) async {
+    testWidgets('2. Selects server, browses folder, and plays stream item', (
+      tester,
+    ) async {
       await tester.binding.setSurfaceSize(const Size(800, 1000));
       addTearDown(() => tester.binding.setSurfaceSize(null));
 
@@ -109,7 +118,9 @@ void main() {
       await tester.pumpAndSettle();
 
       // Tap Plex server tile
-      final serverTile = find.byKey(const Key('dlna_server_tile_uuid:plex-media-server-01'));
+      final serverTile = find.byKey(
+        const Key('dlna_server_tile_uuid:plex-media-server-01'),
+      );
       expect(serverTile, findsOneWidget);
       await tester.tap(serverTile);
       await tester.pumpAndSettle();
@@ -133,10 +144,15 @@ void main() {
       await tester.tap(playBtn);
       await tester.pumpAndSettle();
       expect(playedItem, isNotNull);
-      expect(playedItem!.streamUrl, equals('http://192.168.1.100:8200/media/bladerunner.mkv'));
+      expect(
+        playedItem!.streamUrl,
+        equals('http://192.168.1.100:8200/media/bladerunner.mkv'),
+      );
     });
 
-    testWidgets('3. Navigates back from container to server list', (tester) async {
+    testWidgets('3. Navigates back from container to server list', (
+      tester,
+    ) async {
       await tester.binding.setSurfaceSize(const Size(800, 1000));
       addTearDown(() => tester.binding.setSurfaceSize(null));
 
@@ -154,7 +170,9 @@ void main() {
       await tester.pumpAndSettle();
 
       // Drill into server
-      await tester.tap(find.byKey(const Key('dlna_server_tile_uuid:plex-media-server-01')));
+      await tester.tap(
+        find.byKey(const Key('dlna_server_tile_uuid:plex-media-server-01')),
+      );
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('dlna_browser_back_button')), findsOneWidget);
 
@@ -166,11 +184,16 @@ void main() {
       expect(find.text('Plex Media Server (Living Room)'), findsOneWidget);
     });
 
-    testWidgets('4. Manual connect dialog adds server from URL', (tester) async {
+    testWidgets('4. Manual connect dialog adds server from URL', (
+      tester,
+    ) async {
       await tester.binding.setSurfaceSize(const Size(800, 1000));
       addTearDown(() => tester.binding.setSurfaceSize(null));
 
-      final emptyService = DlnaService(transport: transport, includeDemoServers: false);
+      final emptyService = DlnaService(
+        transport: transport,
+        includeDemoServers: false,
+      );
 
       await tester.pumpWidget(
         MaterialApp(
@@ -192,7 +215,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key('dlna_url_input')), findsOneWidget);
-      await tester.enterText(find.byKey(const Key('dlna_url_input')), 'http://192.168.1.55:8200/desc.xml');
+      await tester.enterText(
+        find.byKey(const Key('dlna_url_input')),
+        'http://192.168.1.55:8200/desc.xml',
+      );
       await tester.pumpAndSettle();
 
       await tester.tap(find.byKey(const Key('dlna_url_connect_btn')));

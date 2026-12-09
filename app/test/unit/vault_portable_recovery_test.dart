@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -12,24 +13,34 @@ void main() {
   });
 
   group('VaultKeystoreCrypto Unit Tests (Dual-Slot Key Envelope)', () {
-    test('1. Generates valid recovery keys and normalizes hyphen/case variations', () {
-      final key = VaultKeystoreCrypto.generateRecoveryKey();
-      expect(key.startsWith('EPLY-'), isTrue);
-      expect(key.split('-').length, 7);
+    test(
+      '1. Generates valid recovery keys and normalizes hyphen/case variations',
+      () {
+        final key = VaultKeystoreCrypto.generateRecoveryKey();
+        expect(key.startsWith('EPLY-'), isTrue);
+        expect(key.split('-').length, 7);
 
-      final lowerSpaced = key.toLowerCase().replaceAll('-', ' ');
-      expect(
-        VaultKeystoreCrypto.normalizeRecoveryInput(lowerSpaced),
-        VaultKeystoreCrypto.normalizeRecoveryInput(key),
-      );
-      expect(VaultKeystoreCrypto.buildSafeHint(key), contains('••••'));
-    });
+        final lowerSpaced = key.toLowerCase().replaceAll('-', ' ');
+        expect(
+          VaultKeystoreCrypto.normalizeRecoveryInput(lowerSpaced),
+          VaultKeystoreCrypto.normalizeRecoveryInput(key),
+        );
+        expect(VaultKeystoreCrypto.buildSafeHint(key), contains('••••'));
+      },
+    );
 
     test('2. Wraps and unwraps masterKey independently via PIN slot and Recovery slot', () {
       final originalKey = VaultKeystoreCrypto.generateRecoveryKey();
-      final normRecovery = VaultKeystoreCrypto.normalizeRecoveryInput(originalKey);
+      final normRecovery = VaultKeystoreCrypto.normalizeRecoveryInput(
+        originalKey,
+      );
 
-      final fakeMaster = VaultKeystoreCrypto.deriveKek('seed-secret-material', [1, 2, 3, 4]);
+      final fakeMaster = VaultKeystoreCrypto.deriveKek('seed-secret-material', [
+        1,
+        2,
+        3,
+        4,
+      ]);
       final masterKeyObj = VaultKeystoreCrypto.unwrapMasterKey(
         slot: VaultKeystoreCrypto.wrapMasterKey(
           masterKey: VaultService.createMasterKeyForTesting(fakeMaster),
@@ -44,11 +55,17 @@ void main() {
         secret: normRecovery,
       );
       expect(
-        VaultKeystoreCrypto.unwrapMasterKey(slot: recoverySlot, secret: normRecovery)?.bytes,
+        VaultKeystoreCrypto.unwrapMasterKey(
+          slot: recoverySlot,
+          secret: normRecovery,
+        )?.bytes,
         equals(masterKeyObj.bytes),
       );
       expect(
-        VaultKeystoreCrypto.unwrapMasterKey(slot: recoverySlot, secret: 'EPLY-WRONG-KEY'),
+        VaultKeystoreCrypto.unwrapMasterKey(
+          slot: recoverySlot,
+          secret: 'EPLY-WRONG-KEY',
+        ),
         isNull,
       );
     });
@@ -56,15 +73,27 @@ void main() {
 
   group('Portable Multi-Drive & Reinstall Recovery Integration Tests', () {
     test('3. Full app uninstall simulation: empty SharedPreferences recovers D:/ vault via PIN alone', () async {
-      final externalDriveDir = await Directory.systemTemp.createTemp('mock_d_drive_vault_');
-      final sourceMediaDir = await Directory.systemTemp.createTemp('mock_d_source_media_');
+      final externalDriveDir = await Directory.systemTemp.createTemp(
+        'mock_d_drive_vault_',
+      );
+      final sourceMediaDir = await Directory.systemTemp.createTemp(
+        'mock_d_source_media_',
+      );
 
       try {
-        final externalVaultPath = p.join(externalDriveDir.path, '.eplayer_vault');
+        final externalVaultPath = p.join(
+          externalDriveDir.path,
+          '.eplayer_vault',
+        );
 
         // Phase A: Original installation sets PIN, stores a 4K video in D:\.eplayer_vault
-        final sourceVideo = File(p.join(sourceMediaDir.path, '4k_vacation.mkv'));
-        final samplePayload = List<int>.generate(256 * 1024, (i) => (i * 17) % 256);
+        final sourceVideo = File(
+          p.join(sourceMediaDir.path, '4k_vacation.mkv'),
+        );
+        final samplePayload = List<int>.generate(
+          256 * 1024,
+          (i) => (i * 17) % 256,
+        );
         await sourceVideo.writeAsBytes(samplePayload);
 
         final service1 = VaultService(
@@ -81,7 +110,10 @@ void main() {
           ),
         );
         expect(File(encryptedPath).existsSync(), isTrue);
-        expect(File(p.join(externalVaultPath, 'vault_keystore.json')).existsSync(), isTrue);
+        expect(
+          File(p.join(externalVaultPath, 'vault_keystore.json')).existsSync(),
+          isTrue,
+        );
         await service1.lock();
 
         // Phase B: Simulate COMPLETE app uninstall / device swap -> wipe SharedPreferences completely!
@@ -104,10 +136,15 @@ void main() {
         expect(items.length, 1);
 
         // Decryption & playback staging succeeds and matches byte-for-byte!
-        final decryptedTempPath = await serviceAfterReinstall.decryptToTemp(items.first);
+        final decryptedTempPath = await serviceAfterReinstall.decryptToTemp(
+          items.first,
+        );
         // Should be staged on the external vault drive when decryptCacheOnVaultDrive == true
         expect(decryptedTempPath.startsWith(externalVaultPath), isTrue);
-        expect(await File(decryptedTempPath).readAsBytes(), equals(samplePayload));
+        expect(
+          await File(decryptedTempPath).readAsBytes(),
+          equals(samplePayload),
+        );
 
         await serviceAfterReinstall.cleanupTempFiles();
         expect(File(decryptedTempPath).existsSync(), isFalse);
@@ -169,8 +206,12 @@ void main() {
     });
 
     test('5. Switching between Internal Vault and D:/ Vault keeps each partition isolated & discoverable', () async {
-      final mockInternal = await Directory.systemTemp.createTemp('mock_internal_root_');
-      final mockDriveD = await Directory.systemTemp.createTemp('mock_drive_d_root_');
+      final mockInternal = await Directory.systemTemp.createTemp(
+        'mock_internal_root_',
+      );
+      final mockDriveD = await Directory.systemTemp.createTemp(
+        'mock_drive_d_root_',
+      );
       final srcDir = await Directory.systemTemp.createTemp('mock_multi_src_');
 
       try {
@@ -189,33 +230,42 @@ void main() {
         );
 
         await service.setPin('1122');
-        await service.moveToVault(MediaItem(
-          path: f1.path,
-          name: 'internal_vid.mp4',
-          parentFolder: srcDir.path,
-          sizeBytes: 4,
-          lastPlayed: DateTime.now(),
-        ));
+        await service.moveToVault(
+          MediaItem(
+            path: f1.path,
+            name: 'internal_vid.mp4',
+            parentFolder: srcDir.path,
+            sizeBytes: 4,
+            lastPlayed: DateTime.now(),
+          ),
+        );
         expect((await service.getVaultItems()).length, 1);
 
         // Switch active vault to Drive D:
-        await service.switchVaultLocation(dDriveVaultDir, autoPinIfUnlocked: '1122');
+        await service.switchVaultLocation(
+          dDriveVaultDir,
+          autoPinIfUnlocked: '1122',
+        );
         expect(p.equals(service.activeVaultPath ?? '', dDriveVaultDir), isTrue);
         expect((await service.getVaultItems()), isEmpty);
 
-        await service.moveToVault(MediaItem(
-          path: f2.path,
-          name: 'd_drive_4k.mkv',
-          parentFolder: srcDir.path,
-          sizeBytes: 5,
-          lastPlayed: DateTime.now(),
-        ));
+        await service.moveToVault(
+          MediaItem(
+            path: f2.path,
+            name: 'd_drive_4k.mkv',
+            parentFolder: srcDir.path,
+            sizeBytes: 5,
+            lastPlayed: DateTime.now(),
+          ),
+        );
         expect((await service.getVaultItems()).length, 1);
 
         // Discover locations lists both Internal and Drive D with exact counts & keystore flags
         final locations = await service.discoverVaultLocations();
         expect(locations.length, greaterThanOrEqualTo(2));
-        final dLoc = locations.firstWhere((l) => p.equals(l.directoryPath, dDriveVaultDir));
+        final dLoc = locations.firstWhere(
+          (l) => p.equals(l.directoryPath, dDriveVaultDir),
+        );
         expect(dLoc.encryptedFileCount, 1);
         expect(dLoc.hasKeystoreEnvelope, isTrue);
         expect(dLoc.isActive, isTrue);

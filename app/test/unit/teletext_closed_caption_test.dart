@@ -5,41 +5,47 @@ import 'package:app/features/subtitles/data/teletext_closed_caption_controller.d
 
 void main() {
   group('Teletext (zvbi.c) & Closed-Captions (cc.c) Unit Tests', () {
-    test('Default ClosedCaptionConfig initializes in off state with FCC defaults', () {
-      final config = ClosedCaptionConfig();
+    test(
+      'Default ClosedCaptionConfig initializes in off state with FCC defaults',
+      () {
+        final config = ClosedCaptionConfig();
 
-      expect(config.channel, equals(ClosedCaptionChannel.off));
-      expect(config.isEnabled, isFalse);
-      expect(config.isOpaque, isTrue); // VLC cc-opaque parity
-      expect(config.fontSize, equals(24.0));
-      expect(config.fontFamily, equals('Monospace'));
-      expect(config.edgeStyle, equals(CaptionEdgeStyle.dropShadow));
-    });
+        expect(config.channel, equals(ClosedCaptionChannel.off));
+        expect(config.isEnabled, isFalse);
+        expect(config.isOpaque, isTrue); // VLC cc-opaque parity
+        expect(config.fontSize, equals(24.0));
+        expect(config.fontFamily, equals('Monospace'));
+        expect(config.edgeStyle, equals(CaptionEdgeStyle.dropShadow));
+      },
+    );
 
-    test('ClosedCaptionConfig serialization round-trip retains styling parameters', () {
-      final original = ClosedCaptionConfig(
-        channel: ClosedCaptionChannel.service1,
-        isOpaque: false,
-        fontColor: const Color(0xFFFFEB3B),
-        fontOpacity: 0.9,
-        backgroundColor: const Color(0xFF1E293B),
-        backgroundOpacity: 0.75,
-        fontSize: 32.0,
-        fontFamily: 'Courier',
-        edgeStyle: CaptionEdgeStyle.outline,
-      );
+    test(
+      'ClosedCaptionConfig serialization round-trip retains styling parameters',
+      () {
+        final original = ClosedCaptionConfig(
+          channel: ClosedCaptionChannel.service1,
+          isOpaque: false,
+          fontColor: const Color(0xFFFFEB3B),
+          fontOpacity: 0.9,
+          backgroundColor: const Color(0xFF1E293B),
+          backgroundOpacity: 0.75,
+          fontSize: 32.0,
+          fontFamily: 'Courier',
+          edgeStyle: CaptionEdgeStyle.outline,
+        );
 
-      final json = original.toJson();
-      final restored = ClosedCaptionConfig.fromJson(json);
+        final json = original.toJson();
+        final restored = ClosedCaptionConfig.fromJson(json);
 
-      expect(restored.channel, equals(ClosedCaptionChannel.service1));
-      expect(restored.isEnabled, isTrue);
-      expect(restored.isOpaque, isFalse);
-      expect(restored.fontOpacity, equals(0.9));
-      expect(restored.fontSize, equals(32.0));
-      expect(restored.fontFamily, equals('Courier'));
-      expect(restored.edgeStyle, equals(CaptionEdgeStyle.outline));
-    });
+        expect(restored.channel, equals(ClosedCaptionChannel.service1));
+        expect(restored.isEnabled, isTrue);
+        expect(restored.isOpaque, isFalse);
+        expect(restored.fontOpacity, equals(0.9));
+        expect(restored.fontSize, equals(32.0));
+        expect(restored.fontFamily, equals('Courier'));
+        expect(restored.edgeStyle, equals(CaptionEdgeStyle.outline));
+      },
+    );
 
     test('Default TeletextConfig initializes at Page 100 with standard fastext links', () {
       final config = TeletextConfig();
@@ -82,16 +88,28 @@ void main() {
     test('TeletextClosedCaptionController cycles CC channels correctly', () {
       final controller = TeletextClosedCaptionController();
 
-      expect(controller.captionConfig.channel, equals(ClosedCaptionChannel.off));
+      expect(
+        controller.captionConfig.channel,
+        equals(ClosedCaptionChannel.off),
+      );
 
       controller.cycleClosedCaptionChannel();
-      expect(controller.captionConfig.channel, equals(ClosedCaptionChannel.cc1));
+      expect(
+        controller.captionConfig.channel,
+        equals(ClosedCaptionChannel.cc1),
+      );
 
       controller.cycleClosedCaptionChannel();
-      expect(controller.captionConfig.channel, equals(ClosedCaptionChannel.cc2));
+      expect(
+        controller.captionConfig.channel,
+        equals(ClosedCaptionChannel.cc2),
+      );
 
       controller.setClosedCaptionChannel(ClosedCaptionChannel.service2);
-      expect(controller.captionConfig.channel, equals(ClosedCaptionChannel.service2));
+      expect(
+        controller.captionConfig.channel,
+        equals(ClosedCaptionChannel.service2),
+      );
     });
 
     test('Teletext page clamping and fastext genre updates', () {
@@ -110,24 +128,27 @@ void main() {
       expect(controller.teletextConfig.fastTextBlue, equals(888));
     });
 
-    test('Numeric keypad buffer accumulates 3 digits then automatically sets page', () {
-      final controller = TeletextClosedCaptionController();
+    test(
+      'Numeric keypad buffer accumulates 3 digits then automatically sets page',
+      () {
+        final controller = TeletextClosedCaptionController();
 
-      expect(controller.hasKeypadInput, isFalse);
+        expect(controller.hasKeypadInput, isFalse);
 
-      controller.inputDigit(8);
-      expect(controller.keypadBuffer, equals('8'));
-      expect(controller.hasKeypadInput, isTrue);
-      expect(controller.teletextConfig.page, equals(100)); // Still old page
+        controller.inputDigit(8);
+        expect(controller.keypadBuffer, equals('8'));
+        expect(controller.hasKeypadInput, isTrue);
+        expect(controller.teletextConfig.page, equals(100)); // Still old page
 
-      controller.inputDigit(8);
-      expect(controller.keypadBuffer, equals('88'));
+        controller.inputDigit(8);
+        expect(controller.keypadBuffer, equals('88'));
 
-      controller.inputDigit(8); // 3rd digit triggers page jump!
-      expect(controller.keypadBuffer, isEmpty);
-      expect(controller.hasKeypadInput, isFalse);
-      expect(controller.teletextConfig.page, equals(888));
-    });
+        controller.inputDigit(8); // 3rd digit triggers page jump!
+        expect(controller.keypadBuffer, isEmpty);
+        expect(controller.hasKeypadInput, isFalse);
+        expect(controller.teletextConfig.page, equals(888));
+      },
+    );
 
     test('Fastext actions jump to respective color shortcuts', () {
       final controller = TeletextClosedCaptionController();

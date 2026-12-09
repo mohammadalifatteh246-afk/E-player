@@ -101,7 +101,8 @@ class SettingsProvider extends ChangeNotifier {
     _zeroCopyGpu = _prefs?.getBool('zeroCopyGpu') ?? true;
     _dynamicResSwitching = _prefs?.getBool('dynamicResSwitching') ?? true;
 
-    _defaultAiModel = _prefs?.getString('defaultAiModel') ?? 'Real-ESRGAN x4 Plus';
+    _defaultAiModel =
+        _prefs?.getString('defaultAiModel') ?? 'Real-ESRGAN x4 Plus';
     _rifeDefault = _prefs?.getBool('rifeDefault') ?? false;
     _tensorPrecision = _prefs?.getString('tensorPrecision') ?? 'FP16 Compute';
     _vramLimit = _prefs?.getString('vramLimit') ?? '4.0 GB';
@@ -109,7 +110,8 @@ class SettingsProvider extends ChangeNotifier {
     _defaultAudioPreset = _prefs?.getString('defaultAudioPreset') ?? 'Flat';
     _speechClarity = _prefs?.getBool('speechClarity') ?? true;
     _spatialVirtualizer = _prefs?.getBool('spatialVirtualizer') ?? false;
-    _audioOutputFormat = _prefs?.getString('audioOutputFormat') ?? 'Stereo (2.0)';
+    _audioOutputFormat =
+        _prefs?.getString('audioOutputFormat') ?? 'Stereo (2.0)';
 
     _fontSize = _prefs?.getString('fontSize') ?? 'Medium';
     _textColor = _prefs?.getString('textColor') ?? 'White';

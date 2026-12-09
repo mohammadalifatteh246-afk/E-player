@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../models/online_stream_models.dart';
 import '../data/online_stream_service.dart';
 
@@ -154,7 +155,10 @@ class _OnlineStreamSheetState extends State<OnlineStreamSheet> {
     widget.onEnqueueStream!(targetUrl, title);
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Enqueued: $title'), duration: const Duration(seconds: 1)),
+        SnackBar(
+          content: Text('Enqueued: $title'),
+          duration: const Duration(seconds: 1),
+        ),
       );
     }
   }
@@ -194,7 +198,10 @@ class _OnlineStreamSheetState extends State<OnlineStreamSheet> {
             // Scrollable Content
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -204,7 +211,10 @@ class _OnlineStreamSheetState extends State<OnlineStreamSheet> {
                         padding: const EdgeInsets.only(top: 8),
                         child: Text(
                           _errorMessage!,
-                          style: const TextStyle(color: Colors.redAccent, fontSize: 13),
+                          style: const TextStyle(
+                            color: Colors.redAccent,
+                            fontSize: 13,
+                          ),
                         ),
                       ),
                     if (_extractedInfo != null) ...[
@@ -239,7 +249,10 @@ class _OnlineStreamSheetState extends State<OnlineStreamSheet> {
           const SizedBox(height: 12),
           Row(
             children: [
-              const Icon(Icons.travel_explore_rounded, color: Colors.cyanAccent),
+              const Icon(
+                Icons.travel_explore_rounded,
+                color: Colors.cyanAccent,
+              ),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(
@@ -253,7 +266,9 @@ class _OnlineStreamSheetState extends State<OnlineStreamSheet> {
                     ),
                     Text(
                       'VLC Parity • YouTube, HLS, DASH, Direct Video (Ctrl+N)',
-                      style: theme.textTheme.bodySmall?.copyWith(color: Colors.white70),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: Colors.white70,
+                      ),
                     ),
                   ],
                 ),
@@ -277,7 +292,11 @@ class _OnlineStreamSheetState extends State<OnlineStreamSheet> {
       children: [
         const Text(
           'Enter Media URL',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Colors.cyanAccent),
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 13,
+            color: Colors.cyanAccent,
+          ),
         ),
         const SizedBox(height: 8),
         Row(
@@ -288,11 +307,17 @@ class _OnlineStreamSheetState extends State<OnlineStreamSheet> {
                 controller: _urlController,
                 style: const TextStyle(fontSize: 13),
                 decoration: InputDecoration(
-                  hintText: 'https://youtube.com/watch?v=... or https://...m3u8',
+                  hintText:
+                      'https://youtube.com/watch?v=... or https://...m3u8',
                   hintStyle: const TextStyle(color: Colors.white38),
                   isDense: true,
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 12,
+                  ),
                   suffixIcon: IconButton(
                     key: const Key('online_stream_paste_button'),
                     icon: const Icon(Icons.content_paste_rounded, size: 18),
@@ -342,12 +367,21 @@ class _OnlineStreamSheetState extends State<OnlineStreamSheet> {
                         ? Image.network(
                             info.thumbnailUrl!,
                             fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) => const Center(
-                              child: Icon(Icons.ondemand_video, color: Colors.cyanAccent, size: 30),
-                            ),
+                            errorBuilder: (context, error, stackTrace) =>
+                                const Center(
+                                  child: Icon(
+                                    Icons.ondemand_video,
+                                    color: Colors.cyanAccent,
+                                    size: 30,
+                                  ),
+                                ),
                           )
                         : const Center(
-                            child: Icon(Icons.ondemand_video, color: Colors.cyanAccent, size: 30),
+                            child: Icon(
+                              Icons.ondemand_video,
+                              color: Colors.cyanAccent,
+                              size: 30,
+                            ),
                           ),
                   ),
                 ),
@@ -361,7 +395,10 @@ class _OnlineStreamSheetState extends State<OnlineStreamSheet> {
                         children: [
                           if (info.isYouTube)
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 2,
+                              ),
                               margin: const EdgeInsets.only(right: 6),
                               decoration: BoxDecoration(
                                 color: Colors.redAccent,
@@ -369,14 +406,21 @@ class _OnlineStreamSheetState extends State<OnlineStreamSheet> {
                               ),
                               child: const Text(
                                 'YouTube',
-                                style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
                             ),
                           Expanded(
                             child: Text(
                               info.title,
                               key: const Key('online_stream_preview_title'),
-                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 13,
+                              ),
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -386,7 +430,10 @@ class _OnlineStreamSheetState extends State<OnlineStreamSheet> {
                       const SizedBox(height: 4),
                       Text(
                         info.author ?? 'Online Media Stream',
-                        style: const TextStyle(color: Colors.white70, fontSize: 11),
+                        style: const TextStyle(
+                          color: Colors.white70,
+                          fontSize: 11,
+                        ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -400,19 +447,28 @@ class _OnlineStreamSheetState extends State<OnlineStreamSheet> {
             if (info.formats.isNotEmpty) ...[
               Row(
                 children: [
-                  const Text('Quality: ', style: TextStyle(color: Colors.white70, fontSize: 12)),
+                  const Text(
+                    'Quality: ',
+                    style: TextStyle(color: Colors.white70, fontSize: 12),
+                  ),
                   const SizedBox(width: 8),
                   DropdownButton<StreamFormat>(
                     key: const Key('online_stream_quality_dropdown'),
                     value: _selectedFormat ?? info.formats.first,
                     dropdownColor: theme.colorScheme.surface,
-                    style: const TextStyle(color: Colors.cyanAccent, fontSize: 12),
+                    style: const TextStyle(
+                      color: Colors.cyanAccent,
+                      fontSize: 12,
+                    ),
                     underline: const SizedBox(),
                     items: info.formats.map((fmt) {
                       return DropdownMenuItem<StreamFormat>(
                         value: fmt,
                         child: Text(
-                          fmt.qualityLabel + (fmt.resolution != null ? ' (${fmt.resolution})' : ''),
+                          fmt.qualityLabel +
+                              (fmt.resolution != null
+                                  ? ' (${fmt.resolution})'
+                                  : ''),
                         ),
                       );
                     }).toList(),
@@ -453,7 +509,10 @@ class _OnlineStreamSheetState extends State<OnlineStreamSheet> {
     );
   }
 
-  Widget _buildRecentStreamsSection(ThemeData theme, List<RecentStreamEntry> recentStreams) {
+  Widget _buildRecentStreamsSection(
+    ThemeData theme,
+    List<RecentStreamEntry> recentStreams,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -470,9 +529,17 @@ class _OnlineStreamSheetState extends State<OnlineStreamSheet> {
             if (recentStreams.isNotEmpty)
               TextButton.icon(
                 key: const Key('online_stream_clear_history_button'),
-                icon: const Icon(Icons.delete_sweep_outlined, size: 16, color: Colors.white54),
-                label: const Text('Clear', style: TextStyle(color: Colors.white54, fontSize: 12)),
-                onPressed: () => widget.service.clearRecentHistory(prefs: widget.prefs),
+                icon: const Icon(
+                  Icons.delete_sweep_outlined,
+                  size: 16,
+                  color: Colors.white54,
+                ),
+                label: const Text(
+                  'Clear',
+                  style: TextStyle(color: Colors.white54, fontSize: 12),
+                ),
+                onPressed: () =>
+                    widget.service.clearRecentHistory(prefs: widget.prefs),
               ),
           ],
         ),
@@ -493,17 +560,28 @@ class _OnlineStreamSheetState extends State<OnlineStreamSheet> {
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: recentStreams.length,
-            separatorBuilder: (_, index) => const Divider(height: 1, color: Colors.white10),
+            separatorBuilder: (_, index) =>
+                const Divider(height: 1, color: Colors.white10),
             itemBuilder: (context, index) {
               final item = recentStreams[index];
               return ListTile(
                 key: Key('recent_stream_tile_$index'),
                 dense: true,
-                contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                leading: const Icon(Icons.history_rounded, color: Colors.cyanAccent, size: 20),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 8,
+                  vertical: 2,
+                ),
+                leading: const Icon(
+                  Icons.history_rounded,
+                  color: Colors.cyanAccent,
+                  size: 20,
+                ),
                 title: Text(
                   item.title,
-                  style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 13,
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -515,7 +593,11 @@ class _OnlineStreamSheetState extends State<OnlineStreamSheet> {
                 ),
                 trailing: IconButton(
                   key: Key('recent_stream_play_$index'),
-                  icon: const Icon(Icons.play_circle_outline, color: Colors.cyanAccent, size: 20),
+                  icon: const Icon(
+                    Icons.play_circle_outline,
+                    color: Colors.cyanAccent,
+                    size: 20,
+                  ),
                   tooltip: 'Play',
                   onPressed: () {
                     widget.onPlayStream(item.url, item.title);

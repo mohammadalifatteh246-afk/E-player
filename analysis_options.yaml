@@ -1,0 +1,10 @@
+# Root analyzer exclusions for non-app staging, asset kit, and agent scratch folders.
+# The active Flutter package lives in app/ with its own analysis_options.yaml.
+analyzer:
+  exclude:
+    - flat_files/**
+    - workspace_tree/**
+    - E_PLAYER_ASSET_COMPONENT_KIT/**
+    - .agents/**
+    - build/**
+    - .dart_tool/**

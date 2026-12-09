@@ -39,7 +39,9 @@ void main() {
     test('DeinterlaceAlgorithm.buildFilterString generates correct parity-aware filters', () {
       // YADIF 1x
       expect(
-        DeinterlaceAlgorithm.yadif.buildFilterString(DeinterlaceFieldOrder.auto),
+        DeinterlaceAlgorithm.yadif.buildFilterString(
+          DeinterlaceFieldOrder.auto,
+        ),
         'yadif=mode=send_frame:parity=auto:deint=all',
       );
       expect(
@@ -53,7 +55,9 @@ void main() {
 
       // YADIF 2x (Field doubler 50/60fps)
       expect(
-        DeinterlaceAlgorithm.yadif2x.buildFilterString(DeinterlaceFieldOrder.tff),
+        DeinterlaceAlgorithm.yadif2x.buildFilterString(
+          DeinterlaceFieldOrder.tff,
+        ),
         'yadif=mode=send_field:parity=tff:deint=all',
       );
 
@@ -77,15 +81,21 @@ void main() {
       expect(config.isNeutral, isTrue);
     });
 
-    test('buildMpvVfString generates correct deinterlacing filter with parity', () {
-      final config = VideoEffectsConfig(
-        deinterlaceMode: DeinterlaceMode.on,
-        deinterlaceAlgorithm: DeinterlaceAlgorithm.yadif2x,
-        deinterlaceFieldOrder: DeinterlaceFieldOrder.tff,
-      );
-      expect(config.buildMpvVfString(), 'yadif=mode=send_field:parity=tff:deint=all');
-      expect(config.isNeutral, isFalse);
-    });
+    test(
+      'buildMpvVfString generates correct deinterlacing filter with parity',
+      () {
+        final config = VideoEffectsConfig(
+          deinterlaceMode: DeinterlaceMode.on,
+          deinterlaceAlgorithm: DeinterlaceAlgorithm.yadif2x,
+          deinterlaceFieldOrder: DeinterlaceFieldOrder.tff,
+        );
+        expect(
+          config.buildMpvVfString(),
+          'yadif=mode=send_field:parity=tff:deint=all',
+        );
+        expect(config.isNeutral, isFalse);
+      },
+    );
 
     test('buildMpvVfString generates correct tmix motion blur filter', () {
       final config = VideoEffectsConfig(

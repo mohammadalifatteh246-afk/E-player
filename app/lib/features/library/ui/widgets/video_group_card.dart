@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:path/path.dart' as p;
+
 import '../../../../core/models/media_item.dart';
 import '../../../../ui/theme/e_design_tokens.dart';
 import '../../../player/ui/player_screen.dart';
@@ -7,6 +8,7 @@ import '../../../media_info/ui/media_info_sheet.dart';
 import '../../../vault/domain/vault_service.dart';
 import '../../../trash/domain/trash_service.dart';
 import '../../domain/library_provider.dart';
+
 import 'package:provider/provider.dart';
 
 /// Production-grade collapsible group card displaying a media collection (folder or series).
@@ -36,7 +38,8 @@ class VideoGroupCard extends StatefulWidget {
   State<VideoGroupCard> createState() => _VideoGroupCardState();
 }
 
-class _VideoGroupCardState extends State<VideoGroupCard> with SingleTickerProviderStateMixin {
+class _VideoGroupCardState extends State<VideoGroupCard>
+    with SingleTickerProviderStateMixin {
   late bool _isExpanded;
   late bool _isChildrenMounted;
   late AnimationController _chevronController;
@@ -154,7 +157,9 @@ class _VideoGroupCardState extends State<VideoGroupCard> with SingleTickerProvid
     final group = widget.group;
     final isFolder = group.mode == GroupMode.byFolder;
     final accentColor = isFolder ? EDesign.primary : const Color(0xFF7B42FF);
-    final countLabel = group.itemCount == 1 ? '1 Video' : '${group.itemCount} Videos';
+    final countLabel = group.itemCount == 1
+        ? '1 Video'
+        : '${group.itemCount} Videos';
 
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
@@ -162,12 +167,16 @@ class _VideoGroupCardState extends State<VideoGroupCard> with SingleTickerProvid
         color: EDesign.surface,
         borderRadius: BorderRadius.circular(EDesign.r16),
         border: Border.all(
-          color: _isExpanded ? accentColor.withValues(alpha: 0.6) : EDesign.border,
+          color: _isExpanded
+              ? accentColor.withValues(alpha: 0.6)
+              : EDesign.border,
           width: _isExpanded ? 1.4 : 0.8,
         ),
         boxShadow: [
           BoxShadow(
-            color: _isExpanded ? accentColor.withValues(alpha: 0.12) : Colors.black.withValues(alpha: 0.25),
+            color: _isExpanded
+                ? accentColor.withValues(alpha: 0.12)
+                : Colors.black.withValues(alpha: 0.25),
             blurRadius: _isExpanded ? 16 : 8,
             offset: const Offset(0, 3),
           ),
@@ -198,17 +207,25 @@ class _VideoGroupCardState extends State<VideoGroupCard> with SingleTickerProvid
                         Row(
                           children: [
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 2,
+                              ),
                               decoration: BoxDecoration(
                                 color: accentColor.withValues(alpha: 0.18),
                                 borderRadius: BorderRadius.circular(4),
-                                border: Border.all(color: accentColor.withValues(alpha: 0.4), width: 0.8),
+                                border: Border.all(
+                                  color: accentColor.withValues(alpha: 0.4),
+                                  width: 0.8,
+                                ),
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Icon(
-                                    isFolder ? Icons.folder_rounded : Icons.auto_awesome_motion_rounded,
+                                    isFolder
+                                        ? Icons.folder_rounded
+                                        : Icons.auto_awesome_motion_rounded,
                                     size: 11,
                                     color: accentColor,
                                   ),
@@ -227,7 +244,10 @@ class _VideoGroupCardState extends State<VideoGroupCard> with SingleTickerProvid
                             ),
                             const SizedBox(width: 8),
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 2,
+                              ),
                               decoration: BoxDecoration(
                                 color: Colors.white10,
                                 borderRadius: BorderRadius.circular(4),
@@ -283,7 +303,13 @@ class _VideoGroupCardState extends State<VideoGroupCard> with SingleTickerProvid
                               ),
                             ),
                             const SizedBox(width: 6),
-                            const Text('·', style: TextStyle(color: EDesign.textMuted, fontSize: 11)),
+                            const Text(
+                              '·',
+                              style: TextStyle(
+                                color: EDesign.textMuted,
+                                fontSize: 11,
+                              ),
+                            ),
                             const SizedBox(width: 6),
                             Text(
                               EDesign.formatBytes(group.totalSizeBytes),
@@ -302,15 +328,20 @@ class _VideoGroupCardState extends State<VideoGroupCard> with SingleTickerProvid
                   // Quick Play First Item Button
                   if (group.items.isNotEmpty)
                     IconButton(
-                      icon: const Icon(Icons.play_circle_fill_rounded, color: EDesign.primary, size: 28),
+                      icon: const Icon(
+                        Icons.play_circle_fill_rounded,
+                        color: EDesign.primary,
+                        size: 28,
+                      ),
                       tooltip: 'Play First (${group.items.first.name})',
                       onPressed: () {
                         final provider = context.read<LibraryProvider>();
                         provider.addRecent(group.items.first.path);
                         Navigator.push(
                           context,
-                          MaterialPageRoute(
-                            builder: (_) => PlayerScreen(mediaPath: group.items.first.path),
+                          MaterialPageRoute<void>(
+                            builder: (_) =>
+                                PlayerScreen(mediaPath: group.items.first.path),
                           ),
                         );
                       },
@@ -343,7 +374,9 @@ class _VideoGroupCardState extends State<VideoGroupCard> with SingleTickerProvid
             duration: const Duration(milliseconds: 280),
             firstCurve: Curves.easeInOutCubic,
             secondCurve: Curves.easeInOutCubic,
-            crossFadeState: _isExpanded ? CrossFadeState.showSecond : CrossFadeState.showFirst,
+            crossFadeState: _isExpanded
+                ? CrossFadeState.showSecond
+                : CrossFadeState.showFirst,
             firstChild: const SizedBox(width: double.infinity, height: 0),
             secondChild: _isChildrenMounted
                 ? _buildExpandedChildrenList(context, group)
@@ -356,7 +389,9 @@ class _VideoGroupCardState extends State<VideoGroupCard> with SingleTickerProvid
 
   Widget _buildStackedThumbnail(VideoGroup group, Color accentColor) {
     final preview = group.previewItem;
-    final thumbAsset = preview != null ? _pickThumbnail(preview) : 'assets/thumbnails/demo_city.png';
+    final thumbAsset = preview != null
+        ? _pickThumbnail(preview)
+        : 'assets/thumbnails/demo_city.png';
 
     return SizedBox(
       width: 76,
@@ -374,7 +409,10 @@ class _VideoGroupCardState extends State<VideoGroupCard> with SingleTickerProvid
               decoration: BoxDecoration(
                 color: accentColor.withValues(alpha: 0.25),
                 borderRadius: BorderRadius.circular(EDesign.r8),
-                border: Border.all(color: accentColor.withValues(alpha: 0.4), width: 0.8),
+                border: Border.all(
+                  color: accentColor.withValues(alpha: 0.4),
+                  width: 0.8,
+                ),
               ),
             ),
           ),
@@ -405,12 +443,14 @@ class _VideoGroupCardState extends State<VideoGroupCard> with SingleTickerProvid
                     fit: BoxFit.cover,
                     errorBuilder: (context, error, stackTrace) => Container(
                       color: const Color(0xFF0F1A2C),
-                      child: const Icon(Icons.movie_outlined, color: Colors.white30, size: 20),
+                      child: const Icon(
+                        Icons.movie_outlined,
+                        color: Colors.white30,
+                        size: 20,
+                      ),
                     ),
                   ),
-                  Container(
-                    color: Colors.black.withValues(alpha: 0.25),
-                  ),
+                  Container(color: Colors.black.withValues(alpha: 0.25)),
                   Center(
                     child: Container(
                       padding: const EdgeInsets.all(4),
@@ -419,7 +459,9 @@ class _VideoGroupCardState extends State<VideoGroupCard> with SingleTickerProvid
                         shape: BoxShape.circle,
                       ),
                       child: Icon(
-                        group.mode == GroupMode.byFolder ? Icons.folder : Icons.play_arrow_rounded,
+                        group.mode == GroupMode.byFolder
+                            ? Icons.folder
+                            : Icons.play_arrow_rounded,
                         color: Colors.white,
                         size: 14,
                       ),
@@ -451,7 +493,9 @@ class _VideoGroupCardState extends State<VideoGroupCard> with SingleTickerProvid
     return Container(
       decoration: BoxDecoration(
         color: EDesign.appBackground.withValues(alpha: 0.7),
-        border: const Border(top: BorderSide(color: EDesign.border, width: 0.8)),
+        border: const Border(
+          top: BorderSide(color: EDesign.border, width: 0.8),
+        ),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       child: Column(
@@ -461,7 +505,11 @@ class _VideoGroupCardState extends State<VideoGroupCard> with SingleTickerProvid
             padding: const EdgeInsets.only(left: 4, bottom: 8),
             child: Row(
               children: [
-                const Icon(Icons.subdirectory_arrow_right_rounded, size: 14, color: EDesign.primary),
+                const Icon(
+                  Icons.subdirectory_arrow_right_rounded,
+                  size: 14,
+                  color: EDesign.primary,
+                ),
                 const SizedBox(width: 6),
                 Text(
                   '${group.itemCount} items in this group',
@@ -479,7 +527,8 @@ class _VideoGroupCardState extends State<VideoGroupCard> with SingleTickerProvid
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: group.items.length,
-            separatorBuilder: (context, index) => const Divider(color: EDesign.border, height: 8),
+            separatorBuilder: (context, index) =>
+                const Divider(color: EDesign.border, height: 8),
             itemBuilder: (context, index) {
               final item = group.items[index];
               return _buildChildItemRow(context, item, provider, index + 1);
@@ -506,7 +555,9 @@ class _VideoGroupCardState extends State<VideoGroupCard> with SingleTickerProvid
         provider.addRecent(item.path);
         Navigator.push(
           context,
-          MaterialPageRoute(builder: (_) => PlayerScreen(mediaPath: item.path)),
+          MaterialPageRoute<void>(
+            builder: (_) => PlayerScreen(mediaPath: item.path),
+          ),
         );
       },
       child: Padding(
@@ -542,7 +593,11 @@ class _VideoGroupCardState extends State<VideoGroupCard> with SingleTickerProvid
                       fit: BoxFit.cover,
                       errorBuilder: (context, error, stackTrace) => Container(
                         color: const Color(0xFF0F1A2C),
-                        child: const Icon(Icons.movie_creation_outlined, size: 16, color: Colors.white24),
+                        child: const Icon(
+                          Icons.movie_creation_outlined,
+                          size: 16,
+                          color: Colors.white24,
+                        ),
                       ),
                     ),
                     Container(color: Colors.black26),
@@ -550,11 +605,18 @@ class _VideoGroupCardState extends State<VideoGroupCard> with SingleTickerProvid
                       bottom: 2,
                       right: 2,
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 0.5),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 3,
+                          vertical: 0.5,
+                        ),
                         color: Colors.black87,
                         child: Text(
                           durationStr,
-                          style: const TextStyle(color: Colors.white, fontSize: 7.5, fontWeight: FontWeight.bold),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 7.5,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                     ),
@@ -584,7 +646,10 @@ class _VideoGroupCardState extends State<VideoGroupCard> with SingleTickerProvid
                   Row(
                     children: [
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 4,
+                          vertical: 1,
+                        ),
                         decoration: BoxDecoration(
                           color: EDesign.primary.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(3),
@@ -601,7 +666,10 @@ class _VideoGroupCardState extends State<VideoGroupCard> with SingleTickerProvid
                       const SizedBox(width: 6),
                       Text(
                         EDesign.formatBytes(item.sizeBytes),
-                        style: const TextStyle(color: EDesign.textMuted, fontSize: 10),
+                        style: const TextStyle(
+                          color: EDesign.textMuted,
+                          fontSize: 10,
+                        ),
                       ),
                     ],
                   ),
@@ -616,7 +684,11 @@ class _VideoGroupCardState extends State<VideoGroupCard> with SingleTickerProvid
                 if (item.isFavorite)
                   const Padding(
                     padding: EdgeInsets.only(right: 4),
-                    child: Icon(Icons.favorite, color: EDesign.danger, size: 14),
+                    child: Icon(
+                      Icons.favorite,
+                      color: EDesign.danger,
+                      size: 14,
+                    ),
                   ),
                 _buildContextMenu(context, item, provider),
               ],
@@ -627,7 +699,11 @@ class _VideoGroupCardState extends State<VideoGroupCard> with SingleTickerProvid
     );
   }
 
-  Widget _buildContextMenu(BuildContext context, MediaItem item, LibraryProvider provider) {
+  Widget _buildContextMenu(
+    BuildContext context,
+    MediaItem item,
+    LibraryProvider provider,
+  ) {
     return PopupMenuButton<String>(
       icon: const Icon(Icons.more_vert, color: EDesign.textSecondary, size: 18),
       color: EDesign.elevatedSurface,
@@ -640,7 +716,9 @@ class _VideoGroupCardState extends State<VideoGroupCard> with SingleTickerProvid
           provider.addRecent(item.path);
           Navigator.push(
             context,
-            MaterialPageRoute(builder: (_) => PlayerScreen(mediaPath: item.path)),
+            MaterialPageRoute<void>(
+              builder: (_) => PlayerScreen(mediaPath: item.path),
+            ),
           );
         } else if (val == 'info') {
           MediaInfoSheet.show(
@@ -656,18 +734,30 @@ class _VideoGroupCardState extends State<VideoGroupCard> with SingleTickerProvid
             final vaultService = context.read<VaultService>();
             if (!vaultService.isUnlocked) {
               final unlocked = await vaultService.authenticate(context);
-              if (!unlocked) return;
+              if (!unlocked || !context.mounted) return;
             }
             await vaultService.moveToVault(item);
             await provider.removeItemFromLibrary(item.path);
             if (context.mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('Moved "${item.name}" to Private Vault')),
+                SnackBar(
+                  content: Text('Moved "${item.name}" to Private Vault'),
+                ),
               );
             }
           } catch (e) {
             if (context.mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    EDesign.friendlyErrorMessage(
+                      e,
+                      fallbackAction: 'Could not complete item action.',
+                    ),
+                  ),
+                  backgroundColor: EDesign.danger,
+                ),
+              );
             }
           }
         } else if (val == 'trash') {
@@ -682,7 +772,17 @@ class _VideoGroupCardState extends State<VideoGroupCard> with SingleTickerProvid
             }
           } catch (e) {
             if (context.mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    EDesign.friendlyErrorMessage(
+                      e,
+                      fallbackAction: 'Could not complete item action.',
+                    ),
+                  ),
+                  backgroundColor: EDesign.danger,
+                ),
+              );
             }
           }
         }
@@ -694,7 +794,10 @@ class _VideoGroupCardState extends State<VideoGroupCard> with SingleTickerProvid
             children: [
               Icon(Icons.play_arrow_rounded, color: EDesign.primary, size: 18),
               SizedBox(width: 8),
-              Text('Play in E-Player', style: TextStyle(color: EDesign.textPrimary)),
+              Text(
+                'Play in E-Player',
+                style: TextStyle(color: EDesign.textPrimary),
+              ),
             ],
           ),
         ),
@@ -704,7 +807,10 @@ class _VideoGroupCardState extends State<VideoGroupCard> with SingleTickerProvid
             children: [
               Icon(Icons.analytics_outlined, color: EDesign.primary, size: 18),
               SizedBox(width: 8),
-              Text('Technical Specs & Info', style: TextStyle(color: EDesign.textPrimary)),
+              Text(
+                'Technical Specs & Info',
+                style: TextStyle(color: EDesign.textPrimary),
+              ),
             ],
           ),
         ),
@@ -731,7 +837,10 @@ class _VideoGroupCardState extends State<VideoGroupCard> with SingleTickerProvid
             children: [
               Icon(Icons.shield_outlined, color: EDesign.primary, size: 18),
               SizedBox(width: 8),
-              Text('Move to Vault', style: TextStyle(color: EDesign.textPrimary)),
+              Text(
+                'Move to Vault',
+                style: TextStyle(color: EDesign.textPrimary),
+              ),
             ],
           ),
         ),

@@ -22,18 +22,22 @@ class MockSubtitlesHttpClient implements SubtitlesHttpClient {
   String? lastPostBody;
 
   @override
-  Future<SubtitlesHttpResponse> get(Uri uri, {Map<String, String>? headers}) async {
+  Future<SubtitlesHttpResponse> get(
+    Uri uri, {
+    Map<String, String>? headers,
+  }) async {
     lastGetUri = uri;
     lastGetHeaders = headers;
     return getResponse ??
-        const SubtitlesHttpResponse(
-          statusCode: 200,
-          body: '{"data": []}',
-        );
+        const SubtitlesHttpResponse(statusCode: 200, body: '{"data": []}');
   }
 
   @override
-  Future<SubtitlesHttpResponse> post(Uri uri, {Map<String, String>? headers, String? body}) async {
+  Future<SubtitlesHttpResponse> post(
+    Uri uri, {
+    Map<String, String>? headers,
+    String? body,
+  }) async {
     lastPostUri = uri;
     lastPostHeaders = headers;
     lastPostBody = body;
@@ -72,7 +76,8 @@ class MockCastSocketTransport implements CastSocketTransport {
   bool isBound = false;
   bool isClosed = false;
   final List<Uint8List> sentQueries = [];
-  final StreamController<RawSocketEventData> _controller = StreamController<RawSocketEventData>.broadcast();
+  final StreamController<RawSocketEventData> _controller =
+      StreamController<RawSocketEventData>.broadcast();
 
   @override
   Future<void> bind() async {
@@ -80,19 +85,29 @@ class MockCastSocketTransport implements CastSocketTransport {
   }
 
   @override
-  Future<void> sendQuery(Uint8List packet, InternetAddress address, int port) async {
+  Future<void> sendQuery(
+    Uint8List packet,
+    InternetAddress address,
+    int port,
+  ) async {
     sentQueries.add(packet);
   }
 
   @override
   Stream<RawSocketEventData> get incomingEvents => _controller.stream;
 
-  void emitPacket(Uint8List data, {String ip = '192.168.1.150', int port = 5353}) {
-    _controller.add(RawSocketEventData(
-      data: data,
-      senderAddress: InternetAddress(ip),
-      senderPort: port,
-    ));
+  void emitPacket(
+    Uint8List data, {
+    String ip = '192.168.1.150',
+    int port = 5353,
+  }) {
+    _controller.add(
+      RawSocketEventData(
+        data: data,
+        senderAddress: InternetAddress(ip),
+        senderPort: port,
+      ),
+    );
   }
 
   @override
@@ -116,14 +131,17 @@ void main() {
       );
     });
 
-    test('MovieHash test vector: 128KB zero-filled file matches file size in hex', () {
-      final zeroBytes = Uint8List(131072); // 128 KB
-      final result = service.computeMovieHashFromBytes(zeroBytes);
+    test(
+      'MovieHash test vector: 128KB zero-filled file matches file size in hex',
+      () {
+        final zeroBytes = Uint8List(131072); // 128 KB
+        final result = service.computeMovieHashFromBytes(zeroBytes);
 
-      expect(result.byteSize, 131072);
-      // Size 131072 = 0x0000000000020000
-      expect(result.hash, '0000000000020000');
-    });
+        expect(result.byteSize, 131072);
+        // Size 131072 = 0x0000000000020000
+        expect(result.hash, '0000000000020000');
+      },
+    );
 
     test('MovieHash test vector: single bit modification in head chunk updates hash', () {
       final bytes = Uint8List(131072);
@@ -145,20 +163,25 @@ void main() {
       expect(result.hash, '0000000000020005');
     });
 
-    test('MovieHash handles small files (<64KB) and empty files gracefully', () {
-      final emptyResult = service.computeMovieHashFromBytes(Uint8List(0));
-      expect(emptyResult.hash, '0000000000000000');
-      expect(emptyResult.byteSize, 0);
+    test(
+      'MovieHash handles small files (<64KB) and empty files gracefully',
+      () {
+        final emptyResult = service.computeMovieHashFromBytes(Uint8List(0));
+        expect(emptyResult.hash, '0000000000000000');
+        expect(emptyResult.byteSize, 0);
 
-      final smallBytes = Uint8List(16);
-      smallBytes[0] = 7;
-      final smallResult = service.computeMovieHashFromBytes(smallBytes);
-      expect(smallResult.byteSize, 16);
-      expect(smallResult.hash, isNotEmpty);
-    });
+        final smallBytes = Uint8List(16);
+        smallBytes[0] = 7;
+        final smallResult = service.computeMovieHashFromBytes(smallBytes);
+        expect(smallResult.byteSize, 16);
+        expect(smallResult.hash, isNotEmpty);
+      },
+    );
 
     test('computeMovieHash from real filesystem File matches byte buffer calculation', () async {
-      final tempDir = await Directory.systemTemp.createTemp('eplayer_hash_test_');
+      final tempDir = await Directory.systemTemp.createTemp(
+        'eplayer_hash_test_',
+      );
       final tempFile = File('${tempDir.path}/test_movie.mkv');
 
       final sampleBytes = Uint8List(131072);
@@ -188,14 +211,11 @@ void main() {
           'hearing_impaired': true,
           'fps': 23.976,
           'url': 'https://download.opensubtitles.com/sub9876.srt',
-          'feature_details': {
-            'title': 'Interstellar',
-            'year': 2014,
-          },
+          'feature_details': {'title': 'Interstellar', 'year': 2014},
           'files': [
-            {'file_id': 54321, 'file_name': 'Interstellar.2014.es.srt'}
-          ]
-        }
+            {'file_id': 54321, 'file_name': 'Interstellar.2014.es.srt'},
+          ],
+        },
       };
 
       final sub = SubtitleResult.fromJson(json);
@@ -217,40 +237,49 @@ void main() {
       expect(serialized['rating'], 9.2);
     });
 
-    test('searchByHash constructs correct REST endpoint and parses response', () async {
-      mockHttp.getResponse = SubtitlesHttpResponse(
-        statusCode: 200,
-        body: jsonEncode({
-          'data': [
-            {
-              'id': '101',
-              'attributes': {
-                'language': 'en',
-                'download_count': 500,
-                'ratings': 8.0,
-                'files': [
-                  {'file_id': 111, 'file_name': 'BladeRunner.srt'}
-                ]
-              }
-            }
-          ]
-        }),
-      );
+    test(
+      'searchByHash constructs correct REST endpoint and parses response',
+      () async {
+        mockHttp.getResponse = SubtitlesHttpResponse(
+          statusCode: 200,
+          body: jsonEncode({
+            'data': [
+              {
+                'id': '101',
+                'attributes': {
+                  'language': 'en',
+                  'download_count': 500,
+                  'ratings': 8.0,
+                  'files': [
+                    {'file_id': 111, 'file_name': 'BladeRunner.srt'},
+                  ],
+                },
+              },
+            ],
+          }),
+        );
 
-      final results = await service.searchByHash(
-        movieHash: '8e245d9679d31e12',
-        byteSize: 1048576000,
-        language: 'en',
-      );
+        final results = await service.searchByHash(
+          movieHash: '8e245d9679d31e12',
+          byteSize: 1048576000,
+          language: 'en',
+        );
 
-      expect(results.length, 1);
-      expect(results.first.fileName, 'BladeRunner.srt');
-      expect(results.first.matchedBy, 'hash');
-      expect(mockHttp.lastGetUri?.queryParameters['moviehash'], '8e245d9679d31e12');
-      expect(mockHttp.lastGetUri?.queryParameters['moviebytesize'], '1048576000');
-      expect(mockHttp.lastGetUri?.queryParameters['languages'], 'en');
-      expect(mockHttp.lastGetHeaders?['Api-Key'], 'test-api-key-12345');
-    });
+        expect(results.length, 1);
+        expect(results.first.fileName, 'BladeRunner.srt');
+        expect(results.first.matchedBy, 'hash');
+        expect(
+          mockHttp.lastGetUri?.queryParameters['moviehash'],
+          '8e245d9679d31e12',
+        );
+        expect(
+          mockHttp.lastGetUri?.queryParameters['moviebytesize'],
+          '1048576000',
+        );
+        expect(mockHttp.lastGetUri?.queryParameters['languages'], 'en');
+        expect(mockHttp.lastGetHeaders?['Api-Key'], 'test-api-key-12345');
+      },
+    );
 
     test('searchByQuery constructs query parameters and filters', () async {
       mockHttp.getResponse = SubtitlesHttpResponse(
@@ -262,11 +291,11 @@ void main() {
               'attributes': {
                 'language': 'fr',
                 'files': [
-                  {'file_id': 222, 'file_name': 'Dune.fr.srt'}
-                ]
-              }
-            }
-          ]
+                  {'file_id': 222, 'file_name': 'Dune.fr.srt'},
+                ],
+              },
+            },
+          ],
         }),
       );
 
@@ -303,7 +332,10 @@ void main() {
       final tempDir = await Directory.systemTemp.createTemp('eplayer_sub_dl_');
       final targetFile = File('${tempDir.path}/test.srt');
 
-      final savedFile = await service.downloadSubtitleToFile(subtitle: sub, targetFile: targetFile);
+      final savedFile = await service.downloadSubtitleToFile(
+        subtitle: sub,
+        targetFile: targetFile,
+      );
       expect(await savedFile.exists(), isTrue);
       final content = await savedFile.readAsString();
       expect(content, contains('Hello World!'));
@@ -321,34 +353,43 @@ void main() {
       networkService = NetworkMediaService(transport: mockTransport);
     });
 
-    test('NetworkShare URI formatting with anonymous and authenticated SMB', () {
-      const anonShare = NetworkShare(
-        id: 'share-1',
-        name: 'NAS Public',
-        host: '192.168.1.100',
-        port: 445,
-        protocol: NetworkProtocol.smb,
-        sharedPath: 'media',
-        isAnonymous: true,
-      );
+    test(
+      'NetworkShare URI formatting with anonymous and authenticated SMB',
+      () {
+        const anonShare = NetworkShare(
+          id: 'share-1',
+          name: 'NAS Public',
+          host: '192.168.1.100',
+          port: 445,
+          protocol: NetworkProtocol.smb,
+          sharedPath: 'media',
+          isAnonymous: true,
+        );
 
-      expect(anonShare.toUri().toString(), 'smb://192.168.1.100/media');
-      expect(anonShare.toUri(subPath: 'Movies/SciFi').toString(), 'smb://192.168.1.100/media/Movies/SciFi');
+        expect(anonShare.toUri().toString(), 'smb://192.168.1.100/media');
+        expect(
+          anonShare.toUri(subPath: 'Movies/SciFi').toString(),
+          'smb://192.168.1.100/media/Movies/SciFi',
+        );
 
-      const authShare = NetworkShare(
-        id: 'share-2',
-        name: 'Secure Storage',
-        host: 'nas.local',
-        port: 445,
-        protocol: NetworkProtocol.smb,
-        sharedPath: 'vault',
-        username: 'admin',
-        password: 'secret_password',
-        isAnonymous: false,
-      );
+        const authShare = NetworkShare(
+          id: 'share-2',
+          name: 'Secure Storage',
+          host: 'nas.local',
+          port: 445,
+          protocol: NetworkProtocol.smb,
+          sharedPath: 'vault',
+          username: 'admin',
+          password: 'secret_password',
+          isAnonymous: false,
+        );
 
-      expect(authShare.toUri().toString(), 'smb://admin:secret_password@nas.local/vault');
-    });
+        expect(
+          authShare.toUri().toString(),
+          'smb://admin:secret_password@nas.local/vault',
+        );
+      },
+    );
 
     test('NetworkMediaItem media classification (video, audio, subtitle)', () {
       const videoItem = NetworkMediaItem(
@@ -410,7 +451,10 @@ void main() {
       </DIDL-Lite>
       ''';
 
-      final items = networkService.parseDidlLiteXml(didlXml, shareId: 'dlna-share-1');
+      final items = networkService.parseDidlLiteXml(
+        didlXml,
+        shareId: 'dlna-share-1',
+      );
 
       expect(items.length, 2);
 
@@ -425,7 +469,10 @@ void main() {
       expect(mediaItem.sizeBytes, 3221225472);
       expect(mediaItem.duration?.inHours, 2);
       expect(mediaItem.duration?.inMinutes, 169); // 2*60 + 49
-      expect(mediaItem.streamUrl, 'http://192.168.1.120:8200/MediaItems/20.mp4');
+      expect(
+        mediaItem.streamUrl,
+        'http://192.168.1.120:8200/MediaItems/20.mp4',
+      );
       expect(mediaItem.mimeType, 'video/mp4');
     });
 
@@ -439,7 +486,10 @@ void main() {
       &lt;/DIDL-Lite&gt;
       ''';
 
-      final items = networkService.parseDidlLiteXml(escapedSoap, shareId: 'dlna-soap');
+      final items = networkService.parseDidlLiteXml(
+        escapedSoap,
+        shareId: 'dlna-soap',
+      );
       expect(items.length, 1);
       expect(items.first.title, 'Arrival.mkv');
       expect(items.first.sizeBytes, 1073741824);
@@ -464,7 +514,11 @@ void main() {
       F [2000000000] Inception.mkv
       ''';
 
-      final items = networkService.parseSmbDirectoryListing(rawListing, share: share, currentPath: 'Cinema');
+      final items = networkService.parseSmbDirectoryListing(
+        rawListing,
+        share: share,
+        currentPath: 'Cinema',
+      );
 
       expect(items.length, 3);
       expect(items[0].title, 'Action Movies');
@@ -473,32 +527,44 @@ void main() {
       expect(items[1].title, 'Gladiator.mp4');
       expect(items[1].isDirectory, isFalse);
       expect(items[1].sizeBytes, 1500000000);
-      expect(items[1].streamUrl, 'smb://user1:pass1@192.168.1.100/shared_media/Cinema/Gladiator.mp4');
-
-      final resolvedUrl = networkService.resolveStreamUrl(items[1], share: share);
-      expect(resolvedUrl, 'smb://user1:pass1@192.168.1.100/shared_media/Cinema/Gladiator.mp4');
-    });
-
-    test('NetworkMediaService share management (add, remove, browse)', () async {
-      const share = NetworkShare(
-        id: 's1',
-        name: 'My DLNA Server',
-        host: '192.168.1.200',
-        port: 8200,
-        protocol: NetworkProtocol.upnpDlna,
+      expect(
+        items[1].streamUrl,
+        'smb://user1:pass1@192.168.1.100/shared_media/Cinema/Gladiator.mp4',
       );
 
-      networkService.addShare(share);
-      expect(networkService.registeredShares.length, 1);
-
-      mockTransport.xmlResponse = '<DIDL-Lite><item id="1"><dc:title>Test.mp4</dc:title><res>http://192.168.1.200:8200/1.mp4</res></item></DIDL-Lite>';
-      final items = await networkService.browseShare(share);
-      expect(items.length, 1);
-      expect(items.first.title, 'Test.mp4');
-
-      networkService.removeShare('s1');
-      expect(networkService.registeredShares.isEmpty, isTrue);
+      final resolvedUrl = networkService.resolveStreamUrl(
+        items[1],
+        share: share,
+      );
+      expect(
+        resolvedUrl,
+        'smb://user1:pass1@192.168.1.100/shared_media/Cinema/Gladiator.mp4',
+      );
     });
+
+    test(
+      'NetworkMediaService share management (add, remove, browse)',
+      () async {
+        const share = NetworkShare(
+          id: 's1',
+          name: 'My DLNA Server',
+          host: '192.168.1.200',
+          port: 8200,
+          protocol: NetworkProtocol.upnpDlna,
+        );
+
+        networkService.addShare(share);
+        expect(networkService.registeredShares.length, 1);
+
+        mockTransport.xmlResponse = '<DIDL-Lite><item id="1"><dc:title>Test.mp4</dc:title><res>http://192.168.1.200:8200/1.mp4</res></item></DIDL-Lite>';
+        final items = await networkService.browseShare(share);
+        expect(items.length, 1);
+        expect(items.first.title, 'Test.mp4');
+
+        networkService.removeShare('s1');
+        expect(networkService.registeredShares.isEmpty, isTrue);
+      },
+    );
   });
 
   group('Phase 3 Unit Tests: Wireless Casting mDNS Device Discovery', () {
@@ -543,22 +609,27 @@ void main() {
       expect(restored.port, device.port);
     });
 
-    test('encodeDnsPtrQuery builds standard DNS query packet for mDNS multicast', () {
-      final packet = CastDiscoveryService.encodeDnsPtrQuery('_googlecast._tcp.local');
+    test(
+      'encodeDnsPtrQuery builds standard DNS query packet for mDNS multicast',
+      () {
+        final packet = CastDiscoveryService.encodeDnsPtrQuery(
+          '_googlecast._tcp.local',
+        );
 
-      expect(packet.length, greaterThan(12));
-      final byteData = ByteData.view(packet.buffer);
+        expect(packet.length, greaterThan(12));
+        final byteData = ByteData.view(packet.buffer);
 
-      // Flags standard query (0)
-      expect(byteData.getUint16(2), 0x0000);
-      // QDCOUNT == 1
-      expect(byteData.getUint16(4), 0x0001);
+        // Flags standard query (0)
+        expect(byteData.getUint16(2), 0x0000);
+        // QDCOUNT == 1
+        expect(byteData.getUint16(4), 0x0001);
 
-      // Checks label bytes: length byte 11 for "_googlecast"
-      expect(packet[12], 11);
-      final label1 = utf8.decode(packet.sublist(13, 24));
-      expect(label1, '_googlecast');
-    });
+        // Checks label bytes: length byte 11 for "_googlecast"
+        expect(packet[12], 11);
+        final label1 = utf8.decode(packet.sublist(13, 24));
+        expect(label1, '_googlecast');
+      },
+    );
 
     test('CastDiscoveryService parses incoming mDNS response with PTR, SRV, TXT, and A records', () {
       // Assemble a synthetic mDNS response packet
@@ -572,12 +643,18 @@ void main() {
 
       // Header: ID=0, Flags=0x8400 (Authoritative Response), QD=0, AN=4, NS=0, AR=0
       buffer.add([
-        0x00, 0x00,
-        0x84, 0x00,
-        0x00, 0x00,
-        0x00, 0x04,
-        0x00, 0x00,
-        0x00, 0x00,
+        0x00,
+        0x00,
+        0x84,
+        0x00,
+        0x00,
+        0x00,
+        0x00,
+        0x04,
+        0x00,
+        0x00,
+        0x00,
+        0x00,
       ]);
 
       // Record 1: PTR Record: _googlecast._tcp.local -> Chromecast-LivingRoom._googlecast._tcp.local
@@ -665,32 +742,42 @@ void main() {
       expect(found.protocol, CastProtocol.chromecast);
     });
 
-    test('CastDiscoveryService startDiscovery and stopDiscovery lifecycle', () async {
-      await castService.startDiscovery();
-      expect(castService.isDiscovering, isTrue);
-      expect(mockSocket.isBound, isTrue);
-      expect(mockSocket.sentQueries, isNotEmpty);
+    test(
+      'CastDiscoveryService startDiscovery and stopDiscovery lifecycle',
+      () async {
+        await castService.startDiscovery();
+        expect(castService.isDiscovering, isTrue);
+        expect(mockSocket.isBound, isTrue);
+        expect(mockSocket.sentQueries, isNotEmpty);
 
-      // Manually add device and verify stream emission
-      expectLater(
-        castService.devicesStream,
-        emits(predicate<List<CastDevice>>((list) => list.length == 1 && list.first.name == 'Sony Bravia DLNA')),
-      );
+        // Manually add device and verify stream emission
+        expectLater(
+          castService.devicesStream,
+          emits(
+            predicate<List<CastDevice>>(
+              (list) =>
+                  list.length == 1 && list.first.name == 'Sony Bravia DLNA',
+            ),
+          ),
+        );
 
-      castService.addOrUpdateDevice(CastDevice(
-        id: 'dlna-sony-1',
-        name: 'Sony Bravia DLNA',
-        host: '192.168.1.135',
-        port: 1400,
-        protocol: CastProtocol.dlnaRenderer,
-        lastSeen: DateTime.now(),
-      ));
+        castService.addOrUpdateDevice(
+          CastDevice(
+            id: 'dlna-sony-1',
+            name: 'Sony Bravia DLNA',
+            host: '192.168.1.135',
+            port: 1400,
+            protocol: CastProtocol.dlnaRenderer,
+            lastSeen: DateTime.now(),
+          ),
+        );
 
-      expect(castService.currentDevices.length, 1);
+        expect(castService.currentDevices.length, 1);
 
-      await castService.stopDiscovery();
-      expect(castService.isDiscovering, isFalse);
-      expect(mockSocket.isClosed, isTrue);
-    });
+        await castService.stopDiscovery();
+        expect(castService.isDiscovering, isFalse);
+        expect(mockSocket.isClosed, isTrue);
+      },
+    );
   });
 }

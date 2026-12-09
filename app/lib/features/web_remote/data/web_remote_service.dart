@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 
 /// Status model for the E-Player Web Remote Control (VLC Parity)
@@ -58,8 +59,8 @@ class WebRemoteService extends ChangeNotifier {
 
   // Player action callbacks
   VoidCallback? onPlayPause;
-  Function(int positionMs)? onSeek;
-  Function(double volume)? onSetVolume;
+  void Function(int positionMs)? onSeek;
+  void Function(double volume)? onSetVolume;
   VoidCallback? onCycleAspectRatio;
   VoidCallback? onStepFrame;
   VoidCallback? onCycleABRepeat;
@@ -89,13 +90,17 @@ class WebRemoteService extends ChangeNotifier {
         _port = currentPort;
         break;
       } catch (e) {
-        debugPrint('[WebRemoteService] Port $currentPort occupied, trying next: $e');
+        debugPrint(
+          '[WebRemoteService] Port $currentPort occupied, trying next: $e',
+        );
         currentPort++;
       }
     }
 
     if (server == null) {
-      debugPrint('[WebRemoteService] Failed to bind any port starting from $currentPort');
+      debugPrint(
+        '[WebRemoteService] Failed to bind any port starting from $currentPort',
+      );
       return false;
     }
 
@@ -124,7 +129,9 @@ class WebRemoteService extends ChangeNotifier {
   }
 
   /// Detects local network IPv4 address (e.g. 192.168.x.x, 10.x.x.x)
-  static Future<String> detectLocalIp({Duration timeout = const Duration(milliseconds: 500)}) async {
+  static Future<String> detectLocalIp({
+    Duration timeout = const Duration(milliseconds: 500),
+  }) async {
     try {
       final interfaces = await NetworkInterface.list(
         type: InternetAddressType.IPv4,
@@ -149,8 +156,14 @@ class WebRemoteService extends ChangeNotifier {
   void _handleRequest(HttpRequest request) async {
     // Add CORS headers for web remote clients
     request.response.headers.add('Access-Control-Allow-Origin', '*');
-    request.response.headers.add('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-    request.response.headers.add('Access-Control-Allow-Headers', 'Content-Type');
+    request.response.headers.add(
+      'Access-Control-Allow-Methods',
+      'GET, POST, OPTIONS',
+    );
+    request.response.headers.add(
+      'Access-Control-Allow-Headers',
+      'Content-Type',
+    );
 
     if (request.method == 'OPTIONS') {
       request.response.statusCode = HttpStatus.ok;
@@ -181,7 +194,8 @@ class WebRemoteService extends ChangeNotifier {
   }
 
   void _serveStatus(HttpRequest request) async {
-    final status = statusProvider?.call() ??
+    final status =
+        statusProvider?.call() ??
         const WebRemoteStatus(
           isPlaying: false,
           title: 'No media playing',

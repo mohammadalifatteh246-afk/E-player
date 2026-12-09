@@ -26,13 +26,13 @@ class AudioDeviceEndpoint {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'name': name,
-        'description': description,
-        'isDefault': isDefault,
-        'isBluetooth': isBluetooth,
-        'isUsb': isUsb,
-      };
+    'id': id,
+    'name': name,
+    'description': description,
+    'isDefault': isDefault,
+    'isBluetooth': isBluetooth,
+    'isUsb': isUsb,
+  };
 
   factory AudioDeviceEndpoint.fromJson(Map<String, dynamic> json) {
     return AudioDeviceEndpoint(
@@ -49,10 +49,16 @@ class AudioDeviceEndpoint {
 /// Dual Audio routing modes.
 enum DualAudioRoutingMode {
   /// Mirror / duplicate the same audio stream to both devices with separate volume
-  mirrorDuplicate('Mirror Duplicate', 'Stream identical audio to two soundcards / Bluetooth devices'),
+  mirrorDuplicate(
+    'Mirror Duplicate',
+    'Stream identical audio to two soundcards / Bluetooth devices',
+  ),
 
   /// Route distinct audio tracks (e.g. Original Track to Speakers, Dubbed track to Headphones)
-  dualTrackDubbing('Dual-Track Dubbing', 'Route Primary track to Device 1 and Secondary dubbed track to Device 2');
+  dualTrackDubbing(
+    'Dual-Track Dubbing',
+    'Route Primary track to Device 1 and Secondary dubbed track to Device 2',
+  );
 
   final String label;
   final String description;
@@ -121,16 +127,16 @@ class DualAudioConfig {
   }
 
   Map<String, dynamic> toJson() => {
-        'enabled': enabled,
-        'primaryDeviceId': primaryDeviceId,
-        'secondaryDeviceId': secondaryDeviceId,
-        'routingMode': routingMode.name,
-        'primaryVolume': primaryVolume,
-        'secondaryVolume': secondaryVolume,
-        'secondaryDelayMs': secondaryDelayMs,
-        'secondaryTrackId': secondaryTrackId,
-        'isSecondaryMuted': isSecondaryMuted,
-      };
+    'enabled': enabled,
+    'primaryDeviceId': primaryDeviceId,
+    'secondaryDeviceId': secondaryDeviceId,
+    'routingMode': routingMode.name,
+    'primaryVolume': primaryVolume,
+    'secondaryVolume': secondaryVolume,
+    'secondaryDelayMs': secondaryDelayMs,
+    'secondaryTrackId': secondaryTrackId,
+    'isSecondaryMuted': isSecondaryMuted,
+  };
 
   factory DualAudioConfig.fromJson(Map<String, dynamic> json) {
     return DualAudioConfig(

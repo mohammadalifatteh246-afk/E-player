@@ -11,17 +11,23 @@ void main() {
   });
 
   group('Dual Audio Output & Dubbing Tests (VLC audio-device Parity)', () {
-    test('1. Default configuration has dual audio disabled with standard defaults', () {
-      final config = DualAudioConfig();
-      expect(config.enabled, isFalse);
-      expect(config.primaryDeviceId, equals('auto'));
-      expect(config.secondaryDeviceId, isNull);
-      expect(config.routingMode, equals(DualAudioRoutingMode.mirrorDuplicate));
-      expect(config.primaryVolume, equals(100.0));
-      expect(config.secondaryVolume, equals(100.0));
-      expect(config.secondaryDelayMs, equals(0.0));
-      expect(config.isSecondaryMuted, isFalse);
-    });
+    test(
+      '1. Default configuration has dual audio disabled with standard defaults',
+      () {
+        final config = DualAudioConfig();
+        expect(config.enabled, isFalse);
+        expect(config.primaryDeviceId, equals('auto'));
+        expect(config.secondaryDeviceId, isNull);
+        expect(
+          config.routingMode,
+          equals(DualAudioRoutingMode.mirrorDuplicate),
+        );
+        expect(config.primaryVolume, equals(100.0));
+        expect(config.secondaryVolume, equals(100.0));
+        expect(config.secondaryDelayMs, equals(0.0));
+        expect(config.isSecondaryMuted, isFalse);
+      },
+    );
 
     test('2. copyWith modifies requested properties correctly', () {
       final config = DualAudioConfig();
@@ -39,7 +45,10 @@ void main() {
       expect(updated.enabled, isTrue);
       expect(updated.primaryDeviceId, equals('wasapi/{spk}'));
       expect(updated.secondaryDeviceId, equals('wasapi/{bt}'));
-      expect(updated.routingMode, equals(DualAudioRoutingMode.dualTrackDubbing));
+      expect(
+        updated.routingMode,
+        equals(DualAudioRoutingMode.dualTrackDubbing),
+      );
       expect(updated.primaryVolume, equals(150.0));
       expect(updated.secondaryVolume, equals(80.0));
       expect(updated.secondaryDelayMs, equals(120.0));
@@ -74,7 +83,10 @@ void main() {
       expect(restored.enabled, isTrue);
       expect(restored.primaryDeviceId, equals('wasapi/{hdmi}'));
       expect(restored.secondaryDeviceId, equals('wasapi/{usb}'));
-      expect(restored.routingMode, equals(DualAudioRoutingMode.dualTrackDubbing));
+      expect(
+        restored.routingMode,
+        equals(DualAudioRoutingMode.dualTrackDubbing),
+      );
       expect(restored.primaryVolume, equals(180.0));
       expect(restored.secondaryVolume, equals(95.0));
       expect(restored.secondaryDelayMs, equals(-250.0));
@@ -104,38 +116,41 @@ void main() {
       expect(config.isSecondaryMuted, isFalse);
     });
 
-    test('5. DualAudioService manages endpoints and state reactively', () async {
-      final service = DualAudioService();
-      expect(service.devices.isNotEmpty, isTrue);
-      expect(service.devices.any((d) => d.isBluetooth), isTrue);
+    test(
+      '5. DualAudioService manages endpoints and state reactively',
+      () async {
+        final service = DualAudioService();
+        expect(service.devices.isNotEmpty, isTrue);
+        expect(service.devices.any((d) => d.isBluetooth), isTrue);
 
-      bool notified = false;
-      service.addListener(() => notified = true);
+        bool notified = false;
+        service.addListener(() => notified = true);
 
-      service.toggleEnabled();
-      expect(service.config.enabled, isTrue);
-      expect(notified, isTrue);
+        service.toggleEnabled();
+        expect(service.config.enabled, isTrue);
+        expect(notified, isTrue);
 
-      notified = false;
-      service.setSecondaryVolume(140.0);
-      expect(service.config.secondaryVolume, equals(140.0));
-      expect(notified, isTrue);
+        notified = false;
+        service.setSecondaryVolume(140.0);
+        expect(service.config.secondaryVolume, equals(140.0));
+        expect(notified, isTrue);
 
-      notified = false;
-      service.setSecondaryDelay(150.0);
-      expect(service.config.secondaryDelayMs, equals(150.0));
-      expect(notified, isTrue);
+        notified = false;
+        service.setSecondaryDelay(150.0);
+        expect(service.config.secondaryDelayMs, equals(150.0));
+        expect(notified, isTrue);
 
-      notified = false;
-      service.toggleSecondaryMute();
-      expect(service.config.isSecondaryMuted, isTrue);
-      expect(notified, isTrue);
+        notified = false;
+        service.toggleSecondaryMute();
+        expect(service.config.isSecondaryMuted, isTrue);
+        expect(notified, isTrue);
 
-      notified = false;
-      service.reset();
-      expect(service.config.enabled, isFalse);
-      expect(service.config.secondaryVolume, equals(100.0));
-      expect(notified, isTrue);
-    });
+        notified = false;
+        service.reset();
+        expect(service.config.enabled, isFalse);
+        expect(service.config.secondaryVolume, equals(100.0));
+        expect(notified, isTrue);
+      },
+    );
   });
 }

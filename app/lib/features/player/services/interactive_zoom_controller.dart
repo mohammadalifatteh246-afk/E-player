@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:media_kit/media_kit.dart';
 
@@ -17,9 +18,9 @@ class InteractiveZoomState {
     double zoomFactor = 1.0,
     double panX = 0.0,
     double panY = 0.0,
-  })  : zoomFactor = zoomFactor.clamp(minZoom, maxZoom),
-        panX = panX.clamp(-1.0, 1.0),
-        panY = panY.clamp(-1.0, 1.0);
+  }) : zoomFactor = zoomFactor.clamp(minZoom, maxZoom),
+       panX = panX.clamp(-1.0, 1.0),
+       panY = panY.clamp(-1.0, 1.0);
 
   bool get isActive =>
       zoomFactor > 1.001 || panX.abs() > 0.001 || panY.abs() > 0.001;
@@ -120,11 +121,16 @@ class InteractiveZoomController extends ChangeNotifier {
     if (_player == null) return;
     try {
       final dynamic platform = _player!.platform;
-      platform.setProperty('video-zoom', _state.mpvZoomValue.toStringAsFixed(4));
+      platform.setProperty(
+        'video-zoom',
+        _state.mpvZoomValue.toStringAsFixed(4),
+      );
       platform.setProperty('video-pan-x', _state.panX.toStringAsFixed(4));
       platform.setProperty('video-pan-y', _state.panY.toStringAsFixed(4));
     } catch (e) {
-      debugPrint('[InteractiveZoomController] Error setting mpv pan-zoom properties: $e');
+      debugPrint(
+        '[InteractiveZoomController] Error setting mpv pan-zoom properties: $e',
+      );
     }
   }
 }

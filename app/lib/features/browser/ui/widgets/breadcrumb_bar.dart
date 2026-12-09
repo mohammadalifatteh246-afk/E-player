@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../../theme/e_player_colors.dart';
 import '../../domain/file_system_service.dart';
 
@@ -78,7 +79,9 @@ class _BreadcrumbBarState extends State<BreadcrumbBar> {
 
           return Center(
             child: InkWell(
-              onTap: isLast ? null : () => widget.onSegmentSelected(segment.path),
+              onTap: isLast
+                  ? null
+                  : () => widget.onSegmentSelected(segment.path),
               borderRadius: BorderRadius.circular(6),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),

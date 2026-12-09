@@ -33,20 +33,23 @@ void main() {
       expect(arbitrator.isCommitted, isFalse);
     });
 
-    test('Movement >= 12px but failing 1.5x axis dominance remains in arbitrating', () {
-      arbitrator.handleDown(const Offset(500, 300), 1, standardViewport);
+    test(
+      'Movement >= 12px but failing 1.5x axis dominance remains in arbitrating',
+      () {
+        arbitrator.handleDown(const Offset(500, 300), 1, standardViewport);
 
-      // dx = 14px, dy = 16px: primary is 16, secondary is 14.
-      // 16 < 1.5 * 14 (21.0) -> fails axis dominance
-      final mode = arbitrator.arbitrate(
-        currentPoint: const Offset(514, 316),
-        viewportSize: standardViewport,
-        pointerCount: 1,
-      );
+        // dx = 14px, dy = 16px: primary is 16, secondary is 14.
+        // 16 < 1.5 * 14 (21.0) -> fails axis dominance
+        final mode = arbitrator.arbitrate(
+          currentPoint: const Offset(514, 316),
+          viewportSize: standardViewport,
+          pointerCount: 1,
+        );
 
-      expect(mode, GestureMode.arbitrating);
-      expect(arbitrator.isCommitted, isFalse);
-    });
+        expect(mode, GestureMode.arbitrating);
+        expect(arbitrator.isCommitted, isFalse);
+      },
+    );
 
     test('Edge Case 4: Diagonal swipe resolves to brightnessAdjust once 1.5x ratio met', () {
       // User initiates diagonal swipe starting at (X: 100, Y: 200) with dx=14, dy=16
@@ -165,7 +168,11 @@ void main() {
           currentPoint: Offset(startX + 2, 340),
           viewportSize: standardViewport,
         );
-        expect(mode, GestureMode.brightnessAdjust, reason: 'Failed at X=$startX');
+        expect(
+          mode,
+          GestureMode.brightnessAdjust,
+          reason: 'Failed at X=$startX',
+        );
       }
     });
 
@@ -189,36 +196,46 @@ void main() {
           currentPoint: Offset(startX + 40, 302),
           viewportSize: standardViewport,
         );
-        expect(mode, GestureMode.horizontalScrub, reason: 'Failed at X=$startX');
+        expect(
+          mode,
+          GestureMode.horizontalScrub,
+          reason: 'Failed at X=$startX',
+        );
       }
     });
 
-    test('Vertical swipe in center zone does not trigger brightness or volume', () {
-      final mode = GestureArbitrator.evaluateSwipe(
-        startPoint: const Offset(500, 300),
-        currentPoint: const Offset(502, 350),
-        viewportSize: standardViewport,
-      );
-      expect(mode, GestureMode.arbitrating);
-    });
+    test(
+      'Vertical swipe in center zone does not trigger brightness or volume',
+      () {
+        final mode = GestureArbitrator.evaluateSwipe(
+          startPoint: const Offset(500, 300),
+          currentPoint: const Offset(502, 350),
+          viewportSize: standardViewport,
+        );
+        expect(mode, GestureMode.arbitrating);
+      },
+    );
 
-    test('Horizontal swipe outside center zone does not trigger horizontalScrub', () {
-      // X = 100 (left zone)
-      final leftMode = GestureArbitrator.evaluateSwipe(
-        startPoint: const Offset(100, 300),
-        currentPoint: const Offset(150, 302),
-        viewportSize: standardViewport,
-      );
-      expect(leftMode, GestureMode.arbitrating);
+    test(
+      'Horizontal swipe outside center zone does not trigger horizontalScrub',
+      () {
+        // X = 100 (left zone)
+        final leftMode = GestureArbitrator.evaluateSwipe(
+          startPoint: const Offset(100, 300),
+          currentPoint: const Offset(150, 302),
+          viewportSize: standardViewport,
+        );
+        expect(leftMode, GestureMode.arbitrating);
 
-      // X = 900 (right zone)
-      final rightMode = GestureArbitrator.evaluateSwipe(
-        startPoint: const Offset(900, 300),
-        currentPoint: const Offset(950, 302),
-        viewportSize: standardViewport,
-      );
-      expect(rightMode, GestureMode.arbitrating);
-    });
+        // X = 900 (right zone)
+        final rightMode = GestureArbitrator.evaluateSwipe(
+          startPoint: const Offset(900, 300),
+          currentPoint: const Offset(950, 302),
+          viewportSize: standardViewport,
+        );
+        expect(rightMode, GestureMode.arbitrating);
+      },
+    );
   });
 
   group('Double-Tap Wing Jump & Boundary Clamping (INV-GEST-002, INV-GEST-006, Edge Case 6)', () {
@@ -243,30 +260,33 @@ void main() {
       engine.dispose();
     });
 
-    test('Left wing double-tap (X < 33%) seeks -10s and emits feedback event', () async {
-      GestureFeedbackEvent? receivedEvent;
-      final sub = engine.feedbackEvents.listen((e) => receivedEvent = e);
+    test(
+      'Left wing double-tap (X < 33%) seeks -10s and emits feedback event',
+      () async {
+        GestureFeedbackEvent? receivedEvent;
+        final sub = engine.feedbackEvents.listen((e) => receivedEvent = e);
 
-      // Double-tap at X=200 on 1000px viewport (20% < 33%)
-      engine.handleDoubleTapDown(
-        TapDownDetails(localPosition: const Offset(200, 300)),
-        standardViewport,
-        const Duration(seconds: 45),
-        const Duration(seconds: 120),
-      );
+        // Double-tap at X=200 on 1000px viewport (20% < 33%)
+        engine.handleDoubleTapDown(
+          TapDownDetails(localPosition: const Offset(200, 300)),
+          standardViewport,
+          const Duration(seconds: 45),
+          const Duration(seconds: 120),
+        );
 
-      await pumpEventQueue();
+        await pumpEventQueue();
 
-      expect(seekCommittedTarget, const Duration(seconds: 35));
-      expect(aiQueueInvalidated, isTrue);
-      expect(receivedEvent, isNotNull);
-      expect(receivedEvent!.type, GestureFeedbackType.wingJump);
-      expect(receivedEvent!.value, -10.0);
-      expect(receivedEvent!.label, '-10s');
-      expect(receivedEvent!.seekTarget, const Duration(seconds: 35));
+        expect(seekCommittedTarget, const Duration(seconds: 35));
+        expect(aiQueueInvalidated, isTrue);
+        expect(receivedEvent, isNotNull);
+        expect(receivedEvent!.type, GestureFeedbackType.wingJump);
+        expect(receivedEvent!.value, -10.0);
+        expect(receivedEvent!.label, '-10s');
+        expect(receivedEvent!.seekTarget, const Duration(seconds: 35));
 
-      await sub.cancel();
-    });
+        await sub.cancel();
+      },
+    );
 
     test('Left wing double-tap clamps to Duration.zero at start of media', () {
       engine.handleDoubleTapDown(
@@ -280,30 +300,33 @@ void main() {
       expect(aiQueueInvalidated, isTrue);
     });
 
-    test('Right wing double-tap (X > 66%) seeks +10s and emits feedback event', () async {
-      GestureFeedbackEvent? receivedEvent;
-      final sub = engine.feedbackEvents.listen((e) => receivedEvent = e);
+    test(
+      'Right wing double-tap (X > 66%) seeks +10s and emits feedback event',
+      () async {
+        GestureFeedbackEvent? receivedEvent;
+        final sub = engine.feedbackEvents.listen((e) => receivedEvent = e);
 
-      // Double-tap at X=800 on 1000px viewport (80% > 66%)
-      engine.handleDoubleTapDown(
-        TapDownDetails(localPosition: const Offset(800, 300)),
-        standardViewport,
-        const Duration(seconds: 30),
-        const Duration(seconds: 120),
-      );
+        // Double-tap at X=800 on 1000px viewport (80% > 66%)
+        engine.handleDoubleTapDown(
+          TapDownDetails(localPosition: const Offset(800, 300)),
+          standardViewport,
+          const Duration(seconds: 30),
+          const Duration(seconds: 120),
+        );
 
-      await pumpEventQueue();
+        await pumpEventQueue();
 
-      expect(seekCommittedTarget, const Duration(seconds: 40));
-      expect(aiQueueInvalidated, isTrue);
-      expect(receivedEvent, isNotNull);
-      expect(receivedEvent!.type, GestureFeedbackType.wingJump);
-      expect(receivedEvent!.value, 10.0);
-      expect(receivedEvent!.label, '+10s');
-      expect(receivedEvent!.seekTarget, const Duration(seconds: 40));
+        expect(seekCommittedTarget, const Duration(seconds: 40));
+        expect(aiQueueInvalidated, isTrue);
+        expect(receivedEvent, isNotNull);
+        expect(receivedEvent!.type, GestureFeedbackType.wingJump);
+        expect(receivedEvent!.value, 10.0);
+        expect(receivedEvent!.label, '+10s');
+        expect(receivedEvent!.seekTarget, const Duration(seconds: 40));
 
-      await sub.cancel();
-    });
+        await sub.cancel();
+      },
+    );
 
     test('Right wing double-tap clamps to totalDuration at end of media', () {
       engine.handleDoubleTapDown(
@@ -317,158 +340,167 @@ void main() {
       expect(aiQueueInvalidated, isTrue);
     });
 
-    test('Center double-tap (33% <= X <= 66%) toggles play/pause without seeking', () {
-      engine.handleDoubleTapDown(
-        TapDownDetails(localPosition: const Offset(500, 300)),
-        standardViewport,
-        const Duration(seconds: 30),
-        const Duration(seconds: 120),
-      );
+    test(
+      'Center double-tap (33% <= X <= 66%) toggles play/pause without seeking',
+      () {
+        engine.handleDoubleTapDown(
+          TapDownDetails(localPosition: const Offset(500, 300)),
+          standardViewport,
+          const Duration(seconds: 30),
+          const Duration(seconds: 120),
+        );
 
-      expect(playPauseToggled, isTrue);
-      expect(seekCommittedTarget, isNull);
-      expect(aiQueueInvalidated, isFalse);
-    });
+        expect(playPauseToggled, isTrue);
+        expect(seekCommittedTarget, isNull);
+        expect(aiQueueInvalidated, isFalse);
+      },
+    );
   });
 
-  group('Pinch-to-Zoom Scaling & Pan Boundary Clamping (INV-GEST-004, Edge Case 5)', () {
-    test('Scale <= 1.0 clamps pan offset strictly to zero', () {
-      expect(
-        CinematicGestureEngine.clampPanOffset(
-          const Offset(100, 100),
-          1.0,
+  group(
+    'Pinch-to-Zoom Scaling & Pan Boundary Clamping (INV-GEST-004, Edge Case 5)',
+    () {
+      test('Scale <= 1.0 clamps pan offset strictly to zero', () {
+        expect(
+          CinematicGestureEngine.clampPanOffset(
+            const Offset(100, 100),
+            1.0,
+            standardViewport,
+          ),
+          Offset.zero,
+        );
+
+        expect(
+          CinematicGestureEngine.clampPanOffset(
+            const Offset(-50, 80),
+            0.8,
+            standardViewport,
+          ),
+          Offset.zero,
+        );
+      });
+
+      test(
+        'Scale = 2.0 bounds |Tx| <= 500 and |Ty| <= 300 on 1000x600 viewport',
+        () {
+          // (2.0 - 1.0) * 1000 / 2 = 500
+          // (2.0 - 1.0) * 600 / 2 = 300
+          final offsetInside = CinematicGestureEngine.clampPanOffset(
+            const Offset(250, -150),
+            2.0,
+            standardViewport,
+          );
+          expect(offsetInside, const Offset(250, -150));
+
+          final offsetExceedingX = CinematicGestureEngine.clampPanOffset(
+            const Offset(650, 100),
+            2.0,
+            standardViewport,
+          );
+          expect(offsetExceedingX, const Offset(500, 100));
+
+          final offsetExceedingY = CinematicGestureEngine.clampPanOffset(
+            const Offset(100, -450),
+            2.0,
+            standardViewport,
+          );
+          expect(offsetExceedingY, const Offset(100, -300));
+        },
+      );
+
+      test('Edge Case 5: 3.0x zoom dragged to top-right is clamped to viewport boundary with 0 void', () {
+        // scale = 3.0 -> maxTx = (3.0 - 1.0) * 1000 / 2 = 1000
+        //              maxTy = (3.0 - 1.0) * 600 / 2 = 600
+        final clamped = CinematicGestureEngine.clampPanOffset(
+          const Offset(1500, -900),
+          3.0,
           standardViewport,
-        ),
-        Offset.zero,
-      );
+        );
+        expect(clamped.dx, 1000.0);
+        expect(clamped.dy, -600.0);
+      });
 
-      expect(
-        CinematicGestureEngine.clampPanOffset(
-          const Offset(-50, 80),
-          0.8,
+      test('Multi-touch pinch updates scale within [1.0, 4.0]', () {
+        final engine = CinematicGestureEngine();
+
+        // Start two-finger gesture
+        engine.handleScaleStart(
+          ScaleStartDetails(
+            localFocalPoint: const Offset(500, 300),
+            pointerCount: 2,
+          ),
           standardViewport,
-        ),
-        Offset.zero,
-      );
-    });
+        );
+        expect(engine.currentMode, GestureMode.pinchZoom);
 
-    test('Scale = 2.0 bounds |Tx| <= 500 and |Ty| <= 300 on 1000x600 viewport', () {
-      // (2.0 - 1.0) * 1000 / 2 = 500
-      // (2.0 - 1.0) * 600 / 2 = 300
-      final offsetInside = CinematicGestureEngine.clampPanOffset(
-        const Offset(250, -150),
-        2.0,
-        standardViewport,
-      );
-      expect(offsetInside, const Offset(250, -150));
+        // Pinch to 2.5x
+        engine.handleScaleUpdate(
+          ScaleUpdateDetails(
+            localFocalPoint: const Offset(500, 300),
+            scale: 2.5,
+            pointerCount: 2,
+          ),
+          standardViewport,
+          Duration.zero,
+          Duration.zero,
+        );
+        expect(engine.scale, 2.5);
 
-      final offsetExceedingX = CinematicGestureEngine.clampPanOffset(
-        const Offset(650, 100),
-        2.0,
-        standardViewport,
-      );
-      expect(offsetExceedingX, const Offset(500, 100));
+        // Pinch beyond max (5.0x) -> clamped to 4.0x
+        engine.handleScaleUpdate(
+          ScaleUpdateDetails(
+            localFocalPoint: const Offset(500, 300),
+            scale: 5.0,
+            pointerCount: 2,
+          ),
+          standardViewport,
+          Duration.zero,
+          Duration.zero,
+        );
+        expect(engine.scale, 4.0);
 
-      final offsetExceedingY = CinematicGestureEngine.clampPanOffset(
-        const Offset(100, -450),
-        2.0,
-        standardViewport,
-      );
-      expect(offsetExceedingY, const Offset(100, -300));
-    });
+        engine.dispose();
+      });
 
-    test('Edge Case 5: 3.0x zoom dragged to top-right is clamped to viewport boundary with 0 void', () {
-      // scale = 3.0 -> maxTx = (3.0 - 1.0) * 1000 / 2 = 1000
-      //              maxTy = (3.0 - 1.0) * 600 / 2 = 600
-      final clamped = CinematicGestureEngine.clampPanOffset(
-        const Offset(1500, -900),
-        3.0,
-        standardViewport,
-      );
-      expect(clamped.dx, 1000.0);
-      expect(clamped.dy, -600.0);
-    });
+      test('Double-tap resets zoom scale to 1.0x and pan offset to zero', () {
+        final engine = CinematicGestureEngine();
 
-    test('Multi-touch pinch updates scale within [1.0, 4.0]', () {
-      final engine = CinematicGestureEngine();
+        engine.handleScaleStart(
+          ScaleStartDetails(
+            localFocalPoint: const Offset(500, 300),
+            pointerCount: 2,
+          ),
+          standardViewport,
+        );
+        engine.handleScaleUpdate(
+          ScaleUpdateDetails(
+            localFocalPoint: const Offset(500, 300),
+            scale: 2.5,
+            focalPointDelta: const Offset(100, 50),
+            pointerCount: 2,
+          ),
+          standardViewport,
+          Duration.zero,
+          Duration.zero,
+        );
+        expect(engine.scale, 2.5);
+        expect(engine.panOffset, isNot(Offset.zero));
 
-      // Start two-finger gesture
-      engine.handleScaleStart(
-        ScaleStartDetails(
-          localFocalPoint: const Offset(500, 300),
-          pointerCount: 2,
-        ),
-        standardViewport,
-      );
-      expect(engine.currentMode, GestureMode.pinchZoom);
+        // Double tap resets
+        engine.handleDoubleTapDown(
+          TapDownDetails(localPosition: const Offset(500, 300)),
+          standardViewport,
+          Duration.zero,
+          Duration.zero,
+        );
 
-      // Pinch to 2.5x
-      engine.handleScaleUpdate(
-        ScaleUpdateDetails(
-          localFocalPoint: const Offset(500, 300),
-          scale: 2.5,
-          pointerCount: 2,
-        ),
-        standardViewport,
-        Duration.zero,
-        Duration.zero,
-      );
-      expect(engine.scale, 2.5);
+        expect(engine.scale, 1.0);
+        expect(engine.panOffset, Offset.zero);
 
-      // Pinch beyond max (5.0x) -> clamped to 4.0x
-      engine.handleScaleUpdate(
-        ScaleUpdateDetails(
-          localFocalPoint: const Offset(500, 300),
-          scale: 5.0,
-          pointerCount: 2,
-        ),
-        standardViewport,
-        Duration.zero,
-        Duration.zero,
-      );
-      expect(engine.scale, 4.0);
-
-      engine.dispose();
-    });
-
-    test('Double-tap resets zoom scale to 1.0x and pan offset to zero', () {
-      final engine = CinematicGestureEngine();
-
-      engine.handleScaleStart(
-        ScaleStartDetails(
-          localFocalPoint: const Offset(500, 300),
-          pointerCount: 2,
-        ),
-        standardViewport,
-      );
-      engine.handleScaleUpdate(
-        ScaleUpdateDetails(
-          localFocalPoint: const Offset(500, 300),
-          scale: 2.5,
-          focalPointDelta: const Offset(100, 50),
-          pointerCount: 2,
-        ),
-        standardViewport,
-        Duration.zero,
-        Duration.zero,
-      );
-      expect(engine.scale, 2.5);
-      expect(engine.panOffset, isNot(Offset.zero));
-
-      // Double tap resets
-      engine.handleDoubleTapDown(
-        TapDownDetails(localPosition: const Offset(500, 300)),
-        standardViewport,
-        Duration.zero,
-        Duration.zero,
-      );
-
-      expect(engine.scale, 1.0);
-      expect(engine.panOffset, Offset.zero);
-
-      engine.dispose();
-    });
-  });
+        engine.dispose();
+      });
+    },
+  );
 
   group('HUD Auto-Dismiss Coordination & Invariants (INV-GEST-005)', () {
     late CinematicGestureEngine engine;
@@ -481,25 +513,28 @@ void main() {
       engine.dispose();
     });
 
-    test('controlsInhibited emits true on gesture start and false on gesture end', () async {
-      final List<bool> emissions = [];
-      final sub = engine.controlsInhibited.listen(emissions.add);
+    test(
+      'controlsInhibited emits true on gesture start and false on gesture end',
+      () async {
+        final List<bool> emissions = [];
+        final sub = engine.controlsInhibited.listen(emissions.add);
 
-      engine.handleScaleStart(
-        ScaleStartDetails(
-          localFocalPoint: const Offset(500, 300),
-          pointerCount: 1,
-        ),
-        standardViewport,
-      );
+        engine.handleScaleStart(
+          ScaleStartDetails(
+            localFocalPoint: const Offset(500, 300),
+            pointerCount: 1,
+          ),
+          standardViewport,
+        );
 
-      engine.handleScaleEnd(ScaleEndDetails());
+        engine.handleScaleEnd(ScaleEndDetails());
 
-      await pumpEventQueue();
+        await pumpEventQueue();
 
-      expect(emissions, [true, false]);
-      await sub.cancel();
-    });
+        expect(emissions, [true, false]);
+        await sub.cancel();
+      },
+    );
 
     test('Configuration constants match specification', () {
       expect(CinematicGestureConfig.deadZoneThreshold, 12.0);
@@ -510,8 +545,14 @@ void main() {
       expect(CinematicGestureConfig.rightWingRatio, 0.66);
       expect(CinematicGestureConfig.minZoomScale, 1.0);
       expect(CinematicGestureConfig.maxZoomScale, 4.0);
-      expect(CinematicGestureConfig.hudResetTimeout, const Duration(milliseconds: 2800));
-      expect(CinematicGestureConfig.feedbackLingeringDuration, const Duration(milliseconds: 800));
+      expect(
+        CinematicGestureConfig.hudResetTimeout,
+        const Duration(milliseconds: 2800),
+      );
+      expect(
+        CinematicGestureConfig.feedbackLingeringDuration,
+        const Duration(milliseconds: 800),
+      );
     });
   });
 
@@ -533,52 +574,57 @@ void main() {
       engine.dispose();
     });
 
-    test('Center horizontal drag emits scrub feedback and commits on release', () async {
-      final List<GestureFeedbackEvent> feedback = [];
-      final feedbackSub = engine.feedbackEvents.listen(feedback.add);
-      final commitSub = engine.seekCommitEvents.listen((e) => committedSeek = e);
+    test(
+      'Center horizontal drag emits scrub feedback and commits on release',
+      () async {
+        final List<GestureFeedbackEvent> feedback = [];
+        final feedbackSub = engine.feedbackEvents.listen(feedback.add);
+        final commitSub = engine.seekCommitEvents.listen(
+          (e) => committedSeek = e,
+        );
 
-      // Start in center
-      engine.handleScaleStart(
-        ScaleStartDetails(
-          localFocalPoint: const Offset(500, 300),
-          pointerCount: 1,
-        ),
-        standardViewport,
-      );
+        // Start in center
+        engine.handleScaleStart(
+          ScaleStartDetails(
+            localFocalPoint: const Offset(500, 300),
+            pointerCount: 1,
+          ),
+          standardViewport,
+        );
 
-      // Drag right by 40px (at currentPosition = 60s, duration = 300s)
-      engine.handleScaleUpdate(
-        ScaleUpdateDetails(
-          localFocalPoint: const Offset(540, 300),
-          pointerCount: 1,
-        ),
-        standardViewport,
-        const Duration(seconds: 60),
-        const Duration(seconds: 300),
-      );
+        // Drag right by 40px (at currentPosition = 60s, duration = 300s)
+        engine.handleScaleUpdate(
+          ScaleUpdateDetails(
+            localFocalPoint: const Offset(540, 300),
+            pointerCount: 1,
+          ),
+          standardViewport,
+          const Duration(seconds: 60),
+          const Duration(seconds: 300),
+        );
 
-      expect(engine.currentMode, GestureMode.horizontalScrub);
-      // 40px * 0.5s/px = +20s -> target = 80s
-      expect(engine.scrubPreviewPosition, const Duration(seconds: 80));
+        expect(engine.currentMode, GestureMode.horizontalScrub);
+        // 40px * 0.5s/px = +20s -> target = 80s
+        expect(engine.scrubPreviewPosition, const Duration(seconds: 80));
 
-      // Release gesture
-      engine.handleScaleEnd(ScaleEndDetails());
+        // Release gesture
+        engine.handleScaleEnd(ScaleEndDetails());
 
-      await pumpEventQueue();
+        await pumpEventQueue();
 
-      expect(invalidated, isTrue);
-      expect(committedSeek, isNotNull);
-      expect(committedSeek!.target, const Duration(seconds: 80));
-      expect(committedSeek!.previewDuration, const Duration(seconds: 300));
+        expect(invalidated, isTrue);
+        expect(committedSeek, isNotNull);
+        expect(committedSeek!.target, const Duration(seconds: 80));
+        expect(committedSeek!.previewDuration, const Duration(seconds: 300));
 
-      expect(feedback.isNotEmpty, isTrue);
-      expect(feedback.last.type, GestureFeedbackType.scrub);
-      expect(feedback.last.seekTarget, const Duration(seconds: 80));
+        expect(feedback.isNotEmpty, isTrue);
+        expect(feedback.last.type, GestureFeedbackType.scrub);
+        expect(feedback.last.seekTarget, const Duration(seconds: 80));
 
-      await feedbackSub.cancel();
-      await commitSub.cancel();
-    });
+        await feedbackSub.cancel();
+        await commitSub.cancel();
+      },
+    );
 
     test('Sequential scrub gestures at different timestamps reset baseline correctly (Finding 1 remediation)', () async {
       final List<SeekCommitEvent> committedSeeks = [];

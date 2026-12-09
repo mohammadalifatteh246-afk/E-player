@@ -41,7 +41,9 @@ void main() {
 
     test('Dispatches tray transport commands to active listeners', () async {
       final receivedCommands = <TrayPlaybackCommand>[];
-      final subscription = trayService.commandStream.listen(receivedCommands.add);
+      final subscription = trayService.commandStream.listen(
+        receivedCommands.add,
+      );
 
       trayService.dispatchCommand(TrayPlaybackCommand.playPause);
       trayService.dispatchCommand(TrayPlaybackCommand.volumeUp);

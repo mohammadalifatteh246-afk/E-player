@@ -2,9 +2,11 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:app/features/cast/data/ssdp_discovery_service.dart';
-import 'package:app/features/cast/data/cast_discovery_service.dart' show RawSocketEventData;
+import 'package:app/features/cast/data/cast_discovery_service.dart'
+    show RawSocketEventData;
 import 'package:app/features/casting/domain/dlna_client.dart';
 
 class MockSsdpSocketTransport implements SsdpSocketTransport {
@@ -20,20 +22,30 @@ class MockSsdpSocketTransport implements SsdpSocketTransport {
   }
 
   @override
-  Future<void> sendSearch(String message, InternetAddress address, int port) async {
+  Future<void> sendSearch(
+    String message,
+    InternetAddress address,
+    int port,
+  ) async {
     sentMessages.add(message);
   }
 
   @override
   Stream<RawSocketEventData> get incomingEvents => _controller.stream;
 
-  void emitResponse(String rawResponse, {String sender = '192.168.1.150', int port = 1900}) {
+  void emitResponse(
+    String rawResponse, {
+    String sender = '192.168.1.150',
+    int port = 1900,
+  }) {
     final bytes = utf8.encode(rawResponse);
-    _controller.add(RawSocketEventData(
-      data: Uint8List.fromList(bytes),
-      senderAddress: InternetAddress(sender),
-      senderPort: port,
-    ));
+    _controller.add(
+      RawSocketEventData(
+        data: Uint8List.fromList(bytes),
+        senderAddress: InternetAddress(sender),
+        senderPort: port,
+      ),
+    );
   }
 
   @override
@@ -60,21 +72,28 @@ void main() {
       expect(msg.endsWith('\r\n\r\n'), isTrue);
     });
 
-    test('2. parseSsdpHeaders correctly extracts case-insensitive header map', () {
-      const raw = 'HTTP/1.1 200 OK\r\n'
-          'CACHE-CONTROL: max-age=1800\r\n'
-          'Location: http://192.168.1.150:8001/ms/1.0/\r\n'
-          'Server: SHP, UPnP/1.0, Samsung UPnP SDK/1.0\r\n'
-          'st: urn:schemas-upnp-org:device:MediaRenderer:1\r\n'
-          'USN: uuid:12345678-1234-1234-1234-123456789abc::urn:schemas-upnp-org:device:MediaRenderer:1\r\n'
-          '\r\n';
+    test(
+      '2. parseSsdpHeaders correctly extracts case-insensitive header map',
+      () {
+        const raw =
+            'HTTP/1.1 200 OK\r\n'
+            'CACHE-CONTROL: max-age=1800\r\n'
+            'Location: http://192.168.1.150:8001/ms/1.0/\r\n'
+            'Server: SHP, UPnP/1.0, Samsung UPnP SDK/1.0\r\n'
+            'st: urn:schemas-upnp-org:device:MediaRenderer:1\r\n'
+            'USN: uuid:12345678-1234-1234-1234-123456789abc::urn:schemas-upnp-org:device:MediaRenderer:1\r\n'
+            '\r\n';
 
-      final headers = SsdpDiscoveryService.parseSsdpHeaders(raw);
-      expect(headers['LOCATION'], 'http://192.168.1.150:8001/ms/1.0/');
-      expect(headers['SERVER'], contains('Samsung'));
-      expect(headers['ST'], 'urn:schemas-upnp-org:device:MediaRenderer:1');
-      expect(headers['USN'], contains('uuid:12345678-1234-1234-1234-123456789abc'));
-    });
+        final headers = SsdpDiscoveryService.parseSsdpHeaders(raw);
+        expect(headers['LOCATION'], 'http://192.168.1.150:8001/ms/1.0/');
+        expect(headers['SERVER'], contains('Samsung'));
+        expect(headers['ST'], 'urn:schemas-upnp-org:device:MediaRenderer:1');
+        expect(
+          headers['USN'],
+          contains('uuid:12345678-1234-1234-1234-123456789abc'),
+        );
+      },
+    );
 
     test('3. SsdpDeviceDescriptor parses UPnP XML and resolves AVTransport controlURL', () {
       const sampleXml = '''<?xml version="1.0" encoding="utf-8"?>
@@ -143,14 +162,15 @@ void main() {
       expect(transport.sentMessages, isNotEmpty);
 
       // Emit SSDP 200 response from LG TV
-      const rawLgResponse = 'HTTP/1.1 200 OK\r\n'
+      const rawLgResponse =
+          'HTTP/1.1 200 OK\r\n'
           'LOCATION: http://192.168.1.180:1940/dmr.xml\r\n'
           'ST: urn:schemas-upnp-org:device:MediaRenderer:1\r\n'
           'USN: uuid:99887766-5544-3322-1100-aabbccddeeff::urn:schemas-upnp-org:device:MediaRenderer:1\r\n'
           '\r\n';
 
       transport.emitResponse(rawLgResponse, sender: '192.168.1.180');
-      await Future.delayed(const Duration(milliseconds: 60));
+      await Future<void>.delayed(const Duration(milliseconds: 60));
 
       expect(ssdp.currentDevices.length, 1);
       final tv = ssdp.currentDevices.first;
@@ -177,5 +197,56 @@ void main() {
       // Fails gracefully because endpoint is dummy, returning false without throwing
       expect(uriBody, isFalse);
     });
+
+    test('6. DefaultSsdpSocketTransport and SsdpDiscoveryService close during bind never throws closed-stream error', () async {
+      final errors = <Object>[];
+      await runZonedGuarded(
+        () async {
+          for (var i = 0; i < 5; i++) {
+            final transport = DefaultSsdpSocketTransport();
+            final bindFuture = transport.bind();
+            await transport.close();
+            await bindFuture;
+          }
+
+          final ssdp = SsdpDiscoveryService();
+          final startFuture = ssdp.startDiscovery();
+          await ssdp.dispose();
+          await startFuture;
+        },
+        (error, stack) {
+          errors.add(error);
+        },
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(errors, isEmpty);
+    });
+
+    test(
+      '7. DefaultSsdpSocketTransport can stop and restart discovery cleanly',
+      () async {
+        final transport = DefaultSsdpSocketTransport();
+        await transport.bind();
+        await transport.close();
+
+        // Re-binding after close must reopen stream and deliver events cleanly.
+        await transport.bind();
+        var receivedDone = false;
+        final sub = transport.incomingEvents.listen(
+          (_) {},
+          onDone: () => receivedDone = true,
+        );
+        expect(receivedDone, isFalse);
+        await transport.sendSearch(
+          'M-SEARCH',
+          InternetAddress.loopbackIPv4,
+          1900,
+        );
+        await transport.close();
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        expect(receivedDone, isTrue);
+        await sub.cancel();
+      },
+    );
   });
 }

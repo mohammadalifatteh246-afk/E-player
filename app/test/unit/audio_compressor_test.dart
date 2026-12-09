@@ -3,33 +3,39 @@ import 'package:app/features/audio/domain/audio_compressor_models.dart';
 
 void main() {
   group('Audio Dynamic Range Compressor Engine Tests (VLC compressor.c Parity)', () {
-    test('Default configuration initializes disabled with VLC default parameters', () {
-      final config = AudioCompressorConfig();
-      expect(config.enabled, isFalse);
-      expect(config.threshold, equals(-11.0));
-      expect(config.ratio, equals(4.0));
-      expect(config.knee, equals(2.5));
-      expect(config.attack, equals(25.0));
-      expect(config.release, equals(100.0));
-      expect(config.makeupGain, equals(7.0));
-      expect(config.rmsDetection, isTrue);
-      expect(config.preset, equals(AudioCompressorPreset.balancedDefault));
-      expect(config.buildMpvAfString(), isEmpty);
-    });
+    test(
+      'Default configuration initializes disabled with VLC default parameters',
+      () {
+        final config = AudioCompressorConfig();
+        expect(config.enabled, isFalse);
+        expect(config.threshold, equals(-11.0));
+        expect(config.ratio, equals(4.0));
+        expect(config.knee, equals(2.5));
+        expect(config.attack, equals(25.0));
+        expect(config.release, equals(100.0));
+        expect(config.makeupGain, equals(7.0));
+        expect(config.rmsDetection, isTrue);
+        expect(config.preset, equals(AudioCompressorPreset.balancedDefault));
+        expect(config.buildMpvAfString(), isEmpty);
+      },
+    );
 
-    test('buildMpvAfString generates authoritative libavfilter acompressor syntax', () {
-      final config = AudioCompressorConfig(enabled: true);
-      final af = config.buildMpvAfString();
+    test(
+      'buildMpvAfString generates authoritative libavfilter acompressor syntax',
+      () {
+        final config = AudioCompressorConfig(enabled: true);
+        final af = config.buildMpvAfString();
 
-      expect(af, contains('acompressor='));
-      expect(af, contains('threshold=-11.0dB'));
-      expect(af, contains('ratio=4.0'));
-      expect(af, contains('knee=2.5dB'));
-      expect(af, contains('attack=25.0'));
-      expect(af, contains('release=100.0'));
-      expect(af, contains('makeup=7.0dB'));
-      expect(af, contains('detection=rms'));
-    });
+        expect(af, contains('acompressor='));
+        expect(af, contains('threshold=-11.0dB'));
+        expect(af, contains('ratio=4.0'));
+        expect(af, contains('knee=2.5dB'));
+        expect(af, contains('attack=25.0'));
+        expect(af, contains('release=100.0'));
+        expect(af, contains('makeup=7.0dB'));
+        expect(af, contains('detection=rms'));
+      },
+    );
 
     test('Boundary limits are enforced within safe VLC ranges', () {
       final config = AudioCompressorConfig(enabled: true);

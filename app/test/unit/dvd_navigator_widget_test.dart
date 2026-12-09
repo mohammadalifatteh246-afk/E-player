@@ -71,38 +71,43 @@ void main() {
       );
     });
 
-    testWidgets('1. Displays DVD header, titles, audio/sub streams and chapters', (tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: DvdNavigatorSheet(
-              dvdInfo: mockDvdInfo,
-              onSelectTitle: (_) {},
-              onSeekToChapter: (_) {},
+    testWidgets(
+      '1. Displays DVD header, titles, audio/sub streams and chapters',
+      (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: DvdNavigatorSheet(
+                dvdInfo: mockDvdInfo,
+                onSelectTitle: (_) {},
+                onSeekToChapter: (_) {},
+              ),
             ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.text('INTERSTELLAR_SPECIAL_EDITION'), findsOneWidget);
-      expect(find.text('VIDEO_TS Folder'), findsOneWidget);
-      expect(find.text('MAIN FEATURE'), findsOneWidget);
+        expect(find.text('INTERSTELLAR_SPECIAL_EDITION'), findsOneWidget);
+        expect(find.text('VIDEO_TS Folder'), findsOneWidget);
+        expect(find.text('MAIN FEATURE'), findsOneWidget);
 
-      // Title chips
-      expect(find.byKey(const Key('dvd_title_chip_1')), findsOneWidget);
-      expect(find.byKey(const Key('dvd_title_chip_2')), findsOneWidget);
+        // Title chips
+        expect(find.byKey(const Key('dvd_title_chip_1')), findsOneWidget);
+        expect(find.byKey(const Key('dvd_title_chip_2')), findsOneWidget);
 
-      // Streams
-      expect(find.text('English AC3 5.1'), findsOneWidget);
-      expect(find.text('English [VobSub]'), findsOneWidget);
+        // Streams
+        expect(find.text('English AC3 5.1'), findsOneWidget);
+        expect(find.text('English [VobSub]'), findsOneWidget);
 
-      // Chapters
-      expect(find.text('Chapter 1 - Earth Dust'), findsOneWidget);
-      expect(find.text('Chapter 2 - Gargantua Launch'), findsOneWidget);
-    });
+        // Chapters
+        expect(find.text('Chapter 1 - Earth Dust'), findsOneWidget);
+        expect(find.text('Chapter 2 - Gargantua Launch'), findsOneWidget);
+      },
+    );
 
-    testWidgets('2. Selecting a different title calls onSelectTitle callback', (tester) async {
+    testWidgets('2. Selecting a different title calls onSelectTitle callback', (
+      tester,
+    ) async {
       DvdTitle? selectedTitle;
 
       await tester.pumpWidget(
@@ -129,7 +134,9 @@ void main() {
       expect(selectedTitle!.isMainFeature, isFalse);
     });
 
-    testWidgets('3. Tapping a chapter tile calls onSeekToChapter callback', (tester) async {
+    testWidgets('3. Tapping a chapter tile calls onSeekToChapter callback', (
+      tester,
+    ) async {
       DvdChapter? seekChapter;
 
       await tester.pumpWidget(
@@ -153,7 +160,10 @@ void main() {
 
       expect(seekChapter, isNotNull);
       expect(seekChapter!.chapterIndex, 2);
-      expect(seekChapter!.startOffset, const Duration(minutes: 42, seconds: 15));
+      expect(
+        seekChapter!.startOffset,
+        const Duration(minutes: 42, seconds: 15),
+      );
       expect(seekChapter!.label, 'Chapter 2 - Gargantua Launch');
     });
   });

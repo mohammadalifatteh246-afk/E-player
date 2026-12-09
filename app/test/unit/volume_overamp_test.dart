@@ -18,12 +18,12 @@ class FakePlayer extends Fake implements Player {
     Duration position = Duration.zero,
     Duration duration = const Duration(minutes: 10),
   }) : _state = PlayerState(
-          playing: playing,
-          volume: volume,
-          rate: rate,
-          position: position,
-          duration: duration,
-        );
+         playing: playing,
+         volume: volume,
+         rate: rate,
+         position: position,
+         duration: duration,
+       );
 
   @override
   PlayerState get state => _state;
@@ -163,124 +163,130 @@ void main() {
       engine.dispose();
     });
 
-    test('Right edge vertical swipe scales volume smoothly across 0% to 300%', () async {
-      double? reportedVolume;
-      final engine = CinematicGestureEngine(
-        initialVolume: 0.0,
-        onVolumeChanged: (v) => reportedVolume = v,
-      );
+    test(
+      'Right edge vertical swipe scales volume smoothly across 0% to 300%',
+      () async {
+        double? reportedVolume;
+        final engine = CinematicGestureEngine(
+          initialVolume: 0.0,
+          onVolumeChanged: (v) => reportedVolume = v,
+        );
 
-      final List<GestureFeedbackEvent> feedbackEvents = [];
-      final sub = engine.feedbackEvents.listen(feedbackEvents.add);
+        final List<GestureFeedbackEvent> feedbackEvents = [];
+        final sub = engine.feedbackEvents.listen(feedbackEvents.add);
 
-      // Start gesture in right 35% zone (X=850 on 1000px viewport)
-      engine.handleScaleStart(
-        ScaleStartDetails(
-          localFocalPoint: const Offset(850, 400),
-          pointerCount: 1,
-        ),
-        standardViewport,
-      );
+        // Start gesture in right 35% zone (X=850 on 1000px viewport)
+        engine.handleScaleStart(
+          ScaleStartDetails(
+            localFocalPoint: const Offset(850, 400),
+            pointerCount: 1,
+          ),
+          standardViewport,
+        );
 
-      // Effective track = 600 * 0.7 = 420.0px.
-      // Swipe up 420px -> delta = (-(-420) / 420) * 150 = +150.0%
-      engine.handleScaleUpdate(
-        ScaleUpdateDetails(
-          localFocalPoint: const Offset(850, 400 - 420),
-          focalPointDelta: const Offset(0, -420),
-          pointerCount: 1,
-        ),
-        standardViewport,
-        Duration.zero,
-        Duration.zero,
-      );
-      await pumpEventQueue();
+        // Effective track = 600 * 0.7 = 420.0px.
+        // Swipe up 420px -> delta = (-(-420) / 420) * 150 = +150.0%
+        engine.handleScaleUpdate(
+          ScaleUpdateDetails(
+            localFocalPoint: const Offset(850, 400 - 420),
+            focalPointDelta: const Offset(0, -420),
+            pointerCount: 1,
+          ),
+          standardViewport,
+          Duration.zero,
+          Duration.zero,
+        );
+        await pumpEventQueue();
 
-      expect(engine.currentMode, GestureMode.volumeAdjust);
-      expect(engine.volume, closeTo(150.0, 0.1));
-      expect(reportedVolume, closeTo(150.0, 0.1));
-      expect(feedbackEvents.isNotEmpty, isTrue);
-      expect(feedbackEvents.last.type, GestureFeedbackType.volume);
-      expect(feedbackEvents.last.value, closeTo(150.0, 0.1));
-      expect(feedbackEvents.last.label, '150%');
+        expect(engine.currentMode, GestureMode.volumeAdjust);
+        expect(engine.volume, closeTo(150.0, 0.1));
+        expect(reportedVolume, closeTo(150.0, 0.1));
+        expect(feedbackEvents.isNotEmpty, isTrue);
+        expect(feedbackEvents.last.type, GestureFeedbackType.volume);
+        expect(feedbackEvents.last.value, closeTo(150.0, 0.1));
+        expect(feedbackEvents.last.label, '150%');
 
-      // Swipe up another 420px -> reaches 300.0%
-      engine.handleScaleUpdate(
-        ScaleUpdateDetails(
-          localFocalPoint: const Offset(850, 400 - 840),
-          focalPointDelta: const Offset(0, -420),
-          pointerCount: 1,
-        ),
-        standardViewport,
-        Duration.zero,
-        Duration.zero,
-      );
-      await pumpEventQueue();
+        // Swipe up another 420px -> reaches 300.0%
+        engine.handleScaleUpdate(
+          ScaleUpdateDetails(
+            localFocalPoint: const Offset(850, 400 - 840),
+            focalPointDelta: const Offset(0, -420),
+            pointerCount: 1,
+          ),
+          standardViewport,
+          Duration.zero,
+          Duration.zero,
+        );
+        await pumpEventQueue();
 
-      expect(engine.volume, closeTo(300.0, 0.1));
-      expect(reportedVolume, closeTo(300.0, 0.1));
-      expect(feedbackEvents.last.label, '300%');
+        expect(engine.volume, closeTo(300.0, 0.1));
+        expect(reportedVolume, closeTo(300.0, 0.1));
+        expect(feedbackEvents.last.label, '300%');
 
-      // Dragging further upwards clamps strictly to 300.0%
-      engine.handleScaleUpdate(
-        ScaleUpdateDetails(
-          localFocalPoint: const Offset(850, 400 - 1000),
-          focalPointDelta: const Offset(0, -200),
-          pointerCount: 1,
-        ),
-        standardViewport,
-        Duration.zero,
-        Duration.zero,
-      );
-      await pumpEventQueue();
-      expect(engine.volume, 300.0);
+        // Dragging further upwards clamps strictly to 300.0%
+        engine.handleScaleUpdate(
+          ScaleUpdateDetails(
+            localFocalPoint: const Offset(850, 400 - 1000),
+            focalPointDelta: const Offset(0, -200),
+            pointerCount: 1,
+          ),
+          standardViewport,
+          Duration.zero,
+          Duration.zero,
+        );
+        await pumpEventQueue();
+        expect(engine.volume, 300.0);
 
-      // Dragging downwards clamps strictly to 0.0%
-      engine.handleScaleUpdate(
-        ScaleUpdateDetails(
-          localFocalPoint: const Offset(850, 1000),
-          focalPointDelta: const Offset(0, 2000),
-          pointerCount: 1,
-        ),
-        standardViewport,
-        Duration.zero,
-        Duration.zero,
-      );
-      await pumpEventQueue();
-      expect(engine.volume, 0.0);
-      expect(feedbackEvents.last.label, '0%');
+        // Dragging downwards clamps strictly to 0.0%
+        engine.handleScaleUpdate(
+          ScaleUpdateDetails(
+            localFocalPoint: const Offset(850, 1000),
+            focalPointDelta: const Offset(0, 2000),
+            pointerCount: 1,
+          ),
+          standardViewport,
+          Duration.zero,
+          Duration.zero,
+        );
+        await pumpEventQueue();
+        expect(engine.volume, 0.0);
+        expect(feedbackEvents.last.label, '0%');
 
-      await sub.cancel();
-      engine.dispose();
-    });
+        await sub.cancel();
+        engine.dispose();
+      },
+    );
 
-    test('Zero jump discontinuity across 100% boundary (smooth monotonic travel)', () {
-      final engine = CinematicGestureEngine(initialVolume: 95.0);
+    test(
+      'Zero jump discontinuity across 100% boundary (smooth monotonic travel)',
+      () {
+        final engine = CinematicGestureEngine(initialVolume: 95.0);
 
-      engine.handleScaleStart(
-        ScaleStartDetails(
-          localFocalPoint: const Offset(850, 300),
-          pointerCount: 1,
-        ),
-        standardViewport,
-      );
+        engine.handleScaleStart(
+          ScaleStartDetails(
+            localFocalPoint: const Offset(850, 300),
+            pointerCount: 1,
+          ),
+          standardViewport,
+        );
 
-      // Small drag upwards across 100% boundary:
-      // delta = (-(-28) / 420) * 150 = +10.0% -> 95 + 10 = 105.0%
-      engine.handleScaleUpdate(
-        ScaleUpdateDetails(
-          localFocalPoint: const Offset(850, 272),
-          focalPointDelta: const Offset(0, -28),
-          pointerCount: 1,
-        ),
-        standardViewport,
-        Duration.zero,
-        Duration.zero,
-      );
+        // Small drag upwards across 100% boundary:
+        // delta = (-(-28) / 420) * 150 = +10.0% -> 95 + 10 = 105.0%
+        engine.handleScaleUpdate(
+          ScaleUpdateDetails(
+            localFocalPoint: const Offset(850, 272),
+            focalPointDelta: const Offset(0, -28),
+            pointerCount: 1,
+          ),
+          standardViewport,
+          Duration.zero,
+          Duration.zero,
+        );
 
-      expect(engine.volume, closeTo(105.0, 0.1));
-      engine.dispose();
-    });
+        expect(engine.volume, closeTo(105.0, 0.1));
+        engine.dispose();
+      },
+    );
   });
 
   group('DesktopKeyboardHandler - Volume Adjustments (0%–300% in 5% Steps & 3-Color OSD)', () {
@@ -309,7 +315,7 @@ void main() {
             onCycleSubtitleTrack: () {},
             onNudgeAudioDelay: (_) {},
             onNudgeSubtitleDelay: (_) {},
-            onShowOsd: (msg, icon, [color]) {
+            onShowOsd: (String msg, IconData icon, [Color? color]) {
               osdMessages.add(msg);
               osdIcons.add(icon);
               osdColors.add(color);
@@ -321,51 +327,57 @@ void main() {
       );
     }
 
-    testWidgets('ArrowUp increases volume by 5% and passes Green safety color in Zone 1 (0–100%)',
-        (tester) async {
-      player.updateState(volume: 50.0);
-      await tester.pumpWidget(buildTestWidget());
-      await tester.pumpAndSettle();
+    testWidgets(
+      'ArrowUp increases volume by 5% and passes Green safety color in Zone 1 (0–100%)',
+      (tester) async {
+        player.updateState(volume: 50.0);
+        await tester.pumpWidget(buildTestWidget());
+        await tester.pumpAndSettle();
 
-      await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
-      await tester.pump();
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+        await tester.pump();
 
-      expect(player.state.volume, 55.0);
-      expect(osdMessages.last, 'Volume: 55%');
-      expect(osdIcons.last, Icons.volume_up_rounded);
-      expect(osdColors.last, VolumeSafetyColors.green);
-      expect(userActivityCount, 1);
-    });
+        expect(player.state.volume, 55.0);
+        expect(osdMessages.last, 'Volume: 55%');
+        expect(osdIcons.last, Icons.volume_up_rounded);
+        expect(osdColors.last, VolumeSafetyColors.green);
+        expect(userActivityCount, 1);
+      },
+    );
 
-    testWidgets('ArrowUp advances volume into Zone 2 (101%–200%) with Amber safety color',
-        (tester) async {
-      player.updateState(volume: 100.0);
-      await tester.pumpWidget(buildTestWidget());
-      await tester.pumpAndSettle();
+    testWidgets(
+      'ArrowUp advances volume into Zone 2 (101%–200%) with Amber safety color',
+      (tester) async {
+        player.updateState(volume: 100.0);
+        await tester.pumpWidget(buildTestWidget());
+        await tester.pumpAndSettle();
 
-      await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
-      await tester.pump();
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+        await tester.pump();
 
-      expect(player.state.volume, 105.0);
-      expect(osdMessages.last, 'Volume: 105%');
-      expect(osdIcons.last, Icons.volume_up_rounded);
-      expect(osdColors.last, VolumeSafetyColors.amber);
-    });
+        expect(player.state.volume, 105.0);
+        expect(osdMessages.last, 'Volume: 105%');
+        expect(osdIcons.last, Icons.volume_up_rounded);
+        expect(osdColors.last, VolumeSafetyColors.amber);
+      },
+    );
 
-    testWidgets('ArrowUp advances volume into Zone 3 (201%–300%) with Soft Red safety color & warning icon',
-        (tester) async {
-      player.updateState(volume: 200.0);
-      await tester.pumpWidget(buildTestWidget());
-      await tester.pumpAndSettle();
+    testWidgets(
+      'ArrowUp advances volume into Zone 3 (201%–300%) with Soft Red safety color & warning icon',
+      (tester) async {
+        player.updateState(volume: 200.0);
+        await tester.pumpWidget(buildTestWidget());
+        await tester.pumpAndSettle();
 
-      await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
-      await tester.pump();
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+        await tester.pump();
 
-      expect(player.state.volume, 205.0);
-      expect(osdMessages.last, 'Volume: 205%');
-      expect(osdIcons.last, Icons.warning_amber_rounded);
-      expect(osdColors.last, VolumeSafetyColors.softRed);
-    });
+        expect(player.state.volume, 205.0);
+        expect(osdMessages.last, 'Volume: 205%');
+        expect(osdIcons.last, Icons.warning_amber_rounded);
+        expect(osdColors.last, VolumeSafetyColors.softRed);
+      },
+    );
 
     testWidgets('ArrowUp clamps strictly at 300.0%', (tester) async {
       player.updateState(volume: 298.0);
@@ -385,28 +397,31 @@ void main() {
       expect(player.state.volume, 300.0);
     });
 
-    testWidgets('ArrowDown decreases volume by 5% and clamps strictly at 0.0% with Mute OSD',
-        (tester) async {
-      player.updateState(volume: 5.0);
-      await tester.pumpWidget(buildTestWidget());
-      await tester.pumpAndSettle();
+    testWidgets(
+      'ArrowDown decreases volume by 5% and clamps strictly at 0.0% with Mute OSD',
+      (tester) async {
+        player.updateState(volume: 5.0);
+        await tester.pumpWidget(buildTestWidget());
+        await tester.pumpAndSettle();
 
-      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-      await tester.pump();
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+        await tester.pump();
 
-      expect(player.state.volume, 0.0);
-      expect(osdMessages.last, 'Mute');
-      expect(osdIcons.last, Icons.volume_off_rounded);
-      expect(osdColors.last, VolumeSafetyColors.green);
+        expect(player.state.volume, 0.0);
+        expect(osdMessages.last, 'Mute');
+        expect(osdIcons.last, Icons.volume_off_rounded);
+        expect(osdColors.last, VolumeSafetyColors.green);
 
-      // Subsequent ArrowDown stays at 0.0
-      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-      await tester.pump();
-      expect(player.state.volume, 0.0);
-    });
+        // Subsequent ArrowDown stays at 0.0
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+        await tester.pump();
+        expect(player.state.volume, 0.0);
+      },
+    );
 
-    testWidgets('Key m toggles mute and restores boost volume (e.g. 250%)',
-        (tester) async {
+    testWidgets('Key m toggles mute and restores boost volume (e.g. 250%)', (
+      tester,
+    ) async {
       player.updateState(volume: 250.0);
       await tester.pumpWidget(buildTestWidget());
       await tester.pumpAndSettle();

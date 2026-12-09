@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 /// Commands issued from the desktop system tray or background audio daemon.
@@ -62,7 +63,8 @@ class TrayState {
 /// and mini playback controls.
 class DesktopTrayAudioService extends ChangeNotifier {
   static DesktopTrayAudioService? _instance;
-  static DesktopTrayAudioService get instance => _instance ??= DesktopTrayAudioService();
+  static DesktopTrayAudioService get instance =>
+      _instance ??= DesktopTrayAudioService();
 
   TrayState _currentState = const TrayState();
   bool _minimizeToTrayEnabled = false;

@@ -1,5 +1,6 @@
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
+
 import '../models/media_library_models.dart';
 import 'media_library_database.dart';
 
@@ -28,18 +29,32 @@ abstract class MediaLibraryRepository {
   Future<void> updateMedia(MediaRecord media);
   Future<MediaRecord?> getMediaById(int idMedia);
   Future<List<MediaRecord>> getAllMedia({bool onlyPresent = true});
-  Future<List<MediaRecord>> getMediaPage({required int page, required int pageSize, bool onlyPresent = true});
+  Future<List<MediaRecord>> getMediaPage({
+    required int page,
+    required int pageSize,
+    bool onlyPresent = true,
+  });
   Future<int> getMediaCount({bool onlyPresent = true});
-  Future<List<MediaRecord>> searchMedia(String query, {bool onlyPresent = true});
+  Future<List<MediaRecord>> searchMedia(
+    String query, {
+    bool onlyPresent = true,
+  });
   Future<void> deleteMedia(int idMedia);
   Future<void> setMediaFavorite(int idMedia, bool isFavorite);
-  Future<void> updateMediaPlayback(int idMedia, {required int position, required int duration});
+  Future<void> updateMediaPlayback(
+    int idMedia, {
+    required int position,
+    required int duration,
+  });
 
   // File Operations
   Future<int> upsertFile(FileRecord file);
   Future<FileRecord?> getFileById(int idFile);
   Future<FileRecord?> getFileByMrl(String mrl);
-  Future<List<FileRecord>> getFilesByFolder(int folderId, {bool onlyPresent = true});
+  Future<List<FileRecord>> getFilesByFolder(
+    int folderId, {
+    bool onlyPresent = true,
+  });
   Future<void> deleteFile(int idFile);
   Future<void> setFilePresence(int idFile, bool isPresent);
 
@@ -58,9 +73,11 @@ class SqliteMediaLibraryRepository implements MediaLibraryRepository {
   final MediaLibraryDatabase _dbHelper;
   final Database? _injectedDb;
 
-  SqliteMediaLibraryRepository({MediaLibraryDatabase? dbHelper, Database? database})
-      : _dbHelper = dbHelper ?? MediaLibraryDatabase.instance,
-        _injectedDb = database;
+  SqliteMediaLibraryRepository({
+    MediaLibraryDatabase? dbHelper,
+    Database? database,
+  }) : _dbHelper = dbHelper ?? MediaLibraryDatabase.instance,
+       _injectedDb = database;
 
   Future<DatabaseExecutor> _getExecutor([Transaction? txn]) async {
     if (txn != null) return txn;
@@ -301,12 +318,17 @@ class SqliteMediaLibraryRepository implements MediaLibraryRepository {
   Future<int> getMediaCount({bool onlyPresent = true}) async {
     final executor = await _getExecutor();
     final whereClause = onlyPresent ? 'WHERE is_present = 1' : '';
-    final result = await executor.rawQuery('SELECT COUNT(*) as count FROM Media $whereClause;');
+    final result = await executor.rawQuery(
+      'SELECT COUNT(*) as count FROM Media $whereClause;',
+    );
     return Sqflite.firstIntValue(result) ?? 0;
   }
 
   @override
-  Future<List<MediaRecord>> searchMedia(String query, {bool onlyPresent = true}) async {
+  Future<List<MediaRecord>> searchMedia(
+    String query, {
+    bool onlyPresent = true,
+  }) async {
     final executor = await _getExecutor();
     final trimmed = query.trim();
     if (trimmed.isEmpty) {
@@ -316,12 +338,15 @@ class SqliteMediaLibraryRepository implements MediaLibraryRepository {
     // Attempt FTS5 MATCH query first; fallback to LIKE
     try {
       final sanitized = trimmed.replaceAll("'", "''");
-      final ftsRows = await executor.rawQuery('''
+      final ftsRows = await executor.rawQuery(
+        '''
         SELECT m.* FROM Media m
         JOIN MediaFts fts ON m.id_media = fts.rowid
         WHERE MediaFts MATCH ? ${onlyPresent ? 'AND m.is_present = 1' : ''}
         ORDER BY m.title COLLATE NOCASE ASC;
-      ''', ['$sanitized*']);
+      ''',
+        ['$sanitized*'],
+      );
 
       if (ftsRows.isNotEmpty) {
         return ftsRows.map((r) => MediaRecord.fromMap(r)).toList();
@@ -342,11 +367,7 @@ class SqliteMediaLibraryRepository implements MediaLibraryRepository {
   @override
   Future<void> deleteMedia(int idMedia) async {
     final executor = await _getExecutor();
-    await executor.delete(
-      'Media',
-      where: 'id_media = ?',
-      whereArgs: [idMedia],
-    );
+    await executor.delete('Media', where: 'id_media = ?', whereArgs: [idMedia]);
   }
 
   @override
@@ -368,14 +389,17 @@ class SqliteMediaLibraryRepository implements MediaLibraryRepository {
   }) async {
     final executor = await _getExecutor();
     final now = DateTime.now().millisecondsSinceEpoch;
-    await executor.rawUpdate('''
+    await executor.rawUpdate(
+      '''
       UPDATE Media
       SET last_position = ?,
           duration = CASE WHEN duration <= 0 THEN ? ELSE duration END,
           last_played_date = ?,
           play_count = play_count + 1
       WHERE id_media = ?
-    ''', [position, duration, now, idMedia]);
+    ''',
+      [position, duration, now, idMedia],
+    );
   }
 
   // ==================== FILE OPERATIONS ====================
@@ -420,9 +444,14 @@ class SqliteMediaLibraryRepository implements MediaLibraryRepository {
   }
 
   @override
-  Future<List<FileRecord>> getFilesByFolder(int folderId, {bool onlyPresent = true}) async {
+  Future<List<FileRecord>> getFilesByFolder(
+    int folderId, {
+    bool onlyPresent = true,
+  }) async {
     final executor = await _getExecutor();
-    final where = onlyPresent ? 'folder_id = ? AND is_present = 1' : 'folder_id = ?';
+    final where = onlyPresent
+        ? 'folder_id = ? AND is_present = 1'
+        : 'folder_id = ?';
     final rows = await executor.query(
       'File',
       where: where,
@@ -435,11 +464,7 @@ class SqliteMediaLibraryRepository implements MediaLibraryRepository {
   @override
   Future<void> deleteFile(int idFile) async {
     final executor = await _getExecutor();
-    await executor.delete(
-      'File',
-      where: 'id_file = ?',
-      whereArgs: [idFile],
-    );
+    await executor.delete('File', where: 'id_file = ?', whereArgs: [idFile]);
   }
 
   @override

@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:app/features/dvd/domain/dvd_models.dart';
@@ -123,32 +124,41 @@ void main() {
       expect(DvdNavigatorService.isDvdSource('DISC.ISO'), isTrue);
       expect(DvdNavigatorService.isDvdSource('sample.mp4'), isFalse);
 
-      final videoTsDir = Directory(p.join(tempDir.path, 'VIDEO_TS'))..createSync();
+      final videoTsDir = Directory(p.join(tempDir.path, 'VIDEO_TS'))
+        ..createSync();
       expect(DvdNavigatorService.isDvdSource(videoTsDir.path), isTrue);
 
-      final rootWithVideoTs = Directory(p.join(tempDir.path, 'MyMovie'))..createSync();
+      final rootWithVideoTs = Directory(p.join(tempDir.path, 'MyMovie'))
+        ..createSync();
       Directory(p.join(rootWithVideoTs.path, 'VIDEO_TS')).createSync();
       expect(DvdNavigatorService.isDvdSource(rootWithVideoTs.path), isTrue);
     });
 
-    test('parseIsoVolumeLabel extracts ISO 9660 PVD Sector 16 volume identifier', () async {
-      final isoFile = File(p.join(tempDir.path, 'mock_disc.iso'));
-      const pvdOffset = 16 * 2048; // 32768
-      final bytes = Uint8List(pvdOffset + 2048);
+    test(
+      'parseIsoVolumeLabel extracts ISO 9660 PVD Sector 16 volume identifier',
+      () async {
+        final isoFile = File(p.join(tempDir.path, 'mock_disc.iso'));
+        const pvdOffset = 16 * 2048; // 32768
+        final bytes = Uint8List(pvdOffset + 2048);
 
-      // PVD Type = 1, ID = "CD001"
-      bytes[pvdOffset] = 1;
-      bytes.setRange(pvdOffset + 1, pvdOffset + 6, 'CD001'.codeUnits);
+        // PVD Type = 1, ID = "CD001"
+        bytes[pvdOffset] = 1;
+        bytes.setRange(pvdOffset + 1, pvdOffset + 6, 'CD001'.codeUnits);
 
-      // Volume Label at offset 40..71: "GLADIATOR_SPECIAL_EDITION"
-      const label = 'GLADIATOR_SPECIAL_EDITION';
-      bytes.setRange(pvdOffset + 40, pvdOffset + 40 + label.length, label.codeUnits);
+        // Volume Label at offset 40..71: "GLADIATOR_SPECIAL_EDITION"
+        const label = 'GLADIATOR_SPECIAL_EDITION';
+        bytes.setRange(
+          pvdOffset + 40,
+          pvdOffset + 40 + label.length,
+          label.codeUnits,
+        );
 
-      await isoFile.writeAsBytes(bytes);
+        await isoFile.writeAsBytes(bytes);
 
-      final parsed = await DvdNavigatorService.parseIsoVolumeLabel(isoFile);
-      expect(parsed, 'GLADIATOR_SPECIAL_EDITION');
-    });
+        final parsed = await DvdNavigatorService.parseIsoVolumeLabel(isoFile);
+        expect(parsed, 'GLADIATOR_SPECIAL_EDITION');
+      },
+    );
 
     test('generateChapters creates evenly distributed and contiguous chapter offsets', () {
       const duration = Duration(minutes: 60);
@@ -171,15 +181,20 @@ void main() {
       final vtsDir = Directory(p.join(tempDir.path, 'VIDEO_TS'))..createSync();
 
       // Title 1: 3 VOB files (Total ~3MB)
-      final vob1 = File(p.join(vtsDir.path, 'VTS_01_1.VOB'))..writeAsBytesSync(List.filled(1024 * 1024, 0));
-      final vob2 = File(p.join(vtsDir.path, 'VTS_01_2.VOB'))..writeAsBytesSync(List.filled(1024 * 1024, 0));
-      final vob3 = File(p.join(vtsDir.path, 'VTS_01_3.VOB'))..writeAsBytesSync(List.filled(1024 * 1024, 0));
+      final vob1 = File(p.join(vtsDir.path, 'VTS_01_1.VOB'))
+        ..writeAsBytesSync(List.filled(1024 * 1024, 0));
+      final vob2 = File(p.join(vtsDir.path, 'VTS_01_2.VOB'))
+        ..writeAsBytesSync(List.filled(1024 * 1024, 0));
+      final vob3 = File(p.join(vtsDir.path, 'VTS_01_3.VOB'))
+        ..writeAsBytesSync(List.filled(1024 * 1024, 0));
 
       // Title 2: 1 VOB file (Total ~100KB)
-      final vobExtra = File(p.join(vtsDir.path, 'VTS_02_1.VOB'))..writeAsBytesSync(List.filled(100 * 1024, 0));
+      final vobExtra = File(p.join(vtsDir.path, 'VTS_02_1.VOB'))
+        ..writeAsBytesSync(List.filled(100 * 1024, 0));
 
       // Menu VOBs should be ignored from title stream list
-      File(p.join(vtsDir.path, 'VTS_01_0.VOB')).writeAsBytesSync(List.filled(1024, 0));
+      File(p.join(vtsDir.path, 'VTS_01_0.VOB'))
+          .writeAsBytesSync(List.filled(1024, 0));
 
       final dvdMedia = await DvdNavigatorService.inspectSource(tempDir.path);
       expect(dvdMedia, isNotNull);

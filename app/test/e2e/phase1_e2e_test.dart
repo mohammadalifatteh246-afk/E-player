@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -62,10 +63,15 @@ class FakePlatformPlayer extends PlatformPlayer {
       rate: initialRate,
       playing: initialPlaying,
       tracks: resolvedTracks,
-      track: initialTrack ??
+      track:
+          initialTrack ??
           Track(
-            audio: resolvedTracks.audio.isNotEmpty ? resolvedTracks.audio.first : AudioTrack.no(),
-            subtitle: resolvedTracks.subtitle.isNotEmpty ? resolvedTracks.subtitle.first : SubtitleTrack.no(),
+            audio: resolvedTracks.audio.isNotEmpty
+                ? resolvedTracks.audio.first
+                : AudioTrack.no(),
+            subtitle: resolvedTracks.subtitle.isNotEmpty
+                ? resolvedTracks.subtitle.first
+                : SubtitleTrack.no(),
           ),
     );
   }
@@ -210,7 +216,8 @@ Future<void> simulateShortcut(
   if (ctrl) modifiers.add(LogicalKeyboardKey.controlLeft);
   if (meta) modifiers.add(LogicalKeyboardKey.metaLeft);
 
-  final resolvedPhysical = physicalKey ??
+  final resolvedPhysical =
+      physicalKey ??
       (key == LogicalKeyboardKey.add ? PhysicalKeyboardKey.numpadAdd : null);
 
   try {
@@ -235,10 +242,16 @@ Widget wrapWithPhase1App({
 }) {
   return MultiProvider(
     providers: [
-      ChangeNotifierProvider<SettingsProvider>(create: (_) => settingsProvider ?? SettingsProvider()),
-      ChangeNotifierProvider<CastService>(create: (_) => castService ?? CastService()),
+      ChangeNotifierProvider<SettingsProvider>(
+        create: (_) => settingsProvider ?? SettingsProvider(),
+      ),
+      ChangeNotifierProvider<CastService>(
+        create: (_) => castService ?? CastService(),
+      ),
       ChangeNotifierProvider<LibraryProvider>(create: (_) => LibraryProvider()),
-      ChangeNotifierProvider<MediaGroupService>(create: (_) => MediaGroupService()),
+      ChangeNotifierProvider<MediaGroupService>(
+        create: (_) => MediaGroupService(),
+      ),
       ChangeNotifierProvider<ExportService>(create: (_) => ExportService()),
       ChangeNotifierProvider<VaultService>(create: (_) => VaultService()),
       ChangeNotifierProvider<TrashService>(create: (_) => TrashService()),
@@ -246,10 +259,7 @@ Widget wrapWithPhase1App({
     child: MaterialApp(
       theme: EPlayerTheme.darkTheme,
       debugShowCheckedModeBanner: false,
-      home: Scaffold(
-        backgroundColor: Colors.black,
-        body: child,
-      ),
+      home: Scaffold(backgroundColor: Colors.black, body: child),
     ),
   );
 }
@@ -291,7 +301,10 @@ class AudioDelaySyncCardState extends State<AudioDelaySyncCard> {
     });
     try {
       final dynamic platform = widget.player.platform;
-      platform.setProperty('audio-delay', (_delayMs / 1000.0).toStringAsFixed(3));
+      platform.setProperty(
+        'audio-delay',
+        (_delayMs / 1000.0).toStringAsFixed(3),
+      );
     } catch (_) {}
     widget.onDelayChanged?.call(_delayMs);
   }
@@ -337,7 +350,10 @@ class AudioDelaySyncCardState extends State<AudioDelaySyncCard> {
               ),
               Container(
                 key: const Key('audio_delay_badge'),
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: EDesign.elevatedSurface,
                   borderRadius: BorderRadius.circular(EDesign.r8),
@@ -357,7 +373,10 @@ class AudioDelaySyncCardState extends State<AudioDelaySyncCard> {
           const SizedBox(height: 12),
           Row(
             children: [
-              const Text('-10.0s', style: TextStyle(color: EDesign.textMuted, fontSize: 10)),
+              const Text(
+                '-10.0s',
+                style: TextStyle(color: EDesign.textMuted, fontSize: 10),
+              ),
               Expanded(
                 child: SliderTheme(
                   data: SliderTheme.of(context).copyWith(
@@ -378,18 +397,41 @@ class AudioDelaySyncCardState extends State<AudioDelaySyncCard> {
                   ),
                 ),
               ),
-              const Text('+10.0s', style: TextStyle(color: EDesign.textMuted, fontSize: 10)),
+              const Text(
+                '+10.0s',
+                style: TextStyle(color: EDesign.textMuted, fontSize: 10),
+              ),
             ],
           ),
           const SizedBox(height: 8),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              _buildNudgeButton('-100ms', const Key('audio_delay_nudge_minus_100'), () => nudge(-100)),
-              _buildNudgeButton('-50ms', const Key('audio_delay_nudge_minus_50'), () => nudge(-50)),
-              _buildNudgeButton('Reset', const Key('audio_delay_nudge_reset'), reset),
-              _buildNudgeButton('+50ms', const Key('audio_delay_nudge_plus_50'), () => nudge(50)),
-              _buildNudgeButton('+100ms', const Key('audio_delay_nudge_plus_100'), () => nudge(100)),
+              _buildNudgeButton(
+                '-100ms',
+                const Key('audio_delay_nudge_minus_100'),
+                () => nudge(-100),
+              ),
+              _buildNudgeButton(
+                '-50ms',
+                const Key('audio_delay_nudge_minus_50'),
+                () => nudge(-50),
+              ),
+              _buildNudgeButton(
+                'Reset',
+                const Key('audio_delay_nudge_reset'),
+                reset,
+              ),
+              _buildNudgeButton(
+                '+50ms',
+                const Key('audio_delay_nudge_plus_50'),
+                () => nudge(50),
+              ),
+              _buildNudgeButton(
+                '+100ms',
+                const Key('audio_delay_nudge_plus_100'),
+                () => nudge(100),
+              ),
             ],
           ),
         ],
@@ -407,7 +449,10 @@ class AudioDelaySyncCardState extends State<AudioDelaySyncCard> {
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         minimumSize: const Size(54, 32),
       ),
-      child: Text(label, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
+      child: Text(
+        label,
+        style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
+      ),
     );
   }
 }
@@ -439,7 +484,8 @@ class Phase1PlayerTestWrapper extends StatefulWidget {
   });
 
   @override
-  State<Phase1PlayerTestWrapper> createState() => Phase1PlayerTestWrapperState();
+  State<Phase1PlayerTestWrapper> createState() =>
+      Phase1PlayerTestWrapperState();
 }
 
 class Phase1PlayerTestWrapperState extends State<Phase1PlayerTestWrapper> {
@@ -490,7 +536,10 @@ class Phase1PlayerTestWrapperState extends State<Phase1PlayerTestWrapper> {
     final nextIdx = (idx + 1) % tracks.length;
     final nextTrack = tracks[nextIdx];
     widget.player.setAudioTrack(nextTrack);
-    showOsd('Audio: ${nextTrack.title ?? nextTrack.language ?? nextTrack.id}', Icons.audiotrack_rounded);
+    showOsd(
+      'Audio: ${nextTrack.title ?? nextTrack.language ?? nextTrack.id}',
+      Icons.audiotrack_rounded,
+    );
   }
 
   void cycleSubtitleTrack() {
@@ -501,17 +550,26 @@ class Phase1PlayerTestWrapperState extends State<Phase1PlayerTestWrapper> {
     final nextIdx = (idx + 1) % tracks.length;
     final nextTrack = tracks[nextIdx];
     widget.player.setSubtitleTrack(nextTrack);
-    showOsd('Subtitle: ${nextTrack.title ?? nextTrack.language ?? nextTrack.id}', Icons.subtitles_rounded);
+    showOsd(
+      'Subtitle: ${nextTrack.title ?? nextTrack.language ?? nextTrack.id}',
+      Icons.subtitles_rounded,
+    );
   }
 
   void nudgeAudioDelay(int deltaMs) {
     _audioDelayMs = (_audioDelayMs + deltaMs).clamp(-10000.0, 10000.0);
     try {
       final dynamic platform = widget.player.platform;
-      platform.setProperty('audio-delay', (_audioDelayMs / 1000.0).toStringAsFixed(3));
+      platform.setProperty(
+        'audio-delay',
+        (_audioDelayMs / 1000.0).toStringAsFixed(3),
+      );
     } catch (_) {}
     final sign = _audioDelayMs >= 0 ? '+' : '';
-    showOsd('Audio Delay: $sign${_audioDelayMs.round()} ms', Icons.audiotrack_rounded);
+    showOsd(
+      'Audio Delay: $sign${_audioDelayMs.round()} ms',
+      Icons.audiotrack_rounded,
+    );
     widget.onNudgeAudioDelay?.call(deltaMs);
   }
 
@@ -526,7 +584,7 @@ class Phase1PlayerTestWrapperState extends State<Phase1PlayerTestWrapper> {
   }
 
   void showAudioTracksModal() {
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       backgroundColor: EDesign.surface,
       builder: (ctx) {
@@ -535,7 +593,8 @@ class Phase1PlayerTestWrapperState extends State<Phase1PlayerTestWrapper> {
           initialData: widget.player.state.track,
           builder: (ctx, trackSnapshot) {
             final audioTracks = widget.player.state.tracks.audio;
-            final selectedTrack = trackSnapshot.data?.audio ?? widget.player.state.track.audio;
+            final selectedTrack =
+                trackSnapshot.data?.audio ?? widget.player.state.track.audio;
             return DesktopKeyboardHandler(
               player: widget.player,
               onToggleFullscreen: () {},
@@ -554,23 +613,44 @@ class Phase1PlayerTestWrapperState extends State<Phase1PlayerTestWrapper> {
                   children: [
                     const Padding(
                       padding: EdgeInsets.all(16.0),
-                      child: Text('Audio Tracks', style: TextStyle(color: EDesign.textPrimary, fontSize: 18, fontWeight: FontWeight.w700)),
+                      child: Text(
+                        'Audio Tracks',
+                        style: TextStyle(
+                          color: EDesign.textPrimary,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                     ),
                     if (audioTracks.isEmpty)
                       const Padding(
                         padding: EdgeInsets.all(16.0),
-                        child: Text('No audio tracks found', key: Key('audio_tracks_empty'), style: TextStyle(color: EDesign.textSecondary)),
+                        child: Text(
+                          'No audio tracks found',
+                          key: Key('audio_tracks_empty'),
+                          style: TextStyle(color: EDesign.textSecondary),
+                        ),
                       ),
                     for (final track in audioTracks)
                       ListTile(
                         key: Key('audio_track_item_${track.id}'),
-                        title: Text(track.title ?? track.language ?? track.id, style: const TextStyle(color: EDesign.textPrimary)),
+                        title: Text(
+                          track.title ?? track.language ?? track.id,
+                          style: const TextStyle(color: EDesign.textPrimary),
+                        ),
                         trailing: selectedTrack.id == track.id
-                            ? const Icon(Icons.check, color: EDesign.primary, key: Key('active_track_check'))
+                            ? const Icon(
+                                Icons.check,
+                                color: EDesign.primary,
+                                key: Key('active_track_check'),
+                              )
                             : null,
                         onTap: () {
                           widget.player.setAudioTrack(track);
-                          showOsd('Audio: ${track.title ?? track.language ?? track.id}', Icons.audiotrack_rounded);
+                          showOsd(
+                            'Audio: ${track.title ?? track.language ?? track.id}',
+                            Icons.audiotrack_rounded,
+                          );
                           Navigator.pop(ctx);
                         },
                       ),
@@ -585,7 +665,7 @@ class Phase1PlayerTestWrapperState extends State<Phase1PlayerTestWrapper> {
   }
 
   void showAudioStudio() {
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -597,10 +677,7 @@ class Phase1PlayerTestWrapperState extends State<Phase1PlayerTestWrapper> {
               initialDelayMs: _audioDelayMs,
               onDelayChanged: (d) => _audioDelayMs = d,
             ),
-            AudioStudioSheet(
-              player: widget.player,
-              config: _audioConfig,
-            ),
+            AudioStudioSheet(player: widget.player, config: _audioConfig),
           ],
         ),
       ),
@@ -629,9 +706,7 @@ class Phase1PlayerTestWrapperState extends State<Phase1PlayerTestWrapper> {
       child: Stack(
         children: [
           // Background surface
-          const Positioned.fill(
-            child: ColoredBox(color: Colors.black),
-          ),
+          const Positioned.fill(child: ColoredBox(color: Colors.black)),
           // Top Bar HUD
           Positioned(
             top: 0,
@@ -643,7 +718,10 @@ class Phase1PlayerTestWrapperState extends State<Phase1PlayerTestWrapper> {
               child: Row(
                 children: [
                   IconButton(
-                    icon: const Icon(Icons.picture_in_picture, color: Colors.white),
+                    icon: const Icon(
+                      Icons.picture_in_picture,
+                      color: Colors.white,
+                    ),
                     tooltip: 'Picture-in-Picture',
                     onPressed: () {},
                   ),
@@ -654,13 +732,19 @@ class Phase1PlayerTestWrapperState extends State<Phase1PlayerTestWrapper> {
                   ),
                   IconButton(
                     key: const Key('hud_audio_tracks_button'),
-                    icon: const Icon(Icons.audiotrack_outlined, color: Colors.white),
+                    icon: const Icon(
+                      Icons.audiotrack_outlined,
+                      color: Colors.white,
+                    ),
                     tooltip: 'Audio Tracks',
                     onPressed: showAudioTracksModal,
                   ),
                   IconButton(
                     key: const Key('hud_subtitles_button'),
-                    icon: const Icon(Icons.subtitles_outlined, color: Colors.white),
+                    icon: const Icon(
+                      Icons.subtitles_outlined,
+                      color: Colors.white,
+                    ),
                     tooltip: 'Subtitles',
                     onPressed: () {},
                   ),
@@ -683,23 +767,38 @@ class Phase1PlayerTestWrapperState extends State<Phase1PlayerTestWrapper> {
               child: Center(
                 child: Container(
                   key: const Key('osd_feedback_pill'),
-                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 18,
+                    vertical: 10,
+                  ),
                   decoration: BoxDecoration(
                     color: EDesign.surface.withValues(alpha: 0.90),
                     borderRadius: BorderRadius.circular(EDesign.r18),
-                    border: Border.all(color: EDesign.primary.withValues(alpha: 0.6), width: 1.2),
+                    border: Border.all(
+                      color: EDesign.primary.withValues(alpha: 0.6),
+                      width: 1.2,
+                    ),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       if (_osdIcon != null) ...[
-                        Icon(_osdIcon, color: EDesign.primary, size: 22, key: const Key('osd_feedback_icon')),
+                        Icon(
+                          _osdIcon,
+                          color: EDesign.primary,
+                          size: 22,
+                          key: const Key('osd_feedback_icon'),
+                        ),
                         const SizedBox(width: 8),
                       ],
                       Text(
                         _osdText!,
                         key: const Key('osd_feedback_text'),
-                        style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ],
                   ),
@@ -723,7 +822,9 @@ void main() {
     final originalOnError = FlutterError.onError;
     FlutterError.onError = (details) {
       final msg = details.exceptionAsString();
-      if (msg.contains('ListTile background color or ink splashes may be invisible')) {
+      if (msg.contains(
+        'ListTile background color or ink splashes may be invisible',
+      )) {
         return;
       }
       originalOnError?.call(details);
@@ -739,7 +840,9 @@ void main() {
       final fake = FakePlatformPlayer(initialPlaying: true);
       final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)));
+      await tester.pumpWidget(
+        wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)),
+      );
       await tester.pumpAndSettle();
 
       expect(player.state.playing, isTrue);
@@ -755,17 +858,21 @@ void main() {
       await player.dispose();
     });
 
-    testWidgets('T1.1.2: Shortcut Fullscreen Toggle via f and F11', (tester) async {
+    testWidgets('T1.1.2: Shortcut Fullscreen Toggle via f and F11', (
+      tester,
+    ) async {
       final fake = FakePlatformPlayer();
       final player = Player(platformPlayer: fake);
       int fullscreenEvents = 0;
 
-      await tester.pumpWidget(wrapWithPhase1App(
-        child: Phase1PlayerTestWrapper(
-          player: player,
-          onToggleFullscreen: () => fullscreenEvents++,
+      await tester.pumpWidget(
+        wrapWithPhase1App(
+          child: Phase1PlayerTestWrapper(
+            player: player,
+            onToggleFullscreen: () => fullscreenEvents++,
+          ),
         ),
-      ));
+      );
       await tester.pumpAndSettle();
 
       await simulateShortcut(tester, key: LogicalKeyboardKey.keyF);
@@ -781,7 +888,9 @@ void main() {
       final fake = FakePlatformPlayer(initialVolume: 80.0);
       final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)));
+      await tester.pumpWidget(
+        wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)),
+      );
       await tester.pumpAndSettle();
 
       expect(player.state.volume, 80.0);
@@ -806,12 +915,14 @@ void main() {
       final player = Player(platformPlayer: fake);
       int cycleCount = 0;
 
-      await tester.pumpWidget(wrapWithPhase1App(
-        child: Phase1PlayerTestWrapper(
-          player: player,
-          onCycleAspectRatio: () => cycleCount++,
+      await tester.pumpWidget(
+        wrapWithPhase1App(
+          child: Phase1PlayerTestWrapper(
+            player: player,
+            onCycleAspectRatio: () => cycleCount++,
+          ),
         ),
-      ));
+      );
       await tester.pumpAndSettle();
 
       await simulateShortcut(tester, key: LogicalKeyboardKey.keyA);
@@ -821,47 +932,61 @@ void main() {
       await player.dispose();
     });
 
-    testWidgets('T1.1.5: Shortcut Subtitle Delay Nudge via h (+50ms) and g (-50ms)', (tester) async {
-      final fake = FakePlatformPlayer();
-      final player = Player(platformPlayer: fake);
+    testWidgets(
+      'T1.1.5: Shortcut Subtitle Delay Nudge via h (+50ms) and g (-50ms)',
+      (tester) async {
+        final fake = FakePlatformPlayer();
+        final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)),
+        );
+        await tester.pumpAndSettle();
 
-      await simulateShortcut(tester, key: LogicalKeyboardKey.keyH);
-      expect(fake.properties['sub-delay'], '0.05');
-      expect(find.text('Subtitle Delay: +50 ms'), findsOneWidget);
+        await simulateShortcut(tester, key: LogicalKeyboardKey.keyH);
+        expect(fake.properties['sub-delay'], '0.05');
+        expect(find.text('Subtitle Delay: +50 ms'), findsOneWidget);
 
-      await simulateShortcut(tester, key: LogicalKeyboardKey.keyG);
-      expect(fake.properties['sub-delay'], '-0.05');
-      expect(find.text('Subtitle Delay: -50 ms'), findsOneWidget);
+        await simulateShortcut(tester, key: LogicalKeyboardKey.keyG);
+        expect(fake.properties['sub-delay'], '-0.05');
+        expect(find.text('Subtitle Delay: -50 ms'), findsOneWidget);
 
-      await player.dispose();
-    });
+        await player.dispose();
+      },
+    );
 
-    testWidgets('T1.1.6: Shortcut Audio Delay Nudge via k (+50ms) and j (-50ms)', (tester) async {
-      final fake = FakePlatformPlayer();
-      final player = Player(platformPlayer: fake);
+    testWidgets(
+      'T1.1.6: Shortcut Audio Delay Nudge via k (+50ms) and j (-50ms)',
+      (tester) async {
+        final fake = FakePlatformPlayer();
+        final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)),
+        );
+        await tester.pumpAndSettle();
 
-      await simulateShortcut(tester, key: LogicalKeyboardKey.keyK);
-      expect(fake.properties['audio-delay'], '0.050');
-      expect(find.text('Audio Delay: +50 ms'), findsOneWidget);
+        await simulateShortcut(tester, key: LogicalKeyboardKey.keyK);
+        expect(fake.properties['audio-delay'], '0.050');
+        expect(find.text('Audio Delay: +50 ms'), findsOneWidget);
 
-      await simulateShortcut(tester, key: LogicalKeyboardKey.keyJ);
-      expect(fake.properties['audio-delay'], '0.000');
-      expect(find.text('Audio Delay: +0 ms'), findsOneWidget);
+        await simulateShortcut(tester, key: LogicalKeyboardKey.keyJ);
+        expect(fake.properties['audio-delay'], '0.000');
+        expect(find.text('Audio Delay: +0 ms'), findsOneWidget);
 
-      await player.dispose();
-    });
+        await player.dispose();
+      },
+    );
 
-    testWidgets('T1.1.7: Shortcut Playback Speed Controls (+, -, ], [, =)', (tester) async {
+    testWidgets('T1.1.7: Shortcut Playback Speed Controls (+, -, ], [, =)', (
+      tester,
+    ) async {
       final fake = FakePlatformPlayer(initialRate: 1.0);
       final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)));
+      await tester.pumpWidget(
+        wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)),
+      );
       await tester.pumpAndSettle();
 
       // Coarse speed up (+0.25x) via add
@@ -894,11 +1019,15 @@ void main() {
       await player.dispose();
     });
 
-    testWidgets('T1.1.8: Shortcut Volume Adjustment via Arrow Up/Down', (tester) async {
+    testWidgets('T1.1.8: Shortcut Volume Adjustment via Arrow Up/Down', (
+      tester,
+    ) async {
       final fake = FakePlatformPlayer(initialVolume: 50.0);
       final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)));
+      await tester.pumpWidget(
+        wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)),
+      );
       await tester.pumpAndSettle();
 
       await simulateShortcut(tester, key: LogicalKeyboardKey.arrowUp);
@@ -913,108 +1042,182 @@ void main() {
     });
 
     // R2: 4-Tier Precision Seek Physics (5 Tests)
-    testWidgets('T1.2.1: 4-Tier Jump Tier 1 Very Short (3s) via Shift + Left/Right', (tester) async {
-      final fake = FakePlatformPlayer(initialPosition: const Duration(seconds: 100));
+    testWidgets(
+      'T1.2.1: 4-Tier Jump Tier 1 Very Short (3s) via Shift + Left/Right',
+      (tester) async {
+        final fake = FakePlatformPlayer(
+          initialPosition: const Duration(seconds: 100),
+        );
+        final player = Player(platformPlayer: fake);
+
+        await tester.pumpWidget(
+          wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)),
+        );
+        await tester.pumpAndSettle();
+
+        await simulateShortcut(
+          tester,
+          key: LogicalKeyboardKey.arrowRight,
+          shift: true,
+        );
+        expect(fake.seekCalls.last, const Duration(seconds: 103));
+        expect(find.text('+3s (Dialogue Jump (3s))'), findsOneWidget);
+
+        await simulateShortcut(
+          tester,
+          key: LogicalKeyboardKey.arrowLeft,
+          shift: true,
+        );
+        expect(fake.seekCalls.last, const Duration(seconds: 100));
+        expect(find.text('-3s (Dialogue Jump (3s))'), findsOneWidget);
+
+        await player.dispose();
+      },
+    );
+
+    testWidgets('T1.2.2: 4-Tier Jump Tier 2 Short (10s) via Alt + Left/Right', (
+      tester,
+    ) async {
+      final fake = FakePlatformPlayer(
+        initialPosition: const Duration(seconds: 100),
+      );
       final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)));
+      await tester.pumpWidget(
+        wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)),
+      );
       await tester.pumpAndSettle();
 
-      await simulateShortcut(tester, key: LogicalKeyboardKey.arrowRight, shift: true);
-      expect(fake.seekCalls.last, const Duration(seconds: 103));
-      expect(find.text('+3s (Dialogue Jump (3s))'), findsOneWidget);
-
-      await simulateShortcut(tester, key: LogicalKeyboardKey.arrowLeft, shift: true);
-      expect(fake.seekCalls.last, const Duration(seconds: 100));
-      expect(find.text('-3s (Dialogue Jump (3s))'), findsOneWidget);
-
-      await player.dispose();
-    });
-
-    testWidgets('T1.2.2: 4-Tier Jump Tier 2 Short (10s) via Alt + Left/Right', (tester) async {
-      final fake = FakePlatformPlayer(initialPosition: const Duration(seconds: 100));
-      final player = Player(platformPlayer: fake);
-
-      await tester.pumpWidget(wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)));
-      await tester.pumpAndSettle();
-
-      await simulateShortcut(tester, key: LogicalKeyboardKey.arrowRight, alt: true);
+      await simulateShortcut(
+        tester,
+        key: LogicalKeyboardKey.arrowRight,
+        alt: true,
+      );
       expect(fake.seekCalls.last, const Duration(seconds: 110));
       expect(find.text('+10s (Short Jump (10s))'), findsOneWidget);
 
-      await simulateShortcut(tester, key: LogicalKeyboardKey.arrowLeft, alt: true);
+      await simulateShortcut(
+        tester,
+        key: LogicalKeyboardKey.arrowLeft,
+        alt: true,
+      );
       expect(fake.seekCalls.last, const Duration(seconds: 100));
       expect(find.text('-10s (Short Jump (10s))'), findsOneWidget);
 
       await player.dispose();
     });
 
-    testWidgets('T1.2.3: 4-Tier Jump Tier 3 Medium (60s) via Ctrl + Left/Right', (tester) async {
-      final fake = FakePlatformPlayer(initialPosition: const Duration(seconds: 200));
-      final player = Player(platformPlayer: fake);
+    testWidgets(
+      'T1.2.3: 4-Tier Jump Tier 3 Medium (60s) via Ctrl + Left/Right',
+      (tester) async {
+        final fake = FakePlatformPlayer(
+          initialPosition: const Duration(seconds: 200),
+        );
+        final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)),
+        );
+        await tester.pumpAndSettle();
 
-      await simulateShortcut(tester, key: LogicalKeyboardKey.arrowRight, ctrl: true);
-      expect(fake.seekCalls.last, const Duration(seconds: 260));
-      expect(find.text('+60s (Medium Jump (1m))'), findsOneWidget);
+        await simulateShortcut(
+          tester,
+          key: LogicalKeyboardKey.arrowRight,
+          ctrl: true,
+        );
+        expect(fake.seekCalls.last, const Duration(seconds: 260));
+        expect(find.text('+60s (Medium Jump (1m))'), findsOneWidget);
 
-      await simulateShortcut(tester, key: LogicalKeyboardKey.arrowLeft, ctrl: true);
-      expect(fake.seekCalls.last, const Duration(seconds: 200));
-      expect(find.text('-60s (Medium Jump (1m))'), findsOneWidget);
+        await simulateShortcut(
+          tester,
+          key: LogicalKeyboardKey.arrowLeft,
+          ctrl: true,
+        );
+        expect(fake.seekCalls.last, const Duration(seconds: 200));
+        expect(find.text('-60s (Medium Jump (1m))'), findsOneWidget);
 
-      await player.dispose();
-    });
+        await player.dispose();
+      },
+    );
 
-    testWidgets('T1.2.4: 4-Tier Jump Tier 4 Long (300s) via Ctrl + Alt + Left/Right', (tester) async {
-      final fake = FakePlatformPlayer(initialPosition: const Duration(seconds: 500));
-      final player = Player(platformPlayer: fake);
+    testWidgets(
+      'T1.2.4: 4-Tier Jump Tier 4 Long (300s) via Ctrl + Alt + Left/Right',
+      (tester) async {
+        final fake = FakePlatformPlayer(
+          initialPosition: const Duration(seconds: 500),
+        );
+        final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)),
+        );
+        await tester.pumpAndSettle();
 
-      await simulateShortcut(tester, key: LogicalKeyboardKey.arrowRight, ctrl: true, alt: true);
-      expect(fake.seekCalls.last, const Duration(seconds: 800));
-      expect(find.text('+300s (Long Jump (5m))'), findsOneWidget);
+        await simulateShortcut(
+          tester,
+          key: LogicalKeyboardKey.arrowRight,
+          ctrl: true,
+          alt: true,
+        );
+        expect(fake.seekCalls.last, const Duration(seconds: 800));
+        expect(find.text('+300s (Long Jump (5m))'), findsOneWidget);
 
-      await simulateShortcut(tester, key: LogicalKeyboardKey.arrowLeft, ctrl: true, alt: true);
-      expect(fake.seekCalls.last, const Duration(seconds: 500));
-      expect(find.text('-300s (Long Jump (5m))'), findsOneWidget);
+        await simulateShortcut(
+          tester,
+          key: LogicalKeyboardKey.arrowLeft,
+          ctrl: true,
+          alt: true,
+        );
+        expect(fake.seekCalls.last, const Duration(seconds: 500));
+        expect(find.text('-300s (Long Jump (5m))'), findsOneWidget);
 
-      await player.dispose();
-    });
+        await player.dispose();
+      },
+    );
 
-    testWidgets('T1.2.5: 4-Tier Jump Default Seek (10s) via Unmodified Arrow Left/Right', (tester) async {
-      final fake = FakePlatformPlayer(initialPosition: const Duration(seconds: 100));
-      final player = Player(platformPlayer: fake);
+    testWidgets(
+      'T1.2.5: 4-Tier Jump Default Seek (10s) via Unmodified Arrow Left/Right',
+      (tester) async {
+        final fake = FakePlatformPlayer(
+          initialPosition: const Duration(seconds: 100),
+        );
+        final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)),
+        );
+        await tester.pumpAndSettle();
 
-      await simulateShortcut(tester, key: LogicalKeyboardKey.arrowRight);
-      expect(fake.seekCalls.last, const Duration(seconds: 110));
-      expect(find.text('+10s (Seek (10s))'), findsOneWidget);
+        await simulateShortcut(tester, key: LogicalKeyboardKey.arrowRight);
+        expect(fake.seekCalls.last, const Duration(seconds: 110));
+        expect(find.text('+10s (Seek (10s))'), findsOneWidget);
 
-      await simulateShortcut(tester, key: LogicalKeyboardKey.arrowLeft);
-      expect(fake.seekCalls.last, const Duration(seconds: 100));
-      expect(find.text('-10s (Seek (10s))'), findsOneWidget);
+        await simulateShortcut(tester, key: LogicalKeyboardKey.arrowLeft);
+        expect(fake.seekCalls.last, const Duration(seconds: 100));
+        expect(find.text('-10s (Seek (10s))'), findsOneWidget);
 
-      await player.dispose();
-    });
+        await player.dispose();
+      },
+    );
 
     // R3: Audio Delay Synchronization UI Slider & Nudge Buttons (5 Tests)
-    testWidgets('T1.3.1: Audio Delay Slider UI Presence & Range', (tester) async {
+    testWidgets('T1.3.1: Audio Delay Slider UI Presence & Range', (
+      tester,
+    ) async {
       final fake = FakePlatformPlayer();
       final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase1App(child: AudioDelaySyncCard(player: player)));
+      await tester.pumpWidget(
+        wrapWithPhase1App(child: AudioDelaySyncCard(player: player)),
+      );
       await tester.pumpAndSettle();
 
       expect(find.text('Audio Synchronization'), findsOneWidget);
       expect(find.byKey(const Key('audio_delay_slider')), findsOneWidget);
 
-      final slider = tester.widget<Slider>(find.byKey(const Key('audio_delay_slider')));
+      final slider = tester.widget<Slider>(
+        find.byKey(const Key('audio_delay_slider')),
+      );
       expect(slider.min, -10.0);
       expect(slider.max, 10.0);
       expect(slider.divisions, 400);
@@ -1026,10 +1229,14 @@ void main() {
       final fake = FakePlatformPlayer();
       final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase1App(child: AudioDelaySyncCard(player: player)));
+      await tester.pumpWidget(
+        wrapWithPhase1App(child: AudioDelaySyncCard(player: player)),
+      );
       await tester.pumpAndSettle();
 
-      final state = tester.state<AudioDelaySyncCardState>(find.byType(AudioDelaySyncCard));
+      final state = tester.state<AudioDelaySyncCardState>(
+        find.byType(AudioDelaySyncCard),
+      );
       state.updateDelay(1500.0);
       await tester.pumpAndSettle();
 
@@ -1043,7 +1250,9 @@ void main() {
       final fake = FakePlatformPlayer();
       final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase1App(child: AudioDelaySyncCard(player: player)));
+      await tester.pumpWidget(
+        wrapWithPhase1App(child: AudioDelaySyncCard(player: player)),
+      );
       await tester.pumpAndSettle();
 
       await tester.tap(find.byKey(const Key('audio_delay_nudge_plus_50')));
@@ -1063,7 +1272,9 @@ void main() {
       final fake = FakePlatformPlayer();
       final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase1App(child: AudioDelaySyncCard(player: player)));
+      await tester.pumpWidget(
+        wrapWithPhase1App(child: AudioDelaySyncCard(player: player)),
+      );
       await tester.pumpAndSettle();
 
       await tester.tap(find.byKey(const Key('audio_delay_nudge_plus_100')));
@@ -1083,9 +1294,11 @@ void main() {
       final fake = FakePlatformPlayer();
       final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase1App(
-        child: AudioDelaySyncCard(player: player, initialDelayMs: 450.0),
-      ));
+      await tester.pumpWidget(
+        wrapWithPhase1App(
+          child: AudioDelaySyncCard(player: player, initialDelayMs: 450.0),
+        ),
+      );
       await tester.pumpAndSettle();
 
       expect(find.text('+450 ms'), findsOneWidget);
@@ -1104,7 +1317,9 @@ void main() {
       final fake = FakePlatformPlayer();
       final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)));
+      await tester.pumpWidget(
+        wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)),
+      );
       await tester.pumpAndSettle();
 
       expect(find.byTooltip('Audio Tracks'), findsOneWidget);
@@ -1117,7 +1332,9 @@ void main() {
       final fake = FakePlatformPlayer();
       final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)));
+      await tester.pumpWidget(
+        wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)),
+      );
       await tester.pumpAndSettle();
 
       await tester.tap(find.byTooltip('Audio Tracks'));
@@ -1135,7 +1352,9 @@ void main() {
       final fake = FakePlatformPlayer();
       final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)));
+      await tester.pumpWidget(
+        wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)),
+      );
       await tester.pumpAndSettle();
 
       await tester.tap(find.byTooltip('Audio Tracks'));
@@ -1157,7 +1376,9 @@ void main() {
       final fake = FakePlatformPlayer();
       final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)));
+      await tester.pumpWidget(
+        wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)),
+      );
       await tester.pumpAndSettle();
 
       expect(player.state.track.audio.title, 'English Surround 5.1');
@@ -1181,9 +1402,11 @@ void main() {
       final player = Player(platformPlayer: fake);
       final config = AudioConfig();
 
-      await tester.pumpWidget(wrapWithPhase1App(
-        child: AudioStudioSheet(player: player, config: config),
-      ));
+      await tester.pumpWidget(
+        wrapWithPhase1App(
+          child: AudioStudioSheet(player: player, config: config),
+        ),
+      );
       await tester.pumpAndSettle();
 
       final switchFinder = find.descendant(
@@ -1234,7 +1457,9 @@ void main() {
       await player.dispose();
     });
 
-    testWidgets('T1.5.3: 10-Band EQ Gain Scale Expansion (±20dB)', (tester) async {
+    testWidgets('T1.5.3: 10-Band EQ Gain Scale Expansion (±20dB)', (
+      tester,
+    ) async {
       final config = AudioConfig();
       expect(AudioConfig.freqs.length, 10);
       expect(AudioConfig.freqLabels.length, 10);
@@ -1256,18 +1481,30 @@ void main() {
       config.preamp = 6.0;
       config.apply(player);
 
-      expect(config.buildMpvAfString(), contains('volume=volume=+6.0dB:precision=fixed'));
-      expect(fake.properties['af'], contains('volume=volume=+6.0dB:precision=fixed'));
+      expect(
+        config.buildMpvAfString(),
+        contains('volume=volume=+6.0dB:precision=fixed'),
+      );
+      expect(
+        fake.properties['af'],
+        contains('volume=volume=+6.0dB:precision=fixed'),
+      );
 
       await player.dispose();
     });
 
-    testWidgets('T1.5.5: Preamp 0.0dB Bit-Perfect Pass-Through', (tester) async {
+    testWidgets('T1.5.5: Preamp 0.0dB Bit-Perfect Pass-Through', (
+      tester,
+    ) async {
       final config = AudioConfig();
       config.preamp = 0.0;
 
       final af = config.buildMpvAfString();
-      expect(af.contains('volume='), isFalse, reason: '0.0dB preamp must be omitted for unity pass-through');
+      expect(
+        af.contains('volume='),
+        isFalse,
+        reason: '0.0dB preamp must be omitted for unity pass-through',
+      );
     });
   });
 
@@ -1276,36 +1513,45 @@ void main() {
   // ---------------------------------------------------------------------------
   group('Tier 2: Boundary & Corner Cases', () {
     // Shortcuts Boundary (5 Tests)
-    testWidgets('T2.1.1: Volume Clamp Upper Limit with Phase 2 Over-Amplification up to 300%', (tester) async {
-      final fake = FakePlatformPlayer(initialVolume: 145.0);
-      final player = Player(platformPlayer: fake);
+    testWidgets(
+      'T2.1.1: Volume Clamp Upper Limit with Phase 2 Over-Amplification up to 300%',
+      (tester) async {
+        final fake = FakePlatformPlayer(initialVolume: 145.0);
+        final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)),
+        );
+        await tester.pumpAndSettle();
 
-      await simulateShortcut(tester, key: LogicalKeyboardKey.arrowUp);
-      expect(player.state.volume, 150.0);
+        await simulateShortcut(tester, key: LogicalKeyboardKey.arrowUp);
+        expect(player.state.volume, 150.0);
 
-      // Phase 2 allows volume over-amplification beyond legacy 150% up to 300%
-      await simulateShortcut(tester, key: LogicalKeyboardKey.arrowUp);
-      expect(player.state.volume, 155.0); // Advances beyond legacy 150%
+        // Phase 2 allows volume over-amplification beyond legacy 150% up to 300%
+        await simulateShortcut(tester, key: LogicalKeyboardKey.arrowUp);
+        expect(player.state.volume, 155.0); // Advances beyond legacy 150%
 
-      // Verify clamping at 300% max
-      await player.setVolume(295.0);
-      await simulateShortcut(tester, key: LogicalKeyboardKey.arrowUp);
-      expect(player.state.volume, 300.0);
+        // Verify clamping at 300% max
+        await player.setVolume(295.0);
+        await simulateShortcut(tester, key: LogicalKeyboardKey.arrowUp);
+        expect(player.state.volume, 300.0);
 
-      await simulateShortcut(tester, key: LogicalKeyboardKey.arrowUp);
-      expect(player.state.volume, 300.0); // Clamped at 300% max
+        await simulateShortcut(tester, key: LogicalKeyboardKey.arrowUp);
+        expect(player.state.volume, 300.0); // Clamped at 300% max
 
-      await player.dispose();
-    });
+        await player.dispose();
+      },
+    );
 
-    testWidgets('T2.1.2: Volume Clamp Lower Limit at 0% (Mute)', (tester) async {
+    testWidgets('T2.1.2: Volume Clamp Lower Limit at 0% (Mute)', (
+      tester,
+    ) async {
       final fake = FakePlatformPlayer(initialVolume: 3.0);
       final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)));
+      await tester.pumpWidget(
+        wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)),
+      );
       await tester.pumpAndSettle();
 
       await simulateShortcut(tester, key: LogicalKeyboardKey.arrowDown);
@@ -1318,11 +1564,15 @@ void main() {
       await player.dispose();
     });
 
-    testWidgets('T2.1.3: Playback Speed Minimum Clamp at 0.25x', (tester) async {
+    testWidgets('T2.1.3: Playback Speed Minimum Clamp at 0.25x', (
+      tester,
+    ) async {
       final fake = FakePlatformPlayer(initialRate: 0.3);
       final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)));
+      await tester.pumpWidget(
+        wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)),
+      );
       await tester.pumpAndSettle();
 
       // Decrement fine speed twice (-0.1x each)
@@ -1339,7 +1589,9 @@ void main() {
       final fake = FakePlatformPlayer(initialRate: 3.9);
       final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)));
+      await tester.pumpWidget(
+        wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)),
+      );
       await tester.pumpAndSettle();
 
       await simulateShortcut(tester, key: LogicalKeyboardKey.bracketRight);
@@ -1355,7 +1607,9 @@ void main() {
       final fake = FakePlatformPlayer();
       final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)));
+      await tester.pumpWidget(
+        wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)),
+      );
       await tester.pumpAndSettle();
 
       final initialSeekCount = fake.seekCalls.length;
@@ -1381,21 +1635,34 @@ void main() {
     });
 
     // 4-Tier Seek Boundaries (5 Tests)
-    testWidgets('T2.2.1: Seek Backward Underflow Clamping to Duration.zero', (tester) async {
-      final fake = FakePlatformPlayer(initialPosition: const Duration(seconds: 45));
+    testWidgets('T2.2.1: Seek Backward Underflow Clamping to Duration.zero', (
+      tester,
+    ) async {
+      final fake = FakePlatformPlayer(
+        initialPosition: const Duration(seconds: 45),
+      );
       final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)));
+      await tester.pumpWidget(
+        wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)),
+      );
       await tester.pumpAndSettle();
 
       // 300s jump backward from 45s -> Clamped to Duration.zero
-      await simulateShortcut(tester, key: LogicalKeyboardKey.arrowLeft, ctrl: true, alt: true);
+      await simulateShortcut(
+        tester,
+        key: LogicalKeyboardKey.arrowLeft,
+        ctrl: true,
+        alt: true,
+      );
       expect(fake.seekCalls.last, Duration.zero);
 
       await player.dispose();
     });
 
-    testWidgets('T2.2.2: Seek Forward Overflow Clamping to maxDuration', (tester) async {
+    testWidgets('T2.2.2: Seek Forward Overflow Clamping to maxDuration', (
+      tester,
+    ) async {
       const totalDuration = Duration(minutes: 10);
       final fake = FakePlatformPlayer(
         initialDuration: totalDuration,
@@ -1403,56 +1670,91 @@ void main() {
       );
       final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)));
+      await tester.pumpWidget(
+        wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)),
+      );
       await tester.pumpAndSettle();
 
       // 60s jump forward when 30s remaining -> Clamped to totalDuration
-      await simulateShortcut(tester, key: LogicalKeyboardKey.arrowRight, ctrl: true);
+      await simulateShortcut(
+        tester,
+        key: LogicalKeyboardKey.arrowRight,
+        ctrl: true,
+      );
       expect(fake.seekCalls.last, totalDuration);
 
       await player.dispose();
     });
 
-    testWidgets('T2.2.3: Seek with Zero / Unknown Duration handles gracefully', (tester) async {
+    testWidgets(
+      'T2.2.3: Seek with Zero / Unknown Duration handles gracefully',
+      (tester) async {
+        final fake = FakePlatformPlayer(
+          initialDuration: Duration.zero,
+          initialPosition: const Duration(seconds: 10),
+        );
+        final player = Player(platformPlayer: fake);
+
+        await tester.pumpWidget(
+          wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)),
+        );
+        await tester.pumpAndSettle();
+
+        await simulateShortcut(
+          tester,
+          key: LogicalKeyboardKey.arrowRight,
+          shift: true,
+        );
+        expect(fake.seekCalls.last, const Duration(seconds: 13));
+
+        await player.dispose();
+      },
+    );
+
+    testWidgets(
+      'T2.2.4: Multiple Modifiers Priority Resolution (Ctrl takes precedence over Shift)',
+      (tester) async {
+        final fake = FakePlatformPlayer(
+          initialPosition: const Duration(seconds: 100),
+        );
+        final player = Player(platformPlayer: fake);
+
+        await tester.pumpWidget(
+          wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)),
+        );
+        await tester.pumpAndSettle();
+
+        // Hold both Shift and Ctrl
+        await simulateShortcut(
+          tester,
+          key: LogicalKeyboardKey.arrowRight,
+          ctrl: true,
+          shift: true,
+        );
+        // Ctrl (60s) takes precedence over Shift (3s)
+        expect(fake.seekCalls.last, const Duration(seconds: 160));
+        expect(find.text('+60s (Medium Jump (1m))'), findsOneWidget);
+
+        await player.dispose();
+      },
+    );
+
+    testWidgets('T2.2.5: macOS Meta Modifier Equivalence', (tester) async {
       final fake = FakePlatformPlayer(
-        initialDuration: Duration.zero,
-        initialPosition: const Duration(seconds: 10),
+        initialPosition: const Duration(seconds: 100),
       );
       final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)));
+      await tester.pumpWidget(
+        wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)),
+      );
       await tester.pumpAndSettle();
 
-      await simulateShortcut(tester, key: LogicalKeyboardKey.arrowRight, shift: true);
-      expect(fake.seekCalls.last, const Duration(seconds: 13));
-
-      await player.dispose();
-    });
-
-    testWidgets('T2.2.4: Multiple Modifiers Priority Resolution (Ctrl takes precedence over Shift)', (tester) async {
-      final fake = FakePlatformPlayer(initialPosition: const Duration(seconds: 100));
-      final player = Player(platformPlayer: fake);
-
-      await tester.pumpWidget(wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)));
-      await tester.pumpAndSettle();
-
-      // Hold both Shift and Ctrl
-      await simulateShortcut(tester, key: LogicalKeyboardKey.arrowRight, ctrl: true, shift: true);
-      // Ctrl (60s) takes precedence over Shift (3s)
-      expect(fake.seekCalls.last, const Duration(seconds: 160));
-      expect(find.text('+60s (Medium Jump (1m))'), findsOneWidget);
-
-      await player.dispose();
-    });
-
-    testWidgets('T2.2.5: macOS Meta Modifier Equivalence', (tester) async {
-      final fake = FakePlatformPlayer(initialPosition: const Duration(seconds: 100));
-      final player = Player(platformPlayer: fake);
-
-      await tester.pumpWidget(wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)));
-      await tester.pumpAndSettle();
-
-      await simulateShortcut(tester, key: LogicalKeyboardKey.arrowRight, meta: true);
+      await simulateShortcut(
+        tester,
+        key: LogicalKeyboardKey.arrowRight,
+        meta: true,
+      );
       expect(fake.seekCalls.last, const Duration(seconds: 160));
       expect(find.text('+60s (Medium Jump (1m))'), findsOneWidget);
 
@@ -1460,13 +1762,17 @@ void main() {
     });
 
     // Audio Delay Boundaries (5 Tests)
-    testWidgets('T2.3.1: Audio Delay Upper Clamp (+10.0s / +10000ms)', (tester) async {
+    testWidgets('T2.3.1: Audio Delay Upper Clamp (+10.0s / +10000ms)', (
+      tester,
+    ) async {
       final fake = FakePlatformPlayer();
       final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase1App(
-        child: AudioDelaySyncCard(player: player, initialDelayMs: 9950.0),
-      ));
+      await tester.pumpWidget(
+        wrapWithPhase1App(
+          child: AudioDelaySyncCard(player: player, initialDelayMs: 9950.0),
+        ),
+      );
       await tester.pumpAndSettle();
 
       await tester.tap(find.byKey(const Key('audio_delay_nudge_plus_100')));
@@ -1478,13 +1784,17 @@ void main() {
       await player.dispose();
     });
 
-    testWidgets('T2.3.2: Audio Delay Lower Clamp (-10.0s / -10000ms)', (tester) async {
+    testWidgets('T2.3.2: Audio Delay Lower Clamp (-10.0s / -10000ms)', (
+      tester,
+    ) async {
       final fake = FakePlatformPlayer();
       final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase1App(
-        child: AudioDelaySyncCard(player: player, initialDelayMs: -9950.0),
-      ));
+      await tester.pumpWidget(
+        wrapWithPhase1App(
+          child: AudioDelaySyncCard(player: player, initialDelayMs: -9950.0),
+        ),
+      );
       await tester.pumpAndSettle();
 
       await tester.tap(find.byKey(const Key('audio_delay_nudge_minus_100')));
@@ -1496,11 +1806,15 @@ void main() {
       await player.dispose();
     });
 
-    testWidgets('T2.3.3: Rapid Sequential Nudge Taps accumulate cleanly', (tester) async {
+    testWidgets('T2.3.3: Rapid Sequential Nudge Taps accumulate cleanly', (
+      tester,
+    ) async {
       final fake = FakePlatformPlayer();
       final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase1App(child: AudioDelaySyncCard(player: player)));
+      await tester.pumpWidget(
+        wrapWithPhase1App(child: AudioDelaySyncCard(player: player)),
+      );
       await tester.pumpAndSettle();
 
       for (int i = 0; i < 5; i++) {
@@ -1519,7 +1833,9 @@ void main() {
       final fake = FakePlatformPlayer();
       final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase1App(child: AudioDelaySyncCard(player: player)));
+      await tester.pumpWidget(
+        wrapWithPhase1App(child: AudioDelaySyncCard(player: player)),
+      );
       await tester.pumpAndSettle();
 
       expect(find.text('+0 ms'), findsOneWidget);
@@ -1528,14 +1844,20 @@ void main() {
       await player.dispose();
     });
 
-    testWidgets('T2.3.5: Audio Delay 3-Decimal Precision Format', (tester) async {
+    testWidgets('T2.3.5: Audio Delay 3-Decimal Precision Format', (
+      tester,
+    ) async {
       final fake = FakePlatformPlayer();
       final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase1App(child: AudioDelaySyncCard(player: player)));
+      await tester.pumpWidget(
+        wrapWithPhase1App(child: AudioDelaySyncCard(player: player)),
+      );
       await tester.pumpAndSettle();
 
-      final state = tester.state<AudioDelaySyncCardState>(find.byType(AudioDelaySyncCard));
+      final state = tester.state<AudioDelaySyncCardState>(
+        find.byType(AudioDelaySyncCard),
+      );
       state.updateDelay(50.0);
       expect(fake.properties['audio-delay'], '0.050');
 
@@ -1555,7 +1877,9 @@ void main() {
       );
       final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)));
+      await tester.pumpWidget(
+        wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)),
+      );
       await tester.pumpAndSettle();
 
       await tester.tap(find.byTooltip('Audio Tracks'));
@@ -1574,7 +1898,9 @@ void main() {
       );
       final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)));
+      await tester.pumpWidget(
+        wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)),
+      );
       await tester.pumpAndSettle();
 
       await tester.tap(find.byTooltip('Audio Tracks'));
@@ -1589,14 +1915,18 @@ void main() {
       await player.dispose();
     });
 
-    testWidgets('T2.4.3: Audio Track Missing Metadata Fallback', (tester) async {
+    testWidgets('T2.4.3: Audio Track Missing Metadata Fallback', (
+      tester,
+    ) async {
       const fallbackTrack = AudioTrack('track_99', null, null);
       final fake = FakePlatformPlayer(
         initialTracks: const Tracks(audio: [fallbackTrack], subtitle: []),
       );
       final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)));
+      await tester.pumpWidget(
+        wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)),
+      );
       await tester.pumpAndSettle();
 
       await tester.tap(find.byTooltip('Audio Tracks'));
@@ -1607,30 +1937,39 @@ void main() {
       await player.dispose();
     });
 
-    testWidgets('T2.4.4: Track Cycle Hotkey b with Empty Tracks is safe no-op', (tester) async {
-      final fake = FakePlatformPlayer(
-        initialTracks: const Tracks(audio: [], subtitle: []),
-      );
-      final player = Player(platformPlayer: fake);
+    testWidgets(
+      'T2.4.4: Track Cycle Hotkey b with Empty Tracks is safe no-op',
+      (tester) async {
+        final fake = FakePlatformPlayer(
+          initialTracks: const Tracks(audio: [], subtitle: []),
+        );
+        final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)),
+        );
+        await tester.pumpAndSettle();
 
-      await simulateShortcut(tester, key: LogicalKeyboardKey.keyB);
-      expect(fake.setAudioTrackCalls.isEmpty, isTrue);
-      expect(tester.takeException(), isNull);
+        await simulateShortcut(tester, key: LogicalKeyboardKey.keyB);
+        expect(fake.setAudioTrackCalls.isEmpty, isTrue);
+        expect(tester.takeException(), isNull);
 
-      await player.dispose();
-    });
+        await player.dispose();
+      },
+    );
 
-    testWidgets('T2.4.5: Track Cycle Hotkey b with Single Track', (tester) async {
+    testWidgets('T2.4.5: Track Cycle Hotkey b with Single Track', (
+      tester,
+    ) async {
       const track1 = AudioTrack('1', 'Mono Stream', 'eng');
       final fake = FakePlatformPlayer(
         initialTracks: const Tracks(audio: [track1], subtitle: []),
       );
       final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)));
+      await tester.pumpWidget(
+        wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)),
+      );
       await tester.pumpAndSettle();
 
       await simulateShortcut(tester, key: LogicalKeyboardKey.keyB);
@@ -1646,7 +1985,10 @@ void main() {
       config.preamp = config.preamp.clamp(-20.0, 20.0);
 
       expect(config.preamp, 20.0);
-      expect(config.buildMpvAfString(), contains('volume=volume=+20.0dB:precision=fixed'));
+      expect(
+        config.buildMpvAfString(),
+        contains('volume=volume=+20.0dB:precision=fixed'),
+      );
     });
 
     testWidgets('T2.5.2: Preamp Lower Limit Clamp (-20.0dB)', (tester) async {
@@ -1655,10 +1997,15 @@ void main() {
       config.preamp = config.preamp.clamp(-20.0, 20.0);
 
       expect(config.preamp, -20.0);
-      expect(config.buildMpvAfString(), contains('volume=volume=-20.0dB:precision=fixed'));
+      expect(
+        config.buildMpvAfString(),
+        contains('volume=volume=-20.0dB:precision=fixed'),
+      );
     });
 
-    testWidgets('T2.5.3: 10-Band EQ Individual Slider Clamping', (tester) async {
+    testWidgets('T2.5.3: 10-Band EQ Individual Slider Clamping', (
+      tester,
+    ) async {
       final config = AudioConfig();
       config.eq[0] = 30.0;
       config.eq[0] = config.eq[0].clamp(-20.0, 20.0);
@@ -1675,9 +2022,11 @@ void main() {
       final player = Player(platformPlayer: fake);
       final config = AudioConfig();
 
-      await tester.pumpWidget(wrapWithPhase1App(
-        child: AudioStudioSheet(player: player, config: config),
-      ));
+      await tester.pumpWidget(
+        wrapWithPhase1App(
+          child: AudioStudioSheet(player: player, config: config),
+        ),
+      );
       await tester.pumpAndSettle();
 
       config.applyPreset('Rock');
@@ -1691,7 +2040,9 @@ void main() {
       await player.dispose();
     });
 
-    testWidgets('T2.5.5: Preset Edit While Master Switch Disabled', (tester) async {
+    testWidgets('T2.5.5: Preset Edit While Master Switch Disabled', (
+      tester,
+    ) async {
       final fake = FakePlatformPlayer();
       final player = Player(platformPlayer: fake);
       final config = AudioConfig();
@@ -1703,12 +2054,17 @@ void main() {
 
       config.apply(player);
       // mpv af call should set empty string
-      expect(fake.properties['af'] == '' || fake.properties['af'] == null, isTrue);
+      expect(
+        fake.properties['af'] == '' || fake.properties['af'] == null,
+        isTrue,
+      );
 
       await player.dispose();
     });
 
-    testWidgets('T2.5.6: Negative Preamp Gain String Formatting', (tester) async {
+    testWidgets('T2.5.6: Negative Preamp Gain String Formatting', (
+      tester,
+    ) async {
       final config = AudioConfig();
       config.preamp = -8.5;
 
@@ -1721,30 +2077,39 @@ void main() {
   // TIER 3: CROSS-FEATURE INTERACTIONS (10 TESTS: T3.1 TO T3.10)
   // ---------------------------------------------------------------------------
   group('Tier 3: Cross-Feature Interactions', () {
-    testWidgets('T3.1: Hotkey b Track Cycle with Open Modal updates active selection', (tester) async {
-      final fake = FakePlatformPlayer();
-      final player = Player(platformPlayer: fake);
+    testWidgets(
+      'T3.1: Hotkey b Track Cycle with Open Modal updates active selection',
+      (tester) async {
+        final fake = FakePlatformPlayer();
+        final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)),
+        );
+        await tester.pumpAndSettle();
 
-      // Open Audio Tracks modal
-      await tester.tap(find.byTooltip('Audio Tracks'));
-      await tester.pumpAndSettle();
-      expect(find.text('Audio Tracks'), findsOneWidget);
+        // Open Audio Tracks modal
+        await tester.tap(find.byTooltip('Audio Tracks'));
+        await tester.pumpAndSettle();
+        expect(find.text('Audio Tracks'), findsOneWidget);
 
-      // Press hotkey b while modal is open
-      await simulateShortcut(tester, key: LogicalKeyboardKey.keyB);
-      expect(fake.setAudioTrackCalls.last.title, 'Japanese Stereo');
+        // Press hotkey b while modal is open
+        await simulateShortcut(tester, key: LogicalKeyboardKey.keyB);
+        expect(fake.setAudioTrackCalls.last.title, 'Japanese Stereo');
 
-      await player.dispose();
-    });
+        await player.dispose();
+      },
+    );
 
-    testWidgets('T3.2: Audio Delay Nudge at 2.0x Speed preserves rate', (tester) async {
+    testWidgets('T3.2: Audio Delay Nudge at 2.0x Speed preserves rate', (
+      tester,
+    ) async {
       final fake = FakePlatformPlayer(initialRate: 2.0);
       final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)));
+      await tester.pumpWidget(
+        wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)),
+      );
       await tester.pumpAndSettle();
 
       expect(player.state.rate, 2.0);
@@ -1757,52 +2122,66 @@ void main() {
       await player.dispose();
     });
 
-    testWidgets('T3.3: Preset Change with Active Preamp Boost combines filters', (tester) async {
-      final fake = FakePlatformPlayer();
-      final player = Player(platformPlayer: fake);
-      final config = AudioConfig();
+    testWidgets(
+      'T3.3: Preset Change with Active Preamp Boost combines filters',
+      (tester) async {
+        final fake = FakePlatformPlayer();
+        final player = Player(platformPlayer: fake);
+        final config = AudioConfig();
 
-      config.preamp = 4.0;
-      config.applyPreset('Large Hall');
-      config.preamp = 4.0; // Retain active preamp boost
+        config.preamp = 4.0;
+        config.applyPreset('Large Hall');
+        config.preamp = 4.0; // Retain active preamp boost
 
-      final af = config.buildMpvAfString();
-      expect(af.startsWith('volume=volume=+4.0dB:precision=fixed'), isTrue);
-      expect(af, contains('equalizer=f=60:width_type=q:width=1.2:g=10.4'));
+        final af = config.buildMpvAfString();
+        expect(af.startsWith('volume=volume=+4.0dB:precision=fixed'), isTrue);
+        expect(af, contains('equalizer=f=60:width_type=q:width=1.2:g=10.4'));
 
-      await player.dispose();
-    });
+        await player.dispose();
+      },
+    );
 
-    testWidgets('T3.4: 4-Tier Jump During Volume Adjustment without modifier bleed', (tester) async {
-      final fake = FakePlatformPlayer(
-        initialPosition: const Duration(seconds: 100),
-        initialVolume: 50.0,
-      );
-      final player = Player(platformPlayer: fake);
+    testWidgets(
+      'T3.4: 4-Tier Jump During Volume Adjustment without modifier bleed',
+      (tester) async {
+        final fake = FakePlatformPlayer(
+          initialPosition: const Duration(seconds: 100),
+          initialVolume: 50.0,
+        );
+        final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)),
+        );
+        await tester.pumpAndSettle();
 
-      // Volume up
-      await simulateShortcut(tester, key: LogicalKeyboardKey.arrowUp);
-      expect(player.state.volume, 55.0);
+        // Volume up
+        await simulateShortcut(tester, key: LogicalKeyboardKey.arrowUp);
+        expect(player.state.volume, 55.0);
 
-      // Shift + Right -> 3s jump
-      await simulateShortcut(tester, key: LogicalKeyboardKey.arrowRight, shift: true);
-      expect(fake.seekCalls.last, const Duration(seconds: 103));
+        // Shift + Right -> 3s jump
+        await simulateShortcut(
+          tester,
+          key: LogicalKeyboardKey.arrowRight,
+          shift: true,
+        );
+        expect(fake.seekCalls.last, const Duration(seconds: 103));
 
-      // Arrow Up again
-      await simulateShortcut(tester, key: LogicalKeyboardKey.arrowUp);
-      expect(player.state.volume, 60.0);
+        // Arrow Up again
+        await simulateShortcut(tester, key: LogicalKeyboardKey.arrowUp);
+        expect(player.state.volume, 60.0);
 
-      await player.dispose();
-    });
+        await player.dispose();
+      },
+    );
 
     testWidgets('T3.5: UI Delay Slider Sync with Hotkey k/j', (tester) async {
       final fake = FakePlatformPlayer();
       final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)));
+      await tester.pumpWidget(
+        wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)),
+      );
       await tester.pumpAndSettle();
 
       // Hotkey k (+50ms)
@@ -1820,41 +2199,58 @@ void main() {
       await player.dispose();
     });
 
-    testWidgets('T3.6: Audio Mute While Preamp is Boosted retains preamp string', (tester) async {
-      final fake = FakePlatformPlayer(initialVolume: 80.0);
-      final player = Player(platformPlayer: fake);
-      final config = AudioConfig();
+    testWidgets(
+      'T3.6: Audio Mute While Preamp is Boosted retains preamp string',
+      (tester) async {
+        final fake = FakePlatformPlayer(initialVolume: 80.0);
+        final player = Player(platformPlayer: fake);
+        final config = AudioConfig();
 
-      config.preamp = 10.0;
-      config.apply(player);
+        config.preamp = 10.0;
+        config.apply(player);
 
-      await tester.pumpWidget(wrapWithPhase1App(
-        child: Phase1PlayerTestWrapper(player: player, audioConfig: config),
-      ));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          wrapWithPhase1App(
+            child: Phase1PlayerTestWrapper(player: player, audioConfig: config),
+          ),
+        );
+        await tester.pumpAndSettle();
 
-      // Mute via m
-      await simulateShortcut(tester, key: LogicalKeyboardKey.keyM);
-      expect(player.state.volume, 0.0);
+        // Mute via m
+        await simulateShortcut(tester, key: LogicalKeyboardKey.keyM);
+        expect(player.state.volume, 0.0);
 
-      // Preamp filter must remain in af
-      expect(config.buildMpvAfString(), contains('volume=volume=+10.0dB:precision=fixed'));
+        // Preamp filter must remain in af
+        expect(
+          config.buildMpvAfString(),
+          contains('volume=volume=+10.0dB:precision=fixed'),
+        );
 
-      await player.dispose();
-    });
+        await player.dispose();
+      },
+    );
 
-    testWidgets('T3.7: 5-Minute Long Jump Followed by Play/Pause', (tester) async {
+    testWidgets('T3.7: 5-Minute Long Jump Followed by Play/Pause', (
+      tester,
+    ) async {
       final fake = FakePlatformPlayer(
         initialPosition: const Duration(seconds: 200),
         initialPlaying: true,
       );
       final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)));
+      await tester.pumpWidget(
+        wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)),
+      );
       await tester.pumpAndSettle();
 
       // 300s jump
-      await simulateShortcut(tester, key: LogicalKeyboardKey.arrowRight, ctrl: true, alt: true);
+      await simulateShortcut(
+        tester,
+        key: LogicalKeyboardKey.arrowRight,
+        ctrl: true,
+        alt: true,
+      );
       expect(fake.seekCalls.last, const Duration(seconds: 500));
 
       // Space -> Pause
@@ -1864,13 +2260,20 @@ void main() {
       await player.dispose();
     });
 
-    testWidgets('T3.8: Speed Reset While Audio Delay is Non-Zero', (tester) async {
+    testWidgets('T3.8: Speed Reset While Audio Delay is Non-Zero', (
+      tester,
+    ) async {
       final fake = FakePlatformPlayer(initialRate: 1.5);
       final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase1App(
-        child: Phase1PlayerTestWrapper(player: player, initialAudioDelayMs: 350.0),
-      ));
+      await tester.pumpWidget(
+        wrapWithPhase1App(
+          child: Phase1PlayerTestWrapper(
+            player: player,
+            initialAudioDelayMs: 350.0,
+          ),
+        ),
+      );
       await tester.pumpAndSettle();
 
       // Reset speed with '='
@@ -1878,13 +2281,17 @@ void main() {
       expect(player.state.rate, 1.0);
 
       // Audio delay preserved
-      final state = tester.state<Phase1PlayerTestWrapperState>(find.byType(Phase1PlayerTestWrapper));
+      final state = tester.state<Phase1PlayerTestWrapperState>(
+        find.byType(Phase1PlayerTestWrapper),
+      );
       expect(state._audioDelayMs, 350.0);
 
       await player.dispose();
     });
 
-    testWidgets('T3.9: Audio Track Switch Retains EQ & Delay Settings', (tester) async {
+    testWidgets('T3.9: Audio Track Switch Retains EQ & Delay Settings', (
+      tester,
+    ) async {
       final fake = FakePlatformPlayer();
       final player = Player(platformPlayer: fake);
       final config = AudioConfig();
@@ -1892,13 +2299,15 @@ void main() {
       config.applyPreset('Live');
       config.apply(player);
 
-      await tester.pumpWidget(wrapWithPhase1App(
-        child: Phase1PlayerTestWrapper(
-          player: player,
-          audioConfig: config,
-          initialAudioDelayMs: 100.0,
+      await tester.pumpWidget(
+        wrapWithPhase1App(
+          child: Phase1PlayerTestWrapper(
+            player: player,
+            audioConfig: config,
+            initialAudioDelayMs: 100.0,
+          ),
         ),
-      ));
+      );
       await tester.pumpAndSettle();
 
       // Switch audio track
@@ -1907,16 +2316,23 @@ void main() {
 
       // EQ and delay settings intact
       expect(config.preset, 'Live');
-      expect(config.buildMpvAfString(), contains('equalizer=f=310:width_type=q:width=1.2:g=4.0'));
+      expect(
+        config.buildMpvAfString(),
+        contains('equalizer=f=310:width_type=q:width=1.2:g=4.0'),
+      );
 
       await player.dispose();
     });
 
-    testWidgets('T3.10: Interleaved Subtitle and Audio Nudges independent', (tester) async {
+    testWidgets('T3.10: Interleaved Subtitle and Audio Nudges independent', (
+      tester,
+    ) async {
       final fake = FakePlatformPlayer();
       final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)));
+      await tester.pumpWidget(
+        wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)),
+      );
       await tester.pumpAndSettle();
 
       // Sub delay nudge
@@ -1939,167 +2355,217 @@ void main() {
   // TIER 4: REAL-WORLD APPLICATION SCENARIOS (5 TESTS: T4.1 TO T4.5)
   // ---------------------------------------------------------------------------
   group('Tier 4: Real-World Scenarios', () {
-    testWidgets('T4.1: Scenario 1 - Desktop Playback & 4-Tier Jump Navigation', (tester) async {
-      final fake = FakePlatformPlayer(
-        initialPosition: const Duration(minutes: 10),
-        initialPlaying: false,
-        initialVolume: 60.0,
-      );
-      final player = Player(platformPlayer: fake);
+    testWidgets(
+      'T4.1: Scenario 1 - Desktop Playback & 4-Tier Jump Navigation',
+      (tester) async {
+        final fake = FakePlatformPlayer(
+          initialPosition: const Duration(minutes: 10),
+          initialPlaying: false,
+          initialVolume: 60.0,
+        );
+        final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)),
+        );
+        await tester.pumpAndSettle();
 
-      // 1. Space -> Start playback
-      await simulateShortcut(tester, key: LogicalKeyboardKey.space);
-      expect(player.state.playing, isTrue);
+        // 1. Space -> Start playback
+        await simulateShortcut(tester, key: LogicalKeyboardKey.space);
+        expect(player.state.playing, isTrue);
 
-      // 2. Fullscreen toggle
-      await simulateShortcut(tester, key: LogicalKeyboardKey.keyF);
+        // 2. Fullscreen toggle
+        await simulateShortcut(tester, key: LogicalKeyboardKey.keyF);
 
-      // 3. Skip 5m recap (Ctrl + Alt + ArrowRight -> +300s)
-      await simulateShortcut(tester, key: LogicalKeyboardKey.arrowRight, ctrl: true, alt: true);
-      expect(fake.seekCalls.last, const Duration(seconds: 900));
+        // 3. Skip 5m recap (Ctrl + Alt + ArrowRight -> +300s)
+        await simulateShortcut(
+          tester,
+          key: LogicalKeyboardKey.arrowRight,
+          ctrl: true,
+          alt: true,
+        );
+        expect(fake.seekCalls.last, const Duration(seconds: 900));
 
-      // 4. Skip 1m intro (Ctrl + ArrowRight -> +60s)
-      await simulateShortcut(tester, key: LogicalKeyboardKey.arrowRight, ctrl: true);
-      expect(fake.seekCalls.last, const Duration(seconds: 960));
+        // 4. Skip 1m intro (Ctrl + ArrowRight -> +60s)
+        await simulateShortcut(
+          tester,
+          key: LogicalKeyboardKey.arrowRight,
+          ctrl: true,
+        );
+        expect(fake.seekCalls.last, const Duration(seconds: 960));
 
-      // 5. Replay 3s dialogue (Shift + ArrowLeft -> -3s)
-      await simulateShortcut(tester, key: LogicalKeyboardKey.arrowLeft, shift: true);
-      expect(fake.seekCalls.last, const Duration(seconds: 957));
+        // 5. Replay 3s dialogue (Shift + ArrowLeft -> -3s)
+        await simulateShortcut(
+          tester,
+          key: LogicalKeyboardKey.arrowLeft,
+          shift: true,
+        );
+        expect(fake.seekCalls.last, const Duration(seconds: 957));
 
-      // 6. Boost volume +10% (Arrow Up twice)
-      await simulateShortcut(tester, key: LogicalKeyboardKey.arrowUp);
-      await simulateShortcut(tester, key: LogicalKeyboardKey.arrowUp);
-      expect(player.state.volume, 70.0);
+        // 6. Boost volume +10% (Arrow Up twice)
+        await simulateShortcut(tester, key: LogicalKeyboardKey.arrowUp);
+        await simulateShortcut(tester, key: LogicalKeyboardKey.arrowUp);
+        expect(player.state.volume, 70.0);
 
-      await player.dispose();
-    });
+        await player.dispose();
+      },
+    );
 
-    testWidgets('T4.2: Scenario 2 - Out-of-Sync Audio Dialogue Correction Workflow', (tester) async {
-      final fake = FakePlatformPlayer();
-      final player = Player(platformPlayer: fake);
+    testWidgets(
+      'T4.2: Scenario 2 - Out-of-Sync Audio Dialogue Correction Workflow',
+      (tester) async {
+        final fake = FakePlatformPlayer();
+        final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase1App(child: AudioDelaySyncCard(player: player)));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          wrapWithPhase1App(child: AudioDelaySyncCard(player: player)),
+        );
+        await tester.pumpAndSettle();
 
-      // 1. Initial 0ms
-      expect(find.text('+0 ms'), findsOneWidget);
+        // 1. Initial 0ms
+        expect(find.text('+0 ms'), findsOneWidget);
 
-      // 2. Coarse drag to +150ms
-      final state = tester.state<AudioDelaySyncCardState>(find.byType(AudioDelaySyncCard));
-      state.updateDelay(150.0);
-      await tester.pumpAndSettle();
-      expect(find.text('+150 ms'), findsOneWidget);
-      expect(fake.properties['audio-delay'], '0.150');
+        // 2. Coarse drag to +150ms
+        final state = tester.state<AudioDelaySyncCardState>(
+          find.byType(AudioDelaySyncCard),
+        );
+        state.updateDelay(150.0);
+        await tester.pumpAndSettle();
+        expect(find.text('+150 ms'), findsOneWidget);
+        expect(fake.properties['audio-delay'], '0.150');
 
-      // 3. Nudge +50ms -> +200ms
-      await tester.tap(find.byKey(const Key('audio_delay_nudge_plus_50')));
-      await tester.pumpAndSettle();
-      expect(find.text('+200 ms'), findsOneWidget);
-      expect(fake.properties['audio-delay'], '0.200');
+        // 3. Nudge +50ms -> +200ms
+        await tester.tap(find.byKey(const Key('audio_delay_nudge_plus_50')));
+        await tester.pumpAndSettle();
+        expect(find.text('+200 ms'), findsOneWidget);
+        expect(fake.properties['audio-delay'], '0.200');
 
-      // 4. Reset to 0ms
-      await tester.tap(find.byKey(const Key('audio_delay_nudge_reset')));
-      await tester.pumpAndSettle();
-      expect(find.text('+0 ms'), findsOneWidget);
-      expect(fake.properties['audio-delay'], '0.000');
+        // 4. Reset to 0ms
+        await tester.tap(find.byKey(const Key('audio_delay_nudge_reset')));
+        await tester.pumpAndSettle();
+        expect(find.text('+0 ms'), findsOneWidget);
+        expect(fake.properties['audio-delay'], '0.000');
 
-      await player.dispose();
-    });
+        await player.dispose();
+      },
+    );
 
-    testWidgets('T4.3: Scenario 3 - Audio Track Stream Switching via Top Bar Modal', (tester) async {
-      final fake = FakePlatformPlayer();
-      final player = Player(platformPlayer: fake);
+    testWidgets(
+      'T4.3: Scenario 3 - Audio Track Stream Switching via Top Bar Modal',
+      (tester) async {
+        final fake = FakePlatformPlayer();
+        final player = Player(platformPlayer: fake);
 
-      await tester.pumpWidget(wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          wrapWithPhase1App(child: Phase1PlayerTestWrapper(player: player)),
+        );
+        await tester.pumpAndSettle();
 
-      // Open top bar audio modal
-      await tester.tap(find.byTooltip('Audio Tracks'));
-      await tester.pumpAndSettle();
+        // Open top bar audio modal
+        await tester.tap(find.byTooltip('Audio Tracks'));
+        await tester.pumpAndSettle();
 
-      // Verify listing
-      expect(find.text('English Surround 5.1'), findsOneWidget);
-      expect(find.text('Japanese Stereo'), findsOneWidget);
+        // Verify listing
+        expect(find.text('English Surround 5.1'), findsOneWidget);
+        expect(find.text('Japanese Stereo'), findsOneWidget);
 
-      // Select Japanese
-      await tester.tap(find.text('Japanese Stereo'));
-      await tester.pumpAndSettle();
+        // Select Japanese
+        await tester.tap(find.text('Japanese Stereo'));
+        await tester.pumpAndSettle();
 
-      // Active track is Japanese
-      expect(fake.setAudioTrackCalls.last.title, 'Japanese Stereo');
-      expect(find.text('Audio: Japanese Stereo'), findsOneWidget);
+        // Active track is Japanese
+        expect(fake.setAudioTrackCalls.last.title, 'Japanese Stereo');
+        expect(find.text('Audio: Japanese Stereo'), findsOneWidget);
 
-      await player.dispose();
-    });
+        await player.dispose();
+      },
+    );
 
-    testWidgets('T4.4: Scenario 4 - Concert / Hall Audio Equalization & Preamp Boost', (tester) async {
-      final fake = FakePlatformPlayer();
-      final player = Player(platformPlayer: fake);
-      final config = AudioConfig();
+    testWidgets(
+      'T4.4: Scenario 4 - Concert / Hall Audio Equalization & Preamp Boost',
+      (tester) async {
+        final fake = FakePlatformPlayer();
+        final player = Player(platformPlayer: fake);
+        final config = AudioConfig();
 
-      await tester.pumpWidget(wrapWithPhase1App(
-        child: AudioStudioSheet(player: player, config: config),
-      ));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          wrapWithPhase1App(
+            child: AudioStudioSheet(player: player, config: config),
+          ),
+        );
+        await tester.pumpAndSettle();
 
-      // Apply Large Hall preset
-      config.applyPreset('Large Hall');
-      config.preamp = 4.0;
-      config.apply(player);
+        // Apply Large Hall preset
+        config.applyPreset('Large Hall');
+        config.preamp = 4.0;
+        config.apply(player);
 
-      expect(config.preset, 'Large Hall');
-      expect(config.preamp, 4.0);
+        expect(config.preset, 'Large Hall');
+        expect(config.preamp, 4.0);
 
-      final af = config.buildMpvAfString();
-      expect(af.startsWith('volume=volume=+4.0dB:precision=fixed'), isTrue);
-      expect(af, contains('equalizer=f=60:width_type=q:width=1.2:g=10.4'));
+        final af = config.buildMpvAfString();
+        expect(af.startsWith('volume=volume=+4.0dB:precision=fixed'), isTrue);
+        expect(af, contains('equalizer=f=60:width_type=q:width=1.2:g=10.4'));
 
-      await player.dispose();
-    });
+        await player.dispose();
+      },
+    );
 
-    testWidgets('T4.5: Scenario 5 - End-to-End Cinematic Media Consumption Experience', (tester) async {
-      final fake = FakePlatformPlayer(initialRate: 1.0, initialPlaying: false);
-      final player = Player(platformPlayer: fake);
-      final config = AudioConfig();
+    testWidgets(
+      'T4.5: Scenario 5 - End-to-End Cinematic Media Consumption Experience',
+      (tester) async {
+        final fake = FakePlatformPlayer(
+          initialRate: 1.0,
+          initialPlaying: false,
+        );
+        final player = Player(platformPlayer: fake);
+        final config = AudioConfig();
 
-      await tester.pumpWidget(wrapWithPhase1App(
-        child: Phase1PlayerTestWrapper(player: player, audioConfig: config),
-      ));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          wrapWithPhase1App(
+            child: Phase1PlayerTestWrapper(player: player, audioConfig: config),
+          ),
+        );
+        await tester.pumpAndSettle();
 
-      // 1. Play with Space
-      await simulateShortcut(tester, key: LogicalKeyboardKey.space);
-      expect(player.state.playing, isTrue);
+        // 1. Play with Space
+        await simulateShortcut(tester, key: LogicalKeyboardKey.space);
+        expect(player.state.playing, isTrue);
 
-      // 2. Fine-tune speed to 1.1x with ']'
-      await simulateShortcut(tester, key: LogicalKeyboardKey.bracketRight);
-      expect(player.state.rate, 1.1);
+        // 2. Fine-tune speed to 1.1x with ']'
+        await simulateShortcut(tester, key: LogicalKeyboardKey.bracketRight);
+        expect(player.state.rate, 1.1);
 
-      // 3. Cycle audio track to Director Commentary with 'b' twice
-      await simulateShortcut(tester, key: LogicalKeyboardKey.keyB);
-      await simulateShortcut(tester, key: LogicalKeyboardKey.keyB);
-      expect(player.state.track.audio.title, 'Director Commentary');
+        // 3. Cycle audio track to Director Commentary with 'b' twice
+        await simulateShortcut(tester, key: LogicalKeyboardKey.keyB);
+        await simulateShortcut(tester, key: LogicalKeyboardKey.keyB);
+        expect(player.state.track.audio.title, 'Director Commentary');
 
-      // 4. Equalizer Headphones preset
-      config.applyPreset('Headphones');
-      config.preamp = 4.0;
-      config.apply(player);
-      expect(config.buildMpvAfString(), contains('volume=volume=+4.0dB:precision=fixed'));
+        // 4. Equalizer Headphones preset
+        config.applyPreset('Headphones');
+        config.preamp = 4.0;
+        config.apply(player);
+        expect(
+          config.buildMpvAfString(),
+          contains('volume=volume=+4.0dB:precision=fixed'),
+        );
 
-      // 5. Audio delay nudge +50ms with 'k'
-      await simulateShortcut(tester, key: LogicalKeyboardKey.keyK);
-      expect(fake.properties['audio-delay'], '0.050');
+        // 5. Audio delay nudge +50ms with 'k'
+        await simulateShortcut(tester, key: LogicalKeyboardKey.keyK);
+        expect(fake.properties['audio-delay'], '0.050');
 
-      // 6. Clarify dialogue line with Shift + Right (+3s)
-      await simulateShortcut(tester, key: LogicalKeyboardKey.arrowRight, shift: true);
-      expect(fake.seekCalls.last, const Duration(seconds: 123));
+        // 6. Clarify dialogue line with Shift + Right (+3s)
+        await simulateShortcut(
+          tester,
+          key: LogicalKeyboardKey.arrowRight,
+          shift: true,
+        );
+        expect(fake.seekCalls.last, const Duration(seconds: 123));
 
-      expect(tester.takeException(), isNull);
+        expect(tester.takeException(), isNull);
 
-      await player.dispose();
-    });
+        await player.dispose();
+      },
+    );
   });
 }

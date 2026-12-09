@@ -1,5 +1,7 @@
 import 'dart:io';
+
 import 'package:path/path.dart' as p;
+
 import 'media_info_model.dart';
 
 class MediaInfoService {
@@ -25,16 +27,20 @@ class MediaInfoService {
     } catch (_) {}
 
     final containerFormat = _resolveContainerFormat(ext);
-    final duration = Duration(milliseconds: durationMs ?? (24 * 60 * 1000 + 18 * 1000)); // ~24m 18s fallback
+    final duration = Duration(
+      milliseconds: durationMs ?? (24 * 60 * 1000 + 18 * 1000),
+    ); // ~24m 18s fallback
     final durationSecs = duration.inSeconds > 0 ? duration.inSeconds : 1458;
 
     // 2. Video Track Telemetry
     final lowerName = fileName.toLowerCase();
-    final bool is4k = lowerName.contains('4k') ||
+    final bool is4k =
+        lowerName.contains('4k') ||
         lowerName.contains('2160') ||
         lowerName.contains('uhd') ||
         realSizeBytes > 3 * 1024 * 1024 * 1024;
-    final bool isHdr = lowerName.contains('hdr') ||
+    final bool isHdr =
+        lowerName.contains('hdr') ||
         lowerName.contains('dv') ||
         lowerName.contains('dovi') ||
         lowerName.contains('10bit') ||
@@ -43,14 +49,19 @@ class MediaInfoService {
     final int width = is4k ? 3840 : 1920;
     final int height = is4k ? 2160 : 1080;
     final String codecName = is4k ? 'HEVC / H.265' : 'AVC / H.264';
-    final String codecProfile = is4k ? 'Main 10 @ Level 5.1 @ High' : 'High @ Level 4.1';
+    final String codecProfile = is4k
+        ? 'Main 10 @ Level 5.1 @ High'
+        : 'High @ Level 4.1';
     final int bitDepth = isHdr ? 10 : 8;
 
     final double overallBitrateMbps = realSizeBytes > 0
         ? (realSizeBytes * 8.0) / (durationSecs * 1000000.0)
         : (is4k ? 46.8 : 12.4);
 
-    final double videoBitrateMbps = (overallBitrateMbps * 0.88).clamp(2.0, 150.0);
+    final double videoBitrateMbps = (overallBitrateMbps * 0.88).clamp(
+      2.0,
+      150.0,
+    );
 
     final videoTrack = VideoTrackTechnicalInfo(
       streamIndex: '#0:0',
@@ -78,7 +89,9 @@ class MediaInfoService {
         streamIndex: '#0:1',
         codecName: is4k ? 'E-AC-3 JOC (Dolby Atmos)' : 'AAC-LC',
         languageCode: 'eng',
-        title: is4k ? 'Dolby Atmos 5.1 Surround (English)' : 'Stereo Audio (English)',
+        title: is4k
+            ? 'Dolby Atmos 5.1 Surround (English)'
+            : 'Stereo Audio (English)',
         channelCount: is4k ? 6 : 2,
         channelLayout: is4k ? '5.1 (L, R, C, LFE, Ls, Rs)' : 'Stereo (L, R)',
         sampleRateHz: 48000,

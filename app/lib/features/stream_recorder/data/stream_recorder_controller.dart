@@ -1,9 +1,11 @@
 import 'dart:async';
 import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
+
 import '../models/stream_recorder_models.dart';
 
 /// Coordinates live stream recording, duration tracking, file sizing,
@@ -18,10 +20,8 @@ class StreamRecorderController extends ChangeNotifier {
   String? _sourceUrl;
   String? _mediaTitle;
 
-  StreamRecorderController({
-    RecordingConfig? config,
-    Player? player,
-  })  : _config = config ?? const RecordingConfig() {
+  StreamRecorderController({RecordingConfig? config, Player? player})
+    : _config = config ?? const RecordingConfig() {
     _player = player;
   }
 
@@ -32,7 +32,8 @@ class StreamRecorderController extends ChangeNotifier {
   bool get isRecording => _state == RecordingState.recording;
   Duration get activeDuration => _currentSession?.duration ?? Duration.zero;
   int get activeByteSize => _currentSession?.byteSize ?? 0;
-  String get activeFormattedDuration => _currentSession?.formattedDuration ?? '00:00';
+  String get activeFormattedDuration =>
+      _currentSession?.formattedDuration ?? '00:00';
   String get activeFormattedSize => _currentSession?.formattedSize ?? '0.0 KB';
 
   /// Attaches media player instance and current stream metadata.
@@ -60,10 +61,12 @@ class StreamRecorderController extends ChangeNotifier {
     final fmt = format ?? _config.format;
     final ext = fmt.extensionFor(sourceUrl: sourceUrl ?? _sourceUrl);
 
-    final dateStr = '${timestamp.year.toString().padLeft(4, '0')}-'
+    final dateStr =
+        '${timestamp.year.toString().padLeft(4, '0')}-'
         '${timestamp.month.toString().padLeft(2, '0')}-'
         '${timestamp.day.toString().padLeft(2, '0')}';
-    final timeStr = '${timestamp.hour.toString().padLeft(2, '0')}h'
+    final timeStr =
+        '${timestamp.hour.toString().padLeft(2, '0')}h'
         '${timestamp.minute.toString().padLeft(2, '0')}m'
         '${timestamp.second.toString().padLeft(2, '0')}s';
 
@@ -81,15 +84,19 @@ class StreamRecorderController extends ChangeNotifier {
     if (mockDestinationDir != null && mockDestinationDir.isNotEmpty) {
       return mockDestinationDir;
     }
-    if (_config.outputDirectory != null && _config.outputDirectory!.isNotEmpty) {
+    if (_config.outputDirectory != null &&
+        _config.outputDirectory!.isNotEmpty) {
       return _config.outputDirectory!;
     }
 
     try {
-      if (!kIsWeb && (Platform.isWindows || Platform.isMacOS || Platform.isLinux)) {
+      if (!kIsWeb &&
+          (Platform.isWindows || Platform.isMacOS || Platform.isLinux)) {
         final downloads = await getDownloadsDirectory();
         if (downloads != null) {
-          final capturesDir = Directory(p.join(downloads.path, 'E-Player Captures'));
+          final capturesDir = Directory(
+            p.join(downloads.path, 'E-Player Captures'),
+          );
           if (!capturesDir.existsSync()) {
             capturesDir.createSync(recursive: true);
           }
@@ -123,7 +130,9 @@ class StreamRecorderController extends ChangeNotifier {
 
     String finalPath = customPath ?? '';
     if (finalPath.isEmpty) {
-      final outDir = await resolveOutputDirectory(mockDestinationDir: mockDestinationDir);
+      final outDir = await resolveOutputDirectory(
+        mockDestinationDir: mockDestinationDir,
+      );
       final filename = generateFilename(
         mediaTitle: _mediaTitle,
         format: _config.format,

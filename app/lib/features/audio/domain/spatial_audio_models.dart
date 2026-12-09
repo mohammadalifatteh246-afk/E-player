@@ -3,9 +3,9 @@
 enum CrossfeedPreset {
   off,
   bauerDefault, // 700 Hz cutoff, 4.5 dB crossfeed (Bauer standard)
-  chuMoy,       // 700 Hz cutoff, 6.0 dB crossfeed (Popular DIY Headphone Amp)
-  janMeier,     // 650 Hz cutoff, 9.5 dB crossfeed (Jan Meier Enhanced Natural)
-  custom,       // User-specified cutoff and crossfeed level
+  chuMoy, // 700 Hz cutoff, 6.0 dB crossfeed (Popular DIY Headphone Amp)
+  janMeier, // 650 Hz cutoff, 9.5 dB crossfeed (Jan Meier Enhanced Natural)
+  custom, // User-specified cutoff and crossfeed level
 }
 
 /// Configuration model managing Spatial Audio, Binaural Crossfeed, and Room Acoustic Virtualization.
@@ -14,11 +14,11 @@ class SpatialAudioConfig {
   bool enabled;
   CrossfeedPreset crossfeedMode;
   double crossfeedCutoff; // 300 to 1200 Hz
-  double crossfeedFeed;   // 1.0 to 15.0 dB
-  double roomSize;        // 0.0 to 1.0
-  double stereoWidth;     // 0.5 to 2.5
+  double crossfeedFeed; // 1.0 to 15.0 dB
+  double roomSize; // 0.0 to 1.0
+  double stereoWidth; // 0.5 to 2.5
   bool virtualSurround;
-  double spatialDamping;   // 0.0 to 1.0
+  double spatialDamping; // 0.0 to 1.0
 
   SpatialAudioConfig({
     this.enabled = false,

@@ -161,7 +161,10 @@ void main() {
       expect(vf, contains('hflip'));
       expect(vf, contains('vflip'));
       expect(vf, contains('negate'));
-      expect(vf, contains('colorhold=color=0x00FF00:similarity=0.35:blend=0.05'));
+      expect(
+        vf,
+        contains('colorhold=color=0x00FF00:similarity=0.35:blend=0.05'),
+      );
       expect(vf, contains('colorchannelmixer='));
     });
 
@@ -199,19 +202,22 @@ void main() {
       expect(matrix[14], closeTo(255.0, 0.001));
     });
 
-    test('toColorFilterMatrix handles Color Threshold Selective Color preview', () {
-      final config = VideoEffectsConfig(
-        colorThreshold: true,
-        colorThresholdColor: 0xFF0000,
-        colorThresholdSimilarity: 0.30,
-      );
-      final matrix = config.toColorFilterMatrix();
+    test(
+      'toColorFilterMatrix handles Color Threshold Selective Color preview',
+      () {
+        final config = VideoEffectsConfig(
+          colorThreshold: true,
+          colorThresholdColor: 0xFF0000,
+          colorThresholdSimilarity: 0.30,
+        );
+        final matrix = config.toColorFilterMatrix();
 
-      expect(matrix.length, equals(20));
-      for (final val in matrix) {
-        expect(val.isFinite, isTrue);
-      }
-    });
+        expect(matrix.length, equals(20));
+        for (final val in matrix) {
+          expect(val.isFinite, isTrue);
+        }
+      },
+    );
 
     test('Presets produce expected creative grading values', () {
       final vibrant = VideoEffectsConfig.presetVibrant();

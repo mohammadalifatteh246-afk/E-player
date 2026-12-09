@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../../ui/theme/e_design_tokens.dart';
 import '../models/video_effects_config.dart';
 
@@ -31,10 +32,12 @@ class DeinterlaceMotionStudioSheet extends StatefulWidget {
   }
 
   @override
-  State<DeinterlaceMotionStudioSheet> createState() => _DeinterlaceMotionStudioSheetState();
+  State<DeinterlaceMotionStudioSheet> createState() =>
+      _DeinterlaceMotionStudioSheetState();
 }
 
-class _DeinterlaceMotionStudioSheetState extends State<DeinterlaceMotionStudioSheet> {
+class _DeinterlaceMotionStudioSheetState
+    extends State<DeinterlaceMotionStudioSheet> {
   late VideoEffectsConfig _config;
 
   @override
@@ -97,9 +100,15 @@ class _DeinterlaceMotionStudioSheetState extends State<DeinterlaceMotionStudioSh
                         ],
                       ),
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: EDesign.primaryCyan.withValues(alpha: 0.3)),
+                      border: Border.all(
+                        color: EDesign.primaryCyan.withValues(alpha: 0.3),
+                      ),
                     ),
-                    child: const Icon(Icons.motion_photos_on_rounded, color: EDesign.primaryCyan, size: 22),
+                    child: const Icon(
+                      Icons.motion_photos_on_rounded,
+                      color: EDesign.primaryCyan,
+                      size: 22,
+                    ),
                   ),
                   const SizedBox(width: 12),
                   const Expanded(
@@ -116,7 +125,10 @@ class _DeinterlaceMotionStudioSheetState extends State<DeinterlaceMotionStudioSh
                         ),
                         Text(
                           'VLC deinterlace.c & motionblur.c parity',
-                          style: TextStyle(color: EDesign.textSecondary, fontSize: 12),
+                          style: TextStyle(
+                            color: EDesign.textSecondary,
+                            fontSize: 12,
+                          ),
                         ),
                       ],
                     ),
@@ -127,7 +139,13 @@ class _DeinterlaceMotionStudioSheetState extends State<DeinterlaceMotionStudioSh
                       _config.resetDeinterlaceAndMotionBlur();
                       _notify();
                     },
-                    child: const Text('Reset', style: TextStyle(color: EDesign.primaryCyan, fontSize: 13)),
+                    child: const Text(
+                      'Reset',
+                      style: TextStyle(
+                        color: EDesign.primaryCyan,
+                        fontSize: 13,
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -183,7 +201,11 @@ class _DeinterlaceMotionStudioSheetState extends State<DeinterlaceMotionStudioSh
                 // Algorithm ChoiceChips
                 const Text(
                   'Deinterlace Algorithm',
-                  style: TextStyle(color: EDesign.textSecondary, fontSize: 12, fontWeight: FontWeight.w600),
+                  style: TextStyle(
+                    color: EDesign.textSecondary,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 const SizedBox(height: 8),
 
@@ -198,8 +220,12 @@ class _DeinterlaceMotionStudioSheetState extends State<DeinterlaceMotionStudioSh
                       selected: isSelected,
                       selectedColor: EDesign.primaryCyan.withValues(alpha: 0.3),
                       labelStyle: TextStyle(
-                        color: isSelected ? EDesign.primaryCyan : EDesign.textPrimary,
-                        fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                        color: isSelected
+                            ? EDesign.primaryCyan
+                            : EDesign.textPrimary,
+                        fontWeight: isSelected
+                            ? FontWeight.bold
+                            : FontWeight.normal,
                         fontSize: 11,
                       ),
                       onSelected: (selected) {
@@ -215,7 +241,11 @@ class _DeinterlaceMotionStudioSheetState extends State<DeinterlaceMotionStudioSh
                 const SizedBox(height: 6),
                 Text(
                   _config.deinterlaceAlgorithm.description,
-                  style: const TextStyle(color: EDesign.textMuted, fontSize: 11, fontStyle: FontStyle.italic),
+                  style: const TextStyle(
+                    color: EDesign.textMuted,
+                    fontSize: 11,
+                    fontStyle: FontStyle.italic,
+                  ),
                 ),
 
                 const SizedBox(height: 14),
@@ -223,7 +253,11 @@ class _DeinterlaceMotionStudioSheetState extends State<DeinterlaceMotionStudioSh
                 // Field Parity Dominance
                 const Text(
                   'Field Parity Dominance (Field Order)',
-                  style: TextStyle(color: EDesign.textSecondary, fontSize: 12, fontWeight: FontWeight.w600),
+                  style: TextStyle(
+                    color: EDesign.textSecondary,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 const SizedBox(height: 8),
 
@@ -238,8 +272,12 @@ class _DeinterlaceMotionStudioSheetState extends State<DeinterlaceMotionStudioSh
                       selected: isSelected,
                       selectedColor: EDesign.secondary.withValues(alpha: 0.3),
                       labelStyle: TextStyle(
-                        color: isSelected ? EDesign.secondary : EDesign.textPrimary,
-                        fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                        color: isSelected
+                            ? EDesign.secondary
+                            : EDesign.textPrimary,
+                        fontWeight: isSelected
+                            ? FontWeight.bold
+                            : FontWeight.normal,
                         fontSize: 11,
                       ),
                       onSelected: (selected) {
@@ -261,7 +299,11 @@ class _DeinterlaceMotionStudioSheetState extends State<DeinterlaceMotionStudioSh
                 key: const Key('motion_blur_enable_switch'),
                 title: const Text(
                   'Frame-by-Frame Motion Blur',
-                  style: TextStyle(color: EDesign.textPrimary, fontSize: 14, fontWeight: FontWeight.w600),
+                  style: TextStyle(
+                    color: EDesign.textPrimary,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 subtitle: const Text(
                   'Cinematic 180° shutter emulation & judder reduction via libavfilter tmix',
@@ -283,7 +325,11 @@ class _DeinterlaceMotionStudioSheetState extends State<DeinterlaceMotionStudioSh
                 // Motion Blur Presets
                 const Text(
                   'Motion Blur Shutter Preset',
-                  style: TextStyle(color: EDesign.textSecondary, fontSize: 12, fontWeight: FontWeight.w600),
+                  style: TextStyle(
+                    color: EDesign.textSecondary,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 const SizedBox(height: 8),
 
@@ -298,8 +344,12 @@ class _DeinterlaceMotionStudioSheetState extends State<DeinterlaceMotionStudioSh
                       selected: isSelected,
                       selectedColor: EDesign.primaryCyan.withValues(alpha: 0.3),
                       labelStyle: TextStyle(
-                        color: isSelected ? EDesign.primaryCyan : EDesign.textPrimary,
-                        fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                        color: isSelected
+                            ? EDesign.primaryCyan
+                            : EDesign.textPrimary,
+                        fontWeight: isSelected
+                            ? FontWeight.bold
+                            : FontWeight.normal,
                         fontSize: 11,
                       ),
                       onSelected: (selected) {
@@ -318,7 +368,11 @@ class _DeinterlaceMotionStudioSheetState extends State<DeinterlaceMotionStudioSh
                 const SizedBox(height: 6),
                 Text(
                   _config.motionBlurPreset.description,
-                  style: const TextStyle(color: EDesign.textMuted, fontSize: 11, fontStyle: FontStyle.italic),
+                  style: const TextStyle(
+                    color: EDesign.textMuted,
+                    fontSize: 11,
+                    fontStyle: FontStyle.italic,
+                  ),
                 ),
 
                 const SizedBox(height: 14),
@@ -329,11 +383,18 @@ class _DeinterlaceMotionStudioSheetState extends State<DeinterlaceMotionStudioSh
                   children: [
                     const Text(
                       'Temporal Mixing Window',
-                      style: TextStyle(color: EDesign.textSecondary, fontSize: 13),
+                      style: TextStyle(
+                        color: EDesign.textSecondary,
+                        fontSize: 13,
+                      ),
                     ),
                     Text(
                       '${_config.motionBlurFrames} Frames',
-                      style: const TextStyle(color: EDesign.primaryCyan, fontSize: 13, fontWeight: FontWeight.bold),
+                      style: const TextStyle(
+                        color: EDesign.primaryCyan,
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ],
                 ),
@@ -364,7 +425,10 @@ class _DeinterlaceMotionStudioSheetState extends State<DeinterlaceMotionStudioSh
                 // Kernel Formula Badge
                 Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
                   decoration: BoxDecoration(
                     color: EDesign.elevatedSurface,
                     borderRadius: BorderRadius.circular(8),
@@ -372,7 +436,11 @@ class _DeinterlaceMotionStudioSheetState extends State<DeinterlaceMotionStudioSh
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.analytics_outlined, color: EDesign.textMuted, size: 16),
+                      const Icon(
+                        Icons.analytics_outlined,
+                        color: EDesign.textMuted,
+                        size: 16,
+                      ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(

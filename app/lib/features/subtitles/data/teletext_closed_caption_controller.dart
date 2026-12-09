@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:media_kit/media_kit.dart';
+
 import '../models/teletext_closed_caption_models.dart';
 
 /// Controller coordinating Teletext (zvbi.c) and Closed-Captions (cc.c) states and libmpv bindings.
@@ -18,8 +19,8 @@ class TeletextClosedCaptionController extends ChangeNotifier {
     ClosedCaptionConfig? captionConfig,
     TeletextConfig? teletextConfig,
     Player? player,
-  })  : _captionConfig = captionConfig ?? ClosedCaptionConfig(),
-        _teletextConfig = teletextConfig ?? TeletextConfig() {
+  }) : _captionConfig = captionConfig ?? ClosedCaptionConfig(),
+       _teletextConfig = teletextConfig ?? TeletextConfig() {
     _player = player;
   }
 
@@ -157,12 +158,17 @@ class TeletextClosedCaptionController extends ChangeNotifier {
       if (_captionConfig.isEnabled) {
         platform.setProperty('sub-create-cc-track', 'yes');
         final hexFont = _colorToHex(_captionConfig.fontColor);
-        final hexBg = _colorToHex(_captionConfig.backgroundColor.withValues(
-          alpha: _captionConfig.backgroundOpacity,
-        ));
+        final hexBg = _colorToHex(
+          _captionConfig.backgroundColor.withValues(
+            alpha: _captionConfig.backgroundOpacity,
+          ),
+        );
         platform.setProperty('sub-color', hexFont);
         platform.setProperty('sub-back-color', hexBg);
-        platform.setProperty('sub-font-size', _captionConfig.fontSize.round().toString());
+        platform.setProperty(
+          'sub-font-size',
+          _captionConfig.fontSize.round().toString(),
+        );
       }
 
       // Teletext libmpv options

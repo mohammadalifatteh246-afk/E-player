@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:async';
 import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:file_picker/file_picker.dart';
@@ -8,6 +9,7 @@ import 'package:path/path.dart' as p;
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 import 'package:provider/provider.dart';
+
 import '../../../../core/engine_orchestrator.dart';
 import '../../../ui/theme/e_design_tokens.dart';
 import '../../../widgets/e_player_components.dart';
@@ -59,7 +61,9 @@ import '../domain/decoder_models.dart';
 import '../domain/decoder_pipeline_service.dart';
 import 'gesture_models.dart';
 import 'cinematic_gesture_engine.dart';
+
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../../pip/domain/pip_models.dart';
 import '../../pip/domain/pip_service.dart';
 import 'widgets/desktop_keyboard_handler.dart';
@@ -95,7 +99,13 @@ import 'celestial_brightness_hud.dart';
 import 'meteor_progress_bar.dart';
 
 export 'gesture_models.dart' show VolumeSafetyColors;
-export 'playback_enhancements.dart' show ABRepeatState, ABRepeatController, CropPreset, AspectCropController, BufferCachingSettingsController;
+export 'playback_enhancements.dart'
+    show
+        ABRepeatState,
+        ABRepeatController,
+        CropPreset,
+        AspectCropController,
+        BufferCachingSettingsController;
 
 class PlayerScreen extends StatefulWidget {
   final String mediaPath;
@@ -141,6 +151,8 @@ class _PlayerScreenState extends State<PlayerScreen> {
   StreamSubscription<Duration>? _trayDurationSubscription;
   StreamSubscription<double>? _trayVolumeSubscription;
   StreamSubscription<DroppedMediaEvent>? _dragDropSubscription;
+  final List<StreamSubscription<Object?>> _playerSubscriptions = [];
+  LibraryProvider? _libraryProvider;
   String? _currentMediaPath;
   bool _showResumePrompt = false;
   Duration? _savedResumePosition;
@@ -280,9 +292,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
       _controlsTimer?.cancel();
       _feedbackTimer?.cancel();
       _feedbackOverlayTimer?.cancel();
-    _volumeThunderTimer?.cancel();
-    _brightnessArcTimer?.cancel();
-    _wingRippleTimer?.cancel();
+      _volumeThunderTimer?.cancel();
+      _brightnessArcTimer?.cancel();
+      _wingRippleTimer?.cancel();
     } else {
       setState(() {
         _controlsVisible = true;
@@ -336,9 +348,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
   @override
   void initState() {
     super.initState();
-    _player = Player(
-      configuration: const PlayerConfiguration(libass: true),
-    );
+    _player = Player(configuration: const PlayerConfiguration(libass: true));
     try {
       (_player.platform as dynamic).setProperty('volume-max', '300.0');
     } catch (e) {
@@ -359,20 +369,26 @@ class _PlayerScreenState extends State<PlayerScreen> {
     });
     BookmarkService.instance.addListener(_onBookmarksChanged);
     _checkResumePosition();
-    SharedPreferences.getInstance().then((prefs) {
-      if (prefs.containsKey('player_show_remaining_time')) {
-        if (mounted) {
-          setState(() {
-            _showRemainingTime = prefs.getBool('player_show_remaining_time') ?? true;
+    SharedPreferences.getInstance()
+        .then((prefs) {
+          if (prefs.containsKey('player_show_remaining_time')) {
+            if (mounted) {
+              setState(() {
+                _showRemainingTime =
+                    prefs.getBool('player_show_remaining_time') ?? true;
+              });
+            }
+          }
+          _bufferCachingController.loadFromPrefs(prefs).then((_) {
+            if (!mounted) return;
+            _bufferCachingController.applyToPlayer(_player);
           });
-        }
-      }
-      _bufferCachingController.loadFromPrefs(prefs).then((_) {
-        _bufferCachingController.applyToPlayer(_player);
-      });
-    }).catchError((e) {
-      debugPrint('[PlayerScreen] Failed to load buffer caching settings: $e');
-    });
+        })
+        .catchError((Object e) {
+          debugPrint(
+            '[PlayerScreen] Failed to load buffer caching settings: $e',
+          );
+        });
     _aiEngine = NativeEngineOrchestrator();
     try {
       _aiEngine.initialize();
@@ -382,23 +398,24 @@ class _PlayerScreenState extends State<PlayerScreen> {
 
     _decoderPipelineService = DecoderPipelineService();
     _decoderPipelineService.initialize(_player);
-    _decoderTelemetrySubscription =
-        _decoderPipelineService.telemetryStream.listen((telemetry) {
-      if (mounted) {
-        setState(() {
-          _latestDecoderTelemetry = telemetry;
-          _decoderMode = telemetry.requestedMode.label;
+    _decoderTelemetrySubscription = _decoderPipelineService.telemetryStream
+        .listen((telemetry) {
+          if (mounted) {
+            setState(() {
+              _latestDecoderTelemetry = telemetry;
+              _decoderMode = telemetry.requestedMode.label;
+            });
+          }
         });
-      }
-    });
 
     _pipService = PipService();
     _pipService.isPipSupported();
     _pipService.addListener(_onPipServiceChanged);
     _pipActionSubscription = _pipService.actionStream.listen(_handlePipAction);
 
-    _player.stream.playing.listen((playing) {
-      if (mounted) {
+    _playerSubscriptions.add(
+      _player.stream.playing.listen((playing) {
+        if (!mounted) return;
         setState(() => _isPlaying = playing);
         if (playing) {
           _startControlsTimer();
@@ -406,57 +423,72 @@ class _PlayerScreenState extends State<PlayerScreen> {
           _controlsTimer?.cancel();
           setState(() => _controlsVisible = true);
         }
-      }
-      _pipService.updatePlaybackState(
-        isPlaying: playing,
-        videoWidth: _player.state.width,
-        videoHeight: _player.state.height,
-      );
-      if (!playing) _persistProgress();
-    });
+        _pipService.updatePlaybackState(
+          isPlaying: playing,
+          videoWidth: _player.state.width,
+          videoHeight: _player.state.height,
+        );
+        if (!playing) _persistProgress();
+      }),
+    );
     _abRepeatPositionSubscription = _player.stream.position.listen((pos) {
       if (mounted) setState(() => _position = pos);
-      _abRepeatController.checkPosition(pos, onSeek: (target) async {
-        await _player.seek(target);
-      });
+      _abRepeatController.checkPosition(
+        pos,
+        onSeek: (target) async {
+          await _player.seek(target);
+        },
+      );
     });
-    _player.stream.duration.listen((dur) {
-      if (mounted) setState(() => _duration = dur);
-    });
-    _player.stream.completed.listen((completed) {
-      if (completed) {
-        _sleepTimerController.handleTrackFinished();
-      }
-    });
-    _player.stream.rate.listen((rate) {
-      if (mounted) setState(() => _playbackSpeed = rate);
-    });
-    _player.stream.tracks.listen((tracks) {
-      if (mounted) {
-        setState(() {
-          _subtitleTracks = tracks.subtitle;
-          _audioTracks = tracks.audio;
-        });
-      }
-    });
-    _player.stream.track.listen((track) {
-      if (mounted) {
-        setState(() {
-          _selectedSubtitleTrack = track.subtitle;
-          _selectedAudioTrack = track.audio;
-          _dualSubtitleController.setPrimaryTrack(track.subtitle);
-        });
-      }
-    });
+    _playerSubscriptions.add(
+      _player.stream.duration.listen((dur) {
+        if (mounted) setState(() => _duration = dur);
+      }),
+    );
+    _playerSubscriptions.add(
+      _player.stream.completed.listen((completed) {
+        if (mounted && completed) {
+          _sleepTimerController.handleTrackFinished();
+        }
+      }),
+    );
+    _playerSubscriptions.add(
+      _player.stream.rate.listen((rate) {
+        if (mounted) setState(() => _playbackSpeed = rate);
+      }),
+    );
+    _playerSubscriptions.add(
+      _player.stream.tracks.listen((tracks) {
+        if (mounted) {
+          setState(() {
+            _subtitleTracks = tracks.subtitle;
+            _audioTracks = tracks.audio;
+          });
+        }
+      }),
+    );
+    _playerSubscriptions.add(
+      _player.stream.track.listen((track) {
+        if (mounted) {
+          setState(() {
+            _selectedSubtitleTrack = track.subtitle;
+            _selectedAudioTrack = track.audio;
+            _dualSubtitleController.setPrimaryTrack(track.subtitle);
+          });
+        }
+      }),
+    );
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && !_keyboardFocusNode.hasFocus) {
         _keyboardFocusNode.requestFocus();
       }
     });
-    _player.stream.volume.listen((vol) {
-      if (mounted && !_isSwiping) _volume = vol;
-    });
+    _playerSubscriptions.add(
+      _player.stream.volume.listen((vol) {
+        if (mounted && !_isSwiping) _volume = vol;
+      }),
+    );
 
     // VLC Parity: Background Audio Daemon & Desktop System Tray Sync
     _trayPlayingSubscription = _player.stream.playing.listen((playing) {
@@ -474,58 +506,63 @@ class _PlayerScreenState extends State<PlayerScreen> {
     _trayVolumeSubscription = _player.stream.volume.listen((vol) {
       DesktopTrayAudioService.instance.updatePlaybackState(volume: vol);
     });
-    _trayCommandSubscription =
-        DesktopTrayAudioService.instance.commandStream.listen((cmd) {
-      if (!mounted) return;
-      switch (cmd) {
-        case TrayPlaybackCommand.playPause:
-          _player.playOrPause();
-          break;
-        case TrayPlaybackCommand.volumeUp:
-          final currentVol = _player.state.volume;
-          final targetVol = (currentVol + 5.0).clamp(0.0, 300.0);
-          _player.setVolume(targetVol);
-          break;
-        case TrayPlaybackCommand.volumeDown:
-          final currentVol = _player.state.volume;
-          final targetVol = (currentVol - 5.0).clamp(0.0, 300.0);
-          _player.setVolume(targetVol);
-          break;
-        case TrayPlaybackCommand.stop:
-          _player.stop();
-          break;
-        case TrayPlaybackCommand.next:
-        case TrayPlaybackCommand.previous:
-        case TrayPlaybackCommand.toggleWindow:
-          break;
-      }
-    });
+    _trayCommandSubscription = DesktopTrayAudioService.instance.commandStream
+        .listen((cmd) {
+          if (!mounted) return;
+          switch (cmd) {
+            case TrayPlaybackCommand.playPause:
+              _player.playOrPause();
+              break;
+            case TrayPlaybackCommand.volumeUp:
+              final currentVol = _player.state.volume;
+              final targetVol = (currentVol + 5.0).clamp(0.0, 300.0);
+              _player.setVolume(targetVol);
+              break;
+            case TrayPlaybackCommand.volumeDown:
+              final currentVol = _player.state.volume;
+              final targetVol = (currentVol - 5.0).clamp(0.0, 300.0);
+              _player.setVolume(targetVol);
+              break;
+            case TrayPlaybackCommand.stop:
+              _player.stop();
+              break;
+            case TrayPlaybackCommand.next:
+            case TrayPlaybackCommand.previous:
+            case TrayPlaybackCommand.toggleWindow:
+              break;
+          }
+        });
 
     DesktopDragDropService.instance.initialize();
-    _dragDropSubscription =
-        DesktopDragDropService.instance.stream.listen(_handleDroppedMedia);
+    _dragDropSubscription = DesktopDragDropService.instance.stream.listen(
+      _handleDroppedMedia,
+    );
 
     // Auto-orient listener (VLC parity: detects video aspect ratio upon header load)
-    _player.stream.width.listen((w) {
-      if (mounted) {
-        _checkAutoOrient();
-        _pipService.updatePlaybackState(
-          isPlaying: _isPlaying,
-          videoWidth: w,
-          videoHeight: _player.state.height,
-        );
-      }
-    });
-    _player.stream.height.listen((h) {
-      if (mounted) {
-        _checkAutoOrient();
-        _pipService.updatePlaybackState(
-          isPlaying: _isPlaying,
-          videoWidth: _player.state.width,
-          videoHeight: h,
-        );
-      }
-    });
+    _playerSubscriptions.add(
+      _player.stream.width.listen((w) {
+        if (mounted) {
+          _checkAutoOrient();
+          _pipService.updatePlaybackState(
+            isPlaying: _isPlaying,
+            videoWidth: w,
+            videoHeight: _player.state.height,
+          );
+        }
+      }),
+    );
+    _playerSubscriptions.add(
+      _player.stream.height.listen((h) {
+        if (mounted) {
+          _checkAutoOrient();
+          _pipService.updatePlaybackState(
+            isPlaying: _isPlaying,
+            videoWidth: _player.state.width,
+            videoHeight: h,
+          );
+        }
+      }),
+    );
 
     _videoEffectsService = VideoEffectsService();
     _puzzleWallController = PuzzleWallController(
@@ -569,7 +606,8 @@ class _PlayerScreenState extends State<PlayerScreen> {
       );
     };
     _webRemoteService.onPlayPause = () => _player.playOrPause();
-    _webRemoteService.onSeek = (posMs) => _player.seek(Duration(milliseconds: posMs));
+    _webRemoteService.onSeek = (posMs) =>
+        _player.seek(Duration(milliseconds: posMs));
     _webRemoteService.onSetVolume = (vol) => _player.setVolume(vol);
     _webRemoteService.onCycleAspectRatio = () {
       _cycleCropRatio();
@@ -606,17 +644,20 @@ class _PlayerScreenState extends State<PlayerScreen> {
     });
     _telnetRcService = TelnetRcService();
     _telnetRcService.statusProvider = () => TelnetPlayerSnapshot(
-          isPlaying: _player.state.playing,
-          title: p.basename(_currentMediaPath ?? widget.mediaPath),
-          position: _player.state.position,
-          duration: _player.state.duration,
-          volume: _volume,
-          isMuted: _volume == 0.0,
-          aspectRatio: _aspectRatio,
-          audioTrack: _player.state.track.audio.title ?? _player.state.track.audio.id,
-          subtitleTrack: _player.state.track.subtitle.title ?? _player.state.track.subtitle.id,
-        );
-    _telnetRcService.playlistProvider = () => _playlistController.items.map((i) => i.name).toList();
+      isPlaying: _player.state.playing,
+      title: p.basename(_currentMediaPath ?? widget.mediaPath),
+      position: _player.state.position,
+      duration: _player.state.duration,
+      volume: _volume,
+      isMuted: _volume == 0.0,
+      aspectRatio: _aspectRatio,
+      audioTrack:
+          _player.state.track.audio.title ?? _player.state.track.audio.id,
+      subtitleTrack:
+          _player.state.track.subtitle.title ?? _player.state.track.subtitle.id,
+    );
+    _telnetRcService.playlistProvider = () =>
+        _playlistController.items.map((i) => i.name).toList();
     _telnetRcService.onPlay = () => _player.play();
     _telnetRcService.onPause = () => _player.playOrPause();
     _telnetRcService.onStop = () => _player.stop();
@@ -676,7 +717,11 @@ class _PlayerScreenState extends State<PlayerScreen> {
       onPausePlayback: () {
         if (mounted) {
           _player.pause();
-          _showFeedbackMessage('Sleep Timer: Playback Paused', Icons.bedtime_rounded, Colors.cyanAccent);
+          _showFeedbackMessage(
+            'Sleep Timer: Playback Paused',
+            Icons.bedtime_rounded,
+            Colors.cyanAccent,
+          );
         }
       },
       onVolumeAttenuationChanged: (attenuation) {
@@ -707,7 +752,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
               name: p.basename(currentPath),
               parentFolder: p.dirname(currentPath),
               lastPlayed: DateTime.now(),
-            )
+            ),
           ], activePath: currentPath);
         }
       } catch (_) {
@@ -719,7 +764,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
               name: p.basename(currentPath),
               parentFolder: p.dirname(currentPath),
               lastPlayed: DateTime.now(),
-            )
+            ),
           ], activePath: currentPath);
         }
       }
@@ -753,7 +798,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
       },
     );
 
-    _gestureFeedbackSubscription = _gestureEngine.feedbackEvents.listen((event) {
+    _gestureFeedbackSubscription = _gestureEngine.feedbackEvents.listen((
+      event,
+    ) {
       if (!mounted) return;
       setState(() {
         _activeFeedbackEvent = event;
@@ -800,16 +847,18 @@ class _PlayerScreenState extends State<PlayerScreen> {
       });
 
       _feedbackOverlayTimer?.cancel();
-      _feedbackOverlayTimer =
-          Timer(CinematicGestureConfig.feedbackLingeringDuration, () {
-        if (mounted) {
-          setState(() {
-            _showFeedbackOverlay = false;
-            _showVolumeThunderHud = false;
-            _showBrightnessArcHud = false;
-          });
-        }
-      });
+      _feedbackOverlayTimer = Timer(
+        CinematicGestureConfig.feedbackLingeringDuration,
+        () {
+          if (mounted) {
+            setState(() {
+              _showFeedbackOverlay = false;
+              _showVolumeThunderHud = false;
+              _showBrightnessArcHud = false;
+            });
+          }
+        },
+      );
     });
 
     _seekCommitSubscription = _gestureEngine.seekCommitEvents.listen((event) {
@@ -817,8 +866,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
       _player.seek(event.target);
     });
 
-    _controlsInhibitedSubscription =
-        _gestureEngine.controlsInhibited.listen((inhibited) {
+    _controlsInhibitedSubscription = _gestureEngine.controlsInhibited.listen((
+      inhibited,
+    ) {
       if (inhibited) {
         _controlsTimer?.cancel();
       } else {
@@ -836,8 +886,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
       });
     }
 
-    ExternalLaunchService.instance
-        .registerActivePlayerHandler(_handleWarmExternalLaunch);
+    ExternalLaunchService.instance.registerActivePlayerHandler(
+      _handleWarmExternalLaunch,
+    );
     if (widget.displayTitle != null && widget.displayTitle!.isNotEmpty) {
       _externalDisplayNames[widget.mediaPath] = widget.displayTitle!;
     }
@@ -901,7 +952,10 @@ class _PlayerScreenState extends State<PlayerScreen> {
         }
 
         if (queueItems.length > 1) {
-          _playlistController.setItems(queueItems, activePath: widget.mediaPath);
+          _playlistController.setItems(
+            queueItems,
+            activePath: widget.mediaPath,
+          );
         }
       });
     }
@@ -985,21 +1039,36 @@ class _PlayerScreenState extends State<PlayerScreen> {
     return true;
   }
 
-  void _persistProgress() {
-    if (!mounted) return;
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
     try {
-      context.read<LibraryProvider>().updateWatchProgress(
-            _currentMediaPath ?? widget.mediaPath,
-            _position.inMilliseconds,
-            _duration.inMilliseconds,
-          );
+      _libraryProvider = Provider.of<LibraryProvider>(context, listen: false);
+    } catch (_) {}
+  }
+
+  void _persistProgress() {
+    try {
+      final provider =
+          _libraryProvider ??
+          (mounted ? context.read<LibraryProvider>() : null);
+      provider?.updateWatchProgress(
+        _currentMediaPath ?? widget.mediaPath,
+        _position.inMilliseconds,
+        _duration.inMilliseconds,
+      );
     } catch (_) {}
   }
 
   @override
   void dispose() {
-    ExternalLaunchService.instance
-        .unregisterActivePlayerHandler(_handleWarmExternalLaunch);
+    ExternalLaunchService.instance.unregisterActivePlayerHandler(
+      _handleWarmExternalLaunch,
+    );
+    for (final sub in _playerSubscriptions) {
+      sub.cancel();
+    }
+    _playerSubscriptions.clear();
     _abRepeatPositionSubscription?.cancel();
     _gestureFeedbackSubscription?.cancel();
     _seekCommitSubscription?.cancel();
@@ -1072,106 +1141,114 @@ class _PlayerScreenState extends State<PlayerScreen> {
     // 2. If playlist dropped: load & play first track (VLC parity)
     if (event.hasPlaylist) {
       final playlistFile = event.playlistItems.first;
-      _playlistController.importPlaylist(playlistFile.path).then((count) {
-        if (!mounted) return;
-        if (count > 0 && _playlistController.items.isNotEmpty) {
-          _playMediaItem(_playlistController.items.first);
-          _showFeedbackMessage(
-            'Playlist loaded: ${playlistFile.name} ($count tracks)',
-            Icons.playlist_play_rounded,
-            EDesign.primaryCyan,
-          );
-        } else {
-          _showFeedbackMessage(
-            'Playlist empty: ${playlistFile.name}',
-            Icons.playlist_remove_rounded,
-            EDesign.warning,
-          );
-        }
-      }).catchError((e) {
-        debugPrint('[PlayerScreen] Failed to import dropped playlist: $e');
-        if (mounted) {
-          _showFeedbackMessage(
-            'Failed to load playlist',
-            Icons.error_outline_rounded,
-            EDesign.danger,
-          );
-        }
-      });
+      _playlistController
+          .importPlaylist(playlistFile.path)
+          .then((count) {
+            if (!mounted) return;
+            if (count > 0 && _playlistController.items.isNotEmpty) {
+              _playMediaItem(_playlistController.items.first);
+              _showFeedbackMessage(
+                'Playlist loaded: ${playlistFile.name} ($count tracks)',
+                Icons.playlist_play_rounded,
+                EDesign.primaryCyan,
+              );
+            } else {
+              _showFeedbackMessage(
+                'Playlist empty: ${playlistFile.name}',
+                Icons.playlist_remove_rounded,
+                EDesign.warning,
+              );
+            }
+          })
+          .catchError((Object e) {
+            debugPrint('[PlayerScreen] Failed to import dropped playlist: $e');
+            if (mounted) {
+              _showFeedbackMessage(
+                'Failed to load playlist',
+                Icons.error_outline_rounded,
+                EDesign.danger,
+              );
+            }
+          });
       return;
     }
 
     // 3. If archive (.zip, .tar) dropped: stream directly from archive (VLC parity)
     if (event.hasArchive) {
       final archiveFile = event.archiveItems.first;
-      ArchiveMediaService.listMediaInArchive(archiveFile.path).then((entries) async {
-        if (!mounted) return;
-        if (entries.isEmpty) {
-          _showFeedbackMessage(
-            'No playable media in ${archiveFile.name}',
-            Icons.folder_zip_rounded,
-            EDesign.warning,
-          );
-          return;
-        }
+      ArchiveMediaService.listMediaInArchive(archiveFile.path)
+          .then((entries) async {
+            if (!mounted) return;
+            if (entries.isEmpty) {
+              _showFeedbackMessage(
+                'No playable media in ${archiveFile.name}',
+                Icons.folder_zip_rounded,
+                EDesign.warning,
+              );
+              return;
+            }
 
-        if (entries.length == 1) {
-          final extractedPath = await ArchiveMediaService.extractMedia(
-            archiveFile.path,
-            entries.first.pathInArchive,
-          );
-          if (extractedPath != null && mounted) {
-            final mediaItem = MediaItem(
-              path: extractedPath,
-              name: '${archiveFile.name} ➔ ${entries.first.name}',
-              parentFolder: p.dirname(archiveFile.path),
-              lastPlayed: DateTime.now(),
-            );
-            _playMediaItem(mediaItem);
-            _showFeedbackMessage(
-              'Playing from archive: ${entries.first.name}',
-              Icons.folder_zip_rounded,
-              EDesign.primaryCyan,
-            );
-          }
-        } else {
-          final playlistItems = <MediaItem>[];
-          for (final entry in entries) {
-            final extractedPath = await ArchiveMediaService.extractMedia(
-              archiveFile.path,
-              entry.pathInArchive,
-            );
-            if (extractedPath != null) {
-              playlistItems.add(
-                MediaItem(
+            if (entries.length == 1) {
+              final extractedPath = await ArchiveMediaService.extractMedia(
+                archiveFile.path,
+                entries.first.pathInArchive,
+              );
+              if (extractedPath != null && mounted) {
+                final mediaItem = MediaItem(
                   path: extractedPath,
-                  name: entry.name,
-                  parentFolder: archiveFile.name,
+                  name: '${archiveFile.name} ➔ ${entries.first.name}',
+                  parentFolder: p.dirname(archiveFile.path),
                   lastPlayed: DateTime.now(),
-                ),
+                );
+                _playMediaItem(mediaItem);
+                _showFeedbackMessage(
+                  'Playing from archive: ${entries.first.name}',
+                  Icons.folder_zip_rounded,
+                  EDesign.primaryCyan,
+                );
+              }
+            } else {
+              final playlistItems = <MediaItem>[];
+              for (final entry in entries) {
+                final extractedPath = await ArchiveMediaService.extractMedia(
+                  archiveFile.path,
+                  entry.pathInArchive,
+                );
+                if (extractedPath != null) {
+                  playlistItems.add(
+                    MediaItem(
+                      path: extractedPath,
+                      name: entry.name,
+                      parentFolder: archiveFile.name,
+                      lastPlayed: DateTime.now(),
+                    ),
+                  );
+                }
+              }
+              if (playlistItems.isNotEmpty && mounted) {
+                _playlistController.setItems(
+                  playlistItems,
+                  activePath: playlistItems.first.path,
+                );
+                _playMediaItem(playlistItems.first);
+                _showFeedbackMessage(
+                  'Loaded ${playlistItems.length} tracks from ${archiveFile.name}',
+                  Icons.folder_zip_rounded,
+                  EDesign.primaryCyan,
+                );
+              }
+            }
+          })
+          .catchError((Object e) {
+            debugPrint('[PlayerScreen] Failed to inspect dropped archive: $e');
+            if (mounted) {
+              _showFeedbackMessage(
+                'Failed to read archive',
+                Icons.error_outline_rounded,
+                EDesign.danger,
               );
             }
-          }
-          if (playlistItems.isNotEmpty && mounted) {
-            _playlistController.setItems(playlistItems, activePath: playlistItems.first.path);
-            _playMediaItem(playlistItems.first);
-            _showFeedbackMessage(
-              'Loaded ${playlistItems.length} tracks from ${archiveFile.name}',
-              Icons.folder_zip_rounded,
-              EDesign.primaryCyan,
-            );
-          }
-        }
-      }).catchError((e) {
-        debugPrint('[PlayerScreen] Failed to inspect dropped archive: $e');
-        if (mounted) {
-          _showFeedbackMessage(
-            'Failed to read archive',
-            Icons.error_outline_rounded,
-            EDesign.danger,
-          );
-        }
-      });
+          });
       return;
     }
 
@@ -1192,7 +1269,8 @@ class _PlayerScreenState extends State<PlayerScreen> {
           lastPlayed: DateTime.now(),
         );
         if (!_playlistController.items.any((i) => i.path == mediaItem.path)) {
-          final updated = List<MediaItem>.from(_playlistController.items)..add(playlistItem);
+          final updated = List<MediaItem>.from(_playlistController.items)
+            ..add(playlistItem);
           _playlistController.setItems(updated, activePath: mediaItem.path);
         } else {
           _playlistController.setCurrentPlayingPath(mediaItem.path);
@@ -1227,10 +1305,13 @@ class _PlayerScreenState extends State<PlayerScreen> {
       final item = await DatabaseHelper.instance.getItemByPath(targetPath);
       if (item != null && item.lastPositionMs >= 5000) {
         // Only prompt if not completed (e.g. not within last 15 seconds)
-        if (item.durationMs == 0 || item.lastPositionMs < item.durationMs - 15000) {
+        if (item.durationMs == 0 ||
+            item.lastPositionMs < item.durationMs - 15000) {
           if (mounted) {
             setState(() {
-              _savedResumePosition = Duration(milliseconds: item.lastPositionMs);
+              _savedResumePosition = Duration(
+                milliseconds: item.lastPositionMs,
+              );
               _showResumePrompt = true;
             });
           }
@@ -1269,10 +1350,10 @@ class _PlayerScreenState extends State<PlayerScreen> {
     if (targetPath.isNotEmpty) {
       try {
         context.read<LibraryProvider>().updateWatchProgress(
-              targetPath,
-              0,
-              _duration.inMilliseconds,
-            );
+          targetPath,
+          0,
+          _duration.inMilliseconds,
+        );
       } catch (_) {}
     }
   }
@@ -1299,9 +1380,15 @@ class _PlayerScreenState extends State<PlayerScreen> {
   String _formatRemainingDuration(Duration pos, Duration dur) {
     if (dur <= Duration.zero || dur < pos) return '- 0:00';
     final remaining = dur - pos;
-    final seconds = remaining.inSeconds.remainder(60).toString().padLeft(2, '0');
+    final seconds = remaining.inSeconds
+        .remainder(60)
+        .toString()
+        .padLeft(2, '0');
     if (remaining.inHours > 0) {
-      final minutes = remaining.inMinutes.remainder(60).toString().padLeft(2, '0');
+      final minutes = remaining.inMinutes
+          .remainder(60)
+          .toString()
+          .padLeft(2, '0');
       return '- ${remaining.inHours}:$minutes:$seconds';
     } else {
       final minutes = remaining.inMinutes.remainder(60).toString();
@@ -1318,9 +1405,11 @@ class _PlayerScreenState extends State<PlayerScreen> {
       Icons.schedule_rounded,
       EDesign.primaryCyan,
     );
-    SharedPreferences.getInstance().then((prefs) {
-      prefs.setBool('player_show_remaining_time', _showRemainingTime);
-    }).catchError((_) {});
+    SharedPreferences.getInstance()
+        .then((prefs) {
+          prefs.setBool('player_show_remaining_time', _showRemainingTime);
+        })
+        .catchError((_) {});
   }
 
   String _formatTrackShortName(SubtitleTrack track) {
@@ -1328,7 +1417,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
       return track.language!.toUpperCase();
     }
     if (track.title != null && track.title!.isNotEmpty) {
-      return track.title!.length > 8 ? track.title!.substring(0, 8) : track.title!;
+      return track.title!.length > 8
+          ? track.title!.substring(0, 8)
+          : track.title!;
     }
     return track.id == 'no' ? 'NONE' : track.id;
   }
@@ -1350,7 +1441,11 @@ class _PlayerScreenState extends State<PlayerScreen> {
             setState(() {
               _currentDvdInfo = info;
             });
-            _showFeedbackMessage('DVD Loaded: ${info.volumeLabel}', Icons.album_rounded, EDesign.primaryCyan);
+            _showFeedbackMessage(
+              'DVD Loaded: ${info.volumeLabel}',
+              Icons.album_rounded,
+              EDesign.primaryCyan,
+            );
           }
         });
       } else {
@@ -1422,9 +1517,12 @@ class _PlayerScreenState extends State<PlayerScreen> {
         );
         return;
       }
-      final serialized = PlaylistSerializer.serializeM3u8(_playlistController.items);
+      final serialized = PlaylistSerializer.serializeM3u8(
+        _playlistController.items,
+      );
       final bytes = Uint8List.fromList(utf8.encode(serialized));
-      final defaultName = 'playlist_${DateTime.now().millisecondsSinceEpoch}.m3u8';
+      final defaultName =
+          'playlist_${DateTime.now().millisecondsSinceEpoch}.m3u8';
       final savedUri = await FilePicker.saveFile(
         dialogTitle: 'Export Playlist (.m3u8)',
         fileName: defaultName,
@@ -1452,7 +1550,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
   }
 
   void _showDockedPlaylistSheet() {
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
@@ -1462,21 +1560,34 @@ class _PlayerScreenState extends State<PlayerScreen> {
           decoration: BoxDecoration(
             color: EDesign.surface.withValues(alpha: 0.96),
             borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-            border: Border.all(color: EDesign.primaryCyan.withValues(alpha: 0.3)),
+            border: Border.all(
+              color: EDesign.primaryCyan.withValues(alpha: 0.3),
+            ),
           ),
           child: Material(
             type: MaterialType.transparency,
             child: Column(
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
                   child: Row(
                     children: [
-                      const Icon(Icons.playlist_play_rounded, color: EDesign.primaryCyan, size: 24),
+                      const Icon(
+                        Icons.playlist_play_rounded,
+                        color: EDesign.primaryCyan,
+                        size: 24,
+                      ),
                       const SizedBox(width: 8),
                       const Text(
                         'Playlist (Docked)',
-                        style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                       const Spacer(),
                       IconButton(
@@ -1502,8 +1613,15 @@ class _PlayerScreenState extends State<PlayerScreen> {
                       const SizedBox(width: 4),
                       TextButton.icon(
                         key: const Key('docked_playlist_undock_button'),
-                        icon: const Icon(Icons.open_in_new_rounded, size: 16, color: EDesign.primaryCyan),
-                        label: const Text('Undock', style: TextStyle(color: EDesign.primaryCyan)),
+                        icon: const Icon(
+                          Icons.open_in_new_rounded,
+                          size: 16,
+                          color: EDesign.primaryCyan,
+                        ),
+                        label: const Text(
+                          'Undock',
+                          style: TextStyle(color: EDesign.primaryCyan),
+                        ),
                         onPressed: () {
                           Navigator.pop(ctx);
                           setState(() {
@@ -1513,7 +1631,10 @@ class _PlayerScreenState extends State<PlayerScreen> {
                         },
                       ),
                       IconButton(
-                        icon: const Icon(Icons.close_rounded, color: Colors.white70),
+                        icon: const Icon(
+                          Icons.close_rounded,
+                          color: Colors.white70,
+                        ),
                         onPressed: () => Navigator.pop(ctx),
                       ),
                     ],
@@ -1523,20 +1644,30 @@ class _PlayerScreenState extends State<PlayerScreen> {
                 Expanded(
                   child: ListView.separated(
                     itemCount: _playlistController.items.length,
-                    separatorBuilder: (context, index) => const Divider(color: Colors.white10, height: 1),
+                    separatorBuilder: (context, index) =>
+                        const Divider(color: Colors.white10, height: 1),
                     itemBuilder: (ctx, index) {
                       final item = _playlistController.items[index];
-                      final isPlaying = item.path == (_currentMediaPath ?? widget.mediaPath);
+                      final isPlaying =
+                          item.path == (_currentMediaPath ?? widget.mediaPath);
                       return ListTile(
                         leading: Icon(
-                          isPlaying ? Icons.play_circle_fill_rounded : Icons.movie_outlined,
-                          color: isPlaying ? EDesign.primaryCyan : Colors.white60,
+                          isPlaying
+                              ? Icons.play_circle_fill_rounded
+                              : Icons.movie_outlined,
+                          color: isPlaying
+                              ? EDesign.primaryCyan
+                              : Colors.white60,
                         ),
                         title: Text(
                           item.name,
                           style: TextStyle(
-                            color: isPlaying ? EDesign.primaryCyan : Colors.white,
-                            fontWeight: isPlaying ? FontWeight.bold : FontWeight.normal,
+                            color: isPlaying
+                                ? EDesign.primaryCyan
+                                : Colors.white,
+                            fontWeight: isPlaying
+                                ? FontWeight.bold
+                                : FontWeight.normal,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -1566,14 +1697,17 @@ class _PlayerScreenState extends State<PlayerScreen> {
 
   void _openAiStudio() {
     _controlsTimer?.cancel();
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
       builder: (context) {
-        final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
+        final isLandscape =
+            MediaQuery.of(context).orientation == Orientation.landscape;
         final screenHeight = MediaQuery.of(context).size.height;
-        final sheetHeight = isLandscape ? (screenHeight * 0.94) : (screenHeight * 0.78);
+        final sheetHeight = isLandscape
+            ? (screenHeight * 0.94)
+            : (screenHeight * 0.78);
         return SafeArea(
           top: isLandscape,
           child: SizedBox(
@@ -1591,10 +1725,11 @@ class _PlayerScreenState extends State<PlayerScreen> {
         );
       },
     ).then((_) {
+      if (!mounted) return;
       _startControlsTimer();
       setState(() {});
       _applyEnhancements();
-      if (mounted) _keyboardFocusNode.requestFocus();
+      _keyboardFocusNode.requestFocus();
     });
   }
 
@@ -1632,6 +1767,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
   }
 
   void _showFeedbackMessage(String msg, IconData icon, [Color? color]) {
+    if (!mounted) return;
     setState(() {
       _feedbackText = msg;
       _feedbackIcon = icon;
@@ -1663,7 +1799,11 @@ class _PlayerScreenState extends State<PlayerScreen> {
   }
 
   Future<void> _takeSnapshot() async {
-    _showFeedbackMessage('Capturing snapshot...', Icons.camera_alt_rounded, EDesign.aiAccent);
+    _showFeedbackMessage(
+      'Capturing snapshot...',
+      Icons.camera_alt_rounded,
+      EDesign.aiAccent,
+    );
     try {
       final result = await VideoSnapshotService.instance.captureFromPlayer(
         _player,
@@ -1706,7 +1846,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
     final overlay = Overlay.of(context).context.findRenderObject();
     if (overlay is! RenderBox) return;
 
-    showMenu(
+    showMenu<void>(
       context: context,
       position: RelativeRect.fromRect(
         globalPosition & const Size(40, 40),
@@ -1715,57 +1855,73 @@ class _PlayerScreenState extends State<PlayerScreen> {
       color: EDesign.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(EDesign.r12),
-        side: BorderSide(
-          color: EDesign.primary.withValues(alpha: 0.3),
-        ),
+        side: BorderSide(color: EDesign.primary.withValues(alpha: 0.3)),
       ),
       items: [
-        PopupMenuItem(
+        PopupMenuItem<void>(
           onTap: _takeSnapshot,
           child: const ListTile(
             leading: Icon(Icons.camera_alt_outlined, color: EDesign.aiAccent),
-            title: Text('Take Snapshot (Shift+S)', style: TextStyle(color: Colors.white, fontSize: 13)),
+            title: Text(
+              'Take Snapshot (Shift+S)',
+              style: TextStyle(color: Colors.white, fontSize: 13),
+            ),
             dense: true,
             contentPadding: EdgeInsets.zero,
           ),
         ),
-        PopupMenuItem(
+        PopupMenuItem<void>(
           onTap: _showBookmarksSheet,
           child: const ListTile(
             leading: Icon(Icons.bookmark_outline_rounded, color: Colors.amber),
-            title: Text('Chapters & Bookmarks (Ctrl+B)', style: TextStyle(color: Colors.white, fontSize: 13)),
+            title: Text(
+              'Chapters & Bookmarks (Ctrl+B)',
+              style: TextStyle(color: Colors.white, fontSize: 13),
+            ),
             dense: true,
             contentPadding: EdgeInsets.zero,
           ),
         ),
-        PopupMenuItem(
+        PopupMenuItem<void>(
           onTap: _showAudioTrackMenu,
           child: const ListTile(
             leading: Icon(Icons.audiotrack_outlined, color: Colors.white70),
-            title: Text('Audio Tracks', style: TextStyle(color: Colors.white, fontSize: 13)),
+            title: Text(
+              'Audio Tracks',
+              style: TextStyle(color: Colors.white, fontSize: 13),
+            ),
             dense: true,
             contentPadding: EdgeInsets.zero,
           ),
         ),
-        PopupMenuItem(
+        PopupMenuItem<void>(
           onTap: _showSubtitleMenu,
           child: const ListTile(
             leading: Icon(Icons.subtitles_outlined, color: Colors.white70),
-            title: Text('Subtitle Tracks', style: TextStyle(color: Colors.white, fontSize: 13)),
+            title: Text(
+              'Subtitle Tracks',
+              style: TextStyle(color: Colors.white, fontSize: 13),
+            ),
             dense: true,
             contentPadding: EdgeInsets.zero,
           ),
         ),
-        PopupMenuItem(
+        PopupMenuItem<void>(
           onTap: _showAspectRatioMenu,
           child: ListTile(
-            leading: const Icon(Icons.aspect_ratio_rounded, color: Colors.white70),
-            title: Text('Aspect Ratio ($_aspectRatio)', style: const TextStyle(color: Colors.white, fontSize: 13)),
+            leading: const Icon(
+              Icons.aspect_ratio_rounded,
+              color: Colors.white70,
+            ),
+            title: Text(
+              'Aspect Ratio ($_aspectRatio)',
+              style: const TextStyle(color: Colors.white, fontSize: 13),
+            ),
             dense: true,
             contentPadding: EdgeInsets.zero,
           ),
         ),
-        PopupMenuItem(
+        PopupMenuItem<void>(
           onTap: () {
             Future.delayed(const Duration(milliseconds: 100), () {
               if (mounted) _showVideoEffectsSheet();
@@ -1773,12 +1929,15 @@ class _PlayerScreenState extends State<PlayerScreen> {
           },
           child: const ListTile(
             leading: Icon(Icons.tune_rounded, color: Colors.white70),
-            title: Text('Video Effects Studio', style: TextStyle(color: Colors.white, fontSize: 13)),
+            title: Text(
+              'Video Effects Studio',
+              style: TextStyle(color: Colors.white, fontSize: 13),
+            ),
             dense: true,
             contentPadding: EdgeInsets.zero,
           ),
         ),
-        PopupMenuItem(
+        PopupMenuItem<void>(
           onTap: () {
             Future.delayed(const Duration(milliseconds: 100), () {
               if (mounted) _showAudioStudioSheet();
@@ -1786,16 +1945,25 @@ class _PlayerScreenState extends State<PlayerScreen> {
           },
           child: const ListTile(
             leading: Icon(Icons.equalizer, color: Colors.white70),
-            title: Text('Audio Equalizer & Visualizer', style: TextStyle(color: Colors.white, fontSize: 13)),
+            title: Text(
+              'Audio Equalizer & Visualizer',
+              style: TextStyle(color: Colors.white, fontSize: 13),
+            ),
             dense: true,
             contentPadding: EdgeInsets.zero,
           ),
         ),
-        PopupMenuItem(
+        PopupMenuItem<void>(
           onTap: _toggleFullscreen,
           child: ListTile(
-            leading: Icon(_isFullscreen ? Icons.fullscreen_exit : Icons.fullscreen, color: Colors.white70),
-            title: Text(_isFullscreen ? 'Exit Fullscreen' : 'Fullscreen (F)', style: const TextStyle(color: Colors.white, fontSize: 13)),
+            leading: Icon(
+              _isFullscreen ? Icons.fullscreen_exit : Icons.fullscreen,
+              color: Colors.white70,
+            ),
+            title: Text(
+              _isFullscreen ? 'Exit Fullscreen' : 'Fullscreen (F)',
+              style: const TextStyle(color: Colors.white, fontSize: 13),
+            ),
             dense: true,
             contentPadding: EdgeInsets.zero,
           ),
@@ -1831,7 +1999,11 @@ class _PlayerScreenState extends State<PlayerScreen> {
           children: [
             Row(
               children: [
-                const Icon(Icons.camera_alt_rounded, color: EDesign.aiAccent, size: 16),
+                const Icon(
+                  Icons.camera_alt_rounded,
+                  color: EDesign.aiAccent,
+                  size: 16,
+                ),
                 const SizedBox(width: 6),
                 const Expanded(
                   child: Text(
@@ -1848,7 +2020,11 @@ class _PlayerScreenState extends State<PlayerScreen> {
                   onTap: () {
                     setState(() => _lastSnapshotResult = null);
                   },
-                  child: const Icon(Icons.close, color: Colors.white70, size: 16),
+                  child: const Icon(
+                    Icons.close,
+                    color: Colors.white70,
+                    size: 16,
+                  ),
                 ),
               ],
             ),
@@ -2012,7 +2188,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
   }
 
   void _showDecoderMenu() {
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       backgroundColor: EDesign.surface,
       builder: (context) {
@@ -2031,10 +2207,10 @@ class _PlayerScreenState extends State<PlayerScreen> {
                   mode == DecoderMode.auto
                       ? 'Automatic hardware probe & negotiation'
                       : mode == DecoderMode.hw
-                          ? 'Zero-copy direct GPU hardware decoding'
-                          : mode == DecoderMode.hwPlus
-                              ? 'Hybrid hardware decode with CPU copy-back'
-                              : 'Software decoding via FFmpeg CPU pipeline',
+                      ? 'Zero-copy direct GPU hardware decoding'
+                      : mode == DecoderMode.hwPlus
+                      ? 'Hybrid hardware decode with CPU copy-back'
+                      : 'Software decoding via FFmpeg CPU pipeline',
                   style: const TextStyle(
                     fontSize: 12,
                     color: EDesign.textMuted,
@@ -2109,14 +2285,24 @@ class _PlayerScreenState extends State<PlayerScreen> {
     } catch (e) {
       debugPrint('[PlayerScreen] Failed to step frame: $e');
     }
-    _showFeedbackMessage('Frame Step (+1)', Icons.skip_next_rounded, EDesign.primary);
+    _showFeedbackMessage(
+      'Frame Step (+1)',
+      Icons.skip_next_rounded,
+      EDesign.primary,
+    );
   }
 
   Future<void> _cycleCropRatio() async {
-    await _cropController.cycleNext(onCropChanged: (preset) {
-      _showFeedbackMessage('Crop: ${preset.label}', Icons.crop_rounded, EDesign.primary);
-      if (mounted) setState(() {});
-    });
+    await _cropController.cycleNext(
+      onCropChanged: (preset) {
+        _showFeedbackMessage(
+          'Crop: ${preset.label}',
+          Icons.crop_rounded,
+          EDesign.primary,
+        );
+        if (mounted) setState(() {});
+      },
+    );
   }
 
   void _cycleABRepeat() {
@@ -2146,7 +2332,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
   }
 
   void _showAudioTrackMenu() {
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
@@ -2155,7 +2341,8 @@ class _PlayerScreenState extends State<PlayerScreen> {
           stream: _player.stream.track,
           initialData: _player.state.track,
           builder: (context, trackSnapshot) {
-            final activeTrack = trackSnapshot.data?.audio ?? _selectedAudioTrack;
+            final activeTrack =
+                trackSnapshot.data?.audio ?? _selectedAudioTrack;
 
             return ConstrainedBox(
               constraints: BoxConstraints(
@@ -2174,186 +2361,233 @@ class _PlayerScreenState extends State<PlayerScreen> {
                   side: BorderSide(color: EDesign.border, width: 1.0),
                 ),
                 child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // 1. Top Drag Handle Pill
-                  Center(
-                    child: Container(
-                      width: 40,
-                      height: 4,
-                      margin: const EdgeInsets.only(top: 12, bottom: 8),
-                      decoration: BoxDecoration(
-                        color: Colors.white24,
-                        borderRadius: BorderRadius.circular(2),
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // 1. Top Drag Handle Pill
+                    Center(
+                      child: Container(
+                        width: 40,
+                        height: 4,
+                        margin: const EdgeInsets.only(top: 12, bottom: 8),
+                        decoration: BoxDecoration(
+                          color: Colors.white24,
+                          borderRadius: BorderRadius.circular(2),
+                        ),
                       ),
                     ),
-                  ),
 
-                  // 2. Header with Title & Dismiss Icon
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Row(
-                          children: [
-                            Icon(Icons.audiotrack, color: EDesign.primary, size: 22),
-                            SizedBox(width: 10),
-                            Text(
-                              'Audio Tracks',
-                              style: TextStyle(
-                                color: EDesign.textPrimary,
-                                fontSize: 18,
-                                fontWeight: FontWeight.w700,
+                    // 2. Header with Title & Dismiss Icon
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 20,
+                        vertical: 8,
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Row(
+                            children: [
+                              Icon(
+                                Icons.audiotrack,
+                                color: EDesign.primary,
+                                size: 22,
                               ),
+                              SizedBox(width: 10),
+                              Text(
+                                'Audio Tracks',
+                                style: TextStyle(
+                                  color: EDesign.textPrimary,
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ),
+                          IconButton(
+                            icon: const Icon(
+                              Icons.close,
+                              color: EDesign.textMuted,
+                              size: 20,
                             ),
-                          ],
-                        ),
-                        IconButton(
-                          icon: const Icon(Icons.close, color: EDesign.textMuted, size: 20),
-                          tooltip: 'Close',
-                          onPressed: () => Navigator.pop(context),
-                        ),
-                      ],
+                            tooltip: 'Close',
+                            onPressed: () => Navigator.pop(context),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  const Divider(color: EDesign.border, height: 1),
+                    const Divider(color: EDesign.border, height: 1),
 
-                  // 3. Content Body: Empty State or Scrollable Track Items
-                  Flexible(
-                    child: _audioTracks.isEmpty
-                        ? Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 24),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(
-                                  Icons.audiotrack_outlined,
-                                  size: 48,
-                                  color: EDesign.textMuted,
-                                ),
-                                const SizedBox(height: 12),
-                                const Text(
-                                  'No audio tracks found',
-                                  key: Key('audio_tracks_empty'),
-                                  style: TextStyle(
-                                    color: EDesign.textSecondary,
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w600,
+                    // 3. Content Body: Empty State or Scrollable Track Items
+                    Flexible(
+                      child: _audioTracks.isEmpty
+                          ? Padding(
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 36,
+                                horizontal: 24,
+                              ),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(
+                                    Icons.audiotrack_outlined,
+                                    size: 48,
+                                    color: EDesign.textMuted,
                                   ),
-                                ),
-                                const SizedBox(height: 4),
-                                const Text(
-                                  'This media stream does not contain selectable audio tracks.',
-                                  textAlign: TextAlign.center,
-                                  style: EDesign.caption,
-                                ),
-                              ],
-                            ),
-                          )
-                        : ListView.separated(
-                            shrinkWrap: true,
-                            physics: const BouncingScrollPhysics(),
-                            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
-                            itemCount: _audioTracks.length,
-                            separatorBuilder: (context, index) => const SizedBox(height: 4),
-                            itemBuilder: (context, index) {
-                              final track = _audioTracks[index];
-                              final isSelected = activeTrack.id == track.id ||
-                                  _selectedAudioTrack.id == track.id;
+                                  const SizedBox(height: 12),
+                                  const Text(
+                                    'No audio tracks found',
+                                    key: Key('audio_tracks_empty'),
+                                    style: TextStyle(
+                                      color: EDesign.textSecondary,
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  const Text(
+                                    'This media stream does not contain selectable audio tracks.',
+                                    textAlign: TextAlign.center,
+                                    style: EDesign.caption,
+                                  ),
+                                ],
+                              ),
+                            )
+                          : ListView.separated(
+                              shrinkWrap: true,
+                              physics: const BouncingScrollPhysics(),
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 10,
+                                horizontal: 12,
+                              ),
+                              itemCount: _audioTracks.length,
+                              separatorBuilder: (context, index) =>
+                                  const SizedBox(height: 4),
+                              itemBuilder: (context, index) {
+                                final track = _audioTracks[index];
+                                final isSelected =
+                                    activeTrack.id == track.id ||
+                                    _selectedAudioTrack.id == track.id;
 
-                              // Compose Rich Metadata Subtitle
-                              final List<String> metaParts = [];
-                              if (track.language != null &&
-                                  track.language!.isNotEmpty &&
-                                  track.language != track.title) {
-                                metaParts.add(track.language!.toUpperCase());
-                              }
-                              if (track.codec != null && track.codec!.isNotEmpty) {
-                                metaParts.add(track.codec!.toUpperCase());
-                              }
-                              if (track.channels != null && track.channels!.isNotEmpty) {
-                                metaParts.add(track.channels!);
-                              } else if (track.channelscount != null && track.channelscount! > 0) {
-                                metaParts.add('${track.channelscount} ch');
-                              }
-                              if (track.samplerate != null && track.samplerate! > 0) {
-                                metaParts.add('${(track.samplerate! / 1000).toStringAsFixed(1)} kHz');
-                              }
-                              final subtitleText = metaParts.join(' • ');
+                                // Compose Rich Metadata Subtitle
+                                final List<String> metaParts = [];
+                                if (track.language != null &&
+                                    track.language!.isNotEmpty &&
+                                    track.language != track.title) {
+                                  metaParts.add(track.language!.toUpperCase());
+                                }
+                                if (track.codec != null &&
+                                    track.codec!.isNotEmpty) {
+                                  metaParts.add(track.codec!.toUpperCase());
+                                }
+                                if (track.channels != null &&
+                                    track.channels!.isNotEmpty) {
+                                  metaParts.add(track.channels!);
+                                } else if (track.channelscount != null &&
+                                    track.channelscount! > 0) {
+                                  metaParts.add('${track.channelscount} ch');
+                                }
+                                if (track.samplerate != null &&
+                                    track.samplerate! > 0) {
+                                  metaParts.add(
+                                    '${(track.samplerate! / 1000).toStringAsFixed(1)} kHz',
+                                  );
+                                }
+                                final subtitleText = metaParts.join(' • ');
 
-                              return Material(
-                                color: isSelected
-                                    ? EDesign.primary.withValues(alpha: 0.12)
-                                    : Colors.transparent,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(EDesign.r12),
-                                  side: isSelected
-                                      ? BorderSide(
-                                          color: EDesign.primary.withValues(alpha: 0.4),
-                                          width: 1,
-                                        )
-                                      : BorderSide.none,
-                                ),
-                                clipBehavior: Clip.antiAlias,
-                                child: ListTile(
-                                  key: Key('audio_track_item_${track.id}'),
+                                return Material(
+                                  color: isSelected
+                                      ? EDesign.primary.withValues(alpha: 0.12)
+                                      : Colors.transparent,
                                   shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(EDesign.r12),
+                                    borderRadius: BorderRadius.circular(
+                                      EDesign.r12,
+                                    ),
                                     side: isSelected
                                         ? BorderSide(
-                                            color: EDesign.primary.withValues(alpha: 0.4),
+                                            color: EDesign.primary.withValues(
+                                              alpha: 0.4,
+                                            ),
                                             width: 1,
                                           )
                                         : BorderSide.none,
                                   ),
-                                  leading: Icon(
-                                    Icons.audiotrack,
-                                    color: isSelected ? EDesign.primary : Colors.white60,
-                                    size: 20,
-                                  ),
-                                  title: Text(
-                                    track.title ?? track.language ?? track.id,
-                                    style: TextStyle(
-                                      color: isSelected ? EDesign.primary : EDesign.textPrimary,
-                                      fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                                      fontSize: 14,
+                                  clipBehavior: Clip.antiAlias,
+                                  child: ListTile(
+                                    key: Key('audio_track_item_${track.id}'),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(
+                                        EDesign.r12,
+                                      ),
+                                      side: isSelected
+                                          ? BorderSide(
+                                              color: EDesign.primary.withValues(
+                                                alpha: 0.4,
+                                              ),
+                                              width: 1,
+                                            )
+                                          : BorderSide.none,
                                     ),
+                                    leading: Icon(
+                                      Icons.audiotrack,
+                                      color: isSelected
+                                          ? EDesign.primary
+                                          : Colors.white60,
+                                      size: 20,
+                                    ),
+                                    title: Text(
+                                      track.title ?? track.language ?? track.id,
+                                      style: TextStyle(
+                                        color: isSelected
+                                            ? EDesign.primary
+                                            : EDesign.textPrimary,
+                                        fontWeight: isSelected
+                                            ? FontWeight.w700
+                                            : FontWeight.w500,
+                                        fontSize: 14,
+                                      ),
+                                    ),
+                                    subtitle: subtitleText.isNotEmpty
+                                        ? Text(
+                                            subtitleText,
+                                            style: const TextStyle(
+                                              color: EDesign.textMuted,
+                                              fontSize: 11,
+                                            ),
+                                          )
+                                        : null,
+                                    trailing: isSelected
+                                        ? const Icon(
+                                            Icons.check,
+                                            color: EDesign.primary,
+                                            key: Key('active_track_check'),
+                                          )
+                                        : null,
+                                    onTap: () {
+                                      _player.setAudioTrack(track);
+                                      setState(
+                                        () => _selectedAudioTrack = track,
+                                      );
+                                      final label =
+                                          track.title ??
+                                          track.language ??
+                                          track.id;
+                                      _showFeedbackMessage(
+                                        'Audio: $label',
+                                        Icons.audiotrack,
+                                      );
+                                      Navigator.pop(context);
+                                    },
                                   ),
-                                  subtitle: subtitleText.isNotEmpty
-                                      ? Text(
-                                          subtitleText,
-                                          style: const TextStyle(
-                                            color: EDesign.textMuted,
-                                            fontSize: 11,
-                                          ),
-                                        )
-                                      : null,
-                                  trailing: isSelected
-                                      ? const Icon(
-                                          Icons.check,
-                                          color: EDesign.primary,
-                                          key: Key('active_track_check'),
-                                        )
-                                      : null,
-                                  onTap: () {
-                                    _player.setAudioTrack(track);
-                                    setState(() => _selectedAudioTrack = track);
-                                    final label = track.title ?? track.language ?? track.id;
-                                    _showFeedbackMessage('Audio: $label', Icons.audiotrack);
-                                    Navigator.pop(context);
-                                  },
-                                ),
-                              );
-                            },
-                          ),
-                  ),
-                  const SizedBox(height: 16),
-                ],
+                                );
+                              },
+                            ),
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+                ),
               ),
-            ),
-          );
-        },
+            );
+          },
         );
       },
     ).then((_) {
@@ -2382,7 +2616,10 @@ class _PlayerScreenState extends State<PlayerScreen> {
     _subtitleConfig.delay += (offsetMs / 1000.0);
     try {
       final platform = _player.platform as dynamic;
-      platform.setProperty('sub-delay', _subtitleConfig.delay.toStringAsFixed(2));
+      platform.setProperty(
+        'sub-delay',
+        _subtitleConfig.delay.toStringAsFixed(2),
+      );
     } catch (e) {
       debugPrint('[PlayerScreen] Failed to set sub-delay: $e');
     }
@@ -2396,27 +2633,63 @@ class _PlayerScreenState extends State<PlayerScreen> {
     _audioConfig.audioDelay = _audioDelayMs;
     try {
       final platform = _player.platform as dynamic;
-      platform.setProperty('audio-delay', (_audioDelayMs / 1000.0).toStringAsFixed(3));
+      platform.setProperty(
+        'audio-delay',
+        (_audioDelayMs / 1000.0).toStringAsFixed(3),
+      );
     } catch (e) {
       debugPrint('[PlayerScreen] Failed to set audio-delay: $e');
     }
     final sign = _audioDelayMs >= 0 ? '+' : '';
-    _showFeedbackMessage('Audio Delay: $sign${_audioDelayMs.round()}ms', Icons.audiotrack);
+    _showFeedbackMessage(
+      'Audio Delay: $sign${_audioDelayMs.round()}ms',
+      Icons.audiotrack,
+    );
   }
 
   void _showAspectRatioMenu() {
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
       builder: (context) {
         final ratios = [
-          {'id': 'Original', 'title': 'Auto', 'subtitle': 'Original', 'icon': Icons.crop_original},
-          {'id': '16:9', 'title': '16:9', 'subtitle': 'Widescreen', 'icon': Icons.tv},
-          {'id': '4:3', 'title': '4:3', 'subtitle': 'Standard', 'icon': Icons.aspect_ratio},
-          {'id': 'Fill', 'title': 'Fill', 'subtitle': 'Stretch', 'icon': Icons.fullscreen},
-          {'id': 'Fit', 'title': 'Fit', 'subtitle': 'Best fit', 'icon': Icons.fit_screen},
-          {'id': 'Crop', 'title': 'Crop', 'subtitle': 'Zoom fill', 'icon': Icons.crop},
+          {
+            'id': 'Original',
+            'title': 'Auto',
+            'subtitle': 'Original',
+            'icon': Icons.crop_original,
+          },
+          {
+            'id': '16:9',
+            'title': '16:9',
+            'subtitle': 'Widescreen',
+            'icon': Icons.tv,
+          },
+          {
+            'id': '4:3',
+            'title': '4:3',
+            'subtitle': 'Standard',
+            'icon': Icons.aspect_ratio,
+          },
+          {
+            'id': 'Fill',
+            'title': 'Fill',
+            'subtitle': 'Stretch',
+            'icon': Icons.fullscreen,
+          },
+          {
+            'id': 'Fit',
+            'title': 'Fit',
+            'subtitle': 'Best fit',
+            'icon': Icons.fit_screen,
+          },
+          {
+            'id': 'Crop',
+            'title': 'Crop',
+            'subtitle': 'Zoom fill',
+            'icon': Icons.crop,
+          },
         ];
 
         return Container(
@@ -2468,11 +2741,16 @@ class _PlayerScreenState extends State<PlayerScreen> {
                     onTap: () {
                       _setAspectRatio(r['id'] as String);
                       Navigator.pop(context);
-                      _showFeedbackMessage('Aspect: ${r['title']}', r['icon'] as IconData);
+                      _showFeedbackMessage(
+                        'Aspect: ${r['title']}',
+                        r['icon'] as IconData,
+                      );
                     },
                     child: Container(
                       decoration: BoxDecoration(
-                        color: isSelected ? EDesign.primary.withValues(alpha: 0.18) : EDesign.elevatedSurface,
+                        color: isSelected
+                            ? EDesign.primary.withValues(alpha: 0.18)
+                            : EDesign.elevatedSurface,
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(
                           color: isSelected ? EDesign.primary : EDesign.border,
@@ -2485,14 +2763,18 @@ class _PlayerScreenState extends State<PlayerScreen> {
                         children: [
                           Icon(
                             r['icon'] as IconData,
-                            color: isSelected ? EDesign.primary : Colors.white70,
+                            color: isSelected
+                                ? EDesign.primary
+                                : Colors.white70,
                             size: 24,
                           ),
                           const SizedBox(height: 6),
                           Text(
                             r['title'] as String,
                             style: TextStyle(
-                              color: isSelected ? EDesign.primary : EDesign.textPrimary,
+                              color: isSelected
+                                  ? EDesign.primary
+                                  : EDesign.textPrimary,
                               fontWeight: FontWeight.w700,
                               fontSize: 13,
                             ),
@@ -2500,7 +2782,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
                           Text(
                             r['subtitle'] as String,
                             style: TextStyle(
-                              color: isSelected ? EDesign.primary.withValues(alpha: 0.8) : EDesign.textMuted,
+                              color: isSelected
+                                  ? EDesign.primary.withValues(alpha: 0.8)
+                                  : EDesign.textMuted,
                               fontSize: 10,
                             ),
                           ),
@@ -2520,7 +2804,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
   }
 
   void _showSpeedMenu() {
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       backgroundColor: EDesign.surface,
       isScrollControlled: true,
@@ -2578,7 +2862,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
                           ),
                         )
                         .toList(),
-                  )
+                  ),
                 ],
               ),
             );
@@ -2591,7 +2875,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
   }
 
   void _showSubtitleMenu() {
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       backgroundColor: EDesign.surface,
       builder: (context) {
@@ -2605,11 +2889,17 @@ class _PlayerScreenState extends State<PlayerScreen> {
             if (_subtitleTracks.isEmpty)
               const Padding(
                 padding: EdgeInsets.all(16.0),
-                child: Text('No subtitle tracks found', style: EDesign.secondaryStyle),
+                child: Text(
+                  'No subtitle tracks found',
+                  style: EDesign.secondaryStyle,
+                ),
               ),
             for (final track in _subtitleTracks)
               ListTile(
-                title: Text(track.title ?? track.language ?? track.id, style: EDesign.body),
+                title: Text(
+                  track.title ?? track.language ?? track.id,
+                  style: EDesign.body,
+                ),
                 trailing: _selectedSubtitleTrack == track
                     ? const Icon(Icons.check, color: EDesign.primary)
                     : null,
@@ -2620,9 +2910,18 @@ class _PlayerScreenState extends State<PlayerScreen> {
               ),
             const Divider(color: EDesign.border),
             ListTile(
-              leading: const Icon(Icons.closed_caption, color: EDesign.primaryCyan),
-              title: const Text('Teletext & Closed-Captions (CC)...', style: EDesign.body),
-              subtitle: const Text('EIA-608 / CEA-708 & VBI Teletext (zvbi.c)', style: EDesign.caption),
+              leading: const Icon(
+                Icons.closed_caption,
+                color: EDesign.primaryCyan,
+              ),
+              title: const Text(
+                'Teletext & Closed-Captions (CC)...',
+                style: EDesign.body,
+              ),
+              subtitle: const Text(
+                'EIA-608 / CEA-708 & VBI Teletext (zvbi.c)',
+                style: EDesign.caption,
+              ),
               onTap: () {
                 Navigator.pop(context);
                 TeletextClosedCaptionsSheet.show(
@@ -2636,14 +2935,19 @@ class _PlayerScreenState extends State<PlayerScreen> {
             ListTile(
               leading: Icon(
                 Icons.subtitles_rounded,
-                color: _dualSubtitleController.isDualActive ? const Color(0xFFE741FF) : EDesign.primaryCyan,
+                color: _dualSubtitleController.isDualActive
+                    ? const Color(0xFFE741FF)
+                    : EDesign.primaryCyan,
               ),
               title: Row(
                 children: [
                   const Text('Dual Subtitles Studio...', style: EDesign.body),
                   const SizedBox(width: 8),
                   if (_dualSubtitleController.isDualActive)
-                    EDesign.buildBadge('ACTIVE', color: const Color(0xFFE741FF)),
+                    EDesign.buildBadge(
+                      'ACTIVE',
+                      color: const Color(0xFFE741FF),
+                    ),
                 ],
               ),
               subtitle: Text(
@@ -2668,7 +2972,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
               title: const Text('Styles & Delay...', style: EDesign.body),
               onTap: () {
                 Navigator.pop(context);
-                showModalBottomSheet(
+                showModalBottomSheet<void>(
                   context: context,
                   backgroundColor: Colors.transparent,
                   isScrollControlled: true,
@@ -2682,11 +2986,19 @@ class _PlayerScreenState extends State<PlayerScreen> {
               },
             ),
             ListTile(
-              leading: const Icon(Icons.cloud_download_outlined, color: EDesign.primary),
-              title: const Text('Search Online Subtitles (VLSub)...', style: EDesign.body),
+              leading: const Icon(
+                Icons.cloud_download_outlined,
+                color: EDesign.primary,
+              ),
+              title: const Text(
+                'Search Online Subtitles (VLSub)...',
+                style: EDesign.body,
+              ),
               onTap: () {
                 Navigator.pop(context);
-                final file = widget.mediaPath.startsWith('http') || widget.mediaPath.startsWith('smb')
+                final file =
+                    widget.mediaPath.startsWith('http') ||
+                        widget.mediaPath.startsWith('smb')
                     ? null
                     : File(widget.mediaPath);
                 final title = p.basenameWithoutExtension(widget.mediaPath);
@@ -2710,7 +3022,10 @@ class _PlayerScreenState extends State<PlayerScreen> {
             ),
             ListTile(
               leading: const Icon(Icons.file_open, color: EDesign.textPrimary),
-              title: const Text('Load external subtitle...', style: EDesign.body),
+              title: const Text(
+                'Load external subtitle...',
+                style: EDesign.body,
+              ),
               onTap: () async {
                 Navigator.pop(context);
                 final result = await FilePicker.pickFile(
@@ -2802,7 +3117,10 @@ class _PlayerScreenState extends State<PlayerScreen> {
   }
 
   void _checkAutoOrient() {
-    if (!_autoOrientOnStart || _orientationMode != ScreenOrientationMode.matchVideo) return;
+    if (!_autoOrientOnStart ||
+        _orientationMode != ScreenOrientationMode.matchVideo) {
+      return;
+    }
     final w = _player.state.width;
     final h = _player.state.height;
     if (w != null && h != null && w > 0 && h > 0) {
@@ -2815,7 +3133,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
   }
 
   void _showOrientationMenu() {
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       backgroundColor: EDesign.surface,
       shape: const RoundedRectangleBorder(
@@ -2833,18 +3151,23 @@ class _PlayerScreenState extends State<PlayerScreen> {
               ...ScreenOrientationMode.values.map((mode) {
                 final isSelected = _orientationMode == mode;
                 return ListTile(
-                  title: Text(VideoRotationService.getModeLabel(mode), style: EDesign.body),
+                  title: Text(
+                    VideoRotationService.getModeLabel(mode),
+                    style: EDesign.body,
+                  ),
                   leading: Icon(
                     mode == ScreenOrientationMode.sensor
                         ? Icons.screen_rotation
                         : (mode == ScreenOrientationMode.landscape
-                            ? Icons.screen_lock_landscape
-                            : (mode == ScreenOrientationMode.portrait
-                                ? Icons.screen_lock_portrait
-                                : Icons.auto_mode)),
+                              ? Icons.screen_lock_landscape
+                              : (mode == ScreenOrientationMode.portrait
+                                    ? Icons.screen_lock_portrait
+                                    : Icons.auto_mode)),
                     color: isSelected ? EDesign.primary : Colors.white70,
                   ),
-                  trailing: isSelected ? const Icon(Icons.check, color: EDesign.primary) : null,
+                  trailing: isSelected
+                      ? const Icon(Icons.check, color: EDesign.primary)
+                      : null,
                   onTap: () {
                     setState(() => _orientationMode = mode);
                     VideoRotationService.applyOrientation(
@@ -2870,7 +3193,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
   }
 
   void _showVideoRotationMenu() {
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       backgroundColor: EDesign.surface,
       shape: const RoundedRectangleBorder(
@@ -2883,19 +3206,33 @@ class _PlayerScreenState extends State<PlayerScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Video Stream Rotation (VLC Transform)', style: EDesign.h3),
+              const Text(
+                'Video Stream Rotation (VLC Transform)',
+                style: EDesign.h3,
+              ),
               const SizedBox(height: 12),
               ...[0, 1, 2, 3].map((turns) {
                 final degrees = turns * 90;
                 final isSelected = _videoRotationQuarterTurns == turns;
                 return ListTile(
-                  title: Text('$degrees° ${turns == 0 ? "(Default)" : ""}', style: EDesign.body),
-                  leading: Icon(Icons.rotate_right, color: isSelected ? EDesign.primary : Colors.white70),
-                  trailing: isSelected ? const Icon(Icons.check, color: EDesign.primary) : null,
+                  title: Text(
+                    '$degrees° ${turns == 0 ? "(Default)" : ""}',
+                    style: EDesign.body,
+                  ),
+                  leading: Icon(
+                    Icons.rotate_right,
+                    color: isSelected ? EDesign.primary : Colors.white70,
+                  ),
+                  trailing: isSelected
+                      ? const Icon(Icons.check, color: EDesign.primary)
+                      : null,
                   onTap: () {
                     setState(() => _videoRotationQuarterTurns = turns);
                     Navigator.pop(context);
-                    _showFeedbackMessage("Video: $degrees°", Icons.rotate_right);
+                    _showFeedbackMessage(
+                      "Video: $degrees°",
+                      Icons.rotate_right,
+                    );
                   },
                 );
               }),
@@ -2909,7 +3246,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
   }
 
   void _showVideoEffectsSheet() {
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
@@ -2937,7 +3274,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
   Future<void> _openDlnaBrowserSheet() async {
     _controlsTimer?.cancel();
     try {
-      await showModalBottomSheet(
+      await showModalBottomSheet<void>(
         context: context,
         backgroundColor: Colors.transparent,
         isScrollControlled: true,
@@ -3013,7 +3350,11 @@ class _PlayerScreenState extends State<PlayerScreen> {
   void _openDvdNavigator() {
     final info = _currentDvdInfo;
     if (info == null) {
-      _showFeedbackMessage('No DVD or ISO loaded', Icons.album_outlined, EDesign.warning);
+      _showFeedbackMessage(
+        'No DVD or ISO loaded',
+        Icons.album_outlined,
+        EDesign.warning,
+      );
       return;
     }
     _controlsTimer?.cancel();
@@ -3027,14 +3368,20 @@ class _PlayerScreenState extends State<PlayerScreen> {
         if (title.vobFiles.isNotEmpty) {
           _player.open(Media(title.vobFiles.first));
         }
-        _showFeedbackMessage('Switched to Title ${title.titleIndex}', Icons.album_rounded);
+        _showFeedbackMessage(
+          'Switched to Title ${title.titleIndex}',
+          Icons.album_rounded,
+        );
       },
       onSeekToChapter: (chapter) {
         setState(() {
           _currentDvdInfo?.selectedChapterIndex = chapter.chapterIndex;
         });
         _player.seek(chapter.startOffset);
-        _showFeedbackMessage('Jumped to ${chapter.label} (${chapter.formattedTime})', Icons.bookmark_added_rounded);
+        _showFeedbackMessage(
+          'Jumped to ${chapter.label} (${chapter.formattedTime})',
+          Icons.bookmark_added_rounded,
+        );
       },
     );
   }
@@ -3170,10 +3517,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
   Future<void> _openSleepTimerSheet() async {
     _controlsTimer?.cancel();
     try {
-      await SleepTimerSheet.show(
-        context,
-        controller: _sleepTimerController,
-      );
+      await SleepTimerSheet.show(context, controller: _sleepTimerController);
     } finally {
       if (mounted) {
         _startControlsTimer();
@@ -3199,14 +3543,12 @@ class _PlayerScreenState extends State<PlayerScreen> {
 
   void _showAudioStudioSheet() {
     _audioConfig.audioDelay = _audioDelayMs;
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
-      builder: (context) => AudioStudioSheet(
-        player: _player,
-        config: _audioConfig,
-      ),
+      builder: (context) =>
+          AudioStudioSheet(player: _player, config: _audioConfig),
     ).then((_) {
       _audioDelayMs = _audioConfig.audioDelay;
       if (mounted) _keyboardFocusNode.requestFocus();
@@ -3215,7 +3557,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
 
   void _showMorePlayerOptionsSheet() {
     _controlsTimer?.cancel();
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       backgroundColor: EDesign.elevatedBackground,
       isScrollControlled: true,
@@ -3227,7 +3569,10 @@ class _PlayerScreenState extends State<PlayerScreen> {
           builder: (context, setSheetState) {
             return SafeArea(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 16,
+                ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -3237,13 +3582,20 @@ class _PlayerScreenState extends State<PlayerScreen> {
                       children: [
                         const Row(
                           children: [
-                            Icon(Icons.tune_rounded, color: EDesign.primary, size: 20),
+                            Icon(
+                              Icons.tune_rounded,
+                              color: EDesign.primary,
+                              size: 20,
+                            ),
                             SizedBox(width: 8),
                             Text('Playback & Controls', style: EDesign.h3),
                           ],
                         ),
                         IconButton(
-                          icon: const Icon(Icons.close_rounded, color: EDesign.textSecondary),
+                          icon: const Icon(
+                            Icons.close_rounded,
+                            color: EDesign.textSecondary,
+                          ),
                           onPressed: () => Navigator.pop(ctx),
                         ),
                       ],
@@ -3252,17 +3604,31 @@ class _PlayerScreenState extends State<PlayerScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text('Playback Speed', style: TextStyle(color: EDesign.textSecondary, fontSize: 12, fontWeight: FontWeight.bold)),
+                        const Text(
+                          'Playback Speed',
+                          style: TextStyle(
+                            color: EDesign.textSecondary,
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                         InkWell(
                           onTap: () {
                             _cyclePlaybackSpeed();
                             setSheetState(() {});
                           },
                           child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
                             child: Text(
                               'Cycle Speed (${_playbackSpeed.toStringAsFixed(2)}x)',
-                              style: const TextStyle(color: EDesign.primary, fontSize: 11, fontWeight: FontWeight.w600),
+                              style: const TextStyle(
+                                color: EDesign.primary,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ),
                         ),
@@ -3274,7 +3640,8 @@ class _PlayerScreenState extends State<PlayerScreen> {
                       child: ListView(
                         scrollDirection: Axis.horizontal,
                         children: [0.5, 0.75, 1.0, 1.25, 1.5, 2.0].map((speed) {
-                          final isSelected = (_playbackSpeed - speed).abs() < 0.05;
+                          final isSelected =
+                              (_playbackSpeed - speed).abs() < 0.05;
                           return Padding(
                             padding: const EdgeInsets.only(right: 8),
                             child: ChoiceChip(
@@ -3283,7 +3650,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
                               selectedColor: const Color(0xFFFF5722),
                               backgroundColor: EDesign.surface,
                               labelStyle: TextStyle(
-                                color: isSelected ? Colors.white : EDesign.textPrimary,
+                                color: isSelected
+                                    ? Colors.white
+                                    : EDesign.textPrimary,
                                 fontWeight: FontWeight.bold,
                                 fontSize: 12,
                               ),
@@ -3300,7 +3669,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
                     const Divider(color: EDesign.border, height: 1),
                     const SizedBox(height: 12),
                     GridView.count(
-                      crossAxisCount: MediaQuery.of(context).size.width > 600 ? 4 : 2,
+                      crossAxisCount: MediaQuery.of(context).size.width > 600
+                          ? 4
+                          : 2,
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
                       mainAxisSpacing: 10,
@@ -3330,7 +3701,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
                         _buildQuickOptionTile(
                           icon: Icons.auto_awesome,
                           title: 'AI Studio',
-                          subtitle: _enhancementConfig.masterToggle ? 'Active' : 'Off',
+                          subtitle: _enhancementConfig.masterToggle
+                              ? 'Active'
+                              : 'Off',
                           accentColor: EDesign.aiAccent,
                           onTap: () {
                             Navigator.pop(ctx);
@@ -3350,7 +3723,8 @@ class _PlayerScreenState extends State<PlayerScreen> {
                           key: const Key('hud_ab_repeat_button'),
                           icon: Icons.repeat_rounded,
                           title: 'A-B Loop',
-                          subtitle: _abRepeatController.state.name.toUpperCase(),
+                          subtitle: _abRepeatController.state.name
+                              .toUpperCase(),
                           onTap: () {
                             Navigator.pop(ctx);
                             _cycleABRepeat();
@@ -3373,12 +3747,15 @@ class _PlayerScreenState extends State<PlayerScreen> {
                           subtitle: _interactiveZoomController.state.isActive
                               ? '${_interactiveZoomController.state.zoomFactor.toStringAsFixed(1)}x Active'
                               : 'VLC Magnifier HUD',
-                          accentColor: _interactiveZoomController.state.isActive ? EDesign.primaryCyan : EDesign.primary,
+                          accentColor: _interactiveZoomController.state.isActive
+                              ? EDesign.primaryCyan
+                              : EDesign.primary,
                           onTap: () {
                             Navigator.pop(ctx);
                             setState(() {
                               _showZoomViewfinder = !_showZoomViewfinder;
-                              if (_showZoomViewfinder && !_interactiveZoomController.state.isActive) {
+                              if (_showZoomViewfinder &&
+                                  !_interactiveZoomController.state.isActive) {
                                 _interactiveZoomController.setZoom(2.0);
                               }
                             });
@@ -3411,10 +3788,12 @@ class _PlayerScreenState extends State<PlayerScreen> {
                           subtitle: _streamRecorderController.isRecording
                               ? 'Recording (${_streamRecorderController.activeFormattedDuration})'
                               : 'Dump Stream (Shift+R)',
-                          accentColor: _streamRecorderController.isRecording ? Colors.redAccent : EDesign.primaryCyan,
+                          accentColor: _streamRecorderController.isRecording
+                              ? Colors.redAccent
+                              : EDesign.primaryCyan,
                           onTap: () {
                             Navigator.pop(ctx);
-                            showModalBottomSheet(
+                            showModalBottomSheet<void>(
                               context: context,
                               isScrollControlled: true,
                               backgroundColor: Colors.transparent,
@@ -3433,7 +3812,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
                           subtitle: _webRemoteService.isRunning
                               ? 'Active (${_webRemoteService.port})'
                               : 'Wi-Fi QR Remote',
-                          accentColor: _webRemoteService.isRunning ? EDesign.success : EDesign.primaryCyan,
+                          accentColor: _webRemoteService.isRunning
+                              ? EDesign.success
+                              : EDesign.primaryCyan,
                           onTap: () {
                             Navigator.pop(ctx);
                             WebRemoteSheet.show(context, _webRemoteService);
@@ -3446,7 +3827,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
                           subtitle: _videoEffectsConfig.logoEnabled
                               ? 'Active (${_videoEffectsConfig.logoPosition.label})'
                               : 'VLC Logo Overlay',
-                          accentColor: _videoEffectsConfig.logoEnabled ? EDesign.primaryCyan : EDesign.textSecondary,
+                          accentColor: _videoEffectsConfig.logoEnabled
+                              ? EDesign.primaryCyan
+                              : EDesign.textSecondary,
                           onTap: () {
                             Navigator.pop(ctx);
                             WatermarkStudioSheet.show(
@@ -3468,7 +3851,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
                           subtitle: _videoEffectsConfig.anaglyphEnabled
                               ? 'Active (${_videoEffectsConfig.anaglyphMatrix.label})'
                               : 'VLC 3D Filter',
-                          accentColor: _videoEffectsConfig.anaglyphEnabled ? Colors.redAccent : EDesign.textSecondary,
+                          accentColor: _videoEffectsConfig.anaglyphEnabled
+                              ? Colors.redAccent
+                              : EDesign.textSecondary,
                           onTap: () {
                             Navigator.pop(ctx);
                             AnaglyphStudioSheet.show(
@@ -3478,7 +3863,11 @@ class _PlayerScreenState extends State<PlayerScreen> {
                                 setState(() {
                                   _videoEffectsConfig = updated;
                                 });
-                                _videoEffectsService.apply(_player, updated, immediateVf: true);
+                                _videoEffectsService.apply(
+                                  _player,
+                                  updated,
+                                  immediateVf: true,
+                                );
                                 _videoEffectsService.saveToPreferences(updated);
                               },
                             );
@@ -3490,11 +3879,14 @@ class _PlayerScreenState extends State<PlayerScreen> {
                           title: 'Motion & Deinterlace',
                           subtitle: _videoEffectsConfig.motionBlurEnabled
                               ? 'Blur (${_videoEffectsConfig.motionBlurFrames}f) • ${_videoEffectsConfig.deinterlaceMode.label}'
-                              : (_videoEffectsConfig.deinterlaceMode != DeinterlaceMode.off
-                                  ? 'Deint: ${_videoEffectsConfig.deinterlaceAlgorithm.label}'
-                                  : 'Off • Shift+D'),
-                          accentColor: (_videoEffectsConfig.motionBlurEnabled ||
-                                  _videoEffectsConfig.deinterlaceMode != DeinterlaceMode.off)
+                              : (_videoEffectsConfig.deinterlaceMode !=
+                                        DeinterlaceMode.off
+                                    ? 'Deint: ${_videoEffectsConfig.deinterlaceAlgorithm.label}'
+                                    : 'Off • Shift+D'),
+                          accentColor:
+                              (_videoEffectsConfig.motionBlurEnabled ||
+                                  _videoEffectsConfig.deinterlaceMode !=
+                                      DeinterlaceMode.off)
                               ? EDesign.primaryCyan
                               : EDesign.textSecondary,
                           onTap: () {
@@ -3509,7 +3901,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
                           subtitle: _currentDvdInfo != null
                               ? '${_currentDvdInfo!.volumeLabel} (Title ${_currentDvdInfo!.selectedTitleIndex})'
                               : 'Virtual ISO / VIDEO_TS (Ctrl+Shift+D)',
-                          accentColor: _currentDvdInfo != null ? EDesign.primaryCyan : EDesign.textSecondary,
+                          accentColor: _currentDvdInfo != null
+                              ? EDesign.primaryCyan
+                              : EDesign.textSecondary,
                           onTap: () {
                             Navigator.pop(ctx);
                             _openDvdNavigator();
@@ -3522,7 +3916,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
                           subtitle: _audioCdRipperService.isRipping
                               ? 'Ripping (${_audioCdRipperService.progress.progressPercent.toStringAsFixed(0)}%)'
                               : 'CUE / CDDA Digital Extractor (Ctrl+Shift+R)',
-                          accentColor: _audioCdRipperService.isRipping ? Colors.amberAccent : EDesign.primaryCyan,
+                          accentColor: _audioCdRipperService.isRipping
+                              ? Colors.amberAccent
+                              : EDesign.primaryCyan,
                           onTap: () {
                             Navigator.pop(ctx);
                             _openCdRipperSheet();
@@ -3535,7 +3931,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
                           subtitle: _telnetRcService.isRunning
                               ? 'Online (${_telnetRcService.status.connectionEndpoint})'
                               : 'VLC rc.c TCP Terminal (Ctrl+Shift+T)',
-                          accentColor: _telnetRcService.isRunning ? EDesign.success : EDesign.primaryCyan,
+                          accentColor: _telnetRcService.isRunning
+                              ? EDesign.success
+                              : EDesign.primaryCyan,
                           onTap: () {
                             Navigator.pop(ctx);
                             _openTelnetRcSheet();
@@ -3570,7 +3968,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
                           subtitle: _dualAudioService.config.enabled
                               ? 'Active (${_dualAudioService.config.routingMode.label})'
                               : 'Multi-Device Sync',
-                          accentColor: _dualAudioService.config.enabled ? EDesign.primaryCyan : EDesign.textSecondary,
+                          accentColor: _dualAudioService.config.enabled
+                              ? EDesign.primaryCyan
+                              : EDesign.textSecondary,
                           onTap: () {
                             Navigator.pop(ctx);
                             DualAudioSheet.show(
@@ -3587,13 +3987,16 @@ class _PlayerScreenState extends State<PlayerScreen> {
                           subtitle: _mediaConverterService.isConverting
                               ? 'Converting (${_mediaConverterService.activeTask?.progressPercent}%)'
                               : 'VLC Transcoder',
-                          accentColor: _mediaConverterService.isConverting ? Colors.amberAccent : EDesign.primaryCyan,
+                          accentColor: _mediaConverterService.isConverting
+                              ? Colors.amberAccent
+                              : EDesign.primaryCyan,
                           onTap: () {
                             Navigator.pop(ctx);
                             MediaConverterSheet.show(
                               context,
                               service: _mediaConverterService,
-                              initialSourcePath: _currentMediaPath ?? widget.mediaPath,
+                              initialSourcePath:
+                                  _currentMediaPath ?? widget.mediaPath,
                               currentDuration: _player.state.duration,
                             );
                           },
@@ -3605,7 +4008,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
                           subtitle: _dlnaService.isScanning
                               ? 'Scanning...'
                               : 'LAN Media Servers',
-                          accentColor: _dlnaService.servers.isNotEmpty ? EDesign.primaryCyan : EDesign.textSecondary,
+                          accentColor: _dlnaService.servers.isNotEmpty
+                              ? EDesign.primaryCyan
+                              : EDesign.textSecondary,
                           onTap: () {
                             Navigator.pop(ctx);
                             _openDlnaBrowserSheet();
@@ -3640,7 +4045,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
                           subtitle: _sleepTimerController.isActive
                               ? 'Active (${_sleepTimerController.state.formattedRemaining})'
                               : 'Auto-Pause & Sleep',
-                          accentColor: _sleepTimerController.isActive ? Colors.amberAccent : EDesign.primaryCyan,
+                          accentColor: _sleepTimerController.isActive
+                              ? Colors.amberAccent
+                              : EDesign.primaryCyan,
                           onTap: () {
                             Navigator.pop(ctx);
                             _openSleepTimerSheet();
@@ -3688,7 +4095,10 @@ class _PlayerScreenState extends State<PlayerScreen> {
                           subtitle: 'Codec & Stream Specs',
                           onTap: () {
                             Navigator.pop(ctx);
-                            MediaInfoSheet.show(context, mediaPath: widget.mediaPath);
+                            MediaInfoSheet.show(
+                              context,
+                              mediaPath: widget.mediaPath,
+                            );
                           },
                         ),
                         _buildQuickOptionTile(
@@ -3710,8 +4120,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
         );
       },
     ).then((_) {
+      if (!mounted) return;
       _startControlsTimer();
-      if (mounted) _keyboardFocusNode.requestFocus();
+      _keyboardFocusNode.requestFocus();
     });
   }
 
@@ -3784,13 +4195,10 @@ class _PlayerScreenState extends State<PlayerScreen> {
     Widget videoWidget = Video(
       controller: _controller,
       fit: _getFit(),
-      controls: NoVideoControls,
+      controls: null,
     );
     if (targetRatio != null) {
-      videoWidget = AspectRatio(
-        aspectRatio: targetRatio,
-        child: videoWidget,
-      );
+      videoWidget = AspectRatio(aspectRatio: targetRatio, child: videoWidget);
     }
 
     // Video Overlay Layer (VLC SPU logo.c & marq.c parity)
@@ -3819,9 +4227,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
     if (_pipService.isInPip) {
       return Scaffold(
         backgroundColor: Colors.black,
-        body: Center(
-          child: videoWidget,
-        ),
+        body: Center(child: videoWidget),
       );
     }
 
@@ -3844,17 +4250,30 @@ class _PlayerScreenState extends State<PlayerScreen> {
             ),
             SwitchListTile(
               title: const Text('Auto-Orient on Play', style: EDesign.body),
-              subtitle: const Text('Matches screen to video aspect ratio', style: EDesign.caption),
+              subtitle: const Text(
+                'Matches screen to video aspect ratio',
+                style: EDesign.caption,
+              ),
               value: _autoOrientOnStart,
               activeThumbColor: EDesign.primary,
               onChanged: (v) => setState(() => _autoOrientOnStart = v),
             ),
             ListTile(
-              leading: const Icon(Icons.screen_rotation, color: EDesign.primary),
+              leading: const Icon(
+                Icons.screen_rotation,
+                color: EDesign.primary,
+              ),
               title: const Text('Screen Orientation', style: EDesign.body),
-              subtitle: Text(VideoRotationService.getModeLabel(_orientationMode), style: EDesign.caption),
+              subtitle: Text(
+                VideoRotationService.getModeLabel(_orientationMode),
+                style: EDesign.caption,
+              ),
               trailing: IconButton(
-                icon: const Icon(Icons.sync, color: EDesign.textSecondary, size: 20),
+                icon: const Icon(
+                  Icons.sync,
+                  color: EDesign.textSecondary,
+                  size: 20,
+                ),
                 tooltip: 'Cycle Mode',
                 onPressed: _cycleOrientationMode,
               ),
@@ -3864,11 +4283,21 @@ class _PlayerScreenState extends State<PlayerScreen> {
               },
             ),
             ListTile(
-              leading: const Icon(Icons.rotate_90_degrees_cw, color: EDesign.primary),
+              leading: const Icon(
+                Icons.rotate_90_degrees_cw,
+                color: EDesign.primary,
+              ),
               title: const Text('Video Stream Rotation', style: EDesign.body),
-              subtitle: Text('${_videoRotationQuarterTurns * 90}°', style: EDesign.caption),
+              subtitle: Text(
+                '${_videoRotationQuarterTurns * 90}°',
+                style: EDesign.caption,
+              ),
               trailing: IconButton(
-                icon: const Icon(Icons.rotate_right, color: EDesign.textSecondary, size: 20),
+                icon: const Icon(
+                  Icons.rotate_right,
+                  color: EDesign.textSecondary,
+                  size: 20,
+                ),
                 tooltip: 'Rotate 90°',
                 onPressed: _cycleVideoRotation,
               ),
@@ -3880,7 +4309,10 @@ class _PlayerScreenState extends State<PlayerScreen> {
             ListTile(
               leading: const Icon(Icons.tune, color: EDesign.primaryCyan),
               title: const Text('Video Effects Studio', style: EDesign.body),
-              subtitle: const Text('Essential, Colors, Geometry & Presets', style: EDesign.caption),
+              subtitle: const Text(
+                'Essential, Colors, Geometry & Presets',
+                style: EDesign.caption,
+              ),
               onTap: () {
                 Navigator.pop(context);
                 _showVideoEffectsSheet();
@@ -3888,14 +4320,20 @@ class _PlayerScreenState extends State<PlayerScreen> {
             ),
             SwitchListTile(
               title: const Text('Telemetry HUD', style: EDesign.body),
-              subtitle: const Text('Real-time bitrate, decoder and resolution overlay', style: EDesign.caption),
+              subtitle: const Text(
+                'Real-time bitrate, decoder and resolution overlay',
+                style: EDesign.caption,
+              ),
               value: _showTelemetry,
               activeThumbColor: EDesign.primary,
               onChanged: (v) => setState(() => _showTelemetry = v),
             ),
             SwitchListTile(
               title: const Text('Minimize to System Tray', style: EDesign.body),
-              subtitle: const Text('Keeps audio playing in background when minimized', style: EDesign.caption),
+              subtitle: const Text(
+                'Keeps audio playing in background when minimized',
+                style: EDesign.caption,
+              ),
               value: DesktopTrayAudioService.instance.minimizeToTrayEnabled,
               activeThumbColor: EDesign.primary,
               onChanged: (v) {
@@ -3929,7 +4367,8 @@ class _PlayerScreenState extends State<PlayerScreen> {
         onToggleZoom: () {
           setState(() {
             _showZoomViewfinder = !_showZoomViewfinder;
-            if (_showZoomViewfinder && !_interactiveZoomController.state.isActive) {
+            if (_showZoomViewfinder &&
+                !_interactiveZoomController.state.isActive) {
               _interactiveZoomController.setZoom(2.0);
             }
           });
@@ -3966,14 +4405,22 @@ class _PlayerScreenState extends State<PlayerScreen> {
                 ? 'Recording Started (Shift+R)'
                 : 'Recording Stopped (Shift+R)',
             Icons.fiber_manual_record,
-            _streamRecorderController.isRecording ? Colors.redAccent : EDesign.primaryCyan,
+            _streamRecorderController.isRecording
+                ? Colors.redAccent
+                : EDesign.primaryCyan,
           );
         },
         onCycleDeinterlace: () {
           setState(() {
-            _videoEffectsConfig.deinterlaceMode = _videoEffectsConfig.deinterlaceMode.next();
+            _videoEffectsConfig.deinterlaceMode = _videoEffectsConfig
+                .deinterlaceMode
+                .next();
           });
-          _videoEffectsService.apply(_player, _videoEffectsConfig, immediateVf: true);
+          _videoEffectsService.apply(
+            _player,
+            _videoEffectsConfig,
+            immediateVf: true,
+          );
           _showFeedbackMessage(
             'Deinterlace: ${_videoEffectsConfig.deinterlaceMode.label}',
             Icons.horizontal_distribute,
@@ -3988,14 +4435,17 @@ class _PlayerScreenState extends State<PlayerScreen> {
         onOpenSmbBrowser: _openSmbShareSheet,
         onTogglePlaylist: _togglePlaylist,
         onOpenNetworkStream: _openOnlineStreamSheet,
-        onShowOsd: (msg, icon, [color]) => _showFeedbackMessage(msg, icon, color),
+        onShowOsd: (String msg, IconData icon, [Color? color]) =>
+            _showFeedbackMessage(msg, icon, color),
         onUserActivity: _showControls,
         onBeforeSeek: () {
           _aiEngine.invalidateQueue();
           _showControls();
         },
         child: MouseRegion(
-          cursor: _controlsVisible ? SystemMouseCursors.basic : SystemMouseCursors.none,
+          cursor: _controlsVisible
+              ? SystemMouseCursors.basic
+              : SystemMouseCursors.none,
           onHover: (_) => _showControls(),
           onEnter: (_) => _showControls(),
           child: GestureDetector(
@@ -4008,948 +4458,1206 @@ class _PlayerScreenState extends State<PlayerScreen> {
             },
             onDoubleTapDown: _onDoubleTapDown,
             onScaleStart: _onScaleStart,
-          onScaleUpdate: _onScaleUpdate,
-          onScaleEnd: _onScaleEnd,
-          behavior: HitTestBehavior.opaque,
-          child: Stack(
-            children: [
-              // Video Layer with Hardware-Accelerated RotatedBox (VLC libtransform parity) and ColorFilter / Transforms
-              Center(
-                child: Transform.translate(
-                  offset: _offset,
-                  child: Transform.scale(
-                    scale: _scale,
-                    child: Transform.rotate(
-                      angle: _videoEffectsConfig.rotationAngle * (3.141592653589793 / 180.0),
-                      child: RotatedBox(
-                        quarterTurns: _videoRotationQuarterTurns,
-                        child: videoWidget,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-
-              // Top Gradient Overlay (Cinematic Auto-Hide)
-              Positioned(
-                top: 0,
-                left: 0,
-                right: 0,
-                height: 100,
-                child: AnimatedOpacity(
-                  opacity: _controlsVisible ? 1.0 : 0.0,
-                  duration: const Duration(milliseconds: 250),
-                  curve: Curves.easeInOut,
-                  child: IgnorePointer(
-                    ignoring: true,
-                    child: Container(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [Colors.black.withValues(alpha: 0.8), Colors.transparent],
+            onScaleUpdate: _onScaleUpdate,
+            onScaleEnd: _onScaleEnd,
+            behavior: HitTestBehavior.opaque,
+            child: Stack(
+              children: [
+                // Video Layer with Hardware-Accelerated RotatedBox (VLC libtransform parity) and ColorFilter / Transforms
+                Center(
+                  child: Transform.translate(
+                    offset: _offset,
+                    child: Transform.scale(
+                      scale: _scale,
+                      child: Transform.rotate(
+                        angle:
+                            _videoEffectsConfig.rotationAngle *
+                            (3.141592653589793 / 180.0),
+                        child: RotatedBox(
+                          quarterTurns: _videoRotationQuarterTurns,
+                          child: videoWidget,
                         ),
                       ),
                     ),
                   ),
                 ),
-              ),
 
-              // Top Bar Controls (Cinematic Minimalist Overlay - Exact Reference Match)
-              Positioned(
-                top: 20,
-                left: 16,
-                right: 16,
-                child: AnimatedOpacity(
-                  opacity: _controlsVisible ? 1.0 : 0.0,
-                  duration: const Duration(milliseconds: 250),
-                  curve: Curves.easeInOut,
-                  child: IgnorePointer(
-                    ignoring: !_controlsVisible,
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        // Left: Back button & Screen Orientation Lock
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            IconButton(
-                              icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
-                              tooltip: 'Back',
-                              onPressed: () => Navigator.pop(context),
-                            ),
-                            const SizedBox(width: 4),
-                            IconButton(
-                              key: const Key('hud_orientation_lock_button'),
-                              icon: const EVectorIcon(
-                                name: 'screen_orientation_lock',
-                                size: 22,
-                                color: Colors.white,
+                // Top Gradient Overlay (Cinematic Auto-Hide)
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  height: 100,
+                  child: AnimatedOpacity(
+                    opacity: _controlsVisible ? 1.0 : 0.0,
+                    duration: const Duration(milliseconds: 250),
+                    curve: Curves.easeInOut,
+                    child: IgnorePointer(
+                      ignoring: true,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              Colors.black.withValues(alpha: 0.8),
+                              Colors.transparent,
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+
+                // Top Bar Controls (Cinematic Minimalist Overlay - Exact Reference Match)
+                Positioned(
+                  top: 20,
+                  left: 16,
+                  right: 16,
+                  child: AnimatedOpacity(
+                    opacity: _controlsVisible ? 1.0 : 0.0,
+                    duration: const Duration(milliseconds: 250),
+                    curve: Curves.easeInOut,
+                    child: IgnorePointer(
+                      ignoring: !_controlsVisible,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          // Left: Back button & Screen Orientation Lock
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              IconButton(
+                                icon: const Icon(
+                                  Icons.arrow_back_ios_new_rounded,
+                                  color: Colors.white,
+                                  size: 20,
+                                ),
+                                tooltip: 'Back',
+                                onPressed: () => Navigator.pop(context),
                               ),
-                              tooltip: 'Orientation Lock: ${VideoRotationService.getModeLabel(_orientationMode)}',
-                              onPressed: () {
-                                _showControls();
-                                _cycleOrientationMode();
-                              },
-                            ),
-                          ],
-                        ),
+                              const SizedBox(width: 4),
+                              IconButton(
+                                key: const Key('hud_orientation_lock_button'),
+                                icon: const EVectorIcon(
+                                  name: 'screen_orientation_lock',
+                                  size: 22,
+                                  color: Colors.white,
+                                ),
+                                tooltip:
+                                    'Orientation Lock: ${VideoRotationService.getModeLabel(_orientationMode)}',
+                                onPressed: () {
+                                  _showControls();
+                                  _cycleOrientationMode();
+                                },
+                              ),
+                            ],
+                          ),
 
-                        // Center: Clean Centered Title with subtle shadow
-                        Expanded(
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
-                            child: Text(
-                              _externalDisplayNames[_currentMediaPath ?? widget.mediaPath] ??
-                                  (_currentMediaPath != null && _currentMediaPath!.isNotEmpty
-                                      ? p.basename(_currentMediaPath!)
-                                      : (widget.mediaPath.isNotEmpty
-                                          ? p.basename(widget.mediaPath)
-                                          : 'The Last Horizon.mkv')),
-                              textAlign: TextAlign.center,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w600,
-                                fontSize: 14,
-                                letterSpacing: 0.15,
-                                shadows: [
-                                  Shadow(color: Colors.black87, blurRadius: 4, offset: Offset(0, 1)),
-                                ],
+                          // Center: Clean Centered Title with subtle shadow
+                          Expanded(
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                              ),
+                              child: Text(
+                                _externalDisplayNames[_currentMediaPath ??
+                                        widget.mediaPath] ??
+                                    (_currentMediaPath != null &&
+                                            _currentMediaPath!.isNotEmpty
+                                        ? p.basename(_currentMediaPath!)
+                                        : (widget.mediaPath.isNotEmpty
+                                              ? p.basename(widget.mediaPath)
+                                              : 'The Last Horizon.mkv')),
+                                textAlign: TextAlign.center,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 14,
+                                  letterSpacing: 0.15,
+                                  shadows: [
+                                    Shadow(
+                                      color: Colors.black87,
+                                      blurRadius: 4,
+                                      offset: Offset(0, 1),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           ),
-                        ),
 
-                        // Right: Active Cast Pill, Web Remote & Playlist Toggle Button (Ctrl+L)
-                        SizedBox(
-                          width: 140,
-                          child: Align(
-                            alignment: Alignment.centerRight,
-                            child: Row(
+                          // Right: Active Cast Pill, Web Remote & Playlist Toggle Button (Ctrl+L)
+                          Flexible(
+                            child: Align(
+                              alignment: Alignment.centerRight,
+                              child: SingleChildScrollView(
+                                scrollDirection: Axis.horizontal,
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Consumer<CastService>(
+                                      builder: (context, castService, _) {
+                                        final isCasting =
+                                            castService.connectedDevice != null;
+                                        if (!isCasting) {
+                                          return const SizedBox.shrink();
+                                        }
+                                        return IconButton(
+                                          icon: const EVectorIcon(
+                                            name: 'cast',
+                                            size: 19,
+                                            color: EDesign.primaryCyan,
+                                          ),
+                                          tooltip:
+                                              'Casting to ${castService.connectedDevice!.name}',
+                                          onPressed: _openCastSheet,
+                                        );
+                                      },
+                                    ),
+                                    if (_sleepTimerController.isActive)
+                                      InkWell(
+                                        key: const Key(
+                                          'hud_sleep_timer_top_badge',
+                                        ),
+                                        onTap: _openSleepTimerSheet,
+                                        borderRadius: BorderRadius.circular(20),
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 8,
+                                            vertical: 4,
+                                          ),
+                                          margin: const EdgeInsets.only(
+                                            right: 6,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: Colors.cyanAccent.withValues(
+                                              alpha: 0.2,
+                                            ),
+                                            borderRadius: BorderRadius.circular(
+                                              20,
+                                            ),
+                                            border: Border.all(
+                                              color: Colors.cyanAccent,
+                                              width: 1,
+                                            ),
+                                          ),
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              const Icon(
+                                                Icons.bedtime_rounded,
+                                                color: Colors.cyanAccent,
+                                                size: 14,
+                                              ),
+                                              const SizedBox(width: 4),
+                                              Text(
+                                                _sleepTimerController
+                                                    .state
+                                                    .formattedRemaining,
+                                                style: const TextStyle(
+                                                  color: Colors.cyanAccent,
+                                                  fontSize: 11,
+                                                  fontWeight: FontWeight.bold,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    if (_currentDvdInfo != null)
+                                      InkWell(
+                                        key: const Key('hud_dvd_top_badge'),
+                                        onTap: _openDvdNavigator,
+                                        borderRadius: BorderRadius.circular(20),
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 8,
+                                            vertical: 4,
+                                          ),
+                                          margin: const EdgeInsets.only(
+                                            right: 6,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: EDesign.primaryCyan
+                                                .withValues(alpha: 0.2),
+                                            borderRadius: BorderRadius.circular(
+                                              20,
+                                            ),
+                                            border: Border.all(
+                                              color: EDesign.primaryCyan,
+                                              width: 1,
+                                            ),
+                                          ),
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              const Icon(
+                                                Icons.album_rounded,
+                                                color: EDesign.primaryCyan,
+                                                size: 14,
+                                              ),
+                                              const SizedBox(width: 4),
+                                              Text(
+                                                'DVD • T${_currentDvdInfo!.selectedTitleIndex} Ch${_currentDvdInfo!.selectedChapterIndex}',
+                                                style: const TextStyle(
+                                                  color: EDesign.primaryCyan,
+                                                  fontSize: 11,
+                                                  fontWeight: FontWeight.bold,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    IconButton(
+                                      key: const Key(
+                                        'hud_web_remote_top_button',
+                                      ),
+                                      icon: Icon(
+                                        Icons.phonelink_rounded,
+                                        color: _webRemoteService.isRunning
+                                            ? EDesign.success
+                                            : Colors.white,
+                                        size: 20,
+                                      ),
+                                      tooltip:
+                                          'Web Remote (${_webRemoteService.isRunning ? "Active" : "Off"})',
+                                      onPressed: () => WebRemoteSheet.show(
+                                        context,
+                                        _webRemoteService,
+                                      ),
+                                    ),
+                                    IconButton(
+                                      key: const Key('hud_playlist_button'),
+                                      icon: const Icon(
+                                        Icons.playlist_play_rounded,
+                                        color: Colors.white,
+                                        size: 22,
+                                      ),
+                                      tooltip: 'Playlist (Ctrl+L)',
+                                      onPressed: _togglePlaylist,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+
+                // Bottom Gradient Overlay (Cinematic Auto-Hide)
+                Positioned(
+                  bottom: 0,
+                  left: 0,
+                  right: 0,
+                  height: 160,
+                  child: AnimatedOpacity(
+                    opacity: _controlsVisible && !_isLocked ? 1.0 : 0.0,
+                    duration: const Duration(milliseconds: 250),
+                    curve: Curves.easeInOut,
+                    child: IgnorePointer(
+                      ignoring: true,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.bottomCenter,
+                            end: Alignment.topCenter,
+                            colors: [
+                              Colors.black.withValues(alpha: 0.9),
+                              Colors.transparent,
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+
+                // Active Wireless Casting HUD Banner (VLC sout Redirection Parity)
+                Consumer<CastService>(
+                  builder: (context, castService, child) {
+                    final connected = castService.connectedDevice;
+                    if (connected == null) return const SizedBox.shrink();
+
+                    return Positioned(
+                      top: 86,
+                      left: 20,
+                      right: 20,
+                      child: AnimatedOpacity(
+                        opacity: _controlsVisible ? 1.0 : 0.45,
+                        duration: const Duration(milliseconds: 250),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 10,
+                          ),
+                          decoration: BoxDecoration(
+                            color: EDesign.surface.withValues(alpha: 0.92),
+                            borderRadius: BorderRadius.circular(EDesign.r14),
+                            border: Border.all(
+                              color: EDesign.primaryCyan.withValues(alpha: 0.8),
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: EDesign.primaryCyan.withValues(
+                                  alpha: 0.25,
+                                ),
+                                blurRadius: 16,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(7),
+                                decoration: BoxDecoration(
+                                  color: EDesign.primaryCyan.withValues(
+                                    alpha: 0.2,
+                                  ),
+                                  borderRadius: BorderRadius.circular(
+                                    EDesign.r8,
+                                  ),
+                                ),
+                                child: const EVectorIcon(
+                                  name: 'cast',
+                                  color: EDesign.primaryCyan,
+                                  size: 18,
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        Flexible(
+                                          child: Text(
+                                            'Streaming to ${connected.name}',
+                                            style: const TextStyle(
+                                              color: EDesign.textPrimary,
+                                              fontSize: 13,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 5,
+                                            vertical: 1,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: EDesign.success.withValues(
+                                              alpha: 0.2,
+                                            ),
+                                            borderRadius: BorderRadius.circular(
+                                              4,
+                                            ),
+                                          ),
+                                          child: const Text(
+                                            'ACTIVE SINK',
+                                            style: TextStyle(
+                                              color: EDesign.success,
+                                              fontSize: 9,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      '${connected.protocol.label} · ${castService.activeSession?.transcodeProfile.label ?? "Direct Stream"} · ${castService.activeSession?.pingMs ?? 14}ms sync',
+                                      style: EDesign.caption.copyWith(
+                                        color: EDesign.textSecondary,
+                                        fontSize: 11,
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              TextButton.icon(
+                                style: TextButton.styleFrom(
+                                  foregroundColor: EDesign.danger,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 4,
+                                  ),
+                                ),
+                                onPressed: () {
+                                  HapticFeedback.lightImpact();
+                                  castService.disconnect();
+                                },
+                                icon: const Icon(
+                                  Icons.link_off_rounded,
+                                  size: 16,
+                                ),
+                                label: const Text(
+                                  'Disconnect',
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+
+                // Bottom Controls (Cinematic Minimalist Overlay - Exact Reference Match)
+                if (!_isLocked)
+                  Positioned(
+                    bottom: 16,
+                    left: 16,
+                    right: 16,
+                    child: AnimatedOpacity(
+                      opacity: _controlsVisible ? 1.0 : 0.0,
+                      duration: const Duration(milliseconds: 250),
+                      curve: Curves.easeInOut,
+                      child: IgnorePointer(
+                        ignoring: !_controlsVisible,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            // Scrubber and Timestamps (Exact Reference Match)
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                              ),
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(
+                                    _formatPosition(_position),
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                      fontFamily: 'Inter',
+                                      fontFeatures: EDesign.tabularFigures,
+                                      shadows: [
+                                        Shadow(
+                                          color: Colors.black87,
+                                          blurRadius: 4,
+                                          offset: Offset(0, 1),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  GestureDetector(
+                                    key: const Key('timeline_duration_toggle'),
+                                    onTap: _toggleTimeDisplayMode,
+                                    behavior: HitTestBehavior.opaque,
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 4,
+                                        horizontal: 4,
+                                      ),
+                                      child: Text(
+                                        _showRemainingTime
+                                            ? _formatRemainingDuration(
+                                                _position,
+                                                _duration,
+                                              )
+                                            : _formatPosition(_duration),
+                                        style: TextStyle(
+                                          color: _showRemainingTime
+                                              ? Colors.white
+                                              : EDesign.primaryCyan,
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600,
+                                          fontFamily: 'Inter',
+                                          fontFeatures: EDesign.tabularFigures,
+                                          shadows: const [
+                                            Shadow(
+                                              color: Colors.black87,
+                                              blurRadius: 4,
+                                              offset: Offset(0, 1),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            // Cosmic Meteor Video Playing Progress Bar with Live Fire Effects
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 4,
+                              ),
+                              child: MeteorProgressBar(
+                                position: _position,
+                                duration: _duration,
+                                buffered: _player.state.buffer,
+                                onSeekStart: () {
+                                  _controlsTimer?.cancel();
+                                },
+                                onSeekEnd: () {
+                                  _startControlsTimer();
+                                },
+                                onSeek: (targetDuration) {
+                                  _aiEngine.invalidateQueue();
+                                  _player.seek(targetDuration);
+                                },
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            // Controls Row
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 4,
+                              ),
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  // Left: Subtitles & Screen Rotate / Aspect Loop
+                                  Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      IconButton(
+                                        key: const Key('hud_subtitles_button'),
+                                        icon: EVectorIcon(
+                                          name: 'subtitles',
+                                          size: 22,
+                                          color:
+                                              _dualSubtitleController
+                                                  .isDualActive
+                                              ? const Color(0xFFE741FF)
+                                              : Colors.white,
+                                        ),
+                                        tooltip:
+                                            _dualSubtitleController.isDualActive
+                                            ? 'Dual Subtitles Active'
+                                            : 'Subtitles',
+                                        onPressed: _showSubtitleMenu,
+                                      ),
+                                      const SizedBox(width: 8),
+                                      IconButton(
+                                        key: const Key('hud_crop_button'),
+                                        icon: const EVectorIcon(
+                                          name: 'cycle_rotate',
+                                          size: 21,
+                                          color: Colors.white,
+                                        ),
+                                        tooltip: 'Cycle Aspect & Rotation',
+                                        onPressed: () {
+                                          _showControls();
+                                          _cycleOrientationMode();
+                                        },
+                                      ),
+                                    ],
+                                  ),
+                                  // Center: Replay 10, Ring Play/Pause, Forward 10
+                                  Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      IconButton(
+                                        icon: const Icon(
+                                          Icons.replay_10_rounded,
+                                          color: Colors.white,
+                                          size: 28,
+                                        ),
+                                        tooltip: '-10s',
+                                        onPressed: () {
+                                          final newPos =
+                                              _position -
+                                              const Duration(seconds: 10);
+                                          _aiEngine.invalidateQueue();
+                                          _player.seek(
+                                            newPos < Duration.zero
+                                                ? Duration.zero
+                                                : newPos,
+                                          );
+                                          _showControls();
+                                        },
+                                      ),
+                                      const SizedBox(width: 14),
+                                      GestureDetector(
+                                        key: const Key('hud_play_pause_button'),
+                                        onTap: () {
+                                          _showControls();
+                                          _isPlaying
+                                              ? _player.pause()
+                                              : _player.play();
+                                        },
+                                        child: Container(
+                                          width: 48,
+                                          height: 48,
+                                          decoration: BoxDecoration(
+                                            shape: BoxShape.circle,
+                                            border: Border.all(
+                                              color: Colors.white,
+                                              width: 2.2,
+                                            ),
+                                            color: Colors.black.withValues(
+                                              alpha: 0.25,
+                                            ),
+                                          ),
+                                          child: Center(
+                                            child: Icon(
+                                              _isPlaying
+                                                  ? Icons.pause_rounded
+                                                  : Icons.play_arrow_rounded,
+                                              color: Colors.white,
+                                              size: 28,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 14),
+                                      IconButton(
+                                        icon: const Icon(
+                                          Icons.forward_10_rounded,
+                                          color: Colors.white,
+                                          size: 28,
+                                        ),
+                                        tooltip: '+10s',
+                                        onPressed: () {
+                                          final newPos =
+                                              _position +
+                                              const Duration(seconds: 10);
+                                          _aiEngine.invalidateQueue();
+                                          _player.seek(
+                                            newPos > _duration
+                                                ? _duration
+                                                : newPos,
+                                          );
+                                          _showControls();
+                                        },
+                                      ),
+                                    ],
+                                  ),
+                                  // Right: Fit / Fullscreen & More options
+                                  Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      IconButton(
+                                        icon: const Icon(
+                                          Icons.fit_screen_rounded,
+                                          color: Colors.white,
+                                          size: 22,
+                                        ),
+                                        tooltip:
+                                            'Aspect Ratio & Scaling ($_aspectRatio)',
+                                        onPressed: _showAspectRatioMenu,
+                                      ),
+                                      const SizedBox(width: 8),
+                                      IconButton(
+                                        icon: const Icon(
+                                          Icons.more_horiz_rounded,
+                                          color: Colors.white,
+                                          size: 26,
+                                        ),
+                                        tooltip: 'More Options',
+                                        onPressed: _showMorePlayerOptionsSheet,
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+
+                // Floating Unlock Button when locked
+                if (_isLocked)
+                  Positioned(
+                    left: 20,
+                    bottom: 30,
+                    child: FloatingActionButton.small(
+                      backgroundColor: EDesign.surface.withValues(alpha: 0.9),
+                      foregroundColor: EDesign.warning,
+                      onPressed: () {
+                        setState(() => _isLocked = false);
+                        _showFeedbackMessage('Unlocked', Icons.lock_open);
+                        _showControls();
+                      },
+                      child: const Icon(Icons.lock),
+                    ),
+                  ),
+
+                // Telemetry Overlay (Fixed unescaped string interpolation)
+                if (_showTelemetry)
+                  Positioned(
+                    top: 80,
+                    left: 16,
+                    right: 16,
+                    child: Align(
+                      alignment: Alignment.topLeft,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 320),
+                        child: Container(
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: EDesign.surface.withValues(alpha: 0.9),
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: EDesign.border),
+                          ),
+                          child: Text(
+                            'Decoder: ${_decoderPipelineService.currentMode.label} (${_latestDecoderTelemetry?.activeDecoder ?? _decoderPipelineService.activeDecoder})\n'
+                            'Codec: ${_latestDecoderTelemetry?.codec ?? _decoderPipelineService.videoCodec}\n'
+                            'Dropped Frames: ${_latestDecoderTelemetry?.droppedFrames ?? _decoderPipelineService.droppedFrames}\n'
+                            'FPS: ${(_latestDecoderTelemetry?.fps ?? _decoderPipelineService.fps).toStringAsFixed(1)}\n'
+                            'Aspect: $_aspectRatio (Zoom: ${_scale.toStringAsFixed(1)}x)\n'
+                            'Resolution: ${_player.state.width ?? _latestDecoderTelemetry?.width ?? 0}x${_player.state.height ?? _latestDecoderTelemetry?.height ?? 0}\n'
+                            'Video Track: ${_player.state.track.video.title ?? _player.state.track.video.id}\n'
+                            'Audio Track: ${_player.state.track.audio.title ?? _player.state.track.audio.id}\n'
+                            'Audio Bitrate: ${_player.state.audioBitrate ?? "Unknown"}'
+                            '${_latestDecoderTelemetry?.fallbackReason != null ? "\nFallback: ${_latestDecoderTelemetry!.fallbackReason}" : ""}',
+                            style: const TextStyle(
+                              color: EDesign.primary,
+                              fontSize: 11,
+                              fontFamily: 'monospace',
+                              fontFeatures: EDesign.tabularFigures,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+
+                // Left Wing Ripple Indicator (-10s Jump)
+                if (_leftWingRipple)
+                  Positioned(
+                    left: 0,
+                    top: 0,
+                    bottom: 0,
+                    width: MediaQuery.of(context).size.width * 0.33,
+                    child: IgnorePointer(
+                      child: AnimatedOpacity(
+                        opacity: _leftWingRipple ? 1.0 : 0.0,
+                        duration: const Duration(milliseconds: 200),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [
+                                EDesign.primary.withValues(alpha: 0.35),
+                                Colors.transparent,
+                              ],
+                            ),
+                            borderRadius: const BorderRadius.horizontal(
+                              right: Radius.circular(100),
+                            ),
+                          ),
+                          child: const Center(
+                            child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Consumer<CastService>(
-                                  builder: (context, castService, _) {
-                                    final isCasting = castService.connectedDevice != null;
-                                    if (!isCasting) return const SizedBox.shrink();
-                                    return IconButton(
-                                      icon: const EVectorIcon(name: 'cast', size: 19, color: EDesign.primaryCyan),
-                                      tooltip: 'Casting to ${castService.connectedDevice!.name}',
-                                      onPressed: _openCastSheet,
-                                    );
-                                  },
+                                Icon(
+                                  Icons.fast_rewind,
+                                  color: Colors.white,
+                                  size: 48,
                                 ),
-                                if (_sleepTimerController.isActive)
-                                  InkWell(
-                                    key: const Key('hud_sleep_timer_top_badge'),
-                                    onTap: _openSleepTimerSheet,
-                                    borderRadius: BorderRadius.circular(20),
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                      margin: const EdgeInsets.only(right: 6),
-                                      decoration: BoxDecoration(
-                                        color: Colors.cyanAccent.withValues(alpha: 0.2),
-                                        borderRadius: BorderRadius.circular(20),
-                                        border: Border.all(color: Colors.cyanAccent, width: 1),
-                                      ),
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          const Icon(Icons.bedtime_rounded, color: Colors.cyanAccent, size: 14),
-                                          const SizedBox(width: 4),
-                                          Text(
-                                            _sleepTimerController.state.formattedRemaining,
-                                            style: const TextStyle(
-                                              color: Colors.cyanAccent,
-                                              fontSize: 11,
-                                              fontWeight: FontWeight.bold,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
+                                SizedBox(height: 8),
+                                Text(
+                                  '-10s',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 18,
                                   ),
-                                if (_currentDvdInfo != null)
-                                  InkWell(
-                                    key: const Key('hud_dvd_top_badge'),
-                                    onTap: _openDvdNavigator,
-                                    borderRadius: BorderRadius.circular(20),
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                      margin: const EdgeInsets.only(right: 6),
-                                      decoration: BoxDecoration(
-                                        color: EDesign.primaryCyan.withValues(alpha: 0.2),
-                                        borderRadius: BorderRadius.circular(20),
-                                        border: Border.all(color: EDesign.primaryCyan, width: 1),
-                                      ),
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          const Icon(Icons.album_rounded, color: EDesign.primaryCyan, size: 14),
-                                          const SizedBox(width: 4),
-                                          Text(
-                                            'DVD • T${_currentDvdInfo!.selectedTitleIndex} Ch${_currentDvdInfo!.selectedChapterIndex}',
-                                            style: const TextStyle(
-                                              color: EDesign.primaryCyan,
-                                              fontSize: 11,
-                                              fontWeight: FontWeight.bold,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                IconButton(
-                                  key: const Key('hud_web_remote_top_button'),
-                                  icon: Icon(
-                                    Icons.phonelink_rounded,
-                                    color: _webRemoteService.isRunning ? EDesign.success : Colors.white,
-                                    size: 20,
-                                  ),
-                                  tooltip: 'Web Remote (${_webRemoteService.isRunning ? "Active" : "Off"})',
-                                  onPressed: () => WebRemoteSheet.show(context, _webRemoteService),
-                                ),
-                                IconButton(
-                                  key: const Key('hud_playlist_button'),
-                                  icon: const Icon(Icons.playlist_play_rounded, color: Colors.white, size: 22),
-                                  tooltip: 'Playlist (Ctrl+L)',
-                                  onPressed: _togglePlaylist,
                                 ),
                               ],
                             ),
                           ),
                         ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-
-              // Bottom Gradient Overlay (Cinematic Auto-Hide)
-              Positioned(
-                bottom: 0,
-                left: 0,
-                right: 0,
-                height: 160,
-                child: AnimatedOpacity(
-                  opacity: _controlsVisible && !_isLocked ? 1.0 : 0.0,
-                  duration: const Duration(milliseconds: 250),
-                  curve: Curves.easeInOut,
-                  child: IgnorePointer(
-                    ignoring: true,
-                    child: Container(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.bottomCenter,
-                          end: Alignment.topCenter,
-                          colors: [Colors.black.withValues(alpha: 0.9), Colors.transparent],
-                        ),
                       ),
                     ),
                   ),
-                ),
-              ),
 
-              // Active Wireless Casting HUD Banner (VLC sout Redirection Parity)
-              Consumer<CastService>(
-                builder: (context, castService, child) {
-                  final connected = castService.connectedDevice;
-                  if (connected == null) return const SizedBox.shrink();
-
-                  return Positioned(
-                    top: 86,
-                    left: 20,
-                    right: 20,
-                    child: AnimatedOpacity(
-                      opacity: _controlsVisible ? 1.0 : 0.45,
-                      duration: const Duration(milliseconds: 250),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                        decoration: BoxDecoration(
-                          color: EDesign.surface.withValues(alpha: 0.92),
-                          borderRadius: BorderRadius.circular(EDesign.r14),
-                          border: Border.all(color: EDesign.primaryCyan.withValues(alpha: 0.8)),
-                          boxShadow: [
-                            BoxShadow(
-                              color: EDesign.primaryCyan.withValues(alpha: 0.25),
-                              blurRadius: 16,
-                              offset: const Offset(0, 4),
+                // Right Wing Ripple Indicator (+10s Jump)
+                if (_rightWingRipple)
+                  Positioned(
+                    right: 0,
+                    top: 0,
+                    bottom: 0,
+                    width: MediaQuery.of(context).size.width * 0.33,
+                    child: IgnorePointer(
+                      child: AnimatedOpacity(
+                        opacity: _rightWingRipple ? 1.0 : 0.0,
+                        duration: const Duration(milliseconds: 200),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [
+                                Colors.transparent,
+                                EDesign.primary.withValues(alpha: 0.35),
+                              ],
                             ),
-                          ],
-                        ),
-                        child: Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(7),
-                              decoration: BoxDecoration(
-                                color: EDesign.primaryCyan.withValues(alpha: 0.2),
-                                borderRadius: BorderRadius.circular(EDesign.r8),
-                              ),
-                              child: const EVectorIcon(name: 'cast', color: EDesign.primaryCyan, size: 18),
+                            borderRadius: const BorderRadius.horizontal(
+                              left: Radius.circular(100),
                             ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Flexible(
-                                        child: Text(
-                                          'Streaming to ${connected.name}',
-                                          style: const TextStyle(
-                                            color: EDesign.textPrimary,
-                                            fontSize: 13,
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                                        decoration: BoxDecoration(
-                                          color: EDesign.success.withValues(alpha: 0.2),
-                                          borderRadius: BorderRadius.circular(4),
-                                        ),
-                                        child: const Text(
-                                          'ACTIVE SINK',
-                                          style: TextStyle(
-                                            color: EDesign.success,
-                                            fontSize: 9,
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    '${connected.protocol.label} · ${castService.activeSession?.transcodeProfile.label ?? "Direct Stream"} · ${castService.activeSession?.pingMs ?? 14}ms sync',
-                                    style: EDesign.caption.copyWith(color: EDesign.textSecondary, fontSize: 11),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ],
-                              ),
-                            ),
-                            TextButton.icon(
-                              style: TextButton.styleFrom(
-                                foregroundColor: EDesign.danger,
-                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                              ),
-                              onPressed: () {
-                                HapticFeedback.lightImpact();
-                                castService.disconnect();
-                              },
-                              icon: const Icon(Icons.link_off_rounded, size: 16),
-                              label: const Text('Disconnect', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  );
-                },
-              ),
-
-            // Bottom Controls (Cinematic Minimalist Overlay - Exact Reference Match)
-            if (!_isLocked)
-              Positioned(
-                bottom: 16,
-                left: 16,
-                right: 16,
-                child: AnimatedOpacity(
-                  opacity: _controlsVisible ? 1.0 : 0.0,
-                  duration: const Duration(milliseconds: 250),
-                  curve: Curves.easeInOut,
-                  child: IgnorePointer(
-                    ignoring: !_controlsVisible,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        // Scrubber and Timestamps (Exact Reference Match)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 10),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                _formatPosition(_position),
-                                style: const TextStyle(
+                          ),
+                          child: const Center(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.fast_forward,
                                   color: Colors.white,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  fontFamily: 'Inter',
-                                  shadows: [
-                                    Shadow(color: Colors.black87, blurRadius: 4, offset: Offset(0, 1)),
-                                  ],
+                                  size: 48,
                                 ),
-                              ),
-                              GestureDetector(
-                                key: const Key('timeline_duration_toggle'),
-                                onTap: _toggleTimeDisplayMode,
-                                behavior: HitTestBehavior.opaque,
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
-                                  child: Text(
-                                    _showRemainingTime
-                                        ? _formatRemainingDuration(_position, _duration)
-                                        : _formatPosition(_duration),
-                                    style: TextStyle(
-                                      color: _showRemainingTime ? Colors.white : EDesign.primaryCyan,
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w600,
-                                      fontFamily: 'Inter',
-                                      shadows: const [
-                                        Shadow(color: Colors.black87, blurRadius: 4, offset: Offset(0, 1)),
-                                      ],
-                                    ),
+                                SizedBox(height: 8),
+                                Text(
+                                  '+10s',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 18,
                                   ),
                                 ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+
+                // Left-Edge Standalone Thunderbolt Volume HUD (Zero Box, Pure Floating Vector Lightning Meter)
+                if (_showVolumeThunderHud ||
+                    (_showFeedbackOverlay &&
+                        _activeFeedbackEvent?.type ==
+                            GestureFeedbackType.volume))
+                  Positioned(
+                    left: 36,
+                    top: 0,
+                    bottom: 0,
+                    child: Center(
+                      child: IgnorePointer(
+                        child: AnimatedOpacity(
+                          opacity:
+                              (_showVolumeThunderHud ||
+                                  (_showFeedbackOverlay &&
+                                      _activeFeedbackEvent?.type ==
+                                          GestureFeedbackType.volume))
+                              ? 1.0
+                              : 0.0,
+                          duration: const Duration(milliseconds: 150),
+                          child: ThunderboltVolumeHud(
+                            volume:
+                                _activeFeedbackEvent?.type ==
+                                    GestureFeedbackType.volume
+                                ? _activeFeedbackEvent!.value
+                                : _player.state.volume,
+                            width: 20.0,
+                            height: 175.0,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+
+                // Right-Edge Standalone Celestial Moon Phase Brightness HUD (Zero Box, Pure Floating Solar Arc)
+                if (_showBrightnessArcHud ||
+                    (_showFeedbackOverlay &&
+                        _activeFeedbackEvent?.type ==
+                            GestureFeedbackType.brightness))
+                  Positioned(
+                    right: 36,
+                    top: 0,
+                    bottom: 0,
+                    child: Center(
+                      child: IgnorePointer(
+                        child: AnimatedOpacity(
+                          opacity:
+                              (_showBrightnessArcHud ||
+                                  (_showFeedbackOverlay &&
+                                      _activeFeedbackEvent?.type ==
+                                          GestureFeedbackType.brightness))
+                              ? 1.0
+                              : 0.0,
+                          duration: const Duration(milliseconds: 150),
+                          child: CelestialBrightnessHud(
+                            brightness:
+                                _activeFeedbackEvent?.type ==
+                                    GestureFeedbackType.brightness
+                                ? _activeFeedbackEvent!.value
+                                : _brightness,
+                            width: 64.0,
+                            height: 200.0,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+
+                // Cinematic Gesture Feedback Overlay Card (Non-volume & non-brightness gestures: scrub, zoom, etc.)
+                if (_showFeedbackOverlay &&
+                    _activeFeedbackEvent != null &&
+                    _activeFeedbackEvent!.type != GestureFeedbackType.volume &&
+                    _activeFeedbackEvent!.type !=
+                        GestureFeedbackType.brightness)
+                  Positioned(
+                    top: 90,
+                    left: 0,
+                    right: 0,
+                    child: Center(
+                      child: IgnorePointer(
+                        child: AnimatedOpacity(
+                          opacity: _showFeedbackOverlay ? 1.0 : 0.0,
+                          duration: const Duration(milliseconds: 150),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 18,
+                              vertical: 10,
+                            ),
+                            decoration: BoxDecoration(
+                              color: EDesign.surface.withValues(alpha: 0.90),
+                              borderRadius: BorderRadius.circular(EDesign.r18),
+                              border: Border.all(
+                                color: EDesign.primary.withValues(alpha: 0.6),
+                                width: 1.2,
                               ),
-                            ],
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.55),
+                                  blurRadius: 16,
+                                  offset: const Offset(0, 4),
+                                ),
+                              ],
+                            ),
+                            child: _buildGestureFeedbackContent(
+                              _activeFeedbackEvent!,
+                            ),
                           ),
                         ),
-                        // Cosmic Meteor Video Playing Progress Bar with Live Fire Effects
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                          child: MeteorProgressBar(
-                            position: _position,
-                            duration: _duration,
-                            buffered: _player.state.buffer,
-                            onSeekStart: () {
-                              _controlsTimer?.cancel();
-                            },
-                            onSeekEnd: () {
-                              _startControlsTimer();
-                            },
-                            onSeek: (targetDuration) {
-                              _aiEngine.invalidateQueue();
-                              _player.seek(targetDuration);
-                            },
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        // Controls Row
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 4),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              // Left: Subtitles & Screen Rotate / Aspect Loop
-                              Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  IconButton(
-                                    key: const Key('hud_subtitles_button'),
-                                    icon: EVectorIcon(
-                                      name: 'subtitles',
-                                      size: 22,
-                                      color: _dualSubtitleController.isDualActive
-                                          ? const Color(0xFFE741FF)
-                                          : Colors.white,
-                                    ),
-                                    tooltip: _dualSubtitleController.isDualActive
-                                        ? 'Dual Subtitles Active'
-                                        : 'Subtitles',
-                                    onPressed: _showSubtitleMenu,
+                      ),
+                    ),
+                  ),
+
+                // Glassmorphic OSD Feedback Pill Overlay (Shortcuts & Player Feedback)
+                if (_showFeedback &&
+                    !(_showVolumeThunderHud &&
+                        (_feedbackText.startsWith('Volume:') ||
+                            _feedbackText == 'Mute')) &&
+                    !(_showBrightnessArcHud &&
+                        _feedbackText.startsWith('Brightness:')))
+                  Positioned(
+                    top: 90,
+                    left: 0,
+                    right: 0,
+                    child: Center(
+                      child: IgnorePointer(
+                        child: AnimatedOpacity(
+                          opacity: _showFeedback ? 1.0 : 0.0,
+                          duration: const Duration(milliseconds: 150),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 18,
+                              vertical: 10,
+                            ),
+                            decoration: BoxDecoration(
+                              color: EDesign.surface.withValues(alpha: 0.90),
+                              borderRadius: BorderRadius.circular(EDesign.r18),
+                              border: Border.all(
+                                color: (_feedbackColor ?? EDesign.primary)
+                                    .withValues(alpha: 0.8),
+                                width: 1.2,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: (_feedbackColor != null)
+                                      ? _feedbackColor!.withValues(alpha: 0.4)
+                                      : Colors.black.withValues(alpha: 0.55),
+                                  blurRadius: 16,
+                                  offset: const Offset(0, 4),
+                                ),
+                              ],
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (_feedbackIcon != null) ...[
+                                  Icon(
+                                    _feedbackIcon,
+                                    color: _feedbackColor ?? EDesign.primary,
+                                    size: 22,
                                   ),
                                   const SizedBox(width: 8),
-                                  IconButton(
-                                    key: const Key('hud_crop_button'),
-                                    icon: const EVectorIcon(name: 'cycle_rotate', size: 21, color: Colors.white),
-                                    tooltip: 'Cycle Aspect & Rotation',
-                                    onPressed: () {
-                                      _showControls();
-                                      _cycleOrientationMode();
-                                    },
-                                  ),
                                 ],
-                              ),
-                              // Center: Replay 10, Ring Play/Pause, Forward 10
-                              Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  IconButton(
-                                    icon: const Icon(Icons.replay_10_rounded, color: Colors.white, size: 28),
-                                    tooltip: '-10s',
-                                    onPressed: () {
-                                      final newPos = _position - const Duration(seconds: 10);
-                                      _aiEngine.invalidateQueue();
-                                      _player.seek(newPos < Duration.zero ? Duration.zero : newPos);
-                                      _showControls();
-                                    },
+                                Text(
+                                  _feedbackText,
+                                  style: TextStyle(
+                                    color: _feedbackColor ?? Colors.white,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 15,
                                   ),
-                                  const SizedBox(width: 14),
-                                  GestureDetector(
-                                    key: const Key('hud_play_pause_button'),
-                                    onTap: () {
-                                      _showControls();
-                                      _isPlaying ? _player.pause() : _player.play();
-                                    },
-                                    child: Container(
-                                      width: 48,
-                                      height: 48,
-                                      decoration: BoxDecoration(
-                                        shape: BoxShape.circle,
-                                        border: Border.all(color: Colors.white, width: 2.2),
-                                        color: Colors.black.withValues(alpha: 0.25),
-                                      ),
-                                      child: Center(
-                                        child: Icon(
-                                          _isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                                          color: Colors.white,
-                                          size: 28,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 14),
-                                  IconButton(
-                                    icon: const Icon(Icons.forward_10_rounded, color: Colors.white, size: 28),
-                                    tooltip: '+10s',
-                                    onPressed: () {
-                                      final newPos = _position + const Duration(seconds: 10);
-                                      _aiEngine.invalidateQueue();
-                                      _player.seek(newPos > _duration ? _duration : newPos);
-                                      _showControls();
-                                    },
-                                  ),
-                                ],
-                              ),
-                              // Right: Fit / Fullscreen & More options
-                              Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  IconButton(
-                                    icon: const Icon(Icons.fit_screen_rounded, color: Colors.white, size: 22),
-                                    tooltip: 'Aspect Ratio & Scaling ($_aspectRatio)',
-                                    onPressed: _showAspectRatioMenu,
-                                  ),
-                                  const SizedBox(width: 8),
-                                  IconButton(
-                                    icon: const Icon(Icons.more_horiz_rounded, color: Colors.white, size: 26),
-                                    tooltip: 'More Options',
-                                    onPressed: _showMorePlayerOptionsSheet,
-                                  ),
-                                ],
-                              ),
-                            ],
+                                ),
+                              ],
+                            ),
                           ),
                         ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-
-            // Floating Unlock Button when locked
-            if (_isLocked)
-              Positioned(
-                left: 20,
-                bottom: 30,
-                child: FloatingActionButton.small(
-                  backgroundColor: EDesign.surface.withValues(alpha: 0.9),
-                  foregroundColor: EDesign.warning,
-                  onPressed: () {
-                    setState(() => _isLocked = false);
-                    _showFeedbackMessage('Unlocked', Icons.lock_open);
-                    _showControls();
-                  },
-                  child: const Icon(Icons.lock),
-                ),
-              ),
-
-            // Telemetry Overlay (Fixed unescaped string interpolation)
-            if (_showTelemetry)
-              Positioned(
-                top: 80,
-                left: 16,
-                child: Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: EDesign.surface.withValues(alpha: 0.9),
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: EDesign.border),
-                  ),
-                  child: Text(
-                    'Decoder: ${_decoderPipelineService.currentMode.label} (${_latestDecoderTelemetry?.activeDecoder ?? _decoderPipelineService.activeDecoder})\n'
-                    'Codec: ${_latestDecoderTelemetry?.codec ?? _decoderPipelineService.videoCodec}\n'
-                    'Dropped Frames: ${_latestDecoderTelemetry?.droppedFrames ?? _decoderPipelineService.droppedFrames}\n'
-                    'FPS: ${(_latestDecoderTelemetry?.fps ?? _decoderPipelineService.fps).toStringAsFixed(1)}\n'
-                    'Aspect: $_aspectRatio (Zoom: ${_scale.toStringAsFixed(1)}x)\n'
-                    'Resolution: ${_player.state.width ?? _latestDecoderTelemetry?.width ?? 0}x${_player.state.height ?? _latestDecoderTelemetry?.height ?? 0}\n'
-                    'Video Track: ${_player.state.track.video.title ?? _player.state.track.video.id}\n'
-                    'Audio Track: ${_player.state.track.audio.title ?? _player.state.track.audio.id}\n'
-                    'Audio Bitrate: ${_player.state.audioBitrate ?? "Unknown"}'
-                    '${_latestDecoderTelemetry?.fallbackReason != null ? "\nFallback: ${_latestDecoderTelemetry!.fallbackReason}" : ""}',
-                    style: const TextStyle(
-                      color: EDesign.primary,
-                      fontSize: 11,
-                      fontFamily: 'monospace',
-                    ),
-                  ),
-                ),
-              ),
-
-            // Left Wing Ripple Indicator (-10s Jump)
-            if (_leftWingRipple)
-              Positioned(
-                left: 0,
-                top: 0,
-                bottom: 0,
-                width: MediaQuery.of(context).size.width * 0.33,
-                child: IgnorePointer(
-                  child: AnimatedOpacity(
-                    opacity: _leftWingRipple ? 1.0 : 0.0,
-                    duration: const Duration(milliseconds: 200),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [
-                            EDesign.primary.withValues(alpha: 0.35),
-                            Colors.transparent,
-                          ],
-                        ),
-                        borderRadius: const BorderRadius.horizontal(
-                          right: Radius.circular(100),
-                        ),
-                      ),
-                      child: const Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(Icons.fast_rewind, color: Colors.white, size: 48),
-                            SizedBox(height: 8),
-                            Text(
-                              '-10s',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 18,
-                              ),
-                            ),
-                          ],
-                        ),
                       ),
                     ),
                   ),
-                ),
-              ),
 
-            // Right Wing Ripple Indicator (+10s Jump)
-            if (_rightWingRipple)
-              Positioned(
-                right: 0,
-                top: 0,
-                bottom: 0,
-                width: MediaQuery.of(context).size.width * 0.33,
-                child: IgnorePointer(
-                  child: AnimatedOpacity(
-                    opacity: _rightWingRipple ? 1.0 : 0.0,
-                    duration: const Duration(milliseconds: 200),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [
-                            Colors.transparent,
-                            EDesign.primary.withValues(alpha: 0.35),
-                          ],
-                        ),
-                        borderRadius: const BorderRadius.horizontal(
-                          left: Radius.circular(100),
-                        ),
-                      ),
-                      child: const Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(Icons.fast_forward, color: Colors.white, size: 48),
-                            SizedBox(height: 8),
-                            Text(
-                              '+10s',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 18,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
+                // Video Snapshot Floating Preview Card (VLC Frame Capture Parity)
+                if (_lastSnapshotResult != null &&
+                    _lastSnapshotResult!.previewBytes != null)
+                  Positioned(
+                    key: const Key('snapshot_preview_toast'),
+                    bottom: _controlsVisible ? 110 : 30,
+                    right: 24,
+                    child: _buildSnapshotPreviewCard(_lastSnapshotResult!),
+                  ),
+
+                // VLC Interactive Zoom & Magnifier Viewfinder HUD (magnify.c parity)
+                if (_showZoomViewfinder ||
+                    _interactiveZoomController.state.isActive)
+                  Positioned(
+                    key: const Key('interactive_zoom_viewfinder'),
+                    top: 80,
+                    left: 20,
+                    child: InteractiveZoomViewfinder(
+                      controller: _interactiveZoomController,
+                      onClose: () {
+                        setState(() {
+                          _showZoomViewfinder = false;
+                          _interactiveZoomController.reset();
+                        });
+                      },
                     ),
                   ),
-                ),
-              ),
 
-            // Left-Edge Standalone Thunderbolt Volume HUD (Zero Box, Pure Floating Vector Lightning Meter)
-            if (_showVolumeThunderHud || (_showFeedbackOverlay && _activeFeedbackEvent?.type == GestureFeedbackType.volume))
-              Positioned(
-                left: 36,
-                top: 0,
-                bottom: 0,
-                child: Center(
-                  child: IgnorePointer(
-                    child: AnimatedOpacity(
-                      opacity: (_showVolumeThunderHud || (_showFeedbackOverlay && _activeFeedbackEvent?.type == GestureFeedbackType.volume)) ? 1.0 : 0.0,
-                      duration: const Duration(milliseconds: 150),
-                      child: ThunderboltVolumeHud(
-                        volume: _activeFeedbackEvent?.type == GestureFeedbackType.volume
-                            ? _activeFeedbackEvent!.value
-                            : _player.state.volume,
-                        width: 20.0,
-                        height: 175.0,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-
-            // Right-Edge Standalone Celestial Moon Phase Brightness HUD (Zero Box, Pure Floating Solar Arc)
-            if (_showBrightnessArcHud || (_showFeedbackOverlay && _activeFeedbackEvent?.type == GestureFeedbackType.brightness))
-              Positioned(
-                right: 36,
-                top: 0,
-                bottom: 0,
-                child: Center(
-                  child: IgnorePointer(
-                    child: AnimatedOpacity(
-                      opacity: (_showBrightnessArcHud || (_showFeedbackOverlay && _activeFeedbackEvent?.type == GestureFeedbackType.brightness)) ? 1.0 : 0.0,
-                      duration: const Duration(milliseconds: 150),
-                      child: CelestialBrightnessHud(
-                        brightness: _activeFeedbackEvent?.type == GestureFeedbackType.brightness
-                            ? _activeFeedbackEvent!.value
-                            : _brightness,
-                        width: 64.0,
-                        height: 200.0,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-
-            // Cinematic Gesture Feedback Overlay Card (Non-volume & non-brightness gestures: scrub, zoom, etc.)
-            if (_showFeedbackOverlay && _activeFeedbackEvent != null &&
-                _activeFeedbackEvent!.type != GestureFeedbackType.volume &&
-                _activeFeedbackEvent!.type != GestureFeedbackType.brightness)
-              Positioned(
-                top: 90,
-                left: 0,
-                right: 0,
-                child: Center(
-                  child: IgnorePointer(
-                    child: AnimatedOpacity(
-                      opacity: _showFeedbackOverlay ? 1.0 : 0.0,
-                      duration: const Duration(milliseconds: 150),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-                        decoration: BoxDecoration(
-                          color: EDesign.surface.withValues(alpha: 0.90),
-                          borderRadius: BorderRadius.circular(EDesign.r18),
-                          border: Border.all(
-                            color: EDesign.primary.withValues(alpha: 0.6),
-                            width: 1.2,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.55),
-                              blurRadius: 16,
-                              offset: const Offset(0, 4),
-                            ),
-                          ],
-                        ),
-                        child: _buildGestureFeedbackContent(_activeFeedbackEvent!),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-
-            // Glassmorphic OSD Feedback Pill Overlay (Shortcuts & Player Feedback)
-            if (_showFeedback &&
-                !(_showVolumeThunderHud && (_feedbackText.startsWith('Volume:') || _feedbackText == 'Mute')) &&
-                !(_showBrightnessArcHud && _feedbackText.startsWith('Brightness:')))
-              Positioned(
-                top: 90,
-                left: 0,
-                right: 0,
-                child: Center(
-                  child: IgnorePointer(
-                    child: AnimatedOpacity(
-                      opacity: _showFeedback ? 1.0 : 0.0,
-                      duration: const Duration(milliseconds: 150),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-                        decoration: BoxDecoration(
-                          color: EDesign.surface.withValues(alpha: 0.90),
-                          borderRadius: BorderRadius.circular(EDesign.r18),
-                          border: Border.all(
-                            color: (_feedbackColor ?? EDesign.primary).withValues(alpha: 0.8),
-                            width: 1.2,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: (_feedbackColor != null)
-                                  ? _feedbackColor!.withValues(alpha: 0.4)
-                                  : Colors.black.withValues(alpha: 0.55),
-                              blurRadius: 16,
-                              offset: const Offset(0, 4),
-                            ),
-                          ],
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            if (_feedbackIcon != null) ...[
-                              Icon(_feedbackIcon, color: _feedbackColor ?? EDesign.primary, size: 22),
-                              const SizedBox(width: 8),
-                            ],
-                            Text(
-                              _feedbackText,
-                              style: TextStyle(
-                                color: _feedbackColor ?? Colors.white,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 15,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-
-            // Video Snapshot Floating Preview Card (VLC Frame Capture Parity)
-            if (_lastSnapshotResult != null && _lastSnapshotResult!.previewBytes != null)
-              Positioned(
-                key: const Key('snapshot_preview_toast'),
-                bottom: _controlsVisible ? 110 : 30,
-                right: 24,
-                child: _buildSnapshotPreviewCard(_lastSnapshotResult!),
-              ),
-
-            // VLC Interactive Zoom & Magnifier Viewfinder HUD (magnify.c parity)
-            if (_showZoomViewfinder || _interactiveZoomController.state.isActive)
-              Positioned(
-                key: const Key('interactive_zoom_viewfinder'),
-                top: 80,
-                left: 20,
-                child: InteractiveZoomViewfinder(
-                  controller: _interactiveZoomController,
-                  onClose: () {
-                    setState(() {
-                      _showZoomViewfinder = false;
-                      _interactiveZoomController.reset();
-                    });
-                  },
-                ),
-              ),
-
-            // VLC Teletext (zvbi.c) & Closed Captions (cc.c) OSD Overlay
-            TeletextOsdOverlayWidget(
-              controller: _teletextCcController,
-              onOpenSettings: () {
-                TeletextClosedCaptionsSheet.show(
-                  context,
+                // VLC Teletext (zvbi.c) & Closed Captions (cc.c) OSD Overlay
+                TeletextOsdOverlayWidget(
                   controller: _teletextCcController,
-                );
-              },
-            ),
+                  onOpenSettings: () {
+                    TeletextClosedCaptionsSheet.show(
+                      context,
+                      controller: _teletextCcController,
+                    );
+                  },
+                ),
 
-            // VLC Network Stream Recorder (record.c) Live HUD Badge
-            StreamRecorderBadgeWidget(
-              controller: _streamRecorderController,
-            ),
+                // VLC Network Stream Recorder (record.c) Live HUD Badge
+                StreamRecorderBadgeWidget(
+                  controller: _streamRecorderController,
+                ),
 
-            // Dual Subtitle Active Status Pill
-            if (_dualSubtitleController.isDualActive)
-              Positioned(
-                key: const Key('dual_subtitle_active_badge'),
-                top: _controlsVisible ? 75 : 20,
-                right: 20,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF16162A).withValues(alpha: 0.9),
-                    borderRadius: BorderRadius.circular(EDesign.r8),
-                    border: Border.all(color: const Color(0xFFE741FF).withValues(alpha: 0.7)),
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFFE741FF).withValues(alpha: 0.35),
-                        blurRadius: 10,
+                // Dual Subtitle Active Status Pill
+                if (_dualSubtitleController.isDualActive)
+                  Positioned(
+                    key: const Key('dual_subtitle_active_badge'),
+                    top: _controlsVisible ? 75 : 20,
+                    right: 20,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
                       ),
-                    ],
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.subtitles_rounded, size: 14, color: Color(0xFFE741FF)),
-                      const SizedBox(width: 6),
-                      Text(
-                        'DUAL SUB: ${_formatTrackShortName(_dualSubtitleController.primaryTrack)} ↓ · ${_formatTrackShortName(_dualSubtitleController.secondaryTrack)} ↑',
-                        style: const TextStyle(
-                          color: Color(0xFFE741FF),
-                          fontSize: 10,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 0.6,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF16162A).withValues(alpha: 0.9),
+                        borderRadius: BorderRadius.circular(EDesign.r8),
+                        border: Border.all(
+                          color: const Color(0xFFE741FF).withValues(alpha: 0.7),
                         ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: const Color(0xFFE741FF)
+                                .withValues(alpha: 0.35),
+                            blurRadius: 10,
+                          ),
+                        ],
                       ),
-                    ],
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.subtitles_rounded,
+                            size: 14,
+                            color: Color(0xFFE741FF),
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            'DUAL SUB: ${_formatTrackShortName(_dualSubtitleController.primaryTrack)} ↓ · ${_formatTrackShortName(_dualSubtitleController.secondaryTrack)} ↑',
+                            style: const TextStyle(
+                              color: Color(0xFFE741FF),
+                              fontSize: 10,
+                              fontWeight: FontWeight.bold,
+                              letterSpacing: 0.6,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
-                ),
-              ),
 
-            // VLC Resume Playback Prompt Banner (--qt-continue=1 parity)
-            if (_showResumePrompt && _savedResumePosition != null)
-              Positioned(
-                key: const Key('resume_playback_banner_overlay'),
-                top: _controlsVisible ? 85 : 25,
-                left: 0,
-                right: 0,
-                child: Center(
-                  child: ResumePlaybackBannerWidget(
-                    resumePosition: _savedResumePosition!,
-                    onResume: _handleResumePlayback,
-                    onRestart: _handleRestartPlayback,
-                    onDismiss: () {
-                      if (mounted) setState(() => _showResumePrompt = false);
-                    },
+                // VLC Resume Playback Prompt Banner (--qt-continue=1 parity)
+                if (_showResumePrompt && _savedResumePosition != null)
+                  Positioned(
+                    key: const Key('resume_playback_banner_overlay'),
+                    top: _controlsVisible ? 85 : 25,
+                    left: 0,
+                    right: 0,
+                    child: Center(
+                      child: ResumePlaybackBannerWidget(
+                        resumePosition: _savedResumePosition!,
+                        onResume: _handleResumePlayback,
+                        onRestart: _handleRestartPlayback,
+                        onDismiss: () {
+                          if (mounted) {
+                            setState(() => _showResumePrompt = false);
+                          }
+                        },
+                      ),
+                    ),
                   ),
-                ),
-              ),
 
-            // VLC Undocked / Detached Floating Multi-Window Playlist Panel (--pl-dock-status=0 parity)
-            if (_playlistController.isVisible && _playlistController.isUndocked)
-              Positioned(
-                key: const Key('undocked_playlist_panel_overlay'),
-                left: _playlistController.position.dx,
-                top: _playlistController.position.dy,
-                child: UndockedPlaylistPanelWidget(
-                  controller: _playlistController,
-                  onSelectTrack: _playMediaItem,
-                  onClose: () {
-                    _playlistController.setVisible(false);
-                  },
-                  onDockToggle: () {
-                    _playlistController.setUndocked(false);
-                    _showDockedPlaylistSheet();
-                  },
-                  onImportPlaylist: _handleImportPlaylist,
-                  onExportPlaylist: _handleExportPlaylist,
-                ),
-              ),
-          ],
+                // VLC Undocked / Detached Floating Multi-Window Playlist Panel (--pl-dock-status=0 parity)
+                if (_playlistController.isVisible &&
+                    _playlistController.isUndocked)
+                  Positioned(
+                    key: const Key('undocked_playlist_panel_overlay'),
+                    left: _playlistController.position.dx,
+                    top: _playlistController.position.dy,
+                    child: UndockedPlaylistPanelWidget(
+                      controller: _playlistController,
+                      onSelectTrack: _playMediaItem,
+                      onClose: () {
+                        _playlistController.setVisible(false);
+                      },
+                      onDockToggle: () {
+                        _playlistController.setUndocked(false);
+                        _showDockedPlaylistSheet();
+                      },
+                      onImportPlaylist: _handleImportPlaylist,
+                      onExportPlaylist: _handleExportPlaylist,
+                    ),
+                  ),
+              ],
+            ),
+          ),
         ),
       ),
-    ),
-    ),
-  );
+    );
   }
 
   Widget _buildGestureFeedbackContent(GestureFeedbackEvent event) {
@@ -4993,7 +5701,11 @@ class _PlayerScreenState extends State<PlayerScreen> {
         return Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.brightness_6, color: EDesign.primaryCyan, size: 22),
+            const Icon(
+              Icons.brightness_6,
+              color: EDesign.primaryCyan,
+              size: 22,
+            ),
             const SizedBox(width: 8),
             Text(
               'Brightness: ${event.label}',
@@ -5011,7 +5723,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
                 child: LinearProgressIndicator(
                   value: event.value.clamp(0.0, 1.0),
                   backgroundColor: Colors.white24,
-                  valueColor: const AlwaysStoppedAnimation<Color>(EDesign.primaryCyan),
+                  valueColor: const AlwaysStoppedAnimation<Color>(
+                    EDesign.primaryCyan,
+                  ),
                   minHeight: 6,
                 ),
               ),
@@ -5027,8 +5741,12 @@ class _PlayerScreenState extends State<PlayerScreen> {
               event.value == 0
                   ? Icons.volume_off_rounded
                   : (event.value <= 100
-                      ? (event.value < 50 ? Icons.volume_down_rounded : Icons.volume_up_rounded)
-                      : (event.value <= 200 ? Icons.volume_up_rounded : Icons.warning_amber_rounded)),
+                        ? (event.value < 50
+                              ? Icons.volume_down_rounded
+                              : Icons.volume_up_rounded)
+                        : (event.value <= 200
+                              ? Icons.volume_up_rounded
+                              : Icons.warning_amber_rounded)),
               color: safetyColor,
               size: 22,
             ),
@@ -5074,10 +5792,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
               const SizedBox(width: 8),
               const Text(
                 '(Double-tap to reset)',
-                style: TextStyle(
-                  color: EDesign.textSecondary,
-                  fontSize: 11,
-                ),
+                style: TextStyle(color: EDesign.textSecondary, fontSize: 11),
               ),
             ],
           ],

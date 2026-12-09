@@ -1,25 +1,13 @@
 import 'package:path/path.dart' as p;
+
 import '../../../core/models/media_item.dart';
 import 'media_scanner_service.dart';
 
-enum MediaCategory {
-  all,
-  videos,
-  audio,
-  folders,
-}
+enum MediaCategory { all, videos, audio, folders }
 
-enum SortField {
-  name,
-  date,
-  size,
-  duration,
-}
+enum SortField { name, date, size, duration }
 
-enum SortOrder {
-  ascending,
-  descending,
-}
+enum SortOrder { ascending, descending }
 
 class MediaSearchOptions {
   final String query;
@@ -61,7 +49,10 @@ class MediaSearchEngine {
     if (cleanQuery.isEmpty) return true;
 
     // Tokenize query by whitespace (e.g. "mission impossible 1080p")
-    final tokens = cleanQuery.split(RegExp(r'\s+')).where((t) => t.isNotEmpty).toList();
+    final tokens = cleanQuery
+        .split(RegExp(r'\s+'))
+        .where((t) => t.isNotEmpty)
+        .toList();
     if (tokens.isEmpty) return true;
 
     final lowerName = item.name.toLowerCase();
@@ -81,15 +72,22 @@ class MediaSearchEngine {
   }
 
   /// Filters a list of media items by category
-  static List<MediaItem> filterByCategory(List<MediaItem> items, MediaCategory category) {
+  static List<MediaItem> filterByCategory(
+    List<MediaItem> items,
+    MediaCategory category,
+  ) {
     switch (category) {
       case MediaCategory.all:
       case MediaCategory.folders:
         return items;
       case MediaCategory.videos:
-        return items.where((item) => MediaScannerService.isVideo(item.path)).toList();
+        return items
+            .where((item) => MediaScannerService.isVideo(item.path))
+            .toList();
       case MediaCategory.audio:
-        return items.where((item) => MediaScannerService.isAudio(item.path)).toList();
+        return items
+            .where((item) => MediaScannerService.isAudio(item.path))
+            .toList();
     }
   }
 
@@ -100,7 +98,12 @@ class MediaSearchEngine {
   ) {
     if (query.trim().isEmpty) return groupedFolders;
 
-    final tokens = query.trim().toLowerCase().split(RegExp(r'\s+')).where((t) => t.isNotEmpty).toList();
+    final tokens = query
+        .trim()
+        .toLowerCase()
+        .split(RegExp(r'\s+'))
+        .where((t) => t.isNotEmpty)
+        .toList();
     final Map<String, List<MediaItem>> filtered = {};
 
     groupedFolders.forEach((folderPath, items) {
@@ -108,7 +111,8 @@ class MediaSearchEngine {
       bool matches = true;
 
       for (final token in tokens) {
-        if (!folderName.contains(token) && !folderPath.toLowerCase().contains(token)) {
+        if (!folderName.contains(token) &&
+            !folderPath.toLowerCase().contains(token)) {
           matches = false;
           break;
         }

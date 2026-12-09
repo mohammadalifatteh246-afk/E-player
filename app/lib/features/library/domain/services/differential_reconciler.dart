@@ -1,5 +1,7 @@
 import 'dart:io';
+
 import 'package:path/path.dart' as p;
+
 import '../../../../core/models/media_library_models.dart';
 import '../../../../core/db/media_library_repository.dart';
 import '../../../browser/domain/file_system_service.dart';
@@ -19,7 +21,9 @@ class ReconciliationDiff {
   });
 
   bool get hasChanges =>
-      addedPaths.isNotEmpty || removedRecords.isNotEmpty || modifiedRecords.isNotEmpty;
+      addedPaths.isNotEmpty ||
+      removedRecords.isNotEmpty ||
+      modifiedRecords.isNotEmpty;
 
   @override
   String toString() =>
@@ -54,7 +58,10 @@ class DifferentialReconciler implements IDifferentialReconciler {
     final dir = Directory(directoryPath);
     if (!await dir.exists()) {
       // Directory was removed from disk: all existing files in DB are missing
-      final dbFiles = await repository.getFilesByFolder(folderId, onlyPresent: true);
+      final dbFiles = await repository.getFilesByFolder(
+        folderId,
+        onlyPresent: true,
+      );
       return ReconciliationDiff(
         addedPaths: const [],
         removedRecords: dbFiles,
@@ -67,7 +74,10 @@ class DifferentialReconciler implements IDifferentialReconciler {
     final isExcluded = await fileSystemService.hasNoMedia(directoryPath);
     if (isExcluded) {
       // All existing indexed files in this folder should be soft-deleted
-      final dbFiles = await repository.getFilesByFolder(folderId, onlyPresent: true);
+      final dbFiles = await repository.getFilesByFolder(
+        folderId,
+        onlyPresent: true,
+      );
       return ReconciliationDiff(
         addedPaths: const [],
         removedRecords: dbFiles,
@@ -79,24 +89,30 @@ class DifferentialReconciler implements IDifferentialReconciler {
     // 1. Gather Disk Entries (D) with non-blocking cooperative yielding
     final diskFiles = <String, ({int mtime, int size})>{};
     try {
-      final entries = await dir.list(recursive: false, followLinks: false).toList();
+      final entries = await dir
+          .list(recursive: false, followLinks: false)
+          .toList();
       int count = 0;
 
       for (final entity in entries) {
         count++;
         if (count % 50 == 0) {
           // Cooperative microtask yield to preserve 60/120 FPS UI responsiveness
-          await Future.delayed(Duration.zero);
+          await Future<void>.delayed(Duration.zero);
         }
 
         if (entity is! File) continue;
 
         final basename = p.basename(entity.path);
-        if (!showHidden && (basename.startsWith('.') || basename.startsWith(r'~$'))) {
+        if (!showHidden &&
+            (basename.startsWith('.') || basename.startsWith(r'~$'))) {
           continue;
         }
 
-        final type = fileSystemService.determineNodeType(entity.path, isDirectory: false);
+        final type = fileSystemService.determineNodeType(
+          entity.path,
+          isDirectory: false,
+        );
         if (type != FileNodeType.videoFile && type != FileNodeType.audioFile) {
           continue; // Media whitelist check
         }
@@ -120,7 +136,10 @@ class DifferentialReconciler implements IDifferentialReconciler {
     }
 
     // 2. Gather DB Entries (S)
-    final dbFiles = await repository.getFilesByFolder(folderId, onlyPresent: true);
+    final dbFiles = await repository.getFilesByFolder(
+      folderId,
+      onlyPresent: true,
+    );
     final dbFileMap = <String, FileRecord>{};
     for (final f in dbFiles) {
       dbFileMap[f.mrl] = f;
@@ -144,10 +163,9 @@ class DifferentialReconciler implements IDifferentialReconciler {
       } else {
         // d in D and s in S with identical MRL
         if (diskStat.mtime > dbFile.mtime || diskStat.size != dbFile.size) {
-          modifiedRecords.add(dbFile.copyWith(
-            mtime: diskStat.mtime,
-            size: diskStat.size,
-          ));
+          modifiedRecords.add(
+            dbFile.copyWith(mtime: diskStat.mtime, size: diskStat.size),
+          );
         } else {
           unchangedCount++;
         }

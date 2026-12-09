@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../../ui/theme/e_design_tokens.dart';
 import '../domain/smb_models.dart';
 import '../data/smb_service.dart';
@@ -24,10 +25,8 @@ class SmbShareBrowserSheet extends StatefulWidget {
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
-      builder: (_) => SmbShareBrowserSheet(
-        smbService: smbService,
-        onPlayMrl: onPlayMrl,
-      ),
+      builder: (_) =>
+          SmbShareBrowserSheet(smbService: smbService, onPlayMrl: onPlayMrl),
     );
   }
 
@@ -37,7 +36,9 @@ class SmbShareBrowserSheet extends StatefulWidget {
 
 class _SmbShareBrowserSheetState extends State<SmbShareBrowserSheet> {
   final TextEditingController _hostController = TextEditingController();
-  final TextEditingController _portController = TextEditingController(text: '445');
+  final TextEditingController _portController = TextEditingController(
+    text: '445',
+  );
   final TextEditingController _shareController = TextEditingController();
   final TextEditingController _subPathController = TextEditingController();
   final TextEditingController _domainController = TextEditingController();
@@ -98,8 +99,12 @@ class _SmbShareBrowserSheetState extends State<SmbShareBrowserSheet> {
       port: portNum,
       shareName: _shareController.text.trim(),
       subPath: _subPathController.text.trim(),
-      domain: _domainController.text.trim().isNotEmpty ? _domainController.text.trim() : null,
-      username: _userController.text.trim().isNotEmpty ? _userController.text.trim() : null,
+      domain: _domainController.text.trim().isNotEmpty
+          ? _domainController.text.trim()
+          : null,
+      username: _userController.text.trim().isNotEmpty
+          ? _userController.text.trim()
+          : null,
       password: _passController.text.isNotEmpty ? _passController.text : null,
       isAnonymous: _isAnonymous,
     );
@@ -167,7 +172,9 @@ class _SmbShareBrowserSheetState extends State<SmbShareBrowserSheet> {
       child: Container(
         decoration: BoxDecoration(
           color: EDesign.surface,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(EDesign.r16)),
+          borderRadius: const BorderRadius.vertical(
+            top: Radius.circular(EDesign.r16),
+          ),
           border: Border.all(color: EDesign.border, width: 1),
         ),
         child: SafeArea(
@@ -222,7 +229,9 @@ class _SmbShareBrowserSheetState extends State<SmbShareBrowserSheet> {
                           Text(
                             'VLC smb2.c & dsm LAN Share Ingestion (Ctrl+Shift+M)',
                             style: TextStyle(
-                              color: EDesign.textSecondary.withValues(alpha: 0.8),
+                              color: EDesign.textSecondary.withValues(
+                                alpha: 0.8,
+                              ),
                               fontSize: 12,
                             ),
                           ),
@@ -230,7 +239,10 @@ class _SmbShareBrowserSheetState extends State<SmbShareBrowserSheet> {
                       ),
                     ),
                     IconButton(
-                      icon: const Icon(Icons.close_rounded, color: EDesign.textMuted),
+                      icon: const Icon(
+                        Icons.close_rounded,
+                        color: EDesign.textMuted,
+                      ),
                       onPressed: () => Navigator.of(context).pop(),
                     ),
                   ],
@@ -241,7 +253,11 @@ class _SmbShareBrowserSheetState extends State<SmbShareBrowserSheet> {
                 if (widget.smbService.recentShares.isNotEmpty) ...[
                   Row(
                     children: [
-                      const Icon(Icons.history_rounded, size: 14, color: EDesign.textMuted),
+                      const Icon(
+                        Icons.history_rounded,
+                        size: 14,
+                        color: EDesign.textMuted,
+                      ),
                       const SizedBox(width: 6),
                       Text(
                         'Recent Shares',
@@ -260,7 +276,13 @@ class _SmbShareBrowserSheetState extends State<SmbShareBrowserSheet> {
                           minimumSize: const Size(50, 24),
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         ),
-                        child: const Text('Clear', style: TextStyle(fontSize: 11, color: EDesign.textMuted)),
+                        child: const Text(
+                          'Clear',
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: EDesign.textMuted,
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -272,7 +294,9 @@ class _SmbShareBrowserSheetState extends State<SmbShareBrowserSheet> {
                         return Padding(
                           padding: const EdgeInsets.only(right: 8),
                           child: ActionChip(
-                            key: Key('smb_recent_${recent.config.host}_${recent.config.shareName}'),
+                            key: Key(
+                              'smb_recent_${recent.config.host}_${recent.config.shareName}',
+                            ),
                             label: Text(recent.config.displayTitle),
                             labelStyle: const TextStyle(
                               fontSize: 12,
@@ -355,7 +379,10 @@ class _SmbShareBrowserSheetState extends State<SmbShareBrowserSheet> {
 
                 // 6. Anonymous Toggle Switch
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
                     color: EDesign.elevatedSurface,
                     borderRadius: BorderRadius.circular(EDesign.r8),
@@ -363,7 +390,11 @@ class _SmbShareBrowserSheetState extends State<SmbShareBrowserSheet> {
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.no_accounts_rounded, size: 18, color: EDesign.textSecondary),
+                      const Icon(
+                        Icons.no_accounts_rounded,
+                        size: 18,
+                        color: EDesign.textSecondary,
+                      ),
                       const SizedBox(width: 10),
                       const Expanded(
                         child: Text(
@@ -379,7 +410,9 @@ class _SmbShareBrowserSheetState extends State<SmbShareBrowserSheet> {
                         key: const Key('smb_anonymous_switch'),
                         value: _isAnonymous,
                         activeThumbColor: EDesign.primaryCyan,
-                        activeTrackColor: EDesign.primaryCyan.withValues(alpha: 0.4),
+                        activeTrackColor: EDesign.primaryCyan.withValues(
+                          alpha: 0.4,
+                        ),
                         onChanged: (val) {
                           setState(() {
                             _isAnonymous = val;
@@ -428,11 +461,14 @@ class _SmbShareBrowserSheetState extends State<SmbShareBrowserSheet> {
                     obscureText: _obscurePassword,
                     suffixIcon: IconButton(
                       icon: Icon(
-                        _obscurePassword ? Icons.visibility_off_rounded : Icons.visibility_rounded,
+                        _obscurePassword
+                            ? Icons.visibility_off_rounded
+                            : Icons.visibility_rounded,
                         color: EDesign.textMuted,
                         size: 18,
                       ),
-                      onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+                      onPressed: () =>
+                          setState(() => _obscurePassword = !_obscurePassword),
                     ),
                     onChanged: (_) => setState(() {}),
                   ),
@@ -452,14 +488,19 @@ class _SmbShareBrowserSheetState extends State<SmbShareBrowserSheet> {
                           ? const SizedBox(
                               width: 14,
                               height: 14,
-                              child: CircularProgressIndicator(strokeWidth: 2, color: EDesign.primaryCyan),
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: EDesign.primaryCyan,
+                              ),
                             )
                           : const Icon(Icons.wifi_find_rounded, size: 16),
                       label: Text(_isProbing ? 'Probing...' : 'Test Port 445'),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: EDesign.primaryCyan,
                         side: const BorderSide(color: EDesign.primaryCyan),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(EDesign.r8)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(EDesign.r8),
+                        ),
                       ),
                     ),
                     if (_probeSuccess != null)
@@ -467,18 +508,26 @@ class _SmbShareBrowserSheetState extends State<SmbShareBrowserSheet> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(
-                            _probeSuccess! ? Icons.check_circle_rounded : Icons.cancel_rounded,
+                            _probeSuccess!
+                                ? Icons.check_circle_rounded
+                                : Icons.cancel_rounded,
                             size: 16,
-                            color: _probeSuccess! ? EDesign.success : EDesign.danger,
+                            color: _probeSuccess!
+                                ? EDesign.success
+                                : EDesign.danger,
                           ),
                           const SizedBox(width: 6),
                           Text(
-                            _probeSuccess! ? 'Reachable (Port Open)' : 'Unreachable / Timeout',
+                            _probeSuccess!
+                                ? 'Reachable (Port Open)'
+                                : 'Unreachable / Timeout',
                             key: const Key('smb_probe_status'),
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
-                              color: _probeSuccess! ? EDesign.success : EDesign.danger,
+                              color: _probeSuccess!
+                                  ? EDesign.success
+                                  : EDesign.danger,
                             ),
                           ),
                         ],
@@ -510,13 +559,19 @@ class _SmbShareBrowserSheetState extends State<SmbShareBrowserSheet> {
                     children: [
                       Row(
                         children: [
-                          const Icon(Icons.link_rounded, size: 14, color: EDesign.textMuted),
+                          const Icon(
+                            Icons.link_rounded,
+                            size: 14,
+                            color: EDesign.textMuted,
+                          ),
                           const SizedBox(width: 6),
                           Text(
                             'Generated VLC MRL',
                             style: TextStyle(
                               fontSize: 11,
-                              color: EDesign.textSecondary.withValues(alpha: 0.8),
+                              color: EDesign.textSecondary.withValues(
+                                alpha: 0.8,
+                              ),
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -553,7 +608,10 @@ class _SmbShareBrowserSheetState extends State<SmbShareBrowserSheet> {
                           Navigator.of(context).pop();
                         }
                       },
-                      child: const Text('Cancel', style: TextStyle(color: EDesign.textMuted)),
+                      child: const Text(
+                        'Cancel',
+                        style: TextStyle(color: EDesign.textMuted),
+                      ),
                     ),
                     ElevatedButton.icon(
                       key: const Key('smb_connect_button'),
@@ -566,7 +624,10 @@ class _SmbShareBrowserSheetState extends State<SmbShareBrowserSheet> {
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(EDesign.r8),
                         ),
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 12,
+                        ),
                       ),
                     ),
                   ],
@@ -607,17 +668,27 @@ class _SmbShareBrowserSheetState extends State<SmbShareBrowserSheet> {
           key: key,
           obscureText: obscureText,
           keyboardType: keyboardType,
-          style: const TextStyle(color: EDesign.textPrimary, fontSize: 13, fontFamily: 'Consolas'),
+          style: const TextStyle(
+            color: EDesign.textPrimary,
+            fontSize: 13,
+            fontFamily: 'Consolas',
+          ),
           onChanged: onChanged,
           decoration: InputDecoration(
             isDense: true,
             hintText: hint,
-            hintStyle: TextStyle(color: EDesign.textMuted.withValues(alpha: 0.6), fontSize: 12),
+            hintStyle: TextStyle(
+              color: EDesign.textMuted.withValues(alpha: 0.6),
+              fontSize: 12,
+            ),
             prefixIcon: Icon(icon, size: 16, color: EDesign.textMuted),
             suffixIcon: suffixIcon,
             filled: true,
             fillColor: EDesign.elevatedSurface,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 10,
+              vertical: 10,
+            ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(EDesign.r8),
               borderSide: const BorderSide(color: EDesign.border),

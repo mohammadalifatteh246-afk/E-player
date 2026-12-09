@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:flutter/foundation.dart';
+
 import '../models/dlna_models.dart';
 import 'network_media_service.dart';
 
@@ -15,21 +17,29 @@ abstract class DlnaHttpTransport {
 class DefaultDlnaHttpTransport implements DlnaHttpTransport {
   final HttpClient _client;
 
-  DefaultDlnaHttpTransport({HttpClient? client}) : _client = client ?? HttpClient();
+  DefaultDlnaHttpTransport({HttpClient? client})
+    : _client = client ?? HttpClient();
 
   @override
   Future<String> fetchXml(Uri uri) async {
-    final request = await _client.getUrl(uri).timeout(const Duration(seconds: 4));
+    final request = await _client
+        .getUrl(uri)
+        .timeout(const Duration(seconds: 4));
     final response = await request.close();
     if (response.statusCode >= 400) {
-      throw HttpException('Failed to fetch DLNA XML descriptor (${response.statusCode})', uri: uri);
+      throw HttpException(
+        'Failed to fetch DLNA XML descriptor (${response.statusCode})',
+        uri: uri,
+      );
     }
     return await utf8.decoder.bind(response).join();
   }
 
   @override
   Future<String> postSoap(Uri uri, String soapAction, String body) async {
-    final request = await _client.postUrl(uri).timeout(const Duration(seconds: 5));
+    final request = await _client
+        .postUrl(uri)
+        .timeout(const Duration(seconds: 5));
     request.headers.set('Content-Type', 'text/xml; charset="utf-8"');
     request.headers.set('SOAPACTION', '"$soapAction"');
     request.write(body);
@@ -40,8 +50,10 @@ class DefaultDlnaHttpTransport implements DlnaHttpTransport {
 
 /// Service that discovers, inspects, and browses DLNA/UPnP Media Servers on the local network (VLC parity).
 class DlnaService extends ChangeNotifier {
-  static const String kMediaServerType = 'urn:schemas-upnp-org:device:MediaServer:1';
-  static const String kContentDirectoryService = 'urn:schemas-upnp-org:service:ContentDirectory:1';
+  static const String kMediaServerType =
+      'urn:schemas-upnp-org:device:MediaServer:1';
+  static const String kContentDirectoryService =
+      'urn:schemas-upnp-org:service:ContentDirectory:1';
 
   final DlnaHttpTransport transport;
   final NetworkMediaService _mediaService;
@@ -53,8 +65,8 @@ class DlnaService extends ChangeNotifier {
     DlnaHttpTransport? transport,
     NetworkMediaService? mediaService,
     bool includeDemoServers = true,
-  })  : transport = transport ?? DefaultDlnaHttpTransport(),
-        _mediaService = mediaService ?? NetworkMediaService() {
+  }) : transport = transport ?? DefaultDlnaHttpTransport(),
+       _mediaService = mediaService ?? NetworkMediaService() {
     if (includeDemoServers) {
       _initDemoServers();
     }
@@ -65,26 +77,32 @@ class DlnaService extends ChangeNotifier {
 
   void _initDemoServers() {
     // Standard LAN default DLNA servers for instant discovery / fallback
-    registerServer(const DlnaMediaServer(
-      id: 'uuid:plex-media-server-01',
-      friendlyName: 'Plex Media Server (Living Room)',
-      host: '192.168.1.120',
-      port: 32469,
-      locationUrl: 'http://192.168.1.120:32469/DeviceDescription.xml',
-      contentDirectoryControlUrl: 'http://192.168.1.120:32469/ContentDirectory/control',
-      manufacturer: 'Plex, Inc.',
-      modelName: 'Plex Media Server',
-    ));
-    registerServer(const DlnaMediaServer(
-      id: 'uuid:synology-nas-ds920',
-      friendlyName: 'Synology NAS (DiskStation)',
-      host: '192.168.1.150',
-      port: 50001,
-      locationUrl: 'http://192.168.1.150:50001/desc/device.xml',
-      contentDirectoryControlUrl: 'http://192.168.1.150:50001/ContentDir/control',
-      manufacturer: 'Synology',
-      modelName: 'DS920+ MediaStation',
-    ));
+    registerServer(
+      const DlnaMediaServer(
+        id: 'uuid:plex-media-server-01',
+        friendlyName: 'Plex Media Server (Living Room)',
+        host: '192.168.1.120',
+        port: 32469,
+        locationUrl: 'http://192.168.1.120:32469/DeviceDescription.xml',
+        contentDirectoryControlUrl:
+            'http://192.168.1.120:32469/ContentDirectory/control',
+        manufacturer: 'Plex, Inc.',
+        modelName: 'Plex Media Server',
+      ),
+    );
+    registerServer(
+      const DlnaMediaServer(
+        id: 'uuid:synology-nas-ds920',
+        friendlyName: 'Synology NAS (DiskStation)',
+        host: '192.168.1.150',
+        port: 50001,
+        locationUrl: 'http://192.168.1.150:50001/desc/device.xml',
+        contentDirectoryControlUrl:
+            'http://192.168.1.150:50001/ContentDir/control',
+        manufacturer: 'Synology',
+        modelName: 'DS920+ MediaStation',
+      ),
+    );
   }
 
   void registerServer(DlnaMediaServer server) {
@@ -134,16 +152,23 @@ class DlnaService extends ChangeNotifier {
       return null;
     }
 
-    final friendlyName = _extractTag(xmlContent, 'friendlyName') ??
+    final friendlyName =
+        _extractTag(xmlContent, 'friendlyName') ??
         _extractTag(xmlContent, 'title') ??
         'DLNA Media Server (${locationUri.host})';
     final manufacturer = _extractTag(xmlContent, 'manufacturer');
     final modelName = _extractTag(xmlContent, 'modelName');
-    final udn = _extractTag(xmlContent, 'UDN') ?? 'uuid:${locationUri.host}:${locationUri.port}';
+    final udn =
+        _extractTag(xmlContent, 'UDN') ??
+        'uuid:${locationUri.host}:${locationUri.port}';
 
     // Locate ContentDirectory service control URL
     String controlPath = '';
-    final serviceRegex = RegExp(r'<service\b[^>]*>(.*?)</service>', caseSensitive: false, dotAll: true);
+    final serviceRegex = RegExp(
+      r'<service\b[^>]*>(.*?)</service>',
+      caseSensitive: false,
+      dotAll: true,
+    );
     for (final match in serviceRegex.allMatches(xmlContent)) {
       final serviceBlock = match.group(1) ?? '';
       final serviceType = _extractTag(serviceBlock, 'serviceType') ?? '';
@@ -203,7 +228,11 @@ class DlnaService extends ChangeNotifier {
   }) async {
     try {
       final uri = Uri.parse(server.contentDirectoryControlUrl);
-      final body = buildBrowseSoapBody(objectId: objectId, startIndex: startIndex, count: count);
+      final body = buildBrowseSoapBody(
+        objectId: objectId,
+        startIndex: startIndex,
+        count: count,
+      );
 
       final responseXml = await transport.postSoap(
         uri,
@@ -213,8 +242,10 @@ class DlnaService extends ChangeNotifier {
 
       // Extract DIDL-Lite from <Result> tag
       final didlXml = _extractTag(responseXml, 'Result') ?? '';
-      final totalMatches = int.tryParse(_extractTag(responseXml, 'TotalMatches') ?? '0') ?? 0;
-      final numberReturned = int.tryParse(_extractTag(responseXml, 'NumberReturned') ?? '0') ?? 0;
+      final totalMatches =
+          int.tryParse(_extractTag(responseXml, 'TotalMatches') ?? '0') ?? 0;
+      final numberReturned =
+          int.tryParse(_extractTag(responseXml, 'NumberReturned') ?? '0') ?? 0;
 
       final items = _mediaService.parseDidlLiteXml(
         didlXml,
@@ -235,7 +266,9 @@ class DlnaService extends ChangeNotifier {
   }
 
   /// Triggers SSDP multicast scan on LAN
-  Future<void> startDiscovery({Duration timeout = const Duration(seconds: 3)}) async {
+  Future<void> startDiscovery({
+    Duration timeout = const Duration(seconds: 3),
+  }) async {
     _isScanning = true;
     notifyListeners();
 
@@ -269,7 +302,7 @@ class DlnaService extends ChangeNotifier {
           }
         });
 
-        await Future.delayed(timeout);
+        await Future<void>.delayed(timeout);
         await sub.cancel();
       } finally {
         socket?.close();
@@ -303,7 +336,11 @@ class DlnaService extends ChangeNotifier {
   }
 
   static String? _extractTag(String xml, String tagName) {
-    final regex = RegExp('<$tagName\\b[^>]*>(.*?)</$tagName>', caseSensitive: false, dotAll: true);
+    final regex = RegExp(
+      '<$tagName\\b[^>]*>(.*?)</$tagName>',
+      caseSensitive: false,
+      dotAll: true,
+    );
     final match = regex.firstMatch(xml);
     return match?.group(1)?.trim();
   }

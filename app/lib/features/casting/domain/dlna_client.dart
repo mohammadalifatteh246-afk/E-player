@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 
 /// Client that dispatches UPnP AVTransport SOAP actions to DLNA Smart TVs.
@@ -25,7 +26,8 @@ class DlnaClient {
         '&lt;res protocolInfo=&quot;http-get:*:video/mp4:*&quot;&gt;$streamUrl&lt;/res&gt;'
         '&lt;/item&gt;&lt;/DIDL-Lite&gt;';
 
-    final body = '<?xml version="1.0" encoding="utf-8"?>\r\n'
+    final body =
+        '<?xml version="1.0" encoding="utf-8"?>\r\n'
         '<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" s:encodingStyle="http://schemas.xmlsoap.org/soap/encoding/">\r\n'
         '  <s:Body>\r\n'
         '    <u:SetAVTransportURI xmlns:u="urn:schemas-upnp-org:service:AVTransport:1">\r\n'
@@ -41,7 +43,8 @@ class DlnaClient {
 
   /// Sends Play action to start playback on the TV.
   Future<bool> play(String controlUrl) async {
-    final body = '<?xml version="1.0" encoding="utf-8"?>\r\n'
+    final body =
+        '<?xml version="1.0" encoding="utf-8"?>\r\n'
         '<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" s:encodingStyle="http://schemas.xmlsoap.org/soap/encoding/">\r\n'
         '  <s:Body>\r\n'
         '    <u:Play xmlns:u="urn:schemas-upnp-org:service:AVTransport:1">\r\n'
@@ -56,7 +59,8 @@ class DlnaClient {
 
   /// Sends Pause action to pause playback on the TV.
   Future<bool> pause(String controlUrl) async {
-    final body = '<?xml version="1.0" encoding="utf-8"?>\r\n'
+    final body =
+        '<?xml version="1.0" encoding="utf-8"?>\r\n'
         '<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" s:encodingStyle="http://schemas.xmlsoap.org/soap/encoding/">\r\n'
         '  <s:Body>\r\n'
         '    <u:Pause xmlns:u="urn:schemas-upnp-org:service:AVTransport:1">\r\n'
@@ -70,7 +74,8 @@ class DlnaClient {
 
   /// Sends Stop action to stop playback on the TV.
   Future<bool> stop(String controlUrl) async {
-    final body = '<?xml version="1.0" encoding="utf-8"?>\r\n'
+    final body =
+        '<?xml version="1.0" encoding="utf-8"?>\r\n'
         '<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" s:encodingStyle="http://schemas.xmlsoap.org/soap/encoding/">\r\n'
         '  <s:Body>\r\n'
         '    <u:Stop xmlns:u="urn:schemas-upnp-org:service:AVTransport:1">\r\n'
@@ -91,7 +96,10 @@ class DlnaClient {
       final uri = Uri.parse(controlUrl);
       final req = await client.postUrl(uri).timeout(const Duration(seconds: 4));
       req.headers.set('Content-Type', 'text/xml; charset="utf-8"');
-      req.headers.set('SOAPACTION', '"urn:schemas-upnp-org:service:AVTransport:1#$action"');
+      req.headers.set(
+        'SOAPACTION',
+        '"urn:schemas-upnp-org:service:AVTransport:1#$action"',
+      );
 
       final bytes = utf8.encode(body);
       req.contentLength = bytes.length;

@@ -58,15 +58,20 @@ class SubtitleResult {
     // }
     final attributes = json['attributes'] as Map<String, dynamic>? ?? json;
 
-    String id = json['id']?.toString() ?? attributes['subtitle_id']?.toString() ?? '';
-    
+    String id =
+        json['id']?.toString() ?? attributes['subtitle_id']?.toString() ?? '';
+
     // File list & file name extraction
     String fileName = '';
     int? fileId;
-    if (attributes['files'] is List && (attributes['files'] as List).isNotEmpty) {
-      final firstFile = (attributes['files'] as List).first as Map<String, dynamic>;
+    if (attributes['files'] is List &&
+        (attributes['files'] as List).isNotEmpty) {
+      final firstFile =
+          (attributes['files'] as List).first as Map<String, dynamic>;
       fileName = firstFile['file_name']?.toString() ?? '';
-      fileId = firstFile['file_id'] is int ? firstFile['file_id'] as int : int.tryParse(firstFile['file_id']?.toString() ?? '');
+      fileId = firstFile['file_id'] is int
+          ? firstFile['file_id'] as int
+          : int.tryParse(firstFile['file_id']?.toString() ?? '');
     }
     if (fileName.isEmpty) {
       fileName = attributes['file_name']?.toString() ?? 'subtitle.srt';
@@ -74,7 +79,8 @@ class SubtitleResult {
 
     // Language
     final lang = attributes['language']?.toString() ?? 'en';
-    final langName = attributes['language_name']?.toString() ?? _resolveLanguageName(lang);
+    final langName =
+        attributes['language_name']?.toString() ?? _resolveLanguageName(lang);
 
     // Rating
     double rating = 0.0;
@@ -87,7 +93,8 @@ class SubtitleResult {
 
     // Download count
     int downloadCount = 0;
-    final rawDownloads = attributes['download_count'] ?? attributes['downloads'];
+    final rawDownloads =
+        attributes['download_count'] ?? attributes['downloads'];
     if (rawDownloads is int) {
       downloadCount = rawDownloads;
     } else if (rawDownloads is String) {
@@ -98,7 +105,10 @@ class SubtitleResult {
     final format = attributes['format']?.toString().toLowerCase() ?? 'srt';
 
     // Download URL
-    final downloadUrl = attributes['url']?.toString() ?? attributes['download_url']?.toString() ?? '';
+    final downloadUrl =
+        attributes['url']?.toString() ??
+        attributes['download_url']?.toString() ??
+        '';
 
     // Hearing impaired
     final hearingImpaired = attributes['hearing_impaired'] == true;
@@ -256,10 +266,7 @@ class MovieHashResult {
   final String hash;
   final int byteSize;
 
-  const MovieHashResult({
-    required this.hash,
-    required this.byteSize,
-  });
+  const MovieHashResult({required this.hash, required this.byteSize});
 
   @override
   bool operator ==(Object other) {

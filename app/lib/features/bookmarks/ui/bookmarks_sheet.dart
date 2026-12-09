@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:media_kit/media_kit.dart';
+
 import '../../../ui/theme/e_design_tokens.dart';
 import '../data/bookmark_service.dart';
 import 'bookmark_edit_dialog.dart';
@@ -103,7 +104,11 @@ class _BookmarksSheetState extends State<BookmarksSheet> {
             SizedBox(width: 8),
             Text(
               'Add Bookmark',
-              style: TextStyle(color: EDesign.textPrimary, fontSize: 16, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                color: EDesign.textPrimary,
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ],
         ),
@@ -125,7 +130,10 @@ class _BookmarksSheetState extends State<BookmarksSheet> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel', style: TextStyle(color: EDesign.textSecondary)),
+            child: const Text(
+              'Cancel',
+              style: TextStyle(color: EDesign.textSecondary),
+            ),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -212,7 +220,9 @@ class _BookmarksSheetState extends State<BookmarksSheet> {
       ),
       decoration: BoxDecoration(
         color: EDesign.surface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(EDesign.r24)),
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(EDesign.r24),
+        ),
         border: Border.all(color: EDesign.border),
       ),
       child: Material(
@@ -238,7 +248,11 @@ class _BookmarksSheetState extends State<BookmarksSheet> {
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Row(
                 children: [
-                  const Icon(Icons.bookmark_outline_rounded, color: EDesign.primary, size: 22),
+                  const Icon(
+                    Icons.bookmark_outline_rounded,
+                    color: EDesign.primary,
+                    size: 22,
+                  ),
                   const SizedBox(width: 10),
                   const Text(
                     'CHAPTERS & BOOKMARKS',
@@ -252,16 +266,25 @@ class _BookmarksSheetState extends State<BookmarksSheet> {
                   const Spacer(),
                   if (bookmarks.isNotEmpty)
                     IconButton(
-                      icon: const Icon(Icons.file_upload_outlined, color: EDesign.primary, size: 20),
+                      icon: const Icon(
+                        Icons.file_upload_outlined,
+                        color: EDesign.primary,
+                        size: 20,
+                      ),
                       tooltip: 'Export Bookmarks',
                       onPressed: () => _openExportDialog(bookmarks),
                     ),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 2,
+                    ),
                     decoration: BoxDecoration(
                       color: EDesign.primary.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(EDesign.r8),
-                      border: Border.all(color: EDesign.primary.withValues(alpha: 0.4)),
+                      border: Border.all(
+                        color: EDesign.primary.withValues(alpha: 0.4),
+                      ),
                     ),
                     child: Text(
                       '${bookmarks.length} Pips',
@@ -274,7 +297,11 @@ class _BookmarksSheetState extends State<BookmarksSheet> {
                   ),
                   const SizedBox(width: 8),
                   IconButton(
-                    icon: const Icon(Icons.close, color: EDesign.textSecondary, size: 20),
+                    icon: const Icon(
+                      Icons.close,
+                      color: EDesign.textSecondary,
+                      size: 20,
+                    ),
                     onPressed: () => Navigator.pop(context),
                   ),
                 ],
@@ -300,7 +327,10 @@ class _BookmarksSheetState extends State<BookmarksSheet> {
                   icon: const Icon(Icons.add_location_alt_outlined, size: 18),
                   label: Text(
                     'Mark Current Time (${_formatDuration(currentPos)})',
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 13,
+                    ),
                   ),
                   onPressed: _addNewBookmark,
                 ),
@@ -312,7 +342,10 @@ class _BookmarksSheetState extends State<BookmarksSheet> {
             Flexible(
               child: bookmarks.isEmpty
                   ? Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 24),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 36,
+                        horizontal: 24,
+                      ),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -344,13 +377,18 @@ class _BookmarksSheetState extends State<BookmarksSheet> {
                     )
                   : ListView.separated(
                       shrinkWrap: true,
-                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 20,
+                        vertical: 8,
+                      ),
                       itemCount: bookmarks.length,
                       separatorBuilder: (_, _) => const SizedBox(height: 8),
                       itemBuilder: (context, index) {
                         final bm = bookmarks[index];
                         final isNearby =
-                            (currentPos.inMilliseconds - bm.timestampMs).abs() <= 2000;
+                            (currentPos.inMilliseconds - bm.timestampMs)
+                                .abs() <=
+                            2000;
 
                         return Container(
                           decoration: BoxDecoration(
@@ -367,14 +405,25 @@ class _BookmarksSheetState extends State<BookmarksSheet> {
                           child: Material(
                             color: Colors.transparent,
                             child: ListTile(
-                              contentPadding:
-                                  const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 2,
+                              ),
                               leading: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 4,
+                                ),
                                 decoration: BoxDecoration(
-                                  color: _hexToColor(bm.colorHex).withValues(alpha: 0.2),
-                                  borderRadius: BorderRadius.circular(EDesign.r8),
-                                  border: Border.all(color: _hexToColor(bm.colorHex).withValues(alpha: 0.6)),
+                                  color: _hexToColor(bm.colorHex)
+                                      .withValues(alpha: 0.2),
+                                  borderRadius: BorderRadius.circular(
+                                    EDesign.r8,
+                                  ),
+                                  border: Border.all(
+                                    color: _hexToColor(bm.colorHex)
+                                        .withValues(alpha: 0.6),
+                                  ),
                                 ),
                                 child: Text(
                                   bm.formattedRange,
@@ -398,14 +447,25 @@ class _BookmarksSheetState extends State<BookmarksSheet> {
                                       ),
                                     ),
                                   ),
-                                  if (bm.category.isNotEmpty && bm.category != 'general')
+                                  if (bm.category.isNotEmpty &&
+                                      bm.category != 'general')
                                     Container(
                                       margin: const EdgeInsets.only(left: 6),
-                                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 6,
+                                        vertical: 1.5,
+                                      ),
                                       decoration: BoxDecoration(
-                                        color: EDesign.primary.withValues(alpha: 0.15),
+                                        color: EDesign.primary.withValues(
+                                          alpha: 0.15,
+                                        ),
                                         borderRadius: BorderRadius.circular(4),
-                                        border: Border.all(color: EDesign.primary.withValues(alpha: 0.3), width: 0.6),
+                                        border: Border.all(
+                                          color: EDesign.primary.withValues(
+                                            alpha: 0.3,
+                                          ),
+                                          width: 0.6,
+                                        ),
                                       ),
                                       child: Text(
                                         bm.category.toUpperCase(),
@@ -418,7 +478,8 @@ class _BookmarksSheetState extends State<BookmarksSheet> {
                                     ),
                                 ],
                               ),
-                              subtitle: bm.note != null && bm.note!.trim().isNotEmpty
+                              subtitle:
+                                  bm.note != null && bm.note!.trim().isNotEmpty
                                   ? Padding(
                                       padding: const EdgeInsets.only(top: 3),
                                       child: Text(
@@ -436,16 +497,23 @@ class _BookmarksSheetState extends State<BookmarksSheet> {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   IconButton(
-                                    icon: const Icon(Icons.edit_note_outlined, size: 18),
+                                    icon: const Icon(
+                                      Icons.edit_note_outlined,
+                                      size: 18,
+                                    ),
                                     color: EDesign.textSecondary,
                                     tooltip: 'Annotate / Edit',
                                     onPressed: () => _editBookmark(bm),
                                   ),
                                   IconButton(
-                                    icon: const Icon(Icons.delete_outline, size: 16),
+                                    icon: const Icon(
+                                      Icons.delete_outline,
+                                      size: 16,
+                                    ),
                                     color: Colors.redAccent,
                                     tooltip: 'Delete',
-                                    onPressed: () => _service.removeBookmark(bm.id),
+                                    onPressed: () =>
+                                        _service.removeBookmark(bm.id),
                                   ),
                                 ],
                               ),

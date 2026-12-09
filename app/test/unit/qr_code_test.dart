@@ -1,4 +1,5 @@
 import 'dart:ui';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:app/features/web_remote/data/qr_code_generator.dart';
 

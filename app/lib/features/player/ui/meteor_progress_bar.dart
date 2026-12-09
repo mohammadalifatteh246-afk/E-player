@@ -1,5 +1,8 @@
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+
+import '../../../ui/theme/e_design_tokens.dart';
 
 /// Single normalized component of the vector meteor playhead.
 class MeteorComponent {
@@ -51,27 +54,457 @@ class _MeteorProgressBarState extends State<MeteorProgressBar>
   double? _dragFraction;
 
   static const List<MeteorComponent> meteorComponents = [
-    MeteorComponent(type: 4, tailX: 0.675, points: [0.675, 0.9808, 0.6937, 1.0, 0.7562, 1.0, 0.775, 0.9808]),
-    MeteorComponent(type: 0, tailX: 0.5312, points: [0.5312, 0.9808, 0.5437, 1.0, 0.6125, 0.9808]),
-    MeteorComponent(type: 0, tailX: 0.3312, points: [0.3312, 0.8269, 0.35, 0.8269, 0.3563, 0.8462, 0.5312, 0.8462, 0.5375, 0.8269, 0.5563, 0.8269, 0.5375, 0.8269, 0.5312, 0.8077, 0.3563, 0.8077, 0.35, 0.8269]),
-    MeteorComponent(type: 0, tailX: 0.125, points: [0.125, 0.8269, 0.1375, 0.8269, 0.1437, 0.8462, 0.25, 0.8462, 0.2562, 0.8269, 0.2687, 0.8269, 0.2562, 0.8269, 0.25, 0.8077, 0.1437, 0.8077, 0.1375, 0.8269]),
-    MeteorComponent(type: 0, tailX: 0.2188, points: [0.2188, 0.6923, 0.3688, 0.7308, 0.575, 0.7115, 0.5875, 0.6923, 0.5312, 0.6923, 0.525, 0.6731, 0.2812, 0.6731, 0.275, 0.6923]),
-    MeteorComponent(type: 0, tailX: 0.0813, points: [0.0813, 0.7115, 0.1375, 0.6923, 0.125, 0.6731, 0.0938, 0.6731]),
-    MeteorComponent(type: 4, tailX: 0.675, points: [0.675, 0.5577, 0.6937, 0.5769, 0.7063, 0.5962, 0.7, 0.5385, 0.6875, 0.5577]),
-    MeteorComponent(type: 0, tailX: 0.3812, points: [0.3812, 0.5577, 0.4375, 0.5769, 0.4437, 0.5962, 0.5625, 0.5962, 0.5687, 0.5769, 0.625, 0.5577, 0.575, 0.5577, 0.5687, 0.5385, 0.4375, 0.5385, 0.4313, 0.5577]),
-    MeteorComponent(type: 0, tailX: 0.0437, points: [0.0437, 0.5577, 0.0563, 0.5769, 0.1375, 0.5962, 0.2125, 0.5962, 0.2188, 0.5769, 0.3, 0.5577, 0.2313, 0.5577, 0.225, 0.5385, 0.1187, 0.5385, 0.1125, 0.5577]),
-    MeteorComponent(type: 0, tailX: 0.5813, points: [0.5813, 0.4423, 0.6062, 0.4423, 0.6125, 0.4615, 0.7, 0.4038, 0.6312, 0.4038, 0.625, 0.4231]),
-    MeteorComponent(type: 0, tailX: 0.4125, points: [0.4125, 0.4423, 0.4313, 0.4615, 0.5125, 0.4423, 0.4938, 0.4231, 0.4875, 0.4038, 0.4437, 0.4038, 0.4375, 0.4231]),
-    MeteorComponent(type: 0, tailX: 0.0, points: [0.0, 0.4423, 0.0625, 0.4423, 0.0688, 0.4615, 0.2812, 0.4615, 0.2875, 0.4423, 0.3438, 0.4423, 0.3312, 0.4423, 0.325, 0.4231, 0.2188, 0.4038, 0.1313, 0.4038, 0.025, 0.4231, 0.0187, 0.4423]),
-    MeteorComponent(type: 0, tailX: 0.2562, points: [0.2562, 0.3077, 0.2938, 0.3077, 0.3, 0.3269, 0.5062, 0.3269, 0.5125, 0.3077, 0.55, 0.3077, 0.5312, 0.3077, 0.525, 0.2885, 0.2812, 0.2885, 0.275, 0.3077]),
-    MeteorComponent(type: 0, tailX: 0.0437, points: [0.0437, 0.3077, 0.0625, 0.3077, 0.0688, 0.3269, 0.1562, 0.3269, 0.1625, 0.3077, 0.1812, 0.3077, 0.1688, 0.3077, 0.1625, 0.2885, 0.0563, 0.2885]),
-    MeteorComponent(type: 0, tailX: 0.1125, points: [0.1125, 0.1731, 0.125, 0.1731, 0.1313, 0.1923, 0.2437, 0.1923, 0.2562, 0.1731, 0.2437, 0.1731, 0.2375, 0.1538, 0.1375, 0.1538, 0.1313, 0.1731]),
-    MeteorComponent(type: 1, tailX: 0.3312, points: [0.95, 0.6154, 0.9563, 0.4808, 0.9375, 0.3077, 0.8562, 0.1346, 0.75, 0.1923, 0.7625, 0.1538, 0.3312, 0.1731, 0.7562, 0.2115, 0.7312, 0.3077, 0.625, 0.3077, 0.725, 0.3654, 0.7188, 0.6731, 0.6625, 0.6923, 0.7063, 0.7308, 0.7312, 0.6923, 0.7562, 0.7885, 0.6188, 0.8269, 0.8625, 0.8654, 0.9125, 0.7885]),
-    MeteorComponent(type: 4, tailX: 0.75, points: [0.75, 0.8077, 0.7625, 0.7885, 0.775, 0.8269, 0.7625, 0.8462]),
-    MeteorComponent(type: 3, tailX: 0.9062, points: [0.9125, 0.2692, 0.9313, 0.3269, 0.9437, 0.4038, 0.9437, 0.5962, 0.9313, 0.6731, 0.9125, 0.7308, 0.9062, 0.6923, 0.9187, 0.6538, 0.9313, 0.5577, 0.9313, 0.4423, 0.9187, 0.3462, 0.9062, 0.3077]),
-    MeteorComponent(type: 4, tailX: 0.8812, points: [0.8812, 0.2308, 0.8938, 0.2115, 0.9125, 0.2692, 0.9, 0.2885]),
-    MeteorComponent(type: 2, tailX: 0.8438, points: [0.8625, 0.0192, 0.8438, 0.0385, 0.8625, 0.0385, 0.9062, 0.0962, 0.9563, 0.25, 0.975, 0.3846, 0.9812, 0.5385, 0.975, 0.6346, 0.9313, 0.8462, 0.85, 0.9808, 0.8938, 0.9615, 0.9313, 0.9038, 0.975, 0.7692, 1.0, 0.5385, 0.9938, 0.3654, 0.975, 0.2308, 0.9313, 0.0962, 0.8938, 0.0385]),
-    MeteorComponent(type: 0, tailX: 0.5938, points: [0.5938, 0.0192, 0.6375, 0.0385, 0.6438, 0.0577, 0.725, 0.0577, 0.7312, 0.0385, 0.7688, 0.0192, 0.7438, 0.0192, 0.7375, 0.0, 0.625, 0.0, 0.6188, 0.0192]),
+    MeteorComponent(
+      type: 4,
+      tailX: 0.675,
+      points: [0.675, 0.9808, 0.6937, 1.0, 0.7562, 1.0, 0.775, 0.9808],
+    ),
+    MeteorComponent(
+      type: 0,
+      tailX: 0.5312,
+      points: [0.5312, 0.9808, 0.5437, 1.0, 0.6125, 0.9808],
+    ),
+    MeteorComponent(
+      type: 0,
+      tailX: 0.3312,
+      points: [
+        0.3312,
+        0.8269,
+        0.35,
+        0.8269,
+        0.3563,
+        0.8462,
+        0.5312,
+        0.8462,
+        0.5375,
+        0.8269,
+        0.5563,
+        0.8269,
+        0.5375,
+        0.8269,
+        0.5312,
+        0.8077,
+        0.3563,
+        0.8077,
+        0.35,
+        0.8269,
+      ],
+    ),
+    MeteorComponent(
+      type: 0,
+      tailX: 0.125,
+      points: [
+        0.125,
+        0.8269,
+        0.1375,
+        0.8269,
+        0.1437,
+        0.8462,
+        0.25,
+        0.8462,
+        0.2562,
+        0.8269,
+        0.2687,
+        0.8269,
+        0.2562,
+        0.8269,
+        0.25,
+        0.8077,
+        0.1437,
+        0.8077,
+        0.1375,
+        0.8269,
+      ],
+    ),
+    MeteorComponent(
+      type: 0,
+      tailX: 0.2188,
+      points: [
+        0.2188,
+        0.6923,
+        0.3688,
+        0.7308,
+        0.575,
+        0.7115,
+        0.5875,
+        0.6923,
+        0.5312,
+        0.6923,
+        0.525,
+        0.6731,
+        0.2812,
+        0.6731,
+        0.275,
+        0.6923,
+      ],
+    ),
+    MeteorComponent(
+      type: 0,
+      tailX: 0.0813,
+      points: [0.0813, 0.7115, 0.1375, 0.6923, 0.125, 0.6731, 0.0938, 0.6731],
+    ),
+    MeteorComponent(
+      type: 4,
+      tailX: 0.675,
+      points: [
+        0.675,
+        0.5577,
+        0.6937,
+        0.5769,
+        0.7063,
+        0.5962,
+        0.7,
+        0.5385,
+        0.6875,
+        0.5577,
+      ],
+    ),
+    MeteorComponent(
+      type: 0,
+      tailX: 0.3812,
+      points: [
+        0.3812,
+        0.5577,
+        0.4375,
+        0.5769,
+        0.4437,
+        0.5962,
+        0.5625,
+        0.5962,
+        0.5687,
+        0.5769,
+        0.625,
+        0.5577,
+        0.575,
+        0.5577,
+        0.5687,
+        0.5385,
+        0.4375,
+        0.5385,
+        0.4313,
+        0.5577,
+      ],
+    ),
+    MeteorComponent(
+      type: 0,
+      tailX: 0.0437,
+      points: [
+        0.0437,
+        0.5577,
+        0.0563,
+        0.5769,
+        0.1375,
+        0.5962,
+        0.2125,
+        0.5962,
+        0.2188,
+        0.5769,
+        0.3,
+        0.5577,
+        0.2313,
+        0.5577,
+        0.225,
+        0.5385,
+        0.1187,
+        0.5385,
+        0.1125,
+        0.5577,
+      ],
+    ),
+    MeteorComponent(
+      type: 0,
+      tailX: 0.5813,
+      points: [
+        0.5813,
+        0.4423,
+        0.6062,
+        0.4423,
+        0.6125,
+        0.4615,
+        0.7,
+        0.4038,
+        0.6312,
+        0.4038,
+        0.625,
+        0.4231,
+      ],
+    ),
+    MeteorComponent(
+      type: 0,
+      tailX: 0.4125,
+      points: [
+        0.4125,
+        0.4423,
+        0.4313,
+        0.4615,
+        0.5125,
+        0.4423,
+        0.4938,
+        0.4231,
+        0.4875,
+        0.4038,
+        0.4437,
+        0.4038,
+        0.4375,
+        0.4231,
+      ],
+    ),
+    MeteorComponent(
+      type: 0,
+      tailX: 0.0,
+      points: [
+        0.0,
+        0.4423,
+        0.0625,
+        0.4423,
+        0.0688,
+        0.4615,
+        0.2812,
+        0.4615,
+        0.2875,
+        0.4423,
+        0.3438,
+        0.4423,
+        0.3312,
+        0.4423,
+        0.325,
+        0.4231,
+        0.2188,
+        0.4038,
+        0.1313,
+        0.4038,
+        0.025,
+        0.4231,
+        0.0187,
+        0.4423,
+      ],
+    ),
+    MeteorComponent(
+      type: 0,
+      tailX: 0.2562,
+      points: [
+        0.2562,
+        0.3077,
+        0.2938,
+        0.3077,
+        0.3,
+        0.3269,
+        0.5062,
+        0.3269,
+        0.5125,
+        0.3077,
+        0.55,
+        0.3077,
+        0.5312,
+        0.3077,
+        0.525,
+        0.2885,
+        0.2812,
+        0.2885,
+        0.275,
+        0.3077,
+      ],
+    ),
+    MeteorComponent(
+      type: 0,
+      tailX: 0.0437,
+      points: [
+        0.0437,
+        0.3077,
+        0.0625,
+        0.3077,
+        0.0688,
+        0.3269,
+        0.1562,
+        0.3269,
+        0.1625,
+        0.3077,
+        0.1812,
+        0.3077,
+        0.1688,
+        0.3077,
+        0.1625,
+        0.2885,
+        0.0563,
+        0.2885,
+      ],
+    ),
+    MeteorComponent(
+      type: 0,
+      tailX: 0.1125,
+      points: [
+        0.1125,
+        0.1731,
+        0.125,
+        0.1731,
+        0.1313,
+        0.1923,
+        0.2437,
+        0.1923,
+        0.2562,
+        0.1731,
+        0.2437,
+        0.1731,
+        0.2375,
+        0.1538,
+        0.1375,
+        0.1538,
+        0.1313,
+        0.1731,
+      ],
+    ),
+    MeteorComponent(
+      type: 1,
+      tailX: 0.3312,
+      points: [
+        0.95,
+        0.6154,
+        0.9563,
+        0.4808,
+        0.9375,
+        0.3077,
+        0.8562,
+        0.1346,
+        0.75,
+        0.1923,
+        0.7625,
+        0.1538,
+        0.3312,
+        0.1731,
+        0.7562,
+        0.2115,
+        0.7312,
+        0.3077,
+        0.625,
+        0.3077,
+        0.725,
+        0.3654,
+        0.7188,
+        0.6731,
+        0.6625,
+        0.6923,
+        0.7063,
+        0.7308,
+        0.7312,
+        0.6923,
+        0.7562,
+        0.7885,
+        0.6188,
+        0.8269,
+        0.8625,
+        0.8654,
+        0.9125,
+        0.7885,
+      ],
+    ),
+    MeteorComponent(
+      type: 4,
+      tailX: 0.75,
+      points: [0.75, 0.8077, 0.7625, 0.7885, 0.775, 0.8269, 0.7625, 0.8462],
+    ),
+    MeteorComponent(
+      type: 3,
+      tailX: 0.9062,
+      points: [
+        0.9125,
+        0.2692,
+        0.9313,
+        0.3269,
+        0.9437,
+        0.4038,
+        0.9437,
+        0.5962,
+        0.9313,
+        0.6731,
+        0.9125,
+        0.7308,
+        0.9062,
+        0.6923,
+        0.9187,
+        0.6538,
+        0.9313,
+        0.5577,
+        0.9313,
+        0.4423,
+        0.9187,
+        0.3462,
+        0.9062,
+        0.3077,
+      ],
+    ),
+    MeteorComponent(
+      type: 4,
+      tailX: 0.8812,
+      points: [0.8812, 0.2308, 0.8938, 0.2115, 0.9125, 0.2692, 0.9, 0.2885],
+    ),
+    MeteorComponent(
+      type: 2,
+      tailX: 0.8438,
+      points: [
+        0.8625,
+        0.0192,
+        0.8438,
+        0.0385,
+        0.8625,
+        0.0385,
+        0.9062,
+        0.0962,
+        0.9563,
+        0.25,
+        0.975,
+        0.3846,
+        0.9812,
+        0.5385,
+        0.975,
+        0.6346,
+        0.9313,
+        0.8462,
+        0.85,
+        0.9808,
+        0.8938,
+        0.9615,
+        0.9313,
+        0.9038,
+        0.975,
+        0.7692,
+        1.0,
+        0.5385,
+        0.9938,
+        0.3654,
+        0.975,
+        0.2308,
+        0.9313,
+        0.0962,
+        0.8938,
+        0.0385,
+      ],
+    ),
+    MeteorComponent(
+      type: 0,
+      tailX: 0.5938,
+      points: [
+        0.5938,
+        0.0192,
+        0.6375,
+        0.0385,
+        0.6438,
+        0.0577,
+        0.725,
+        0.0577,
+        0.7312,
+        0.0385,
+        0.7688,
+        0.0192,
+        0.7438,
+        0.0192,
+        0.7375,
+        0.0,
+        0.625,
+        0.0,
+        0.6188,
+        0.0192,
+      ],
+    ),
   ];
 
   @override
@@ -121,7 +554,11 @@ class _MeteorProgressBarState extends State<MeteorProgressBar>
   void _handleTapDown(TapDownDetails details, double width) {
     final fraction = _getFractionFromOffset(details.localPosition, width);
     widget.onSeekStart?.call();
-    widget.onSeek?.call(Duration(milliseconds: (fraction * widget.duration.inMilliseconds).toInt()));
+    widget.onSeek?.call(
+      Duration(
+        milliseconds: (fraction * widget.duration.inMilliseconds).toInt(),
+      ),
+    );
     widget.onSeekEnd?.call();
   }
 
@@ -147,11 +584,17 @@ class _MeteorProgressBarState extends State<MeteorProgressBar>
   Widget build(BuildContext context) {
     final totalMs = widget.duration.inMilliseconds;
     final posMs = widget.position.inMilliseconds;
-    final currentFraction = totalMs > 0 ? (posMs / totalMs).clamp(0.0, 1.0) : 0.0;
-    final effectiveFraction = _isDragging ? (_dragFraction ?? currentFraction) : currentFraction;
+    final currentFraction = totalMs > 0
+        ? (posMs / totalMs).clamp(0.0, 1.0)
+        : 0.0;
+    final effectiveFraction = _isDragging
+        ? (_dragFraction ?? currentFraction)
+        : currentFraction;
 
     final bufMs = widget.buffered?.inMilliseconds ?? 0;
-    final bufferFraction = totalMs > 0 ? (bufMs / totalMs).clamp(0.0, 1.0) : 0.0;
+    final bufferFraction = totalMs > 0
+        ? (bufMs / totalMs).clamp(0.0, 1.0)
+        : 0.0;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -162,7 +605,8 @@ class _MeteorProgressBarState extends State<MeteorProgressBar>
           behavior: HitTestBehavior.opaque,
           onTapDown: (details) => _handleTapDown(details, width),
           onHorizontalDragStart: (details) => _handleDragStart(details, width),
-          onHorizontalDragUpdate: (details) => _handleDragUpdate(details, width),
+          onHorizontalDragUpdate: (details) =>
+              _handleDragUpdate(details, width),
           onHorizontalDragEnd: _handleDragEnd,
           onHorizontalDragCancel: () => _handleDragEnd(DragEndDetails()),
           child: SizedBox(
@@ -193,10 +637,16 @@ class _MeteorProgressBarState extends State<MeteorProgressBar>
                 // 2. Floating Time Tooltip Pill (Active during dragging)
                 if (_isDragging)
                   Positioned(
-                    left: (headX - 44.0).clamp(0.0, math.max(0.0, width - 88.0)),
+                    left: (headX - 44.0).clamp(
+                      0.0,
+                      math.max(0.0, width - 88.0),
+                    ),
                     top: -24.0,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
                       decoration: BoxDecoration(
                         color: const Color(0xEE101622),
                         borderRadius: BorderRadius.circular(10),
@@ -206,19 +656,25 @@ class _MeteorProgressBarState extends State<MeteorProgressBar>
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(0xFFFF7A00).withValues(alpha: 0.35),
+                            color: const Color(0xFFFF7A00)
+                                .withValues(alpha: 0.35),
                             blurRadius: 8,
                             spreadRadius: 1,
                           ),
                         ],
                       ),
                       child: Text(
-                        _formatDuration(Duration(milliseconds: (effectiveFraction * totalMs).toInt())),
+                        _formatDuration(
+                          Duration(
+                            milliseconds: (effectiveFraction * totalMs).toInt(),
+                          ),
+                        ),
                         style: const TextStyle(
                           color: Color(0xFFFEF08A),
                           fontSize: 10,
                           fontWeight: FontWeight.w700,
                           fontFamily: 'monospace',
+                          fontFeatures: EDesign.tabularFigures,
                         ),
                       ),
                     ),
@@ -343,9 +799,15 @@ class MeteorTrackPainter extends CustomPainter {
         final scaleX = 1.0 + math.sin(animValue * 9.42 + i * 1.5) * 0.10;
 
         final path = Path();
-        path.moveTo(topX + (pts[0] * mw * scaleX) + flameDx, topY + (pts[1] * mh));
+        path.moveTo(
+          topX + (pts[0] * mw * scaleX) + flameDx,
+          topY + (pts[1] * mh),
+        );
         for (int p = 2; p < pts.length; p += 2) {
-          path.lineTo(topX + (pts[p] * mw * scaleX) + flameDx, topY + (pts[p + 1] * mh));
+          path.lineTo(
+            topX + (pts[p] * mw * scaleX) + flameDx,
+            topY + (pts[p + 1] * mh),
+          );
         }
         path.close();
 
@@ -363,7 +825,6 @@ class MeteorTrackPainter extends CustomPainter {
           ..style = PaintingStyle.fill;
         canvas.drawPath(path, flamePaint);
       }
-
       // 4: Sparks
       else if (c.type == 4) {
         final sparkDx = math.sin(animValue * 25.0 + i) * 1.5;
@@ -379,7 +840,6 @@ class MeteorTrackPainter extends CustomPainter {
           ..style = PaintingStyle.fill;
         canvas.drawPath(path, sparkPaint);
       }
-
       // 1: Main Meteor Fireball Core
       else if (c.type == 1) {
         final path = Path();
@@ -402,7 +862,6 @@ class MeteorTrackPainter extends CustomPainter {
           ..style = PaintingStyle.fill;
         canvas.drawPath(path, corePaint);
       }
-
       // 2: Atmospheric Entry Shockwave Crest
       else if (c.type == 2) {
         final path = Path();
@@ -417,7 +876,6 @@ class MeteorTrackPainter extends CustomPainter {
           ..style = PaintingStyle.fill;
         canvas.drawPath(path, shockPaint);
       }
-
       // 3: Front Molten Rim
       else if (c.type == 3) {
         final path = Path();

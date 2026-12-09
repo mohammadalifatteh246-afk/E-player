@@ -1,8 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../models/video_effects_config.dart';
 
 /// Service responsible for orchestrating real-time video effects on the
@@ -128,7 +130,7 @@ class VideoEffectsService {
       final prefs = await SharedPreferences.getInstance();
       final jsonStr = prefs.getString(_prefsKey);
       if (jsonStr != null && jsonStr.isNotEmpty) {
-        final Map<String, dynamic> decoded = jsonDecode(jsonStr);
+        final decoded = jsonDecode(jsonStr) as Map<String, dynamic>;
         return VideoEffectsConfig.fromJson(decoded);
       }
     } catch (e) {

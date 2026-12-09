@@ -32,9 +32,22 @@ void main() {
     });
 
     test('RecordingFormat extensions resolution', () {
-      expect(RecordingFormat.auto.extensionFor(sourceUrl: 'http://example.com/live.m3u8'), equals('ts'));
-      expect(RecordingFormat.auto.extensionFor(sourceUrl: 'http://example.com/video.mp4'), equals('mp4'));
-      expect(RecordingFormat.auto.extensionFor(sourceUrl: 'rtsp://stream/live'), equals('ts'));
+      expect(
+        RecordingFormat.auto.extensionFor(
+          sourceUrl: 'http://example.com/live.m3u8',
+        ),
+        equals('ts'),
+      );
+      expect(
+        RecordingFormat.auto.extensionFor(
+          sourceUrl: 'http://example.com/video.mp4',
+        ),
+        equals('mp4'),
+      );
+      expect(
+        RecordingFormat.auto.extensionFor(sourceUrl: 'rtsp://stream/live'),
+        equals('ts'),
+      );
       expect(RecordingFormat.auto.extensionFor(sourceUrl: ''), equals('mp4'));
       expect(RecordingFormat.ts.extensionFor(), equals('ts'));
       expect(RecordingFormat.mp4.extensionFor(), equals('mp4'));
@@ -95,7 +108,10 @@ void main() {
       );
 
       // VLC parity: vlc-record-YYYY-MM-DD-HHhMMmSSs-title.ext
-      expect(filename, equals('eplayer-record-2026-11-16-17h55m30s-Live_News.mp4'));
+      expect(
+        filename,
+        equals('eplayer-record-2026-11-16-17h55m30s-Live_News.mp4'),
+      );
     });
 
     test('StreamRecorderController toggleRecording alternates between start and stop', () async {

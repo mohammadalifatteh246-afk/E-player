@@ -1,12 +1,40 @@
 /// Supported container formats for Media Transcoding and Audio Extraction (VLC sout transcode parity).
 enum TranscodeFormat {
-  mp4('MP4 (H.264 / AAC)', 'Universal video format compatible with all modern devices', '.mp4'),
-  mp3('MP3 (Audio Extraction)', 'Standard MP3 audio extraction (128k–320k)', '.mp3', isAudioOnly: true),
-  m4a('M4A / AAC (Audio Extraction)', 'High-fidelity AAC audio extraction', '.m4a', isAudioOnly: true),
-  flac('FLAC (Lossless)', 'Lossless compressed audio format', '.flac', isAudioOnly: true),
-  wav('WAV (PCM)', 'Uncompressed studio audio stream', '.wav', isAudioOnly: true),
+  mp4(
+    'MP4 (H.264 / AAC)',
+    'Universal video format compatible with all modern devices',
+    '.mp4',
+  ),
+  mp3(
+    'MP3 (Audio Extraction)',
+    'Standard MP3 audio extraction (128k–320k)',
+    '.mp3',
+    isAudioOnly: true,
+  ),
+  m4a(
+    'M4A / AAC (Audio Extraction)',
+    'High-fidelity AAC audio extraction',
+    '.m4a',
+    isAudioOnly: true,
+  ),
+  flac(
+    'FLAC (Lossless)',
+    'Lossless compressed audio format',
+    '.flac',
+    isAudioOnly: true,
+  ),
+  wav(
+    'WAV (PCM)',
+    'Uncompressed studio audio stream',
+    '.wav',
+    isAudioOnly: true,
+  ),
   webm('WebM (VP9 / Opus)', 'Open-source web video container', '.webm'),
-  mkv('MKV Remux (Passthrough)', 'Lossless stream remux without re-encoding', '.mkv');
+  mkv(
+    'MKV Remux (Passthrough)',
+    'Lossless stream remux without re-encoding',
+    '.mkv',
+  );
 
   final String label;
   final String description;
@@ -27,7 +55,8 @@ class TranscodePreset {
   final String name;
   final TranscodeFormat format;
   final String? videoCodec; // 'libx264', 'libvpx-vp9', 'copy', null
-  final String audioCodec; // 'libmp3lame', 'aac', 'flac', 'pcm_s16le', 'libopus', 'copy'
+  final String
+  audioCodec; // 'libmp3lame', 'aac', 'flac', 'pcm_s16le', 'libopus', 'copy'
   final int audioBitrateKbps; // 128, 192, 256, 320
   final double? videoBitrateMbps; // 2.5, 5.0, 10.0, null
   final bool isAudioOnly;
@@ -121,16 +150,16 @@ class TranscodePreset {
   ];
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'name': name,
-        'format': format.name,
-        'videoCodec': videoCodec,
-        'audioCodec': audioCodec,
-        'audioBitrateKbps': audioBitrateKbps,
-        'videoBitrateMbps': videoBitrateMbps,
-        'isAudioOnly': isAudioOnly,
-        'isPassthrough': isPassthrough,
-      };
+    'id': id,
+    'name': name,
+    'format': format.name,
+    'videoCodec': videoCodec,
+    'audioCodec': audioCodec,
+    'audioBitrateKbps': audioBitrateKbps,
+    'videoBitrateMbps': videoBitrateMbps,
+    'isAudioOnly': isAudioOnly,
+    'isPassthrough': isPassthrough,
+  };
 
   factory TranscodePreset.fromJson(Map<String, dynamic> json) {
     final formatStr = json['format'] as String? ?? 'mp4';
@@ -153,14 +182,7 @@ class TranscodePreset {
 }
 
 /// Execution status of a media transcode task.
-enum TranscodeTaskStatus {
-  idle,
-  running,
-  paused,
-  completed,
-  failed,
-  cancelled,
-}
+enum TranscodeTaskStatus { idle, running, paused, completed, failed, cancelled }
 
 /// Active or completed media conversion job.
 class TranscodeTask {

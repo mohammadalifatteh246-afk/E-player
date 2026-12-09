@@ -1,5 +1,7 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
+
 import '../../../../ui/theme/e_design_tokens.dart';
 
 /// Interactive Floating Banner prompting the user to continue playback
@@ -40,13 +42,10 @@ class _ResumePlaybackBannerWidgetState extends State<ResumePlaybackBannerWidget>
       duration: const Duration(milliseconds: 300),
     );
 
-    _slideAnimation = Tween<Offset>(
-      begin: const Offset(0.0, -0.4),
-      end: Offset.zero,
-    ).animate(CurvedAnimation(
-      parent: _animController,
-      curve: Curves.easeOutCubic,
-    ));
+    _slideAnimation =
+        Tween<Offset>(begin: const Offset(0.0, -0.4), end: Offset.zero).animate(
+          CurvedAnimation(parent: _animController, curve: Curves.easeOutCubic),
+        );
 
     _fadeAnimation = CurvedAnimation(
       parent: _animController,
@@ -172,8 +171,10 @@ class _ResumePlaybackBannerWidgetState extends State<ResumePlaybackBannerWidget>
                   style: ElevatedButton.styleFrom(
                     backgroundColor: EDesign.primaryCyan,
                     foregroundColor: Colors.black,
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
                     minimumSize: Size.zero,
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     shape: RoundedRectangleBorder(
@@ -184,10 +185,7 @@ class _ResumePlaybackBannerWidgetState extends State<ResumePlaybackBannerWidget>
                   icon: const Icon(Icons.play_arrow_rounded, size: 16),
                   label: const Text(
                     'Resume',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
                   ),
                   onPressed: () {
                     _autoDismissTimer?.cancel();
@@ -205,8 +203,10 @@ class _ResumePlaybackBannerWidgetState extends State<ResumePlaybackBannerWidget>
                       color: Colors.white.withValues(alpha: 0.25),
                       width: 1.0,
                     ),
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 8,
+                    ),
                     minimumSize: Size.zero,
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     shape: RoundedRectangleBorder(
@@ -216,10 +216,7 @@ class _ResumePlaybackBannerWidgetState extends State<ResumePlaybackBannerWidget>
                   icon: const Icon(Icons.replay_rounded, size: 15),
                   label: const Text(
                     'Restart',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
                   ),
                   onPressed: () {
                     _autoDismissTimer?.cancel();
@@ -236,7 +233,10 @@ class _ResumePlaybackBannerWidgetState extends State<ResumePlaybackBannerWidget>
                   tooltip: 'Dismiss',
                   splashRadius: 16,
                   padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+                  constraints: const BoxConstraints(
+                    minWidth: 28,
+                    minHeight: 28,
+                  ),
                   onPressed: _dismissWithAnimation,
                 ),
               ],

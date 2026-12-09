@@ -8,39 +8,44 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('WatermarkStudioSheet & VideoOverlayWidget UI Tests (VLC Parity)', () {
-    testWidgets('1. Displays Watermark Studio Sheet and enables watermark toggle', (tester) async {
-      final config = VideoEffectsConfig();
-      VideoEffectsConfig? updatedConfig;
+    testWidgets(
+      '1. Displays Watermark Studio Sheet and enables watermark toggle',
+      (tester) async {
+        final config = VideoEffectsConfig();
+        VideoEffectsConfig? updatedConfig;
 
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: WatermarkStudioSheet(
-              config: config,
-              onConfigChanged: (cfg) => updatedConfig = cfg,
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: WatermarkStudioSheet(
+                config: config,
+                onConfigChanged: (cfg) => updatedConfig = cfg,
+              ),
             ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.text('Watermark & Logo Studio'), findsOneWidget);
-      expect(find.text('Enable Watermark Overlay'), findsOneWidget);
+        expect(find.text('Watermark & Logo Studio'), findsOneWidget);
+        expect(find.text('Enable Watermark Overlay'), findsOneWidget);
 
-      // Options should be hidden initially
-      expect(find.byKey(const Key('watermark_mode_image')), findsNothing);
+        // Options should be hidden initially
+        expect(find.byKey(const Key('watermark_mode_image')), findsNothing);
 
-      // Toggle switch to ON
-      final switchFinder = find.byKey(const Key('watermark_enable_switch'));
-      await tester.tap(switchFinder);
-      await tester.pumpAndSettle();
+        // Toggle switch to ON
+        final switchFinder = find.byKey(const Key('watermark_enable_switch'));
+        await tester.tap(switchFinder);
+        await tester.pumpAndSettle();
 
-      expect(updatedConfig?.logoEnabled, isTrue);
-      expect(find.byKey(const Key('watermark_mode_image')), findsOneWidget);
-      expect(find.byKey(const Key('watermark_mode_text')), findsOneWidget);
-    });
+        expect(updatedConfig?.logoEnabled, isTrue);
+        expect(find.byKey(const Key('watermark_mode_image')), findsOneWidget);
+        expect(find.byKey(const Key('watermark_mode_text')), findsOneWidget);
+      },
+    );
 
-    testWidgets('2. 3x3 Grid selection updates position anchor', (tester) async {
+    testWidgets('2. 3x3 Grid selection updates position anchor', (
+      tester,
+    ) async {
       final config = VideoEffectsConfig(logoEnabled: true);
       VideoEffectsConfig? updatedConfig;
 
@@ -62,7 +67,10 @@ void main() {
       await tester.tap(brFinder);
       await tester.pumpAndSettle();
 
-      expect(updatedConfig?.logoPosition, equals(VideoOverlayPosition.bottomRight));
+      expect(
+        updatedConfig?.logoPosition,
+        equals(VideoOverlayPosition.bottomRight),
+      );
 
       // Tap center position button
       final centerFinder = find.byKey(const Key('watermark_pos_center'));
@@ -73,7 +81,9 @@ void main() {
       expect(updatedConfig?.logoPosition, equals(VideoOverlayPosition.center));
     });
 
-    testWidgets('3. Switching to text watermark mode updates logoText', (tester) async {
+    testWidgets('3. Switching to text watermark mode updates logoText', (
+      tester,
+    ) async {
       final config = VideoEffectsConfig(logoEnabled: true);
       VideoEffectsConfig? updatedConfig;
 
@@ -103,7 +113,9 @@ void main() {
       expect(updatedConfig?.logoText, equals('E-PLAYER • LIVE'));
     });
 
-    testWidgets('4. VideoOverlayWidget renders text watermark on screen', (tester) async {
+    testWidgets('4. VideoOverlayWidget renders text watermark on screen', (
+      tester,
+    ) async {
       final config = VideoEffectsConfig(
         logoEnabled: true,
         logoText: 'CYBERPUNK WATERMARK',

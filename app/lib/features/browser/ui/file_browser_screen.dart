@@ -1,5 +1,7 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
+
 import '../../../../core/models/media_library_models.dart';
 import '../../../../core/db/media_library_repository.dart';
 import '../../../../core/db/task_queue_repository.dart';
@@ -94,7 +96,10 @@ class _FileBrowserScreenState extends State<FileBrowserScreen> {
       );
 
       // Check monitored folders in database
-      final folders = await _coordinator.repository.getAllFolders(onlyPresent: true);
+      final folders = await _coordinator.repository.getAllFolders(
+        onlyPresent: true,
+      );
+      if (!mounted) return;
       final monitoredSet = <String>{};
       for (final f in folders) {
         if (!f.isBanned) monitoredSet.add(f.path);
@@ -109,6 +114,7 @@ class _FileBrowserScreenState extends State<FileBrowserScreen> {
 
       _applyFilter(_searchController.text);
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _isLoading = false;
         _errorMessage = 'Failed to open directory: $e';
@@ -140,17 +146,16 @@ class _FileBrowserScreenState extends State<FileBrowserScreen> {
     final normalized = widget.fileSystemService.normalizePath(directoryPath);
     if (_monitoredPaths.contains(normalized)) {
       await _coordinator.unregisterFolder(normalized);
+      if (!mounted) return;
       setState(() {
         _monitoredPaths.remove(normalized);
       });
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Removed "$normalized" from Media Library'),
-            duration: const Duration(seconds: 2),
-          ),
-        );
-      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Removed "$normalized" from Media Library'),
+          duration: const Duration(seconds: 2),
+        ),
+      );
     } else {
       setState(() {
         _monitoredPaths.add(normalized);
@@ -158,7 +163,9 @@ class _FileBrowserScreenState extends State<FileBrowserScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Added "$normalized" to Media Library (Auto-rescan active)'),
+            content: Text(
+              'Added "$normalized" to Media Library (Auto-rescan active)',
+            ),
             duration: const Duration(seconds: 3),
           ),
         );
@@ -166,6 +173,7 @@ class _FileBrowserScreenState extends State<FileBrowserScreen> {
       try {
         await _coordinator.registerFolder(normalized);
       } catch (e) {
+        if (!mounted) return;
         // If registration fails, rollback
         setState(() {
           _monitoredPaths.remove(normalized);
@@ -231,16 +239,24 @@ class _FileBrowserScreenState extends State<FileBrowserScreen> {
         actions: [
           IconButton(
             icon: Icon(
-              isCurrentMonitored ? Icons.folder_special : Icons.create_new_folder_outlined,
-              color: isCurrentMonitored ? EPlayerColors.primary : EPlayerColors.textSecondary,
+              isCurrentMonitored
+                  ? Icons.folder_special
+                  : Icons.create_new_folder_outlined,
+              color: isCurrentMonitored
+                  ? EPlayerColors.primary
+                  : EPlayerColors.textSecondary,
             ),
-            tooltip: isCurrentMonitored ? 'Monitored in Library' : 'Add Current Folder to Library',
+            tooltip: isCurrentMonitored
+                ? 'Monitored in Library'
+                : 'Add Current Folder to Library',
             onPressed: () => _toggleMonitoring(_currentPath),
           ),
           IconButton(
             icon: Icon(
               _showHidden ? Icons.visibility : Icons.visibility_off,
-              color: _showHidden ? EPlayerColors.primary : EPlayerColors.textSecondary,
+              color: _showHidden
+                  ? EPlayerColors.primary
+                  : EPlayerColors.textSecondary,
             ),
             tooltip: _showHidden ? 'Hide hidden files' : 'Show hidden files',
             onPressed: () {
@@ -263,7 +279,10 @@ class _FileBrowserScreenState extends State<FileBrowserScreen> {
             },
           ),
           IconButton(
-            icon: const Icon(Icons.refresh_rounded, color: EPlayerColors.textSecondary),
+            icon: const Icon(
+              Icons.refresh_rounded,
+              color: EPlayerColors.textSecondary,
+            ),
             tooltip: 'Refresh',
             onPressed: () => _navigateToDirectory(_currentPath),
           ),
@@ -289,29 +308,41 @@ class _FileBrowserScreenState extends State<FileBrowserScreen> {
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
             child: TextField(
               controller: _searchController,
-              style: const TextStyle(fontSize: 14, color: EPlayerColors.textPrimary),
+              style: const TextStyle(
+                fontSize: 14,
+                color: EPlayerColors.textPrimary,
+              ),
               decoration: InputDecoration(
                 hintText: 'Filter current folder...',
-                prefixIcon: const Icon(Icons.search, size: 18, color: EPlayerColors.textMuted),
+                prefixIcon: const Icon(
+                  Icons.search,
+                  size: 18,
+                  color: EPlayerColors.textMuted,
+                ),
                 suffixIcon: _searchController.text.isNotEmpty
                     ? IconButton(
-                        icon: const Icon(Icons.clear, size: 16, color: EPlayerColors.textMuted),
+                        icon: const Icon(
+                          Icons.clear,
+                          size: 16,
+                          color: EPlayerColors.textMuted,
+                        ),
                         onPressed: () {
                           _searchController.clear();
                           _applyFilter('');
                         },
                       )
                     : null,
-                contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
                 isDense: true,
               ),
             ),
           ),
 
           // Content Area
-          Expanded(
-            child: _buildBody(),
-          ),
+          Expanded(child: _buildBody()),
         ],
       ),
     );
@@ -331,7 +362,11 @@ class _FileBrowserScreenState extends State<FileBrowserScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.error_outline_rounded, size: 48, color: EPlayerColors.danger),
+              const Icon(
+                Icons.error_outline_rounded,
+                size: 48,
+                color: EPlayerColors.danger,
+              ),
               const SizedBox(height: 12),
               Text(
                 _errorMessage!,
@@ -359,13 +394,20 @@ class _FileBrowserScreenState extends State<FileBrowserScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.folder_open_rounded, size: 52, color: EPlayerColors.border),
+            const Icon(
+              Icons.folder_open_rounded,
+              size: 52,
+              color: EPlayerColors.border,
+            ),
             const SizedBox(height: 12),
             Text(
               _searchController.text.isNotEmpty
                   ? 'No matching files found'
                   : 'Directory is empty',
-              style: const TextStyle(color: EPlayerColors.textMuted, fontSize: 15),
+              style: const TextStyle(
+                color: EPlayerColors.textMuted,
+                fontSize: 15,
+              ),
             ),
           ],
         ),
@@ -402,7 +444,9 @@ class _FileBrowserScreenState extends State<FileBrowserScreen> {
           onTap: () => _handleNodeTap(node),
           onLongPress: () => _handleNodeInfo(node),
           onInfoTap: () => _handleNodeInfo(node),
-          onToggleMonitor: node.isDirectory ? () => _toggleMonitoring(node.path) : null,
+          onToggleMonitor: node.isDirectory
+              ? () => _toggleMonitoring(node.path)
+              : null,
         );
       },
     );

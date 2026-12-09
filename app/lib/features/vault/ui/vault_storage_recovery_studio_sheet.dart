@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -152,8 +153,7 @@ class _VaultStorageRecoveryStudioSheetState
     final srv = _service;
     if (srv == null) return;
     try {
-      final key =
-          await srv.generateOrGetRecoveryKey(forceRegenerate: rotate);
+      final key = await srv.generateOrGetRecoveryKey(forceRegenerate: rotate);
       if (!mounted) return;
       setState(() {
         _displayedRecoveryKey = key;
@@ -248,7 +248,9 @@ class _VaultStorageRecoveryStudioSheetState
         decoration: BoxDecoration(
           color: EDesign.surface.withValues(alpha: 0.98),
           borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-          border: Border.all(color: EDesign.primaryCyan.withValues(alpha: 0.35)),
+          border: Border.all(
+            color: EDesign.primaryCyan.withValues(alpha: 0.35),
+          ),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.8),
@@ -333,8 +335,10 @@ class _VaultStorageRecoveryStudioSheetState
                             Navigator.of(context).pop();
                           }
                         },
-                        icon: const Icon(Icons.close_rounded,
-                            color: EDesign.textMuted),
+                        icon: const Icon(
+                          Icons.close_rounded,
+                          color: EDesign.textMuted,
+                        ),
                       ),
                     ],
                   ),
@@ -385,12 +389,17 @@ class _VaultStorageRecoveryStudioSheetState
                       TextButton.icon(
                         key: const Key('vault_mount_folder_btn'),
                         onPressed: _mountCustomFolder,
-                        icon: const Icon(Icons.create_new_folder_outlined,
-                            size: 16, color: EDesign.primaryCyan),
+                        icon: const Icon(
+                          Icons.create_new_folder_outlined,
+                          size: 16,
+                          color: EDesign.primaryCyan,
+                        ),
                         label: const Text(
                           'Mount Folder...',
                           style: TextStyle(
-                              color: EDesign.primaryCyan, fontSize: 12),
+                            color: EDesign.primaryCyan,
+                            fontSize: 12,
+                          ),
                         ),
                       ),
                     ],
@@ -402,7 +411,8 @@ class _VaultStorageRecoveryStudioSheetState
                       padding: EdgeInsets.all(16),
                       child: Center(
                         child: CircularProgressIndicator(
-                            color: EDesign.primaryCyan),
+                          color: EDesign.primaryCyan,
+                        ),
                       ),
                     )
                   else
@@ -431,7 +441,10 @@ class _VaultStorageRecoveryStudioSheetState
                       ),
                       subtitle: const Text(
                         'Decrypts temporary stream on D:\\ / SD card instead of filling C:\\ or internal temp',
-                        style: TextStyle(color: EDesign.textMuted, fontSize: 11),
+                        style: TextStyle(
+                          color: EDesign.textMuted,
+                          fontSize: 11,
+                        ),
                       ),
                       value: srv.decryptCacheOnVaultDrive,
                       activeThumbColor: EDesign.primaryCyan,
@@ -463,16 +476,16 @@ class _VaultStorageRecoveryStudioSheetState
                       key: const Key('vault_studio_status_msg'),
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: (_statusIsError
-                                ? EDesign.danger
-                                : EDesign.success)
-                            .withValues(alpha: 0.12),
+                        color:
+                            (_statusIsError ? EDesign.danger : EDesign.success)
+                                .withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(EDesign.r8),
                         border: Border.all(
-                          color: (_statusIsError
-                                  ? EDesign.danger
-                                  : EDesign.success)
-                              .withValues(alpha: 0.4),
+                          color:
+                              (_statusIsError
+                                      ? EDesign.danger
+                                      : EDesign.success)
+                                  .withValues(alpha: 0.4),
                         ),
                       ),
                       child: Text(
@@ -580,8 +593,10 @@ class _VaultStorageRecoveryStudioSheetState
                           if (loc.hasKeystoreEnvelope)
                             _buildMiniTag('Recoverable ✓', EDesign.success),
                           if (loc.encryptedFileCount > 0)
-                            _buildMiniTag('${loc.encryptedFileCount} enc files',
-                                EDesign.warning),
+                            _buildMiniTag(
+                              '${loc.encryptedFileCount} enc files',
+                              EDesign.warning,
+                            ),
                         ],
                       ),
                     ],
@@ -594,9 +609,12 @@ class _VaultStorageRecoveryStudioSheetState
                     style: OutlinedButton.styleFrom(
                       foregroundColor: EDesign.primaryCyan,
                       side: BorderSide(
-                          color: EDesign.primaryCyan.withValues(alpha: 0.5)),
+                        color: EDesign.primaryCyan.withValues(alpha: 0.5),
+                      ),
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 6),
+                        horizontal: 10,
+                        vertical: 6,
+                      ),
                     ),
                     child: Text(
                       loc.hasExistingVaultData ? 'Mount' : 'Use Here',
@@ -634,7 +652,8 @@ class _VaultStorageRecoveryStudioSheetState
                 color: EDesign.appBackground,
                 borderRadius: BorderRadius.circular(EDesign.r8),
                 border: Border.all(
-                    color: EDesign.primaryCyan.withValues(alpha: 0.5)),
+                  color: EDesign.primaryCyan.withValues(alpha: 0.5),
+                ),
               ),
               child: Row(
                 children: [
@@ -653,11 +672,15 @@ class _VaultStorageRecoveryStudioSheetState
                   IconButton(
                     key: const Key('vault_copy_recovery_key_btn'),
                     tooltip: 'Copy Key',
-                    icon: const Icon(Icons.copy_rounded,
-                        size: 16, color: EDesign.primaryCyan),
+                    icon: const Icon(
+                      Icons.copy_rounded,
+                      size: 16,
+                      color: EDesign.primaryCyan,
+                    ),
                     onPressed: () {
                       Clipboard.setData(
-                          ClipboardData(text: _displayedRecoveryKey!));
+                        ClipboardData(text: _displayedRecoveryKey!),
+                      );
                       setState(() {
                         _statusMessage = 'Recovery Key copied to clipboard.';
                         _statusIsError = false;
@@ -675,12 +698,15 @@ class _VaultStorageRecoveryStudioSheetState
             children: [
               ElevatedButton.icon(
                 key: const Key('vault_show_recovery_key_btn'),
-                onPressed: () =>
-                    _revealOrRotateRecoveryKey(rotate: _displayedRecoveryKey != null),
+                onPressed: () => _revealOrRotateRecoveryKey(
+                  rotate: _displayedRecoveryKey != null,
+                ),
                 icon: const Icon(Icons.vpn_key_rounded, size: 16),
-                label: Text(_displayedRecoveryKey == null
-                    ? 'Reveal / Generate Recovery Key'
-                    : 'Rotate Recovery Key'),
+                label: Text(
+                  _displayedRecoveryKey == null
+                      ? 'Reveal / Generate Recovery Key'
+                      : 'Rotate Recovery Key',
+                ),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: EDesign.primaryCyan,
                   foregroundColor: Colors.black,
@@ -693,8 +719,9 @@ class _VaultStorageRecoveryStudioSheetState
                 label: const Text('Export .epvkey Backup'),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: EDesign.success,
-                  side:
-                      BorderSide(color: EDesign.success.withValues(alpha: 0.6)),
+                  side: BorderSide(
+                    color: EDesign.success.withValues(alpha: 0.6),
+                  ),
                 ),
               ),
             ],
@@ -732,7 +759,9 @@ class _VaultStorageRecoveryStudioSheetState
               isDense: true,
               hintText: 'EPLY-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX',
               hintStyle: TextStyle(
-                  color: EDesign.textMuted.withValues(alpha: 0.6), fontSize: 11),
+                color: EDesign.textMuted.withValues(alpha: 0.6),
+                fontSize: 11,
+              ),
               filled: true,
               fillColor: EDesign.appBackground,
               border: OutlineInputBorder(
@@ -761,9 +790,10 @@ class _VaultStorageRecoveryStudioSheetState
                     counterText: '',
                     hintText: 'New 4-digit PIN',
                     hintStyle: TextStyle(
-                        color: EDesign.textMuted.withValues(alpha: 0.6),
-                        fontSize: 11,
-                        letterSpacing: 0),
+                      color: EDesign.textMuted.withValues(alpha: 0.6),
+                      fontSize: 11,
+                      letterSpacing: 0,
+                    ),
                     filled: true,
                     fillColor: EDesign.appBackground,
                     border: OutlineInputBorder(
@@ -778,12 +808,16 @@ class _VaultStorageRecoveryStudioSheetState
                 key: const Key('vault_recover_submit_btn'),
                 onPressed: _isRecovering ? null : _submitRecoveryUnlock,
                 icon: const Icon(Icons.lock_open_rounded, size: 16),
-                label: Text(_isRecovering ? 'Recovering...' : 'Recover & Unlock'),
+                label: Text(
+                  _isRecovering ? 'Recovering...' : 'Recover & Unlock',
+                ),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: EDesign.warning,
                   foregroundColor: Colors.black,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
                 ),
               ),
             ],

@@ -57,20 +57,34 @@ class MediaItem {
   }
 
   factory MediaItem.fromMap(Map<String, dynamic> map) {
+    int parseInt(Object? raw) {
+      if (raw is num) return raw.toInt();
+      if (raw is String) return int.tryParse(raw) ?? 0;
+      return 0;
+    }
+
+    final rawFav = map['isFavorite'];
     return MediaItem(
-      path: map['path'] ?? '',
-      name: map['name'] ?? '',
-      parentFolder: map['parentFolder'] ?? '',
-      sizeBytes: map['sizeBytes']?.toInt() ?? 0,
-      durationMs: map['durationMs']?.toInt() ?? 0,
-      lastPositionMs: map['lastPositionMs']?.toInt() ?? 0,
-      isFavorite: map['isFavorite'] ?? false,
-      lastPlayed: DateTime.fromMillisecondsSinceEpoch(map['lastPlayed'] ?? 0),
+      path: map['path']?.toString() ?? '',
+      name: map['name']?.toString() ?? '',
+      parentFolder: map['parentFolder']?.toString() ?? '',
+      sizeBytes: parseInt(map['sizeBytes']),
+      durationMs: parseInt(map['durationMs']),
+      lastPositionMs: parseInt(map['lastPositionMs']),
+      isFavorite: rawFav == true || rawFav == 1,
+      lastPlayed: DateTime.fromMillisecondsSinceEpoch(
+        parseInt(map['lastPlayed']),
+      ),
     );
   }
 
   String toJson() => json.encode(toMap());
 
-  factory MediaItem.fromJson(String source) =>
-      MediaItem.fromMap(json.decode(source));
+  factory MediaItem.fromJson(String source) {
+    final decoded = json.decode(source);
+    if (decoded is! Map<String, dynamic>) {
+      throw const FormatException('Invalid MediaItem JSON object');
+    }
+    return MediaItem.fromMap(decoded);
+  }
 }

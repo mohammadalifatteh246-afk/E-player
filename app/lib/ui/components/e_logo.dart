@@ -4,11 +4,7 @@ class ELogo extends StatelessWidget {
   final double size;
   final bool withText;
 
-  const ELogo({
-    super.key,
-    this.size = 36,
-    this.withText = false,
-  });
+  const ELogo({super.key, this.size = 36, this.withText = false});
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +29,11 @@ class ELogo extends StatelessWidget {
       child: Stack(
         alignment: Alignment.center,
         children: [
-          Icon(Icons.play_arrow, color: Colors.white.withValues(alpha: 0.2), size: size * 0.8),
+          Icon(
+            Icons.play_arrow,
+            color: Colors.white.withValues(alpha: 0.2),
+            size: size * 0.8,
+          ),
           Text(
             'E',
             style: TextStyle(

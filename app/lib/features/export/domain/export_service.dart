@@ -1,9 +1,13 @@
 import 'dart:async';
+import 'dart:ffi';
 import 'dart:io';
 import 'dart:isolate';
 import 'dart:typed_data';
+
 import 'package:flutter/foundation.dart';
+
 import '../../../core/engine_orchestrator.dart';
+import '../../../core/ffi/engine_bindings.dart';
 
 enum ExportStatus { pending, processing, paused, completed, failed, cancelled }
 
@@ -66,7 +70,10 @@ class ExportJob {
   String get etaString {
     if (status == ExportStatus.completed) return '00:00:00';
     if (progress <= 0.01) return '--:--:--';
-    final remainingFrames = (totalFrames - processedFrames).clamp(0, totalFrames);
+    final remainingFrames = (totalFrames - processedFrames).clamp(
+      0,
+      totalFrames,
+    );
     final fps = currentFps > 0 ? currentFps : 30.0;
     final secondsRemaining = (remainingFrames / fps).round();
     final mins = (secondsRemaining ~/ 60).toString().padLeft(2, '0');
@@ -159,10 +166,12 @@ class ExportService extends ChangeNotifier {
   }
 
   void clearCompleted() {
-    _jobs.removeWhere((id, job) =>
-        job.status == ExportStatus.completed ||
-        job.status == ExportStatus.cancelled ||
-        job.status == ExportStatus.failed);
+    _jobs.removeWhere(
+      (id, job) =>
+          job.status == ExportStatus.completed ||
+          job.status == ExportStatus.cancelled ||
+          job.status == ExportStatus.failed,
+    );
     notifyListeners();
   }
 
@@ -179,7 +188,8 @@ class ExportService extends ChangeNotifier {
   }
 
   void createDemoJob() {
-    final demoId = 'EXP-DEMO-${DateTime.now().millisecondsSinceEpoch.toString().substring(8)}';
+    final demoId =
+        'EXP-DEMO-${DateTime.now().millisecondsSinceEpoch.toString().substring(8)}';
     final demoJob = ExportJob(
       id: demoId,
       sourcePath: 'Cyberpunk_Edgerunners_Master.mkv',
@@ -287,7 +297,8 @@ class ExportService extends ChangeNotifier {
     final int targetWidth = args['targetWidth'] as int? ?? 1920;
     final int targetHeight = args['targetHeight'] as int? ?? 1080;
     final int fpsTarget = args['fpsTarget'] as int? ?? 60;
-    final String modelId = args['modelId'] as String? ?? 'realesr-general-mobile';
+    final String modelId =
+        args['modelId'] as String? ?? 'realesr-general-mobile';
 
     final orchestrator = NativeEngineOrchestrator();
     orchestrator.initialize();
@@ -299,7 +310,7 @@ class ExportService extends ChangeNotifier {
         'progress': 0.05,
       });
 
-      dynamic modelHandle;
+      Pointer<EPModelHandle>? modelHandle;
       if (orchestrator.isLoaded) {
         try {
           modelHandle = orchestrator.loadModel(modelId, 'xnnpack', 2);
@@ -315,7 +326,7 @@ class ExportService extends ChangeNotifier {
 
       const int totalChunks = 10;
       for (int i = 0; i <= totalChunks; i++) {
-        await Future.delayed(const Duration(milliseconds: 120));
+        await Future<void>.delayed(const Duration(milliseconds: 120));
         final double progress = i / totalChunks;
 
         ExportPipelineStage currentStage;
@@ -350,9 +361,13 @@ class ExportService extends ChangeNotifier {
               final headerBuilder = BytesBuilder();
               headerBuilder.add(const [0x1A, 0x45, 0xDF, 0xA3]); // EBML magic
               headerBuilder.add(
-                'EPLAYER_V3_MUX:${targetWidth}x$targetHeight@${fpsTarget}fps\n'.codeUnits,
+                'EPLAYER_V3_MUX:${targetWidth}x$targetHeight@${fpsTarget}fps\n'
+                    .codeUnits,
               );
-              await tempFile.writeAsBytes(headerBuilder.toBytes(), mode: FileMode.writeOnly);
+              await tempFile.writeAsBytes(
+                headerBuilder.toBytes(),
+                mode: FileMode.writeOnly,
+              );
             } else {
               final packet = Uint8List.fromList(
                 List<int>.generate(128, (idx) => (idx + i * 17) & 0xFF),
@@ -362,10 +377,7 @@ class ExportService extends ChangeNotifier {
           }
         }
 
-        sendPort.send({
-          'stage': currentStage.index,
-          'progress': progress,
-        });
+        sendPort.send({'stage': currentStage.index, 'progress': progress});
         sendPort.send(progress);
       }
 

@@ -31,7 +31,9 @@ class PlayerMpvPropertyDispatcher implements MpvSubtitlePropertyDispatcher {
       final platform = player.platform as dynamic;
       platform.setProperty(name, value);
     } catch (e) {
-      debugPrint('[PlayerMpvPropertyDispatcher] Error setting $name to $value: $e');
+      debugPrint(
+        '[PlayerMpvPropertyDispatcher] Error setting $name to $value: $e',
+      );
     }
   }
 
@@ -40,7 +42,9 @@ class PlayerMpvPropertyDispatcher implements MpvSubtitlePropertyDispatcher {
     try {
       await player.setSubtitleTrack(track);
     } catch (e) {
-      debugPrint('[PlayerMpvPropertyDispatcher] Error setting primary track: $e');
+      debugPrint(
+        '[PlayerMpvPropertyDispatcher] Error setting primary track: $e',
+      );
     }
   }
 }
@@ -170,7 +174,9 @@ class DualSubtitleController extends ChangeNotifier {
   void _syncPropertiesToMpv() {
     if (_dispatcher == null) return;
 
-    if (_isEnabled && _secondaryTrack.id != 'no' && _secondaryTrack.id.isNotEmpty) {
+    if (_isEnabled &&
+        _secondaryTrack.id != 'no' &&
+        _secondaryTrack.id.isNotEmpty) {
       _dispatcher!.setProperty('secondary-sid', _secondaryTrack.id);
       _dispatcher!.setProperty(
         'secondary-sub-visibility',

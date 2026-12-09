@@ -1,8 +1,10 @@
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:provider/provider.dart';
+
 import '../../../ui/theme/e_design_tokens.dart';
 import '../../../widgets/e_player_components.dart';
 import '../domain/cast_service.dart';
@@ -15,11 +17,7 @@ class CastSheet extends StatefulWidget {
   final Player? player;
   final String? mediaTitle;
 
-  const CastSheet({
-    super.key,
-    this.player,
-    this.mediaTitle,
-  });
+  const CastSheet({super.key, this.player, this.mediaTitle});
 
   /// Displays the CastSheet as a floating modal bottom sheet over any screen/player
   static Future<void> show(
@@ -32,10 +30,7 @@ class CastSheet extends StatefulWidget {
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
-      builder: (_) => CastSheet(
-        player: player,
-        mediaTitle: mediaTitle,
-      ),
+      builder: (_) => CastSheet(player: player, mediaTitle: mediaTitle),
     );
   }
 
@@ -43,7 +38,8 @@ class CastSheet extends StatefulWidget {
   State<CastSheet> createState() => _CastSheetState();
 }
 
-class _CastSheetState extends State<CastSheet> with SingleTickerProviderStateMixin {
+class _CastSheetState extends State<CastSheet>
+    with SingleTickerProviderStateMixin {
   late AnimationController _radarController;
   CastProtocol? _selectedProtocolFilter;
 
@@ -58,10 +54,10 @@ class _CastSheetState extends State<CastSheet> with SingleTickerProviderStateMix
     // Attach active player to CastService for bi-directional state synchronization
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && widget.player != null) {
-        Provider.of<CastService>(context, listen: false).attachPlayer(
-          widget.player!,
-          mediaTitle: widget.mediaTitle,
-        );
+        Provider.of<CastService>(
+          context,
+          listen: false,
+        ).attachPlayer(widget.player!, mediaTitle: widget.mediaTitle);
       }
     });
   }
@@ -91,7 +87,9 @@ class _CastSheetState extends State<CastSheet> with SingleTickerProviderStateMix
 
         final displayedDevices = _selectedProtocolFilter == null
             ? allDevices
-            : allDevices.where((d) => d.protocol == _selectedProtocolFilter).toList();
+            : allDevices
+                  .where((d) => d.protocol == _selectedProtocolFilter)
+                  .toList();
 
         final height = MediaQuery.of(context).size.height * 0.88;
 
@@ -99,7 +97,9 @@ class _CastSheetState extends State<CastSheet> with SingleTickerProviderStateMix
           height: height,
           decoration: BoxDecoration(
             color: EDesign.surface,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(EDesign.r24)),
+            borderRadius: const BorderRadius.vertical(
+              top: Radius.circular(EDesign.r24),
+            ),
             border: Border.all(color: EDesign.border),
             boxShadow: [
               BoxShadow(
@@ -122,7 +122,11 @@ class _CastSheetState extends State<CastSheet> with SingleTickerProviderStateMix
                   children: [
                     // Active Connected Device Remote Hub (Displayed when streaming)
                     if (connectedDevice != null) ...[
-                      _buildConnectedDeviceHub(context, castService, connectedDevice),
+                      _buildConnectedDeviceHub(
+                        context,
+                        castService,
+                        connectedDevice,
+                      ),
                       const SizedBox(height: 20),
                     ],
 
@@ -160,7 +164,9 @@ class _CastSheetState extends State<CastSheet> with SingleTickerProviderStateMix
                                   color: EDesign.primary,
                                   boxShadow: [
                                     BoxShadow(
-                                      color: EDesign.primary.withValues(alpha: 0.8),
+                                      color: EDesign.primary.withValues(
+                                        alpha: 0.8,
+                                      ),
                                       blurRadius: 6,
                                     ),
                                   ],
@@ -169,7 +175,11 @@ class _CastSheetState extends State<CastSheet> with SingleTickerProviderStateMix
                               const SizedBox(width: 6),
                               const Text(
                                 'Scanning...',
-                                style: TextStyle(color: EDesign.primary, fontSize: 11, fontWeight: FontWeight.bold),
+                                style: TextStyle(
+                                  color: EDesign.primary,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
                             ],
                           ),
@@ -218,7 +228,11 @@ class _CastSheetState extends State<CastSheet> with SingleTickerProviderStateMix
                   color: EDesign.primary.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(EDesign.r10),
                 ),
-                child: const EVectorIcon(name: 'cast', color: EDesign.primary, size: 20),
+                child: const EVectorIcon(
+                  name: 'cast',
+                  color: EDesign.primary,
+                  size: 20,
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -231,7 +245,9 @@ class _CastSheetState extends State<CastSheet> with SingleTickerProviderStateMix
                       widget.mediaTitle != null
                           ? 'Targeting: ${widget.mediaTitle}'
                           : 'Mirror 4K HDR stream to wireless displays',
-                      style: EDesign.caption.copyWith(color: EDesign.textSecondary),
+                      style: EDesign.caption.copyWith(
+                        color: EDesign.textSecondary,
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -239,7 +255,11 @@ class _CastSheetState extends State<CastSheet> with SingleTickerProviderStateMix
                 ),
               ),
               IconButton(
-                icon: const Icon(Icons.refresh_rounded, color: EDesign.primary, size: 22),
+                icon: const Icon(
+                  Icons.refresh_rounded,
+                  color: EDesign.primary,
+                  size: 22,
+                ),
                 tooltip: 'Scan for Devices',
                 onPressed: () {
                   HapticFeedback.lightImpact();
@@ -247,7 +267,11 @@ class _CastSheetState extends State<CastSheet> with SingleTickerProviderStateMix
                 },
               ),
               IconButton(
-                icon: const Icon(Icons.close_rounded, color: EDesign.textSecondary, size: 22),
+                icon: const Icon(
+                  Icons.close_rounded,
+                  color: EDesign.textSecondary,
+                  size: 22,
+                ),
                 tooltip: 'Close',
                 onPressed: () => Navigator.of(context).pop(),
               ),
@@ -290,7 +314,9 @@ class _CastSheetState extends State<CastSheet> with SingleTickerProviderStateMix
               ),
               EDesign.buildBadge(
                 castService.isScanning ? 'RADAR ACTIVE' : 'RADAR IDLE',
-                color: castService.isScanning ? EDesign.primary : EDesign.textSecondary,
+                color: castService.isScanning
+                    ? EDesign.primary
+                    : EDesign.textSecondary,
               ),
             ],
           ),
@@ -344,8 +370,8 @@ class _CastSheetState extends State<CastSheet> with SingleTickerProviderStateMix
             castService.isScanning
                 ? 'Broadcasting discovery probes across local subnet (mDNS & SSDP)...'
                 : castService.devices.isEmpty
-                    ? 'Scan complete. No wireless displays detected on local network.'
-                    : 'Found ${castService.devices.length} wireless display target(s) ready for 4K streaming.',
+                ? 'Scan complete. No wireless displays detected on local network.'
+                : 'Found ${castService.devices.length} wireless display target(s) ready for 4K streaming.',
             style: EDesign.caption.copyWith(color: EDesign.textSecondary),
             textAlign: TextAlign.center,
           ),
@@ -361,9 +387,13 @@ class _CastSheetState extends State<CastSheet> with SingleTickerProviderStateMix
     CastDevice device,
   ) {
     final session = castService.activeSession;
-    final currentPos = session?.position ?? widget.player?.state.position ?? Duration.zero;
-    final totalDur = session?.duration ?? widget.player?.state.duration ?? Duration.zero;
-    final maxSeconds = totalDur.inSeconds > 0 ? totalDur.inSeconds.toDouble() : 1.0;
+    final currentPos =
+        session?.position ?? widget.player?.state.position ?? Duration.zero;
+    final totalDur =
+        session?.duration ?? widget.player?.state.duration ?? Duration.zero;
+    final maxSeconds = totalDur.inSeconds > 0
+        ? totalDur.inSeconds.toDouble()
+        : 1.0;
     final posSeconds = currentPos.inSeconds.toDouble().clamp(0.0, maxSeconds);
 
     return Container(
@@ -388,7 +418,11 @@ class _CastSheetState extends State<CastSheet> with SingleTickerProviderStateMix
                   borderRadius: BorderRadius.circular(EDesign.r12),
                   border: Border.all(color: EDesign.primary),
                 ),
-                child: const Icon(Icons.tv_rounded, color: EDesign.primary, size: 24),
+                child: const Icon(
+                  Icons.tv_rounded,
+                  color: EDesign.primary,
+                  size: 24,
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -408,7 +442,9 @@ class _CastSheetState extends State<CastSheet> with SingleTickerProviderStateMix
                     const SizedBox(height: 2),
                     Text(
                       '${device.model} · ${device.ipAddress}',
-                      style: EDesign.caption.copyWith(color: EDesign.textSecondary),
+                      style: EDesign.caption.copyWith(
+                        color: EDesign.textSecondary,
+                      ),
                     ),
                   ],
                 ),
@@ -436,7 +472,9 @@ class _CastSheetState extends State<CastSheet> with SingleTickerProviderStateMix
                 ),
                 _TelemetryItem(
                   label: 'AUDIO',
-                  value: session?.audioRoute == 'tv' ? 'Display 5.1' : 'Device Audio',
+                  value: session?.audioRoute == 'tv'
+                      ? 'Display 5.1'
+                      : 'Device Audio',
                 ),
                 _TelemetryItem(
                   label: 'LATENCY',
@@ -444,7 +482,8 @@ class _CastSheetState extends State<CastSheet> with SingleTickerProviderStateMix
                 ),
                 _TelemetryItem(
                   label: 'BITRATE',
-                  value: '${(session?.bitrateMbps ?? 48.2).toStringAsFixed(1)} Mbps',
+                  value:
+                      '${(session?.bitrateMbps ?? 48.2).toStringAsFixed(1)} Mbps',
                 ),
               ],
             ),
@@ -461,9 +500,13 @@ class _CastSheetState extends State<CastSheet> with SingleTickerProviderStateMix
                   activeTrackColor: EDesign.primary,
                   inactiveTrackColor: EDesign.surface,
                   thumbColor: EDesign.primary,
-                  thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
+                  thumbShape: const RoundSliderThumbShape(
+                    enabledThumbRadius: 6,
+                  ),
                   trackHeight: 3,
-                  overlayShape: const RoundSliderOverlayShape(overlayRadius: 12),
+                  overlayShape: const RoundSliderOverlayShape(
+                    overlayRadius: 12,
+                  ),
                 ),
                 child: Slider(
                   value: posSeconds,
@@ -508,7 +551,11 @@ class _CastSheetState extends State<CastSheet> with SingleTickerProviderStateMix
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               IconButton(
-                icon: const Icon(Icons.replay_10_rounded, color: EDesign.textPrimary, size: 28),
+                icon: const Icon(
+                  Icons.replay_10_rounded,
+                  color: EDesign.textPrimary,
+                  size: 28,
+                ),
                 tooltip: 'Rewind 10s',
                 onPressed: () {
                   HapticFeedback.lightImpact();
@@ -540,7 +587,9 @@ class _CastSheetState extends State<CastSheet> with SingleTickerProviderStateMix
                     ],
                   ),
                   child: Icon(
-                    castService.isRemotePlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                    castService.isRemotePlaying
+                        ? Icons.pause_rounded
+                        : Icons.play_arrow_rounded,
                     color: Colors.black,
                     size: 32,
                   ),
@@ -548,7 +597,11 @@ class _CastSheetState extends State<CastSheet> with SingleTickerProviderStateMix
               ),
               const SizedBox(width: 16),
               IconButton(
-                icon: const Icon(Icons.forward_10_rounded, color: EDesign.textPrimary, size: 28),
+                icon: const Icon(
+                  Icons.forward_10_rounded,
+                  color: EDesign.textPrimary,
+                  size: 28,
+                ),
                 tooltip: 'Forward 10s',
                 onPressed: () {
                   HapticFeedback.lightImpact();
@@ -583,7 +636,9 @@ class _CastSheetState extends State<CastSheet> with SingleTickerProviderStateMix
                     activeTrackColor: EDesign.primary,
                     inactiveTrackColor: EDesign.surface,
                     thumbColor: EDesign.primary,
-                    thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
+                    thumbShape: const RoundSliderThumbShape(
+                      enabledThumbRadius: 6,
+                    ),
                     trackHeight: 4,
                   ),
                   child: Slider(
@@ -613,7 +668,11 @@ class _CastSheetState extends State<CastSheet> with SingleTickerProviderStateMix
             children: [
               const Text(
                 'Audio Route:',
-                style: TextStyle(color: EDesign.textSecondary, fontSize: 11, fontWeight: FontWeight.bold),
+                style: TextStyle(
+                  color: EDesign.textSecondary,
+                  fontSize: 11,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               const SizedBox(width: 8),
               _buildRouteChip(
@@ -677,7 +736,9 @@ class _CastSheetState extends State<CastSheet> with SingleTickerProviderStateMix
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
         decoration: BoxDecoration(
-          color: isSelected ? EDesign.primary.withValues(alpha: 0.15) : EDesign.surface,
+          color: isSelected
+              ? EDesign.primary.withValues(alpha: 0.15)
+              : EDesign.surface,
           borderRadius: BorderRadius.circular(EDesign.r6),
           border: Border.all(
             color: isSelected ? EDesign.primary : EDesign.border,
@@ -723,7 +784,9 @@ class _CastSheetState extends State<CastSheet> with SingleTickerProviderStateMix
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
-          color: isSelected ? EDesign.primary.withValues(alpha: 0.15) : EDesign.elevatedSurface,
+          color: isSelected
+              ? EDesign.primary.withValues(alpha: 0.15)
+              : EDesign.elevatedSurface,
           borderRadius: BorderRadius.circular(EDesign.r16),
           border: Border.all(
             color: isSelected ? EDesign.primary : EDesign.border,
@@ -751,7 +814,9 @@ class _CastSheetState extends State<CastSheet> with SingleTickerProviderStateMix
       decoration: EDesign.cardDecoration(
         color: EDesign.elevatedSurface,
         radius: EDesign.r18,
-        borderColor: isScanning ? EDesign.primary.withValues(alpha: 0.3) : EDesign.border,
+        borderColor: isScanning
+            ? EDesign.primary.withValues(alpha: 0.3)
+            : EDesign.border,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -775,7 +840,9 @@ class _CastSheetState extends State<CastSheet> with SingleTickerProviderStateMix
                     height: 30,
                     child: CircularProgressIndicator(
                       strokeWidth: 2.5,
-                      valueColor: AlwaysStoppedAnimation<Color>(EDesign.primary),
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        EDesign.primary,
+                      ),
                     ),
                   )
                 : const Icon(
@@ -812,7 +879,10 @@ class _CastSheetState extends State<CastSheet> with SingleTickerProviderStateMix
               style: FilledButton.styleFrom(
                 backgroundColor: EDesign.primary,
                 foregroundColor: Colors.black,
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 12,
+                ),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(EDesign.r12),
                 ),
@@ -824,7 +894,10 @@ class _CastSheetState extends State<CastSheet> with SingleTickerProviderStateMix
               icon: const Icon(Icons.refresh_rounded, size: 18),
               label: const Text(
                 'Scan for Devices',
-                style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 0.5),
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 0.5,
+                ),
               ),
             ),
           ],
@@ -872,8 +945,8 @@ class _CastSheetState extends State<CastSheet> with SingleTickerProviderStateMix
           child: device.protocol == CastProtocol.airplay
               ? Icon(Icons.airplay_rounded, color: protocolColor, size: 22)
               : device.protocol == CastProtocol.chromecast
-                  ? EVectorIcon(name: 'cast', size: 22, color: protocolColor)
-                  : Icon(Icons.tv_rounded, color: protocolColor, size: 22),
+              ? EVectorIcon(name: 'cast', size: 22, color: protocolColor)
+              : Icon(Icons.tv_rounded, color: protocolColor, size: 22),
         ),
         title: Row(
           children: [
@@ -933,70 +1006,82 @@ class _CastSheetState extends State<CastSheet> with SingleTickerProviderStateMix
                 ),
               )
             : isConnected
-                ? ElevatedButton.icon(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: EDesign.success,
-                      foregroundColor: Colors.black,
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(EDesign.r8),
-                      ),
-                    ),
-                    onPressed: () {
-                      HapticFeedback.lightImpact();
-                      castService.disconnect();
-                    },
-                    icon: const Icon(Icons.check, size: 14),
-                    label: const Text(
-                      'Connected',
-                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
-                    ),
-                  )
-                : OutlinedButton(
-                    style: OutlinedButton.styleFrom(
-                      side: BorderSide(color: protocolColor),
-                      foregroundColor: protocolColor,
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(EDesign.r8),
-                      ),
-                    ),
-                    onPressed: () async {
-                      HapticFeedback.mediumImpact();
-                      await castService.connect(
-                        device,
-                        mediaTitle: widget.mediaTitle,
-                      );
-                      if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            backgroundColor: EDesign.surface,
-                            content: Row(
-                              children: [
-                                EVectorIcon(name: 'cast', color: protocolColor, size: 20),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: Text(
-                                    'Connected to ${device.name}. Streaming 4K.',
-                                    style: const TextStyle(color: EDesign.textPrimary),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            behavior: SnackBarBehavior.floating,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(EDesign.r12),
-                              side: BorderSide(color: protocolColor),
-                            ),
-                          ),
-                        );
-                      }
-                    },
-                    child: const Text(
-                      'Cast',
-                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
-                    ),
+            ? ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: EDesign.success,
+                  foregroundColor: Colors.black,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
                   ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(EDesign.r8),
+                  ),
+                ),
+                onPressed: () {
+                  HapticFeedback.lightImpact();
+                  castService.disconnect();
+                },
+                icon: const Icon(Icons.check, size: 14),
+                label: const Text(
+                  'Connected',
+                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
+                ),
+              )
+            : OutlinedButton(
+                style: OutlinedButton.styleFrom(
+                  side: BorderSide(color: protocolColor),
+                  foregroundColor: protocolColor,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 6,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(EDesign.r8),
+                  ),
+                ),
+                onPressed: () async {
+                  HapticFeedback.mediumImpact();
+                  await castService.connect(
+                    device,
+                    mediaTitle: widget.mediaTitle,
+                  );
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        backgroundColor: EDesign.surface,
+                        content: Row(
+                          children: [
+                            EVectorIcon(
+                              name: 'cast',
+                              color: protocolColor,
+                              size: 20,
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                'Connected to ${device.name}. Streaming 4K.',
+                                style: const TextStyle(
+                                  color: EDesign.textPrimary,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        behavior: SnackBarBehavior.floating,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(EDesign.r12),
+                          side: BorderSide(color: protocolColor),
+                        ),
+                      ),
+                    );
+                  }
+                },
+                child: const Text(
+                  'Cast',
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                ),
+              ),
       ),
     );
   }
@@ -1064,8 +1149,16 @@ class _RadarScopePainter extends CustomPainter {
     final axisPaint = Paint()
       ..color = const Color(0xFF19BFFF).withValues(alpha: 0.12)
       ..strokeWidth = 1.0;
-    canvas.drawLine(Offset(center.dx - maxRadius, center.dy), Offset(center.dx + maxRadius, center.dy), axisPaint);
-    canvas.drawLine(Offset(center.dx, center.dy - maxRadius), Offset(center.dx, center.dy + maxRadius), axisPaint);
+    canvas.drawLine(
+      Offset(center.dx - maxRadius, center.dy),
+      Offset(center.dx + maxRadius, center.dy),
+      axisPaint,
+    );
+    canvas.drawLine(
+      Offset(center.dx, center.dy - maxRadius),
+      Offset(center.dx, center.dy + maxRadius),
+      axisPaint,
+    );
 
     if (isScanning) {
       // Rotating Sweep Beam
@@ -1096,6 +1189,7 @@ class _RadarScopePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _RadarScopePainter oldDelegate) {
-    return oldDelegate.progress != progress || oldDelegate.isScanning != isScanning;
+    return oldDelegate.progress != progress ||
+        oldDelegate.isScanning != isScanning;
   }
 }

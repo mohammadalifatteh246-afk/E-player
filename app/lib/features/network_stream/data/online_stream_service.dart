@@ -1,8 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../models/online_stream_models.dart';
 
 /// Transport abstraction for HTTP operations (mockable for hermetic tests).
@@ -13,15 +15,21 @@ abstract class OnlineStreamHttpTransport {
 class DefaultOnlineStreamHttpTransport implements OnlineStreamHttpTransport {
   final HttpClient _client;
 
-  DefaultOnlineStreamHttpTransport({HttpClient? client}) : _client = client ?? HttpClient();
+  DefaultOnlineStreamHttpTransport({HttpClient? client})
+    : _client = client ?? HttpClient();
 
   @override
   Future<String> get(Uri uri, {Map<String, String>? headers}) async {
-    final request = await _client.getUrl(uri).timeout(const Duration(seconds: 5));
+    final request = await _client
+        .getUrl(uri)
+        .timeout(const Duration(seconds: 5));
     headers?.forEach((k, v) => request.headers.set(k, v));
     final response = await request.close();
     if (response.statusCode >= 400) {
-      throw HttpException('HTTP GET failed with code ${response.statusCode}', uri: uri);
+      throw HttpException(
+        'HTTP GET failed with code ${response.statusCode}',
+        uri: uri,
+      );
     }
     return await utf8.decoder.bind(response).join();
   }
@@ -38,9 +46,10 @@ class OnlineStreamService extends ChangeNotifier {
   bool _isLoading = false;
 
   OnlineStreamService({OnlineStreamHttpTransport? transport})
-      : transport = transport ?? DefaultOnlineStreamHttpTransport();
+    : transport = transport ?? DefaultOnlineStreamHttpTransport();
 
-  List<RecentStreamEntry> get recentStreams => List.unmodifiable(_recentStreams);
+  List<RecentStreamEntry> get recentStreams =>
+      List.unmodifiable(_recentStreams);
   bool get isLoading => _isLoading;
 
   /// Loads persisted recent streams from SharedPreferences (capped at 5 items).
@@ -71,17 +80,26 @@ class OnlineStreamService extends ChangeNotifier {
     if (url.isEmpty) return null;
 
     // Pattern 1: youtu.be/<id>
-    final youtuBeRegex = RegExp(r'youtu\.be\/([a-zA-Z0-9_-]{11})', caseSensitive: false);
+    final youtuBeRegex = RegExp(
+      r'youtu\.be\/([a-zA-Z0-9_-]{11})',
+      caseSensitive: false,
+    );
     final match1 = youtuBeRegex.firstMatch(url);
     if (match1 != null) return match1.group(1);
 
     // Pattern 2: /watch?v=<id>
-    final watchRegex = RegExp(r'[?&]v=([a-zA-Z0-9_-]{11})', caseSensitive: false);
+    final watchRegex = RegExp(
+      r'[?&]v=([a-zA-Z0-9_-]{11})',
+      caseSensitive: false,
+    );
     final match2 = watchRegex.firstMatch(url);
     if (match2 != null) return match2.group(1);
 
     // Pattern 3: /shorts/<id> or /embed/<id> or /live/<id>
-    final pathRegex = RegExp(r'\/(?:shorts|embed|live)\/([a-zA-Z0-9_-]{11})', caseSensitive: false);
+    final pathRegex = RegExp(
+      r'\/(?:shorts|embed|live)\/([a-zA-Z0-9_-]{11})',
+      caseSensitive: false,
+    );
     final match3 = pathRegex.firstMatch(url);
     if (match3 != null) return match3.group(1);
 
@@ -111,8 +129,13 @@ class OnlineStreamService extends ChangeNotifier {
     }
   }
 
-  Future<OnlineStreamInfo> _extractYouTubeMetadata(String originalUrl, String videoId) async {
-    final oembedUri = Uri.parse('https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=$videoId&format=json');
+  Future<OnlineStreamInfo> _extractYouTubeMetadata(
+    String originalUrl,
+    String videoId,
+  ) async {
+    final oembedUri = Uri.parse(
+      'https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=$videoId&format=json',
+    );
     String title = 'YouTube Video ($videoId)';
     String? author = 'YouTube Creator';
     String? thumbnailUrl = 'https://i.ytimg.com/vi/$videoId/hqdefault.jpg';
@@ -191,7 +214,8 @@ class OnlineStreamService extends ChangeNotifier {
 
     final isHls = rawUrl.toLowerCase().contains('.m3u8');
     final isDash = rawUrl.toLowerCase().contains('.mpd');
-    final isAudio = rawUrl.toLowerCase().endsWith('.mp3') ||
+    final isAudio =
+        rawUrl.toLowerCase().endsWith('.mp3') ||
         rawUrl.toLowerCase().endsWith('.aac') ||
         rawUrl.toLowerCase().endsWith('.flac') ||
         rawUrl.toLowerCase().endsWith('.m4a');
@@ -210,8 +234,8 @@ class OnlineStreamService extends ChangeNotifier {
       mimeType: isHls
           ? 'application/x-mpegURL'
           : isAudio
-              ? 'audio/mpeg'
-              : 'video/mp4',
+          ? 'audio/mpeg'
+          : 'video/mp4',
       url: rawUrl,
       isAudioOnly: isAudio,
     );
@@ -246,7 +270,9 @@ class OnlineStreamService extends ChangeNotifier {
 
     if (prefs != null) {
       try {
-        final jsonList = _recentStreams.map((e) => jsonEncode(e.toJson())).toList();
+        final jsonList = _recentStreams
+            .map((e) => jsonEncode(e.toJson()))
+            .toList();
         await prefs.setStringList(kRecentStreamsPrefKey, jsonList);
       } catch (e) {
         debugPrint('[OnlineStreamService] Failed to save recent streams: $e');

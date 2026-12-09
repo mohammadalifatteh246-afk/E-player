@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:app/features/cdda/domain/cdda_models.dart';
@@ -16,7 +17,8 @@ void main() {
 
     setUp(() {
       tempDir = Directory.systemTemp.createTempSync('cdda_widget_test_');
-      mockAudioFile = File('${tempDir.path}/album.bin')..writeAsStringSync('dummy-audio-stream');
+      mockAudioFile = File('${tempDir.path}/album.bin')
+        ..writeAsStringSync('dummy-audio-stream');
 
       mockDisc = AudioCdDiscInfo(
         cueSheetPath: '${tempDir.path}/album.cue',
@@ -67,45 +69,50 @@ void main() {
       } catch (_) {}
     });
 
-    testWidgets('1. Renders disc header, metadata, format choices, and track list', (tester) async {
-      tester.view.physicalSize = const Size(1200, 1200);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.resetPhysicalSize);
+    testWidgets(
+      '1. Renders disc header, metadata, format choices, and track list',
+      (tester) async {
+        tester.view.physicalSize = const Size(1200, 1200);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
 
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: AudioCdRipperSheet(
-              disc: mockDisc,
-              ripperService: ripperService,
-              outputDirectory: tempDir.path,
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: AudioCdRipperSheet(
+                disc: mockDisc,
+                ripperService: ripperService,
+                outputDirectory: tempDir.path,
+              ),
             ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.text('Random Access Memories'), findsOneWidget);
-      expect(find.textContaining('Daft Punk • 3 Tracks'), findsOneWidget);
-      expect(find.text('Electronic • 2013'), findsOneWidget);
+        expect(find.text('Random Access Memories'), findsOneWidget);
+        expect(find.textContaining('Daft Punk • 3 Tracks'), findsOneWidget);
+        expect(find.text('Electronic • 2013'), findsOneWidget);
 
-      // Format chips
-      expect(find.byKey(const Key('rip_format_flac')), findsOneWidget);
-      expect(find.byKey(const Key('rip_format_mp3')), findsOneWidget);
-      expect(find.byKey(const Key('rip_format_aac')), findsOneWidget);
-      expect(find.byKey(const Key('rip_format_opus')), findsOneWidget);
-      expect(find.byKey(const Key('rip_format_wav')), findsOneWidget);
+        // Format chips
+        expect(find.byKey(const Key('rip_format_flac')), findsOneWidget);
+        expect(find.byKey(const Key('rip_format_mp3')), findsOneWidget);
+        expect(find.byKey(const Key('rip_format_aac')), findsOneWidget);
+        expect(find.byKey(const Key('rip_format_opus')), findsOneWidget);
+        expect(find.byKey(const Key('rip_format_wav')), findsOneWidget);
 
-      // Tracks
-      expect(find.text('01. Give Life Back to Music'), findsOneWidget);
-      expect(find.text('02. Giorgio by Moroder'), findsOneWidget);
-      expect(find.text('03. Get Lucky'), findsOneWidget);
+        // Tracks
+        expect(find.text('01. Give Life Back to Music'), findsOneWidget);
+        expect(find.text('02. Giorgio by Moroder'), findsOneWidget);
+        expect(find.text('03. Get Lucky'), findsOneWidget);
 
-      // Default selected tracks = 2
-      expect(find.text('Rip 2 Track(s) (FLAC Lossless)'), findsOneWidget);
-    });
+        // Default selected tracks = 2
+        expect(find.text('Rip 2 Track(s) (FLAC Lossless)'), findsOneWidget);
+      },
+    );
 
-    testWidgets('2. Format chip switching updates rip button text', (tester) async {
+    testWidgets('2. Format chip switching updates rip button text', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(1200, 1200);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -136,7 +143,9 @@ void main() {
       expect(find.text('Rip 2 Track(s) (Opus Modern)'), findsOneWidget);
     });
 
-    testWidgets('3. Select All and None buttons toggle all tracks', (tester) async {
+    testWidgets('3. Select All and None buttons toggle all tracks', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(1200, 1200);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -169,38 +178,46 @@ void main() {
       expect(find.text('DISC TRACKS (3/3 SELECTED)'), findsOneWidget);
     });
 
-    testWidgets('4. Tapping start rip runs extraction and shows completion message', (tester) async {
-      tester.view.physicalSize = const Size(1200, 1200);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.resetPhysicalSize);
+    testWidgets(
+      '4. Tapping start rip runs extraction and shows completion message',
+      (tester) async {
+        tester.view.physicalSize = const Size(1200, 1200);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
 
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: AudioCdRipperSheet(
-              disc: mockDisc,
-              ripperService: ripperService,
-              outputDirectory: tempDir.path,
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: AudioCdRipperSheet(
+                disc: mockDisc,
+                ripperService: ripperService,
+                outputDirectory: tempDir.path,
+              ),
             ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      final ripButton = find.byKey(const Key('start_rip_button'));
-      expect(ripButton, findsOneWidget);
+        final ripButton = find.byKey(const Key('start_rip_button'));
+        expect(ripButton, findsOneWidget);
 
-      await tester.ensureVisible(ripButton);
-      await tester.pumpAndSettle();
+        await tester.ensureVisible(ripButton);
+        await tester.pumpAndSettle();
 
-      // Start ripping
-      await tester.tap(ripButton);
-      await tester.pump();
-      await tester.pumpAndSettle();
+        // Start ripping
+        await tester.tap(ripButton);
+        await tester.pump();
+        await tester.pumpAndSettle();
 
-      // Should show completion message
-      expect(find.textContaining('Extraction Complete! 2 tracks ripped to ${tempDir.path}'), findsOneWidget);
-    });
+        // Should show completion message
+        expect(
+          find.textContaining(
+            'Extraction Complete! 2 tracks ripped to ${tempDir.path}',
+          ),
+          findsOneWidget,
+        );
+      },
+    );
 
     testWidgets('5. Ripping error displays error container', (tester) async {
       tester.view.physicalSize = const Size(1200, 1200);

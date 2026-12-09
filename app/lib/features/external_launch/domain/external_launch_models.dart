@@ -1,6 +1,7 @@
 library;
 
 import 'dart:io';
+
 import 'package:path/path.dart' as p;
 
 /// Classification of an external launch target received via OS Intent or CLI.
@@ -15,10 +16,7 @@ enum ExternalMediaKind {
 }
 
 /// Strategy when an external video/audio file arrives while PlayerScreen is already playing.
-enum WarmLaunchBehavior {
-  playImmediately,
-  enqueueToPlaylist,
-}
+enum WarmLaunchBehavior { playImmediately, enqueueToPlaylist }
 
 /// Represents a normalized external file or URI launch request from OS shell / Android Intent.
 class ExternalLaunchRequest {
@@ -91,25 +89,62 @@ class ExternalLaunchParser {
   ExternalLaunchParser._();
 
   static const Set<String> videoAudioExtensions = {
-    'mp4', 'mkv', 'avi', 'mov', 'flv', 'webm', 'wmv', 'ts', 'm4v', '3gp',
-    'mpg', 'mpeg', 'm2ts', 'mts', 'vob', 'divx', 'rmvb', 'asf', 'ogv',
-    'mp3', 'm4a', 'flac', 'wav', 'aac', 'ogg', 'wma', 'opus', 'alac', 'aiff',
+    'mp4',
+    'mkv',
+    'avi',
+    'mov',
+    'flv',
+    'webm',
+    'wmv',
+    'ts',
+    'm4v',
+    '3gp',
+    'mpg',
+    'mpeg',
+    'm2ts',
+    'mts',
+    'vob',
+    'divx',
+    'rmvb',
+    'asf',
+    'ogv',
+    'mp3',
+    'm4a',
+    'flac',
+    'wav',
+    'aac',
+    'ogg',
+    'wma',
+    'opus',
+    'alac',
+    'aiff',
   };
 
   static const Set<String> subtitleExtensions = {
-    'srt', 'vtt', 'ass', 'ssa', 'sub', 'smi',
+    'srt',
+    'vtt',
+    'ass',
+    'ssa',
+    'sub',
+    'smi',
   };
 
-  static const Set<String> playlistExtensions = {
-    'm3u', 'm3u8', 'xspf', 'pls',
-  };
+  static const Set<String> playlistExtensions = {'m3u', 'm3u8', 'xspf', 'pls'};
 
-  static const Set<String> archiveExtensions = {
-    'zip', 'tar', 'gz', 'tgz',
-  };
+  static const Set<String> archiveExtensions = {'zip', 'tar', 'gz', 'tgz'};
 
   static const Set<String> networkSchemes = {
-    'http', 'https', 'rtsp', 'rtmp', 'rtsps', 'smb', 'mms', 'mmsh', 'ftp', 'udp', 'rtp',
+    'http',
+    'https',
+    'rtsp',
+    'rtmp',
+    'rtsps',
+    'smb',
+    'mms',
+    'mmsh',
+    'ftp',
+    'udp',
+    'rtp',
   };
 
   static const List<String> associableExtensions = [
@@ -169,7 +204,10 @@ class ExternalLaunchParser {
     if (networkSchemes.any((s) => lower.startsWith('$s://'))) {
       final parsed = Uri.tryParse(target);
       if (parsed != null && parsed.pathSegments.isNotEmpty) {
-        final last = parsed.pathSegments.lastWhere((s) => s.isNotEmpty, orElse: () => '');
+        final last = parsed.pathSegments.lastWhere(
+          (s) => s.isNotEmpty,
+          orElse: () => '',
+        );
         if (last.isNotEmpty) return last;
       }
       return parsed?.host.isNotEmpty == true ? parsed!.host : target;
@@ -235,7 +273,10 @@ class ExternalLaunchParser {
       if (m.startsWith('video/') || m.startsWith('audio/')) {
         return ExternalMediaKind.videoAudio;
       }
-      if (m.contains('subrip') || m.contains('vtt') || m.contains('ssa') || m.contains('ass')) {
+      if (m.contains('subrip') ||
+          m.contains('vtt') ||
+          m.contains('ssa') ||
+          m.contains('ass')) {
         return ExternalMediaKind.subtitle;
       }
       if (m.contains('mpegurl') || m.contains('xspf') || m.contains('scpls')) {
@@ -270,8 +311,10 @@ class ExternalLaunchParser {
       if (trimmed.isEmpty) continue;
       // Filter Flutter / Chromium / Dart VM flags like --enable-software-rendering, -d
       if (trimmed.startsWith('--') || trimmed.startsWith('-')) continue;
-      final normalized =
-          normalizeInputTarget(trimmed, isWindowsOverride: isWindowsOverride);
+      final normalized = normalizeInputTarget(
+        trimmed,
+        isWindowsOverride: isWindowsOverride,
+      );
       if (normalized.isNotEmpty) {
         candidates.add(normalized);
       }
@@ -323,8 +366,10 @@ class ExternalLaunchParser {
     }
 
     final rawUri = payload['uri']?.toString() ?? '';
-    final normalized =
-        normalizeInputTarget(rawUri, isWindowsOverride: isWindowsOverride);
+    final normalized = normalizeInputTarget(
+      rawUri,
+      isWindowsOverride: isWindowsOverride,
+    );
     if (normalized.isEmpty) return null;
 
     final displayName = payload['displayName']?.toString();
@@ -333,12 +378,14 @@ class ExternalLaunchParser {
     final extraRaw = payload['extraUris'];
     final extras = extraRaw is List
         ? extraRaw
-            .map((e) => normalizeInputTarget(
+              .map(
+                (e) => normalizeInputTarget(
                   e.toString(),
                   isWindowsOverride: isWindowsOverride,
-                ))
-            .where((e) => e.isNotEmpty)
-            .toList()
+                ),
+              )
+              .where((e) => e.isNotEmpty)
+              .toList()
         : const <String>[];
 
     return ExternalLaunchRequest(

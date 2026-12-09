@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
+
 import 'package:crypto/crypto.dart';
 import 'package:encrypt/encrypt.dart' as enc;
 import 'package:file_picker/file_picker.dart';
@@ -8,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../../../core/models/media_item.dart';
 import '../../../ui/theme/e_design_tokens.dart';
 import '../../library/domain/drive_scanner_models.dart';
@@ -49,15 +51,15 @@ class VaultItemMetadata {
   });
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'encryptedFileName': encryptedFileName,
-        'originalName': originalName,
-        'originalDir': originalDir,
-        'sizeBytes': sizeBytes,
-        'addedAt': addedAt.toIso8601String(),
-        'sha256PlaintextHash': sha256PlaintextHash,
-        'chunkCount': chunkCount,
-      };
+    'id': id,
+    'encryptedFileName': encryptedFileName,
+    'originalName': originalName,
+    'originalDir': originalDir,
+    'sizeBytes': sizeBytes,
+    'addedAt': addedAt.toIso8601String(),
+    'sha256PlaintextHash': sha256PlaintextHash,
+    'chunkCount': chunkCount,
+  };
 
   factory VaultItemMetadata.fromJson(Map<String, dynamic> json) {
     return VaultItemMetadata(
@@ -66,7 +68,8 @@ class VaultItemMetadata {
       originalName: json['originalName'] as String? ?? 'vault_media.mp4',
       originalDir: json['originalDir'] as String? ?? '',
       sizeBytes: (json['sizeBytes'] as num?)?.toInt() ?? 0,
-      addedAt: DateTime.tryParse(json['addedAt'] as String? ?? '') ?? DateTime.now(),
+      addedAt:
+          DateTime.tryParse(json['addedAt'] as String? ?? '') ?? DateTime.now(),
       sha256PlaintextHash: json['sha256PlaintextHash'] as String? ?? '',
       chunkCount: (json['chunkCount'] as num?)?.toInt() ?? 0,
     );
@@ -85,7 +88,8 @@ class VaultService extends ChangeNotifier {
 
   static const String _prefActiveVaultDir = 'vault_active_directory';
   static const String _prefCustomVaultDirs = 'vault_custom_directories';
-  static const String _prefDecryptCacheOnVaultDrive = 'vault_decrypt_cache_on_drive';
+  static const String _prefDecryptCacheOnVaultDrive =
+      'vault_decrypt_cache_on_drive';
 
   final VaultDirProvider? _internalVaultDirProvider;
   final ExternalDriveRootsProvider _externalDriveRootsProvider;
@@ -131,11 +135,11 @@ class VaultService extends ChangeNotifier {
     String? initialVaultDirOverride,
     VaultDirProvider? internalVaultDirProvider,
     ExternalDriveRootsProvider? externalDriveRootsProvider,
-  })  : _activeVaultDirPath = initialVaultDirOverride,
-        // ignore: prefer_initializing_formals
-        _internalVaultDirProvider = internalVaultDirProvider,
-        _externalDriveRootsProvider =
-            externalDriveRootsProvider ?? MediaScannerService.getAvailableDrives;
+  }) : _activeVaultDirPath = initialVaultDirOverride,
+       // ignore: prefer_initializing_formals
+       _internalVaultDirProvider = internalVaultDirProvider,
+       _externalDriveRootsProvider =
+           externalDriveRootsProvider ?? MediaScannerService.getAvailableDrives;
 
   @visibleForTesting
   static enc.Key createMasterKeyForTesting(Uint8List raw32Bytes) =>
@@ -145,8 +149,8 @@ class VaultService extends ChangeNotifier {
   String? get currentRecoveryKeyHint => _currentEnvelope?.recoverySlot?.hint;
   String? get sessionRecoveryKey => _sessionRecoveryKey;
 
-  List<VaultItemMetadata> get vaultMetadata => _manifest.values.toList()
-    ..sort((a, b) => b.addedAt.compareTo(a.addedAt));
+  List<VaultItemMetadata> get vaultMetadata =>
+      _manifest.values.toList()..sort((a, b) => b.addedAt.compareTo(a.addedAt));
 
   /// Derives a 256-bit key from a PIN and 16-byte salt using iterated HMAC-SHA256 (PBKDF2-HMAC-SHA256).
   static Uint8List deriveKeyFromPin(String pin, List<int> saltBytes) {
@@ -226,7 +230,9 @@ class VaultService extends ChangeNotifier {
     await prefs.setString('vault_pin_hash', verifierHash);
   }
 
-  Future<VaultKeyEnvelope?> _readKeyEnvelopeFromDisk([String? dirOverride]) async {
+  Future<VaultKeyEnvelope?> _readKeyEnvelopeFromDisk([
+    String? dirOverride,
+  ]) async {
     try {
       final dir = dirOverride != null
           ? Directory(dirOverride)
@@ -289,7 +295,9 @@ class VaultService extends ChangeNotifier {
   }
 
   /// Returns an active recovery key in session if present, or generates & seals a fresh recovery slot.
-  Future<String> generateOrGetRecoveryKey({bool forceRegenerate = false}) async {
+  Future<String> generateOrGetRecoveryKey({
+    bool forceRegenerate = false,
+  }) async {
     if (_masterKey == null || !_isUnlocked) {
       throw Exception('Vault must be unlocked to view or rotate Recovery Key.');
     }
@@ -305,20 +313,23 @@ class VaultService extends ChangeNotifier {
       hint: VaultKeystoreCrypto.buildSafeHint(newKey),
     );
     final existing = _currentEnvelope ?? await _readKeyEnvelopeFromDisk();
-    final updated = (existing ??
-            VaultKeyEnvelope(
-              vaultId: 'vault_${DateTime.now().millisecondsSinceEpoch}',
-              createdAt: DateTime.now(),
-            ))
-        .copyWith(recoverySlot: recoverySlot);
+    final updated =
+        (existing ??
+                VaultKeyEnvelope(
+                  vaultId: 'vault_${DateTime.now().millisecondsSinceEpoch}',
+                  createdAt: DateTime.now(),
+                ))
+            .copyWith(recoverySlot: recoverySlot);
     await _writeKeyEnvelopeToDisk(updated);
     notifyListeners();
     return newKey;
   }
 
   /// Exports a portable `.epvkey` JSON backup containing the wrapped envelope and vault metadata.
-  Future<String> exportPortableKeyBackup(String targetDirectoryPath,
-      {String? explicitRecoveryKey}) async {
+  Future<String> exportPortableKeyBackup(
+    String targetDirectoryPath, {
+    String? explicitRecoveryKey,
+  }) async {
     if (_masterKey == null || !_isUnlocked) {
       throw Exception('Unlock Vault before exporting portable backup.');
     }
@@ -328,10 +339,12 @@ class VaultService extends ChangeNotifier {
     }
     final dir = Directory(targetDirectoryPath);
     if (!await dir.exists()) await dir.create(recursive: true);
-    final outFile = File(p.join(
-      dir.path,
-      'eplayer_vault_backup_${DateTime.now().millisecondsSinceEpoch}.epvkey',
-    ));
+    final outFile = File(
+      p.join(
+        dir.path,
+        'eplayer_vault_backup_${DateTime.now().millisecondsSinceEpoch}.epvkey',
+      ),
+    );
     final payload = {
       'app': 'E-Player Vault',
       'exportedAt': DateTime.now().toIso8601String(),
@@ -363,8 +376,9 @@ class VaultService extends ChangeNotifier {
       return false;
     }
 
-    final normalizedSecret =
-        VaultKeystoreCrypto.normalizeRecoveryInput(recoveryKey);
+    final normalizedSecret = VaultKeystoreCrypto.normalizeRecoveryInput(
+      recoveryKey,
+    );
     final unwrapped = VaultKeystoreCrypto.unwrapMasterKey(
       slot: slot,
       secret: normalizedSecret,
@@ -552,8 +566,7 @@ class VaultService extends ChangeNotifier {
       try {
         exists = await dir.exists();
         if (exists) {
-          hasKeystore =
-              await File(p.join(norm, _keystoreFileName)).exists();
+          hasKeystore = await File(p.join(norm, _keystoreFileName)).exists();
           await for (final entity in dir.list(followLinks: false)) {
             if (entity is File && entity.path.endsWith('.enc')) {
               encCount++;
@@ -562,8 +575,9 @@ class VaultService extends ChangeNotifier {
         }
       } catch (_) {}
 
-      final activeNorm =
-          _activeVaultDirPath != null ? p.normalize(_activeVaultDirPath!) : '';
+      final activeNorm = _activeVaultDirPath != null
+          ? p.normalize(_activeVaultDirPath!)
+          : '';
       final isActive = Platform.isWindows
           ? activeNorm.toLowerCase() == norm.toLowerCase()
           : activeNorm == norm;
@@ -650,11 +664,13 @@ class VaultService extends ChangeNotifier {
     String? autoPinIfUnlocked,
   }) async {
     var targetPath = pickedDirectory.trim();
-    final hasKsDirect =
-        await File(p.join(targetPath, _keystoreFileName)).exists();
+    final hasKsDirect = await File(p.join(targetPath, _keystoreFileName))
+        .exists();
     bool hasEncDirect = false;
     try {
-      await for (final entity in Directory(targetPath).list(followLinks: false)) {
+      await for (final entity in Directory(
+        targetPath,
+      ).list(followLinks: false)) {
         if (entity is File && entity.path.endsWith('.enc')) {
           hasEncDirect = true;
           break;
@@ -662,7 +678,9 @@ class VaultService extends ChangeNotifier {
       }
     } catch (_) {}
 
-    if (!hasKsDirect && !hasEncDirect && p.basename(targetPath) != _vaultFolderName) {
+    if (!hasKsDirect &&
+        !hasEncDirect &&
+        p.basename(targetPath) != _vaultFolderName) {
       targetPath = p.join(targetPath, _vaultFolderName);
     }
 
@@ -734,7 +752,8 @@ class VaultService extends ChangeNotifier {
   Future<bool> authenticate(BuildContext context) async {
     await initialize();
     final prefs = await SharedPreferences.getInstance();
-    final hasPin = (prefs.getString('vault_pin_hash') != null) ||
+    final hasPin =
+        (prefs.getString('vault_pin_hash') != null) ||
         (_currentEnvelope?.pinSlot != null);
 
     if (!context.mounted) return false;
@@ -821,7 +840,10 @@ class VaultService extends ChangeNotifier {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancel', style: TextStyle(color: EDesign.textSecondary)),
+              child: const Text(
+                'Cancel',
+                style: TextStyle(color: EDesign.textSecondary),
+              ),
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
@@ -935,8 +957,13 @@ class VaultService extends ChangeNotifier {
       final iv = enc.IV(Uint8List.fromList(rawBytes.sublist(1, 1 + ivLen)));
       final cipherBytes = Uint8List.fromList(rawBytes.sublist(1 + ivLen));
 
-      final encrypter = enc.Encrypter(enc.AES(_masterKey!, mode: enc.AESMode.gcm));
-      final decryptedBytes = encrypter.decryptBytes(enc.Encrypted(cipherBytes), iv: iv);
+      final encrypter = enc.Encrypter(
+        enc.AES(_masterKey!, mode: enc.AESMode.gcm),
+      );
+      final decryptedBytes = encrypter.decryptBytes(
+        enc.Encrypted(cipherBytes),
+        iv: iv,
+      );
       final jsonStr = utf8.decode(decryptedBytes);
       final List<dynamic> decoded = jsonDecode(jsonStr) as List<dynamic>;
 
@@ -955,10 +982,14 @@ class VaultService extends ChangeNotifier {
     final manifestFile = await _getManifestFile();
     final tempManifest = File('${manifestFile.path}.tmp');
 
-    final jsonStr = jsonEncode(_manifest.values.map((m) => m.toJson()).toList());
+    final jsonStr = jsonEncode(
+      _manifest.values.map((m) => m.toJson()).toList(),
+    );
     final plainBytes = utf8.encode(jsonStr);
     final iv = enc.IV.fromSecureRandom(12);
-    final encrypter = enc.Encrypter(enc.AES(_masterKey!, mode: enc.AESMode.gcm));
+    final encrypter = enc.Encrypter(
+      enc.AES(_masterKey!, mode: enc.AESMode.gcm),
+    );
     final encrypted = encrypter.encryptBytes(plainBytes, iv: iv);
 
     final builder = BytesBuilder();
@@ -1023,7 +1054,9 @@ class VaultService extends ChangeNotifier {
     final String tempDestPath = '$destPath.tmp';
     final tempDestFile = File(tempDestPath);
 
-    final encrypter = enc.Encrypter(enc.AES(_masterKey!, mode: enc.AESMode.gcm));
+    final encrypter = enc.Encrypter(
+      enc.AES(_masterKey!, mode: enc.AESMode.gcm),
+    );
     final destSink = tempDestFile.openWrite();
     final raf = await sourceFile.open(mode: FileMode.read);
 
@@ -1104,7 +1137,9 @@ class VaultService extends ChangeNotifier {
     File targetPlainFile, {
     VaultItemMetadata? expectedMeta,
   }) async {
-    final encrypter = enc.Encrypter(enc.AES(_masterKey!, mode: enc.AESMode.gcm));
+    final encrypter = enc.Encrypter(
+      enc.AES(_masterKey!, mode: enc.AESMode.gcm),
+    );
     final tempOutFile = File('${targetPlainFile.path}.dec.tmp');
     if (await tempOutFile.exists()) await tempOutFile.delete();
 
@@ -1116,11 +1151,14 @@ class VaultService extends ChangeNotifier {
     try {
       final fileLen = await raf.length();
       if (fileLen == 0) {
-        throw const VaultTamperException('Encrypted vault file is empty or truncated.');
+        throw const VaultTamperException(
+          'Encrypted vault file is empty or truncated.',
+        );
       }
 
       final firstFour = await raf.read(4);
-      final hasMagic = firstFour.length == 4 &&
+      final hasMagic =
+          firstFour.length == 4 &&
           firstFour[0] == _magicHeader[0] &&
           firstFour[1] == _magicHeader[1] &&
           firstFour[2] == _magicHeader[2] &&
@@ -1146,17 +1184,24 @@ class VaultService extends ChangeNotifier {
 
         final lenBytes = await raf.read(4);
         if (lenBytes.length != 4) {
-          throw const VaultTamperException('Truncated chunk length header in vault file.');
+          throw const VaultTamperException(
+            'Truncated chunk length header in vault file.',
+          );
         }
-        final cipherLen =
-            Uint8List.fromList(lenBytes).buffer.asByteData().getUint32(0, Endian.little);
+        final cipherLen = Uint8List.fromList(lenBytes).buffer
+            .asByteData()
+            .getUint32(0, Endian.little);
         if (cipherLen <= 0 || cipherLen > _chunkSize + 1024) {
-          throw const VaultTamperException('Invalid chunk payload size detected.');
+          throw const VaultTamperException(
+            'Invalid chunk payload size detected.',
+          );
         }
 
         final cipherBytes = await raf.read(cipherLen);
         if (cipherBytes.length != cipherLen) {
-          throw const VaultTamperException('Truncated encrypted payload chunk.');
+          throw const VaultTamperException(
+            'Truncated encrypted payload chunk.',
+          );
         }
 
         final encrypted = enc.Encrypted(Uint8List.fromList(cipherBytes));
@@ -1218,10 +1263,12 @@ class VaultService extends ChangeNotifier {
     final encFileName = p.basename(encryptedPath);
     final meta = _manifest[encFileName];
 
-    final resolvedDir =
-        originalDir.isNotEmpty ? originalDir : (meta?.originalDir ?? '');
-    final resolvedName =
-        originalName.isNotEmpty ? originalName : (meta?.originalName ?? 'restored.mp4');
+    final resolvedDir = originalDir.isNotEmpty
+        ? originalDir
+        : (meta?.originalDir ?? '');
+    final resolvedName = originalName.isNotEmpty
+        ? originalName
+        : (meta?.originalName ?? 'restored.mp4');
 
     final targetDir = Directory(resolvedDir);
     if (!await targetDir.exists()) {
@@ -1285,8 +1332,11 @@ class VaultService extends ChangeNotifier {
 
     final baseName = encFileName.replaceAll('.enc', '');
     final nameParts = baseName.split('_');
-    final originalName = meta?.originalName ??
-        (nameParts.length > 1 ? nameParts.sublist(1).join('_') : 'vault_media.mp4');
+    final originalName =
+        meta?.originalName ??
+        (nameParts.length > 1
+            ? nameParts.sublist(1).join('_')
+            : 'vault_media.mp4');
 
     final String destPath = p.join(targetTempDir.path, originalName);
     final destFile = File(destPath);

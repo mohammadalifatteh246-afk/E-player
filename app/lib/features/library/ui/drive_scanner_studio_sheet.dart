@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:path/path.dart' as p;
@@ -81,7 +82,9 @@ class _DriveScannerStudioSheetState extends State<DriveScannerStudioSheet> {
   void _refreshVolumes({bool preselectUnscanned = false}) {
     final prov = _provider;
     if (prov == null) return;
-    final discovered = prov.discoverDrives(overrideDrives: widget.overrideDrives);
+    final discovered = prov.discoverDrives(
+      overrideDrives: widget.overrideDrives,
+    );
 
     if (preselectUnscanned) {
       _selectedPaths.clear();
@@ -116,8 +119,9 @@ class _DriveScannerStudioSheetState extends State<DriveScannerStudioSheet> {
   void _togglePath(String path) {
     final key = _selectionKey(path);
     setState(() {
-      final existing =
-          _selectedPaths.where((p) => _selectionKey(p) == key).toList();
+      final existing = _selectedPaths
+          .where((p) => _selectionKey(p) == key)
+          .toList();
       if (existing.isNotEmpty) {
         _selectedPaths.removeAll(existing);
       } else {
@@ -143,8 +147,7 @@ class _DriveScannerStudioSheetState extends State<DriveScannerStudioSheet> {
       ..._volumes.map((v) => v.rootPath),
       if (prov != null) ...prov.customScanFolders,
     ];
-    final allSelected =
-        allPaths.isNotEmpty && allPaths.every(_isPathSelected);
+    final allSelected = allPaths.isNotEmpty && allPaths.every(_isPathSelected);
 
     setState(() {
       _selectedPaths.clear();
@@ -243,7 +246,8 @@ class _DriveScannerStudioSheetState extends State<DriveScannerStudioSheet> {
                         ),
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
-                            color: EDesign.primaryCyan.withValues(alpha: 0.35)),
+                          color: EDesign.primaryCyan.withValues(alpha: 0.35),
+                        ),
                       ),
                       child: const Icon(
                         Icons.storage_rounded,
@@ -281,8 +285,11 @@ class _DriveScannerStudioSheetState extends State<DriveScannerStudioSheet> {
                       onPressed: prov.isScanning
                           ? null
                           : () => _refreshVolumes(preselectUnscanned: false),
-                      icon: const Icon(Icons.refresh_rounded,
-                          color: EDesign.primaryCyan, size: 20),
+                      icon: const Icon(
+                        Icons.refresh_rounded,
+                        color: EDesign.primaryCyan,
+                        size: 20,
+                      ),
                     ),
                     IconButton(
                       key: const Key('studio_close_btn'),
@@ -292,8 +299,10 @@ class _DriveScannerStudioSheetState extends State<DriveScannerStudioSheet> {
                           Navigator.of(context).pop();
                         }
                       },
-                      icon: const Icon(Icons.close_rounded,
-                          color: EDesign.textMuted),
+                      icon: const Icon(
+                        Icons.close_rounded,
+                        color: EDesign.textMuted,
+                      ),
                     ),
                   ],
                 ),
@@ -341,7 +350,9 @@ class _DriveScannerStudioSheetState extends State<DriveScannerStudioSheet> {
                       ),
                       label: Text('Select Unscanned ($unscannedCount)'),
                       labelStyle: const TextStyle(
-                          fontSize: 12, color: EDesign.textPrimary),
+                        fontSize: 12,
+                        color: EDesign.textPrimary,
+                      ),
                       backgroundColor: EDesign.elevatedSurface,
                       side: BorderSide(
                         color: unscannedCount > 0
@@ -352,35 +363,52 @@ class _DriveScannerStudioSheetState extends State<DriveScannerStudioSheet> {
                     ),
                     ActionChip(
                       key: const Key('studio_select_all_btn'),
-                      avatar: const Icon(Icons.done_all_rounded,
-                          size: 16, color: EDesign.primaryCyan),
+                      avatar: const Icon(
+                        Icons.done_all_rounded,
+                        size: 16,
+                        color: EDesign.primaryCyan,
+                      ),
                       label: const Text('Toggle All'),
                       labelStyle: const TextStyle(
-                          fontSize: 12, color: EDesign.textPrimary),
+                        fontSize: 12,
+                        color: EDesign.textPrimary,
+                      ),
                       backgroundColor: EDesign.elevatedSurface,
                       side: const BorderSide(color: EDesign.border),
                       onPressed: prov.isScanning ? null : _toggleSelectAll,
                     ),
                     ActionChip(
                       key: const Key('studio_add_folder_btn'),
-                      avatar: const Icon(Icons.create_new_folder_outlined,
-                          size: 16, color: EDesign.success),
+                      avatar: const Icon(
+                        Icons.create_new_folder_outlined,
+                        size: 16,
+                        color: EDesign.success,
+                      ),
                       label: const Text('Add Custom Folder...'),
                       labelStyle: const TextStyle(
-                          fontSize: 12, color: EDesign.textPrimary),
+                        fontSize: 12,
+                        color: EDesign.textPrimary,
+                      ),
                       backgroundColor: EDesign.elevatedSurface,
                       side: BorderSide(
-                          color: EDesign.success.withValues(alpha: 0.45)),
-                      onPressed:
-                          prov.isScanning ? null : _pickAndAddCustomFolder,
+                        color: EDesign.success.withValues(alpha: 0.45),
+                      ),
+                      onPressed: prov.isScanning
+                          ? null
+                          : _pickAndAddCustomFolder,
                     ),
                     ActionChip(
                       key: const Key('studio_quick_user_folders_btn'),
-                      avatar: const Icon(Icons.bolt_rounded,
-                          size: 16, color: EDesign.aiAccent),
+                      avatar: const Icon(
+                        Icons.bolt_rounded,
+                        size: 16,
+                        color: EDesign.aiAccent,
+                      ),
                       label: const Text('Quick User Folders'),
                       labelStyle: const TextStyle(
-                          fontSize: 12, color: EDesign.textPrimary),
+                        fontSize: 12,
+                        color: EDesign.textPrimary,
+                      ),
                       backgroundColor: EDesign.elevatedSurface,
                       side: const BorderSide(color: EDesign.border),
                       onPressed: prov.isScanning
@@ -419,8 +447,9 @@ class _DriveScannerStudioSheetState extends State<DriveScannerStudioSheet> {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  ...customFolders.map((folder) =>
-                      _buildCustomFolderCard(folder, prov)),
+                  ...customFolders.map(
+                    (folder) => _buildCustomFolderCard(folder, prov),
+                  ),
                 ],
 
                 const SizedBox(height: 10),
@@ -448,15 +477,16 @@ class _DriveScannerStudioSheetState extends State<DriveScannerStudioSheet> {
                         ),
                         subtitle: const Text(
                           'Skips Windows, Program Files, \$Recycle.Bin & AppData for safe speed',
-                          style:
-                              TextStyle(color: EDesign.textMuted, fontSize: 11),
+                          style: TextStyle(
+                            color: EDesign.textMuted,
+                            fontSize: 11,
+                          ),
                         ),
                         value: _skipSystemFolders,
                         activeThumbColor: EDesign.primaryCyan,
                         onChanged: prov.isScanning
                             ? null
-                            : (val) =>
-                                setState(() => _skipSystemFolders = val),
+                            : (val) => setState(() => _skipSystemFolders = val),
                       ),
                       const Divider(color: EDesign.border, height: 1),
                       SwitchListTile(
@@ -472,15 +502,17 @@ class _DriveScannerStudioSheetState extends State<DriveScannerStudioSheet> {
                         ),
                         subtitle: const Text(
                           'Scan dotfiles & hidden directories (VLC show-hiddenfiles)',
-                          style:
-                              TextStyle(color: EDesign.textMuted, fontSize: 11),
+                          style: TextStyle(
+                            color: EDesign.textMuted,
+                            fontSize: 11,
+                          ),
                         ),
                         value: _includeHiddenFiles,
                         activeThumbColor: EDesign.primaryCyan,
                         onChanged: prov.isScanning
                             ? null
                             : (val) =>
-                                setState(() => _includeHiddenFiles = val),
+                                  setState(() => _includeHiddenFiles = val),
                       ),
                     ],
                   ),
@@ -496,7 +528,8 @@ class _DriveScannerStudioSheetState extends State<DriveScannerStudioSheet> {
                       color: EDesign.primaryCyan.withValues(alpha: 0.08),
                       borderRadius: BorderRadius.circular(EDesign.r12),
                       border: Border.all(
-                          color: EDesign.primaryCyan.withValues(alpha: 0.4)),
+                        color: EDesign.primaryCyan.withValues(alpha: 0.4),
+                      ),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -528,9 +561,10 @@ class _DriveScannerStudioSheetState extends State<DriveScannerStudioSheet> {
                               child: const Text(
                                 'Cancel',
                                 style: TextStyle(
-                                    color: EDesign.warning,
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 12),
+                                  color: EDesign.warning,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 12,
+                                ),
                               ),
                             ),
                           ],
@@ -572,16 +606,16 @@ class _DriveScannerStudioSheetState extends State<DriveScannerStudioSheet> {
                         onPressed: prov.isScanning || _volumes.isEmpty
                             ? null
                             : () => prov.scanAllDrives(
-                                  showHiddenFiles: _includeHiddenFiles,
-                                  skipSystemDirectories: _skipSystemFolders,
-                                ),
+                                showHiddenFiles: _includeHiddenFiles,
+                                skipSystemDirectories: _skipSystemFolders,
+                              ),
                         icon: const Icon(Icons.radar_rounded, size: 18),
                         label: const Text('Scan All Drives'),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: EDesign.primaryCyan,
                           side: BorderSide(
-                              color:
-                                  EDesign.primaryCyan.withValues(alpha: 0.6)),
+                            color: EDesign.primaryCyan.withValues(alpha: 0.6),
+                          ),
                           padding: const EdgeInsets.symmetric(vertical: 14),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(EDesign.r12),
@@ -594,10 +628,9 @@ class _DriveScannerStudioSheetState extends State<DriveScannerStudioSheet> {
                       flex: 2,
                       child: ElevatedButton.icon(
                         key: const Key('studio_start_scan_btn'),
-                        onPressed:
-                            prov.isScanning || _selectedPaths.isEmpty
-                                ? null
-                                : _startSelectedScan,
+                        onPressed: prov.isScanning || _selectedPaths.isEmpty
+                            ? null
+                            : _startSelectedScan,
                         icon: Icon(
                           prov.isScanning
                               ? Icons.hourglass_top_rounded
@@ -682,10 +715,7 @@ class _DriveScannerStudioSheetState extends State<DriveScannerStudioSheet> {
           ),
         ),
         clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: child,
-        ),
+        child: InkWell(onTap: onTap, child: child),
       ),
     );
   }
@@ -753,8 +783,7 @@ class _DriveScannerStudioSheetState extends State<DriveScannerStudioSheet> {
             ),
             Container(
               key: Key('drive_status_${vol.rootPath}'),
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
                 color: statusColor.withValues(alpha: 0.14),
                 borderRadius: BorderRadius.circular(EDesign.r6),
@@ -795,11 +824,11 @@ class _DriveScannerStudioSheetState extends State<DriveScannerStudioSheet> {
               value: isSelected,
               activeColor: EDesign.success,
               checkColor: Colors.black,
-              onChanged:
-                  prov.isScanning ? null : (_) => _togglePath(folderPath),
+              onChanged: prov.isScanning
+                  ? null
+                  : (_) => _togglePath(folderPath),
             ),
-            const Icon(Icons.folder_rounded,
-                color: EDesign.success, size: 18),
+            const Icon(Icons.folder_rounded, color: EDesign.success, size: 18),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
@@ -827,13 +856,17 @@ class _DriveScannerStudioSheetState extends State<DriveScannerStudioSheet> {
             ),
             IconButton(
               key: Key('remove_custom_folder_$folderPath'),
-              icon: const Icon(Icons.close_rounded,
-                  size: 16, color: EDesign.textMuted),
+              icon: const Icon(
+                Icons.close_rounded,
+                size: 16,
+                color: EDesign.textMuted,
+              ),
               onPressed: prov.isScanning
                   ? null
                   : () {
-                      _selectedPaths.removeWhere((p) =>
-                          _selectionKey(p) == _selectionKey(folderPath));
+                      _selectedPaths.removeWhere(
+                        (p) => _selectionKey(p) == _selectionKey(folderPath),
+                      );
                       prov.removeCustomScanFolder(folderPath);
                     },
             ),

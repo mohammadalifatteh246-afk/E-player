@@ -62,8 +62,7 @@ class AudioPitchConfig {
   }
 
   /// True when pitch parameters diverge from neutral 1.0x ratio.
-  bool get isDivergent =>
-      enabled && (semitones != 0 || cents.abs() > 0.1);
+  bool get isDivergent => enabled && (semitones != 0 || cents.abs() > 0.1);
 
   /// Generates the authoritative libavfilter / mpv audio filter string.
   /// If bit-perfect neutral or disabled, returns empty string.

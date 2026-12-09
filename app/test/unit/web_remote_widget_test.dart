@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:app/features/web_remote/data/web_remote_service.dart';
@@ -22,12 +23,12 @@ void main() {
   });
 
   group('WebRemoteSheet Widget Tests (VLC Parity)', () {
-    testWidgets('1. Displays offline status when server is stopped', (tester) async {
+    testWidgets('1. Displays offline status when server is stopped', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         MaterialApp(
-          home: Scaffold(
-            body: WebRemoteSheet(service: service),
-          ),
+          home: Scaffold(body: WebRemoteSheet(service: service)),
         ),
       );
       await tester.pumpAndSettle();
@@ -38,40 +39,44 @@ void main() {
       expect(find.byKey(const Key('web_remote_qr_container')), findsNothing);
     });
 
-    testWidgets('2. Displays QR Code, Wi-Fi URL and online badge when server is active', (tester) async {
-      await tester.runAsync(() async {
-        await service.start(port: 9880);
-      });
+    testWidgets(
+      '2. Displays QR Code, Wi-Fi URL and online badge when server is active',
+      (tester) async {
+        await tester.runAsync(() async {
+          await service.start(port: 9880);
+        });
 
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(body: WebRemoteSheet(service: service)),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('ONLINE'), findsOneWidget);
+        expect(find.text('Active on port ${service.port}'), findsOneWidget);
+        expect(
+          find.byKey(const Key('web_remote_qr_container')),
+          findsOneWidget,
+        );
+        expect(find.byKey(const Key('web_remote_copy_button')), findsOneWidget);
+
+        // Verify URL is shown
+        expect(find.text(service.url), findsOneWidget);
+
+        await tester.runAsync(() async {
+          await service.stop();
+        });
+        await tester.pumpAndSettle();
+      },
+    );
+
+    testWidgets('3. Toggle switch starts and stops server dynamically', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         MaterialApp(
-          home: Scaffold(
-            body: WebRemoteSheet(service: service),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      expect(find.text('ONLINE'), findsOneWidget);
-      expect(find.text('Active on port ${service.port}'), findsOneWidget);
-      expect(find.byKey(const Key('web_remote_qr_container')), findsOneWidget);
-      expect(find.byKey(const Key('web_remote_copy_button')), findsOneWidget);
-
-      // Verify URL is shown
-      expect(find.text(service.url), findsOneWidget);
-
-      await tester.runAsync(() async {
-        await service.stop();
-      });
-      await tester.pumpAndSettle();
-    });
-
-    testWidgets('3. Toggle switch starts and stops server dynamically', (tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: WebRemoteSheet(service: service),
-          ),
+          home: Scaffold(body: WebRemoteSheet(service: service)),
         ),
       );
       await tester.pumpAndSettle();
@@ -84,7 +89,7 @@ void main() {
       // Tap toggle switch to turn ON inside real async zone
       await tester.runAsync(() async {
         await tester.tap(switchFinder);
-        await Future.delayed(const Duration(milliseconds: 150));
+        await Future<void>.delayed(const Duration(milliseconds: 150));
       });
       await tester.pumpAndSettle();
 
@@ -95,7 +100,7 @@ void main() {
       // Tap toggle switch to turn OFF inside real async zone
       await tester.runAsync(() async {
         await tester.tap(switchFinder);
-        await Future.delayed(const Duration(milliseconds: 150));
+        await Future<void>.delayed(const Duration(milliseconds: 150));
       });
       await tester.pumpAndSettle();
 

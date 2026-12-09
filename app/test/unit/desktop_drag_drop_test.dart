@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:app/features/player/services/desktop_drag_drop_service.dart';
 
@@ -50,19 +51,22 @@ void main() {
       }
     });
 
-    test('DroppedItem classifies playlist formats correctly (M3U, M3U8, XSPF)', () {
-      final testCases = [
-        ('C:/Playlists/anime.m3u', DroppedItemType.playlist, 'm3u'),
-        ('D:/Music/chill.m3u8', DroppedItemType.playlist, 'm3u8'),
-        ('E:/Mixes/tracks.xspf', DroppedItemType.playlist, 'xspf'),
-      ];
+    test(
+      'DroppedItem classifies playlist formats correctly (M3U, M3U8, XSPF)',
+      () {
+        final testCases = [
+          ('C:/Playlists/anime.m3u', DroppedItemType.playlist, 'm3u'),
+          ('D:/Music/chill.m3u8', DroppedItemType.playlist, 'm3u8'),
+          ('E:/Mixes/tracks.xspf', DroppedItemType.playlist, 'xspf'),
+        ];
 
-      for (final (path, expectedType, expectedExt) in testCases) {
-        final item = DroppedItem.fromPath(path);
-        expect(item.type, equals(expectedType), reason: 'Failed for $path');
-        expect(item.extension, equals(expectedExt));
-      }
-    });
+        for (final (path, expectedType, expectedExt) in testCases) {
+          final item = DroppedItem.fromPath(path);
+          expect(item.type, equals(expectedType), reason: 'Failed for $path');
+          expect(item.extension, equals(expectedExt));
+        }
+      },
+    );
 
     test('DroppedItem classifies archive formats correctly (.zip, .tar, .tar.gz, .tgz)', () {
       final testCases = [
@@ -118,30 +122,33 @@ void main() {
       expect(event.primaryItem?.name, equals('Inception.mkv'));
     });
 
-    test('DesktopDragDropService broadcasts dropped events through stream', () async {
-      DroppedMediaEvent? receivedEvent;
-      final sub = service.stream.listen((event) {
-        receivedEvent = event;
-      });
-      addTearDown(() => sub.cancel());
+    test(
+      'DesktopDragDropService broadcasts dropped events through stream',
+      () async {
+        DroppedMediaEvent? receivedEvent;
+        final sub = service.stream.listen((event) {
+          receivedEvent = event;
+        });
+        addTearDown(() => sub.cancel());
 
-      final droppedPaths = [
-        'C:/Downloads/video.mp4',
-        'C:/Downloads/subs.vtt',
-      ];
+        final droppedPaths = [
+          'C:/Downloads/video.mp4',
+          'C:/Downloads/subs.vtt',
+        ];
 
-      service.simulateDrop(droppedPaths);
+        service.simulateDrop(droppedPaths);
 
-      // Allow microtask queue to process
-      await Future<void>.delayed(const Duration(milliseconds: 20));
+        // Allow microtask queue to process
+        await Future<void>.delayed(const Duration(milliseconds: 20));
 
-      expect(receivedEvent, isNotNull);
-      expect(receivedEvent!.items.length, equals(2));
-      expect(receivedEvent!.hasVideoAudio, isTrue);
-      expect(receivedEvent!.hasSubtitle, isTrue);
-      expect(receivedEvent!.videoAudioItems.first.name, equals('video.mp4'));
-      expect(receivedEvent!.subtitleItems.first.name, equals('subs.vtt'));
-    });
+        expect(receivedEvent, isNotNull);
+        expect(receivedEvent!.items.length, equals(2));
+        expect(receivedEvent!.hasVideoAudio, isTrue);
+        expect(receivedEvent!.hasSubtitle, isTrue);
+        expect(receivedEvent!.videoAudioItems.first.name, equals('video.mp4'));
+        expect(receivedEvent!.subtitleItems.first.name, equals('subs.vtt'));
+      },
+    );
 
     test('DesktopDragDropService gracefully handles empty drop list', () async {
       var eventEmitted = false;

@@ -8,85 +8,271 @@ void main() {
 
   group('VideoGroupingEngine - Title Stem Extraction (VLC Parity)', () {
     test('Extracts TV show season and episode stems (S01E01, Ep 02, etc.)', () {
-      expect(VideoGroupingEngine.extractStem('Breaking.Bad.S01E01.720p.HDTV.x264.mkv'), equals('Breaking Bad'));
-      expect(VideoGroupingEngine.extractStem('Breaking Bad - S01E02 - Cat\'s in the Bag.mp4'), equals('Breaking Bad'));
-      expect(VideoGroupingEngine.extractStem('Stranger.Things.Season.2.Episode.03.1080p.mkv'), equals('Stranger Things'));
-      expect(VideoGroupingEngine.extractStem('Attack on Titan Ep 01.mp4'), equals('Attack on Titan'));
-      expect(VideoGroupingEngine.extractStem('Naruto_Shippuden_Episode_120.mp4'), equals('Naruto Shippuden'));
-      expect(VideoGroupingEngine.extractStem('Westworld S03E01.mp4'), equals('Westworld'));
+      expect(
+        VideoGroupingEngine.extractStem(
+          'Breaking.Bad.S01E01.720p.HDTV.x264.mkv',
+        ),
+        equals('Breaking Bad'),
+      );
+      expect(
+        VideoGroupingEngine.extractStem(
+          'Breaking Bad - S01E02 - Cat\'s in the Bag.mp4',
+        ),
+        equals('Breaking Bad'),
+      );
+      expect(
+        VideoGroupingEngine.extractStem(
+          'Stranger.Things.Season.2.Episode.03.1080p.mkv',
+        ),
+        equals('Stranger Things'),
+      );
+      expect(
+        VideoGroupingEngine.extractStem('Attack on Titan Ep 01.mp4'),
+        equals('Attack on Titan'),
+      );
+      expect(
+        VideoGroupingEngine.extractStem('Naruto_Shippuden_Episode_120.mp4'),
+        equals('Naruto Shippuden'),
+      );
+      expect(
+        VideoGroupingEngine.extractStem('Westworld S03E01.mp4'),
+        equals('Westworld'),
+      );
     });
 
     test('Extracts multi-part, disc, volume and chapter stems (Part 1, Disc 2, etc.)', () {
-      expect(VideoGroupingEngine.extractStem('Harry Potter and the Deathly Hallows - Part 1.mp4'), equals('Harry Potter and the Deathly Hallows'));
-      expect(VideoGroupingEngine.extractStem('The Lord of the Rings - Disc 1.avi'), equals('The Lord of the Rings'));
-      expect(VideoGroupingEngine.extractStem('Dune - Part 2.mkv'), equals('Dune'));
-      expect(VideoGroupingEngine.extractStem('Anime Special Vol 1.mp4'), equals('Anime Special'));
-      expect(VideoGroupingEngine.extractStem('Tutorial Course - Chapter 04.mp4'), equals('Tutorial Course'));
+      expect(
+        VideoGroupingEngine.extractStem(
+          'Harry Potter and the Deathly Hallows - Part 1.mp4',
+        ),
+        equals('Harry Potter and the Deathly Hallows'),
+      );
+      expect(
+        VideoGroupingEngine.extractStem('The Lord of the Rings - Disc 1.avi'),
+        equals('The Lord of the Rings'),
+      );
+      expect(
+        VideoGroupingEngine.extractStem('Dune - Part 2.mkv'),
+        equals('Dune'),
+      );
+      expect(
+        VideoGroupingEngine.extractStem('Anime Special Vol 1.mp4'),
+        equals('Anime Special'),
+      );
+      expect(
+        VideoGroupingEngine.extractStem('Tutorial Course - Chapter 04.mp4'),
+        equals('Tutorial Course'),
+      );
     });
 
     test('Extracts trailing numeric suffixes (Title - 01, Title 2)', () {
-      expect(VideoGroupingEngine.extractStem('Star Wars 1.mp4'), equals('Star Wars'));
-      expect(VideoGroupingEngine.extractStem('Mission Impossible - 02.mp4'), equals('Mission Impossible'));
-      expect(VideoGroupingEngine.extractStem('Matrix (1).mkv'), equals('Matrix'));
+      expect(
+        VideoGroupingEngine.extractStem('Star Wars 1.mp4'),
+        equals('Star Wars'),
+      );
+      expect(
+        VideoGroupingEngine.extractStem('Mission Impossible - 02.mp4'),
+        equals('Mission Impossible'),
+      );
+      expect(
+        VideoGroupingEngine.extractStem('Matrix (1).mkv'),
+        equals('Matrix'),
+      );
     });
 
     test('Strips release tags, codecs and container wrappers', () {
-      expect(VideoGroupingEngine.extractStem('Inception.2010.1080p.BluRay.x264.mp4'), equals('Inception 2010'));
-      expect(VideoGroupingEngine.extractStem('Interstellar [4K UHD HDR Remux].mkv'), equals('Interstellar'));
+      expect(
+        VideoGroupingEngine.extractStem('Inception.2010.1080p.BluRay.x264.mp4'),
+        equals('Inception 2010'),
+      );
+      expect(
+        VideoGroupingEngine.extractStem('Interstellar [4K UHD HDR Remux].mkv'),
+        equals('Interstellar'),
+      );
     });
 
-    test('Extracts leading episode patterns (01., 01 -, [01], Ep 01, etc.)', () {
-      expect(VideoGroupingEngine.extractStem('01. Attack on Titan.mp4'), equals('Attack on Titan'));
-      expect(VideoGroupingEngine.extractStem('02. Attack on Titan.mp4'), equals('Attack on Titan'));
-      expect(VideoGroupingEngine.extractStem('01 - Attack on Titan.mp4'), equals('Attack on Titan'));
-      expect(VideoGroupingEngine.extractStem('02 - Attack on Titan.mp4'), equals('Attack on Titan'));
-      expect(VideoGroupingEngine.extractStem('01_Attack on Titan.mp4'), equals('Attack on Titan'));
-      expect(VideoGroupingEngine.extractStem('01: Attack on Titan.mp4'), equals('Attack on Titan'));
-      expect(VideoGroupingEngine.extractStem('[01] Attack on Titan.mp4'), equals('Attack on Titan'));
-      expect(VideoGroupingEngine.extractStem('(01) Attack on Titan.mp4'), equals('Attack on Titan'));
-      expect(VideoGroupingEngine.extractStem('01 Attack on Titan.mp4'), equals('Attack on Titan'));
-      expect(VideoGroupingEngine.extractStem('Ep 01 Attack on Titan.mp4'), equals('Attack on Titan'));
-      expect(VideoGroupingEngine.extractStem('Episode 01 - Attack on Titan.mp4'), equals('Attack on Titan'));
-      expect(VideoGroupingEngine.extractStem('E01 - Attack on Titan.mp4'), equals('Attack on Titan'));
-      expect(VideoGroupingEngine.extractStem('S01E01 - Attack on Titan.mp4'), equals('Attack on Titan'));
-      expect(VideoGroupingEngine.extractStem('[HorribleSubs] Spy x Family - 01 [1080p].mkv'), equals('Spy x Family'));
-    });
+    test(
+      'Extracts leading episode patterns (01., 01 -, [01], Ep 01, etc.)',
+      () {
+        expect(
+          VideoGroupingEngine.extractStem('01. Attack on Titan.mp4'),
+          equals('Attack on Titan'),
+        );
+        expect(
+          VideoGroupingEngine.extractStem('02. Attack on Titan.mp4'),
+          equals('Attack on Titan'),
+        );
+        expect(
+          VideoGroupingEngine.extractStem('01 - Attack on Titan.mp4'),
+          equals('Attack on Titan'),
+        );
+        expect(
+          VideoGroupingEngine.extractStem('02 - Attack on Titan.mp4'),
+          equals('Attack on Titan'),
+        );
+        expect(
+          VideoGroupingEngine.extractStem('01_Attack on Titan.mp4'),
+          equals('Attack on Titan'),
+        );
+        expect(
+          VideoGroupingEngine.extractStem('01: Attack on Titan.mp4'),
+          equals('Attack on Titan'),
+        );
+        expect(
+          VideoGroupingEngine.extractStem('[01] Attack on Titan.mp4'),
+          equals('Attack on Titan'),
+        );
+        expect(
+          VideoGroupingEngine.extractStem('(01) Attack on Titan.mp4'),
+          equals('Attack on Titan'),
+        );
+        expect(
+          VideoGroupingEngine.extractStem('01 Attack on Titan.mp4'),
+          equals('Attack on Titan'),
+        );
+        expect(
+          VideoGroupingEngine.extractStem('Ep 01 Attack on Titan.mp4'),
+          equals('Attack on Titan'),
+        );
+        expect(
+          VideoGroupingEngine.extractStem('Episode 01 - Attack on Titan.mp4'),
+          equals('Attack on Titan'),
+        );
+        expect(
+          VideoGroupingEngine.extractStem('E01 - Attack on Titan.mp4'),
+          equals('Attack on Titan'),
+        );
+        expect(
+          VideoGroupingEngine.extractStem('S01E01 - Attack on Titan.mp4'),
+          equals('Attack on Titan'),
+        );
+        expect(
+          VideoGroupingEngine.extractStem(
+            '[HorribleSubs] Spy x Family - 01 [1080p].mkv',
+          ),
+          equals('Spy x Family'),
+        );
+      },
+    );
 
     test('Extracts TV scene 1x01, Roman numerals and preserves standalone numeric titles', () {
-      expect(VideoGroupingEngine.extractStem('Game.of.Thrones.1x01.Winter.Is.Coming.mkv'), equals('Game of Thrones'));
-      expect(VideoGroupingEngine.extractStem('Game.of.Thrones.1x02.The.Kingsroad.mkv'), equals('Game of Thrones'));
-      expect(VideoGroupingEngine.extractStem('Breaking Bad 2x04.mp4'), equals('Breaking Bad'));
-      expect(VideoGroupingEngine.extractStem('Star Wars Episode IV A New Hope.mp4'), equals('Star Wars'));
-      expect(VideoGroupingEngine.extractStem('Star Wars Episode V The Empire Strikes Back.mp4'), equals('Star Wars'));
+      expect(
+        VideoGroupingEngine.extractStem(
+          'Game.of.Thrones.1x01.Winter.Is.Coming.mkv',
+        ),
+        equals('Game of Thrones'),
+      );
+      expect(
+        VideoGroupingEngine.extractStem(
+          'Game.of.Thrones.1x02.The.Kingsroad.mkv',
+        ),
+        equals('Game of Thrones'),
+      );
+      expect(
+        VideoGroupingEngine.extractStem('Breaking Bad 2x04.mp4'),
+        equals('Breaking Bad'),
+      );
+      expect(
+        VideoGroupingEngine.extractStem('Star Wars Episode IV A New Hope.mp4'),
+        equals('Star Wars'),
+      );
+      expect(
+        VideoGroupingEngine.extractStem(
+          'Star Wars Episode V The Empire Strikes Back.mp4',
+        ),
+        equals('Star Wars'),
+      );
       expect(VideoGroupingEngine.extractStem('Rocky IV.mp4'), equals('Rocky'));
       expect(VideoGroupingEngine.extractStem('Rocky V.mp4'), equals('Rocky'));
       expect(VideoGroupingEngine.extractStem('The Mix.mp4'), equals('The Mix'));
-      expect(VideoGroupingEngine.extractStem('Audio Track Dim.mp4'), equals('Audio Track Dim'));
-      expect(VideoGroupingEngine.extractStem('12 Angry Men.mp4'), equals('12 Angry Men'));
+      expect(
+        VideoGroupingEngine.extractStem('Audio Track Dim.mp4'),
+        equals('Audio Track Dim'),
+      );
+      expect(
+        VideoGroupingEngine.extractStem('12 Angry Men.mp4'),
+        equals('12 Angry Men'),
+      );
       expect(VideoGroupingEngine.extractStem('300.mp4'), equals('300'));
-      expect(VideoGroupingEngine.extractStem('2001 A Space Odyssey.mp4'), equals('2001 A Space Odyssey'));
+      expect(
+        VideoGroupingEngine.extractStem('2001 A Space Odyssey.mp4'),
+        equals('2001 A Space Odyssey'),
+      );
       expect(VideoGroupingEngine.extractStem('1080p.mp4'), equals('1080p'));
     });
 
     test('Adversarial: Extracts parenthetical season/episode indicators and cleans dangling brackets', () {
-      expect(VideoGroupingEngine.cleanDelimiters('Breaking Bad ('), equals('Breaking Bad'));
-      expect(VideoGroupingEngine.cleanDelimiters(') Attack on Titan'), equals('Attack on Titan'));
-      expect(VideoGroupingEngine.cleanDelimiters('Show Name ['), equals('Show Name'));
-      expect(VideoGroupingEngine.cleanDelimiters('] Show Name'), equals('Show Name'));
-      expect(VideoGroupingEngine.cleanDelimiters('Show Name ~'), equals('Show Name'));
-      expect(VideoGroupingEngine.cleanDelimiters('Show Name |'), equals('Show Name'));
-      expect(VideoGroupingEngine.cleanDelimiters('Movie (2020)'), equals('Movie (2020)'));
+      expect(
+        VideoGroupingEngine.cleanDelimiters('Breaking Bad ('),
+        equals('Breaking Bad'),
+      );
+      expect(
+        VideoGroupingEngine.cleanDelimiters(') Attack on Titan'),
+        equals('Attack on Titan'),
+      );
+      expect(
+        VideoGroupingEngine.cleanDelimiters('Show Name ['),
+        equals('Show Name'),
+      );
+      expect(
+        VideoGroupingEngine.cleanDelimiters('] Show Name'),
+        equals('Show Name'),
+      );
+      expect(
+        VideoGroupingEngine.cleanDelimiters('Show Name ~'),
+        equals('Show Name'),
+      );
+      expect(
+        VideoGroupingEngine.cleanDelimiters('Show Name |'),
+        equals('Show Name'),
+      );
+      expect(
+        VideoGroupingEngine.cleanDelimiters('Movie (2020)'),
+        equals('Movie (2020)'),
+      );
 
-      expect(VideoGroupingEngine.extractStem('Breaking Bad (S01E01).mp4'), equals('Breaking Bad'));
-      expect(VideoGroupingEngine.extractStem('Breaking Bad (S01E02).mp4'), equals('Breaking Bad'));
-      expect(VideoGroupingEngine.extractStem('(S01E01) Attack on Titan.mp4'), equals('Attack on Titan'));
-      expect(VideoGroupingEngine.extractStem('Movie (2020) (Season 1 - Episode 2).mp4'), equals('Movie (2020)'));
-      expect(VideoGroupingEngine.extractStem('Movie (2020) [Season 1 (Ep 2)].mp4'), equals('Movie (2020)'));
-      expect(VideoGroupingEngine.extractStem('Show Name (Part 1).mp4'), equals('Show Name'));
-      expect(VideoGroupingEngine.extractStem('Show Name (Season 1).mp4'), equals('Show Name'));
-      expect(VideoGroupingEngine.extractStem('Show Name (Vol 1).mp4'), equals('Show Name'));
-      expect(VideoGroupingEngine.extractStem('Show Name ~ Part 1.mp4'), equals('Show Name'));
-      expect(VideoGroupingEngine.extractStem('Show Name | S01E01.mp4'), equals('Show Name'));
+      expect(
+        VideoGroupingEngine.extractStem('Breaking Bad (S01E01).mp4'),
+        equals('Breaking Bad'),
+      );
+      expect(
+        VideoGroupingEngine.extractStem('Breaking Bad (S01E02).mp4'),
+        equals('Breaking Bad'),
+      );
+      expect(
+        VideoGroupingEngine.extractStem('(S01E01) Attack on Titan.mp4'),
+        equals('Attack on Titan'),
+      );
+      expect(
+        VideoGroupingEngine.extractStem(
+          'Movie (2020) (Season 1 - Episode 2).mp4',
+        ),
+        equals('Movie (2020)'),
+      );
+      expect(
+        VideoGroupingEngine.extractStem('Movie (2020) [Season 1 (Ep 2)].mp4'),
+        equals('Movie (2020)'),
+      );
+      expect(
+        VideoGroupingEngine.extractStem('Show Name (Part 1).mp4'),
+        equals('Show Name'),
+      );
+      expect(
+        VideoGroupingEngine.extractStem('Show Name (Season 1).mp4'),
+        equals('Show Name'),
+      );
+      expect(
+        VideoGroupingEngine.extractStem('Show Name (Vol 1).mp4'),
+        equals('Show Name'),
+      );
+      expect(
+        VideoGroupingEngine.extractStem('Show Name ~ Part 1.mp4'),
+        equals('Show Name'),
+      );
+      expect(
+        VideoGroupingEngine.extractStem('Show Name | S01E01.mp4'),
+        equals('Show Name'),
+      );
       expect(VideoGroupingEngine.extractStem('[01].mp4').isNotEmpty, isTrue);
     });
   });
@@ -157,8 +343,12 @@ void main() {
       expect(groups.length, equals(2));
       expect(groups[0].id, isNot(equals(groups[1].id)));
 
-      final scifiGroup = groups.firstWhere((g) => g.folderPath?.contains('SciFi') == true);
-      final animeGroup = groups.firstWhere((g) => g.folderPath?.contains('Anime') == true);
+      final scifiGroup = groups.firstWhere(
+        (g) => g.folderPath?.contains('SciFi') == true,
+      );
+      final animeGroup = groups.firstWhere(
+        (g) => g.folderPath?.contains('Anime') == true,
+      );
 
       expect(scifiGroup.itemCount, equals(2));
       expect(scifiGroup.totalDurationMs, equals(7300000));
@@ -242,7 +432,9 @@ void main() {
       expect(duneGroup.itemCount, equals(2));
       expect(duneGroup.isSingle, isFalse);
 
-      final standaloneGroup = groups.firstWhere((g) => g.title.contains('Standalone'));
+      final standaloneGroup = groups.firstWhere(
+        (g) => g.title.contains('Standalone'),
+      );
       expect(standaloneGroup.itemCount, equals(1));
       expect(standaloneGroup.isSingle, isTrue);
     });
@@ -291,24 +483,27 @@ void main() {
       expect(groups.first.itemCount, equals(2));
     });
 
-    test('Handles single-file groups with full error handling and null safety', () {
-      final items = [
-        MediaItem(
-          path: '/movies/Solo.mp4',
-          name: 'Solo.mp4',
-          parentFolder: '/movies',
-          durationMs: 500000,
-          sizeBytes: 100000,
-          lastPlayed: now,
-        ),
-      ];
+    test(
+      'Handles single-file groups with full error handling and null safety',
+      () {
+        final items = [
+          MediaItem(
+            path: '/movies/Solo.mp4',
+            name: 'Solo.mp4',
+            parentFolder: '/movies',
+            durationMs: 500000,
+            sizeBytes: 100000,
+            lastPlayed: now,
+          ),
+        ];
 
-      final groups = VideoGroupingEngine.groupByName(items);
-      expect(groups.length, equals(1));
-      expect(groups.first.isSingle, isTrue);
-      expect(groups.first.itemCount, equals(1));
-      expect(groups.first.previewItem?.name, equals('Solo.mp4'));
-    });
+        final groups = VideoGroupingEngine.groupByName(items);
+        expect(groups.length, equals(1));
+        expect(groups.first.isSingle, isTrue);
+        expect(groups.first.itemCount, equals(1));
+        expect(groups.first.previewItem?.name, equals('Solo.mp4'));
+      },
+    );
 
     test('Multi-item collections absorb franchise single-item spinoffs', () {
       final items = [
@@ -399,14 +594,18 @@ void main() {
       for (int i = 1; i <= 1000; i++) {
         final seriesNum = (i % 25) + 1;
         final episodeNum = (i % 40) + 1;
-        items.add(MediaItem(
-          path: '/storage/media/Series_$seriesNum/Series_$seriesNum - S01E${episodeNum.toString().padLeft(2, '0')}.mp4',
-          name: 'Series_$seriesNum - S01E${episodeNum.toString().padLeft(2, '0')}.mp4',
-          parentFolder: '/storage/media/Series_$seriesNum',
-          sizeBytes: 1024 * 1024 * 500,
-          durationMs: 2700000,
-          lastPlayed: now,
-        ));
+        items.add(
+          MediaItem(
+            path:
+                '/storage/media/Series_$seriesNum/Series_$seriesNum - S01E${episodeNum.toString().padLeft(2, '0')}.mp4',
+            name:
+                'Series_$seriesNum - S01E${episodeNum.toString().padLeft(2, '0')}.mp4',
+            parentFolder: '/storage/media/Series_$seriesNum',
+            sizeBytes: 1024 * 1024 * 500,
+            durationMs: 2700000,
+            lastPlayed: now,
+          ),
+        );
       }
 
       // Warm up Dart JIT compiler to test actual production execution latency
@@ -421,8 +620,12 @@ void main() {
       stopwatchFolder.stop();
 
       expect(folderGroups.length, equals(25));
-      expect(stopwatchFolder.elapsedMilliseconds, lessThanOrEqualTo(32),
-          reason: 'Folder grouping must execute in sub-32ms latency under test load');
+      expect(
+        stopwatchFolder.elapsedMilliseconds,
+        lessThanOrEqualTo(32),
+        reason:
+            'Folder grouping must execute in sub-32ms latency under test load',
+      );
 
       // Benchmark Name Grouping
       final stopwatchName = Stopwatch()..start();
@@ -430,8 +633,12 @@ void main() {
       stopwatchName.stop();
 
       expect(nameGroups.length, equals(25));
-      expect(stopwatchName.elapsedMilliseconds, lessThanOrEqualTo(32),
-          reason: 'Name grouping must execute in sub-32ms latency under test load');
+      expect(
+        stopwatchName.elapsedMilliseconds,
+        lessThanOrEqualTo(32),
+        reason:
+            'Name grouping must execute in sub-32ms latency under test load',
+      );
     });
   });
 
@@ -445,47 +652,61 @@ void main() {
       expect(service.groupMode, equals(GroupMode.none));
     });
 
-    test('Persists updated groupMode to SharedPreferences across app restarts', () async {
-      SharedPreferences.setMockInitialValues({});
-      final service = VideoGroupingService();
+    test(
+      'Persists updated groupMode to SharedPreferences across app restarts',
+      () async {
+        SharedPreferences.setMockInitialValues({});
+        final service = VideoGroupingService();
 
-      await service.setGroupMode(GroupMode.byFolder);
-      expect(service.groupMode, equals(GroupMode.byFolder));
+        await service.setGroupMode(GroupMode.byFolder);
+        expect(service.groupMode, equals(GroupMode.byFolder));
 
-      final prefs = await SharedPreferences.getInstance();
-      expect(prefs.getString(VideoGroupingService.kGroupingModePrefKey), equals('byFolder'));
+        final prefs = await SharedPreferences.getInstance();
+        expect(
+          prefs.getString(VideoGroupingService.kGroupingModePrefKey),
+          equals('byFolder'),
+        );
 
-      // Simulate app restart by loading new instance
-      final restartedService = VideoGroupingService();
-      // Wait microtask for SharedPreferences load
-      await Future.delayed(const Duration(milliseconds: 50));
-      expect(restartedService.groupMode, equals(GroupMode.byFolder));
+        // Simulate app restart by loading new instance
+        final restartedService = VideoGroupingService();
+        // Wait microtask for SharedPreferences load
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+        expect(restartedService.groupMode, equals(GroupMode.byFolder));
 
-      // Toggle to byName
-      await restartedService.setGroupMode(GroupMode.byName);
-      expect(restartedService.groupMode, equals(GroupMode.byName));
+        // Toggle to byName
+        await restartedService.setGroupMode(GroupMode.byName);
+        expect(restartedService.groupMode, equals(GroupMode.byName));
 
-      final restartedService2 = VideoGroupingService();
-      await Future.delayed(const Duration(milliseconds: 50));
-      expect(restartedService2.groupMode, equals(GroupMode.byName));
-    });
+        final restartedService2 = VideoGroupingService();
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+        expect(restartedService2.groupMode, equals(GroupMode.byName));
+      },
+    );
   });
 
   group('LibraryProvider - Grouping Mode Integration', () {
     setUp(() {
-      SharedPreferences.setMockInitialValues({'eplayer_video_grouping_mode': 'byName'});
+      SharedPreferences.setMockInitialValues({
+        'eplayer_video_grouping_mode': 'byName',
+      });
     });
 
-    test('LibraryProvider restores saved groupMode and exposes grouped getters', () async {
-      final provider = LibraryProvider();
-      await Future.delayed(const Duration(milliseconds: 50));
-      expect(provider.groupMode, equals(GroupMode.byName));
+    test(
+      'LibraryProvider restores saved groupMode and exposes grouped getters',
+      () async {
+        final provider = LibraryProvider();
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+        expect(provider.groupMode, equals(GroupMode.byName));
 
-      await provider.setGroupMode(GroupMode.byFolder);
-      expect(provider.groupMode, equals(GroupMode.byFolder));
+        await provider.setGroupMode(GroupMode.byFolder);
+        expect(provider.groupMode, equals(GroupMode.byFolder));
 
-      final prefs = await SharedPreferences.getInstance();
-      expect(prefs.getString('eplayer_video_grouping_mode'), equals('byFolder'));
-    });
+        final prefs = await SharedPreferences.getInstance();
+        expect(
+          prefs.getString('eplayer_video_grouping_mode'),
+          equals('byFolder'),
+        );
+      },
+    );
   });
 }

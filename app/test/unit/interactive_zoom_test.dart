@@ -42,11 +42,7 @@ void main() {
     });
 
     test('Normalized viewport calculation provides correct mini-map bounding box', () {
-      final state = InteractiveZoomState(
-        zoomFactor: 2.0,
-        panX: 0.0,
-        panY: 0.0,
-      );
+      final state = InteractiveZoomState(zoomFactor: 2.0, panX: 0.0, panY: 0.0);
 
       // At 2x zoom, width and height of visible viewport are 50% (0.5) of frame
       final rect = state.viewportRect;

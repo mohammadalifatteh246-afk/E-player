@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+
 import '../models/video_effects_config.dart';
 
 /// Controller coordinating interactive puzzle gameplay and multi-screen video wall state.

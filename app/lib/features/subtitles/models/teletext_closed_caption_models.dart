@@ -110,16 +110,16 @@ class ClosedCaptionConfig {
   }
 
   Map<String, dynamic> toJson() => {
-        'channel': channel.name,
-        'isOpaque': isOpaque,
-        'fontColor': fontColor.toARGB32(),
-        'fontOpacity': fontOpacity,
-        'backgroundColor': backgroundColor.toARGB32(),
-        'backgroundOpacity': backgroundOpacity,
-        'fontSize': fontSize,
-        'fontFamily': fontFamily,
-        'edgeStyle': edgeStyle.name,
-      };
+    'channel': channel.name,
+    'isOpaque': isOpaque,
+    'fontColor': fontColor.toARGB32(),
+    'fontOpacity': fontOpacity,
+    'backgroundColor': backgroundColor.toARGB32(),
+    'backgroundOpacity': backgroundOpacity,
+    'fontSize': fontSize,
+    'fontFamily': fontFamily,
+    'edgeStyle': edgeStyle.name,
+  };
 
   factory ClosedCaptionConfig.fromJson(Map<String, dynamic> json) {
     return ClosedCaptionConfig(
@@ -137,7 +137,8 @@ class ClosedCaptionConfig {
       backgroundColor: json['backgroundColor'] != null
           ? Color(json['backgroundColor'] as int)
           : Colors.black,
-      backgroundOpacity: (json['backgroundOpacity'] as num?)?.toDouble() ?? 0.85,
+      backgroundOpacity:
+          (json['backgroundOpacity'] as num?)?.toDouble() ?? 0.85,
       fontSize: (json['fontSize'] as num?)?.toDouble() ?? 24.0,
       fontFamily: json['fontFamily'] as String? ?? 'Monospace',
       edgeStyle: json['edgeStyle'] != null
@@ -209,16 +210,16 @@ class TeletextConfig {
   }
 
   Map<String, dynamic> toJson() => {
-        'enabled': enabled,
-        'page': page,
-        'subpage': subpage,
-        'isOpaque': isOpaque,
-        'position': position.name,
-        'fastTextRed': fastTextRed,
-        'fastTextGreen': fastTextGreen,
-        'fastTextYellow': fastTextYellow,
-        'fastTextBlue': fastTextBlue,
-      };
+    'enabled': enabled,
+    'page': page,
+    'subpage': subpage,
+    'isOpaque': isOpaque,
+    'position': position.name,
+    'fastTextRed': fastTextRed,
+    'fastTextGreen': fastTextGreen,
+    'fastTextYellow': fastTextYellow,
+    'fastTextBlue': fastTextBlue,
+  };
 
   factory TeletextConfig.fromJson(Map<String, dynamic> json) {
     return TeletextConfig(

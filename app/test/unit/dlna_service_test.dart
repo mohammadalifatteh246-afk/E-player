@@ -28,7 +28,8 @@ void main() {
         host: '192.168.1.200',
         port: 8096,
         locationUrl: 'http://192.168.1.200:8096/dlna/desc',
-        contentDirectoryControlUrl: 'http://192.168.1.200:8096/dlna/control/content',
+        contentDirectoryControlUrl:
+            'http://192.168.1.200:8096/dlna/control/content',
         manufacturer: 'Jellyfin',
         modelName: 'Jellyfin 10.9',
       );
@@ -42,7 +43,10 @@ void main() {
       final restored = DlnaMediaServer.fromJson(json);
       expect(restored.id, equals(server.id));
       expect(restored.friendlyName, equals(server.friendlyName));
-      expect(restored.contentDirectoryControlUrl, equals(server.contentDirectoryControlUrl));
+      expect(
+        restored.contentDirectoryControlUrl,
+        equals(server.contentDirectoryControlUrl),
+      );
       expect(restored.manufacturer, equals('Jellyfin'));
     });
 
@@ -58,7 +62,8 @@ void main() {
 
     test('3. parseSsdpHeaders parses UDP response datagram headers cleanly', () {
       final service = DlnaService();
-      const raw = 'HTTP/1.1 200 OK\r\n'
+      const raw =
+          'HTTP/1.1 200 OK\r\n'
           'CACHE-CONTROL: max-age=1800\r\n'
           'LOCATION: http://192.168.1.80:8200/rootDesc.xml\r\n'
           'SERVER: Linux/5.4 UPnP/1.0 MiniDLNA/1.3.0\r\n'
@@ -66,8 +71,14 @@ void main() {
           'USN: uuid:12345678-abcd-1234::urn:schemas-upnp-org:device:MediaServer:1\r\n';
 
       final headers = service.parseSsdpHeaders(raw);
-      expect(headers['LOCATION'], equals('http://192.168.1.80:8200/rootDesc.xml'));
-      expect(headers['ST'], equals('urn:schemas-upnp-org:device:MediaServer:1'));
+      expect(
+        headers['LOCATION'],
+        equals('http://192.168.1.80:8200/rootDesc.xml'),
+      );
+      expect(
+        headers['ST'],
+        equals('urn:schemas-upnp-org:device:MediaServer:1'),
+      );
       expect(headers['SERVER'], contains('MiniDLNA'));
     });
 
@@ -104,7 +115,10 @@ void main() {
       expect(server, isNotNull);
       expect(server!.friendlyName, equals('Synology DiskStation DS920+'));
       expect(server.manufacturer, equals('Synology Inc.'));
-      expect(server.contentDirectoryControlUrl, equals('http://192.168.1.150:50001/upnp/control/ContentDir'));
+      expect(
+        server.contentDirectoryControlUrl,
+        equals('http://192.168.1.150:50001/upnp/control/ContentDir'),
+      );
     });
 
     test('5. buildBrowseSoapBody creates compliant ContentDirectory:1 #Browse XML envelope', () {
@@ -115,7 +129,12 @@ void main() {
         count: 50,
       );
 
-      expect(soap, contains('<u:Browse xmlns:u="urn:schemas-upnp-org:service:ContentDirectory:1">'));
+      expect(
+        soap,
+        contains(
+          '<u:Browse xmlns:u="urn:schemas-upnp-org:service:ContentDirectory:1">',
+        ),
+      );
       expect(soap, contains('<ObjectID>0\$1\$4</ObjectID>'));
       expect(soap, contains('<BrowseFlag>BrowseDirectChildren</BrowseFlag>'));
       expect(soap, contains('<RequestedCount>50</RequestedCount>'));
@@ -162,8 +181,14 @@ void main() {
 
       expect(result.items[1].isDirectory, isFalse);
       expect(result.items[1].title, equals('Edgerunners_Ep01_4K.mkv'));
-      expect(result.items[1].streamUrl, equals('http://192.168.1.120:32469/stream/video_01.mkv'));
-      expect(result.items[1].duration, equals(const Duration(minutes: 24, seconds: 30)));
+      expect(
+        result.items[1].streamUrl,
+        equals('http://192.168.1.120:32469/stream/video_01.mkv'),
+      );
+      expect(
+        result.items[1].duration,
+        equals(const Duration(minutes: 24, seconds: 30)),
+      );
       expect(result.items[1].sizeBytes, equals(2147483648));
     });
   });

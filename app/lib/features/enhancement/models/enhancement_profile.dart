@@ -2,12 +2,12 @@ import '../../video_effects/models/video_effects_config.dart';
 
 /// Content-adaptive enhancement modes for real-time perceptual quality boosting.
 enum EnhancementMode {
-  superClarity,   // High acutance unsharp filter for 1080p/4K crispness
-  animeRemaster,  // Line-art contour acutance + heavy deband + vibrant cel-shade colors
-  cinemaHdr,      // Perceptual dynamic range expansion, deep contrast, specular pop
-  nightSight,     // Shadow lift, midtone gamma expansion, low noise
-  sportsVivid,    // High contrast, vivid chroma, crisp motion edges
-  custom,         // Fully user-tunable DSP pipeline
+  superClarity, // High acutance unsharp filter for 1080p/4K crispness
+  animeRemaster, // Line-art contour acutance + heavy deband + vibrant cel-shade colors
+  cinemaHdr, // Perceptual dynamic range expansion, deep contrast, specular pop
+  nightSight, // Shadow lift, midtone gamma expansion, low noise
+  sportsVivid, // High contrast, vivid chroma, crisp motion edges
+  custom, // Fully user-tunable DSP pipeline
 }
 
 /// Rich configuration model for Live AI & DSP Video Enhancement.
@@ -29,11 +29,11 @@ class EnhancementConfig {
 
   // Custom fine-tuning parameters (used in Custom mode or as overrides)
   double customSharpenSigma; // 0.0 to 2.0
-  int customDebandRadius;    // 0 to 32
-  double customContrast;     // -50.0 to 50.0
-  double customSaturation;   // -50.0 to 50.0
-  double customGamma;        // -50.0 to 50.0
-  double customBrightness;   // -50.0 to 50.0
+  int customDebandRadius; // 0 to 32
+  double customContrast; // -50.0 to 50.0
+  double customSaturation; // -50.0 to 50.0
+  double customGamma; // -50.0 to 50.0
+  double customBrightness; // -50.0 to 50.0
 
   EnhancementConfig({
     this.masterToggle = false,
@@ -83,7 +83,10 @@ class EnhancementConfig {
           sharpen: true,
           sharpenSigma: (1.15 * s).clamp(0.1, 2.0), // Strong line acutance
           bandingRemoval: true,
-          bandingRadius: (24 * s).round().clamp(4, 32), // High debanding for flat fills
+          bandingRadius: (24 * s).round().clamp(
+            4,
+            32,
+          ), // High debanding for flat fills
           contrast: (14.0 * s).clamp(-50.0, 50.0),
           brightness: (2.0 * s).clamp(-50.0, 50.0),
           saturation: (24.0 * s).clamp(-50.0, 60.0), // Vibrant anime palette
@@ -219,23 +222,23 @@ class EnhancementConfig {
   }
 
   Map<String, dynamic> toJson() => {
-        'masterToggle': masterToggle,
-        'mode': mode.index,
-        'strength': strength,
-        'resolution': resolution,
-        'aiModel': aiModel,
-        'fpsTarget': fpsTarget,
-        'audioEnhance': audioEnhance,
-        'audioEnhanceStrength': audioEnhanceStrength,
-        'nightMode': nightMode,
-        'stereo3D': stereo3D,
-        'customSharpenSigma': customSharpenSigma,
-        'customDebandRadius': customDebandRadius,
-        'customContrast': customContrast,
-        'customSaturation': customSaturation,
-        'customGamma': customGamma,
-        'customBrightness': customBrightness,
-      };
+    'masterToggle': masterToggle,
+    'mode': mode.index,
+    'strength': strength,
+    'resolution': resolution,
+    'aiModel': aiModel,
+    'fpsTarget': fpsTarget,
+    'audioEnhance': audioEnhance,
+    'audioEnhanceStrength': audioEnhanceStrength,
+    'nightMode': nightMode,
+    'stereo3D': stereo3D,
+    'customSharpenSigma': customSharpenSigma,
+    'customDebandRadius': customDebandRadius,
+    'customContrast': customContrast,
+    'customSaturation': customSaturation,
+    'customGamma': customGamma,
+    'customBrightness': customBrightness,
+  };
 
   factory EnhancementConfig.fromJson(Map<String, dynamic> json) {
     return EnhancementConfig(
@@ -246,10 +249,12 @@ class EnhancementConfig {
       aiModel: json['aiModel'] as String? ?? 'General (realesr-general-x4v3)',
       fpsTarget: json['fpsTarget'] as int? ?? 30,
       audioEnhance: json['audioEnhance'] as bool? ?? false,
-      audioEnhanceStrength: (json['audioEnhanceStrength'] as num?)?.toDouble() ?? 1.0,
+      audioEnhanceStrength:
+          (json['audioEnhanceStrength'] as num?)?.toDouble() ?? 1.0,
       nightMode: json['nightMode'] as bool? ?? false,
       stereo3D: json['stereo3D'] as bool? ?? false,
-      customSharpenSigma: (json['customSharpenSigma'] as num?)?.toDouble() ?? 0.85,
+      customSharpenSigma:
+          (json['customSharpenSigma'] as num?)?.toDouble() ?? 0.85,
       customDebandRadius: json['customDebandRadius'] as int? ?? 16,
       customContrast: (json['customContrast'] as num?)?.toDouble() ?? 12.0,
       customSaturation: (json['customSaturation'] as num?)?.toDouble() ?? 15.0,

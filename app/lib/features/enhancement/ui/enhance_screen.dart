@@ -2,6 +2,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:path/path.dart' as p;
+
 import '../../../core/engine_orchestrator.dart';
 import '../../../ui/theme/e_design_tokens.dart';
 import '../../export/domain/export_service.dart';
@@ -89,7 +90,9 @@ class _EnhanceScreenState extends State<EnhanceScreen> {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('No media selected for export. Pick a video to proceed.'),
+            content: Text(
+              'No media selected for export. Pick a video to proceed.',
+            ),
             backgroundColor: EDesign.warning,
           ),
         );
@@ -101,7 +104,8 @@ class _EnhanceScreenState extends State<EnhanceScreen> {
     final base = p.basenameWithoutExtension(sourcePath);
     final resLabel = _resolution.replaceAll('/', '_');
     final outPath = p.join(dir, '${base}_enhanced_$resLabel.mkv');
-    final jobId = 'EXP-${DateTime.now().millisecondsSinceEpoch.toString().substring(7)}';
+    final jobId =
+        'EXP-${DateTime.now().millisecondsSinceEpoch.toString().substring(7)}';
 
     exportService.addJob(
       ExportJob(
@@ -112,7 +116,9 @@ class _EnhanceScreenState extends State<EnhanceScreen> {
         fpsTarget: _rifeEnabled ? 60 : 30,
         enableAudioEnhancement: !_aiEnhancementVideo || _rnnoiseDialogue,
         enableSubtitles: true,
-        modelId: _model.contains('Anime') ? 'realesrgan-anime-6b' : 'realesr-general-mobile',
+        modelId: _model.contains('Anime')
+            ? 'realesrgan-anime-6b'
+            : 'realesr-general-mobile',
       ),
     );
 
@@ -128,7 +134,7 @@ class _EnhanceScreenState extends State<EnhanceScreen> {
             onPressed: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (_) => const ExportScreen()),
+                MaterialPageRoute<void>(builder: (_) => const ExportScreen()),
               );
             },
           ),
@@ -232,30 +238,40 @@ class _EnhanceScreenState extends State<EnhanceScreen> {
               ),
               borderRadius: BorderRadius.circular(EDesign.r10),
             ),
-            child: const Icon(Icons.auto_awesome, color: Colors.black, size: 18),
+            child: const Icon(
+              Icons.auto_awesome,
+              color: Colors.black,
+              size: 18,
+            ),
           ),
           const SizedBox(width: 10),
-          const Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Enhancement Studio',
-                style: TextStyle(
-                  color: EDesign.textPrimary,
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: -0.2,
+          const Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Enhancement Studio',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: EDesign.textPrimary,
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: -0.2,
+                  ),
                 ),
-              ),
-              Text(
-                'On-Device Neural Upscaling & Acutance',
-                style: TextStyle(
-                  color: EDesign.textMuted,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w500,
+                Text(
+                  'On-Device Neural Upscaling & Acutance',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: EDesign.textMuted,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ],
       ),
@@ -283,15 +299,17 @@ class _EnhanceScreenState extends State<EnhanceScreen> {
                   shape: BoxShape.circle,
                 ),
               ),
-              const SizedBox(width: 6),
-              const Text(
-                'GPU Ready',
-                style: TextStyle(
-                  color: EDesign.success,
-                  fontSize: 11,
-                  fontWeight: FontWeight.bold,
+              if (MediaQuery.of(context).size.width >= 380) ...[
+                const SizedBox(width: 6),
+                const Text(
+                  'GPU Ready',
+                  style: TextStyle(
+                    color: EDesign.success,
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
-              ),
+              ],
             ],
           ),
         ),
@@ -299,12 +317,16 @@ class _EnhanceScreenState extends State<EnhanceScreen> {
 
         // Export Queue Button
         IconButton(
-          icon: const Icon(Icons.queue_play_next, color: EDesign.primary, size: 22),
+          icon: const Icon(
+            Icons.queue_play_next,
+            color: EDesign.primary,
+            size: 22,
+          ),
           tooltip: 'Open Export Queue',
           onPressed: () {
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (_) => const ExportScreen()),
+              MaterialPageRoute<void>(builder: (_) => const ExportScreen()),
             );
           },
         ),
@@ -343,7 +365,10 @@ class _EnhanceScreenState extends State<EnhanceScreen> {
                 return GestureDetector(
                   onHorizontalDragUpdate: (details) {
                     setState(() {
-                      _splitRatio = (details.localPosition.dx / width).clamp(0.05, 0.95);
+                      _splitRatio = (details.localPosition.dx / width).clamp(
+                        0.05,
+                        0.95,
+                      );
                     });
                   },
                   child: Stack(
@@ -356,7 +381,11 @@ class _EnhanceScreenState extends State<EnhanceScreen> {
                         errorBuilder: (context, error, stackTrace) => Container(
                           color: const Color(0xFF0F1A2C),
                           child: const Center(
-                            child: Icon(Icons.image, color: EDesign.primary, size: 48),
+                            child: Icon(
+                              Icons.image,
+                              color: EDesign.primary,
+                              size: 48,
+                            ),
                           ),
                         ),
                       ),
@@ -366,10 +395,26 @@ class _EnhanceScreenState extends State<EnhanceScreen> {
                         clipper: _SplitClipper(splitX),
                         child: ColorFiltered(
                           colorFilter: const ColorFilter.matrix(<double>[
-                            0.88, 0,    0,    0, 0,
-                            0,    0.88, 0,    0, 0,
-                            0,    0,    0.88, 0, 0,
-                            0,    0,    0,    1, 0,
+                            0.88,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0.88,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0.88,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            1,
+                            0,
                           ]),
                           child: Image.asset(
                             'assets/thumbnails/demo_city.png',
@@ -414,7 +459,10 @@ class _EnhanceScreenState extends State<EnhanceScreen> {
                             decoration: BoxDecoration(
                               color: EDesign.appBackground,
                               shape: BoxShape.circle,
-                              border: Border.all(color: EDesign.primary, width: 2),
+                              border: Border.all(
+                                color: EDesign.primary,
+                                width: 2,
+                              ),
                               boxShadow: [
                                 BoxShadow(
                                   color: Colors.black.withValues(alpha: 0.6),
@@ -435,16 +483,26 @@ class _EnhanceScreenState extends State<EnhanceScreen> {
                         left: 12,
                         bottom: 12,
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
                           decoration: BoxDecoration(
                             color: Colors.black.withValues(alpha: 0.75),
                             borderRadius: BorderRadius.circular(EDesign.r6),
-                            border: Border.all(color: Colors.white24, width: 0.8),
+                            border: Border.all(
+                              color: Colors.white24,
+                              width: 0.8,
+                            ),
                           ),
                           child: const Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(Icons.remove_circle_outline, color: Colors.white70, size: 12),
+                              Icon(
+                                Icons.remove_circle_outline,
+                                color: Colors.white70,
+                                size: 12,
+                              ),
                               SizedBox(width: 4),
                               Text(
                                 'ORIGINAL · 720p SDR',
@@ -464,7 +522,10 @@ class _EnhanceScreenState extends State<EnhanceScreen> {
                         right: 12,
                         bottom: 12,
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
                           decoration: BoxDecoration(
                             gradient: LinearGradient(
                               colors: [
@@ -483,7 +544,11 @@ class _EnhanceScreenState extends State<EnhanceScreen> {
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(Icons.auto_awesome, color: Colors.white, size: 12),
+                              const Icon(
+                                Icons.auto_awesome,
+                                color: Colors.white,
+                                size: 12,
+                              ),
                               const SizedBox(width: 4),
                               Text(
                                 '$_resolution · $_model',
@@ -506,27 +571,44 @@ class _EnhanceScreenState extends State<EnhanceScreen> {
 
           // Comparison Controls Bar below the canvas
           Container(
+            width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             color: EDesign.elevatedBackground,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Row(
+                const Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.touch_app_outlined, color: EDesign.textMuted, size: 14),
-                    const SizedBox(width: 6),
-                    const Text(
-                      'Drag slider to inspect acutance',
-                      style: TextStyle(color: EDesign.textSecondary, fontSize: 12),
+                    Icon(
+                      Icons.touch_app_outlined,
+                      color: EDesign.textMuted,
+                      size: 14,
+                    ),
+                    SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        'Drag slider to inspect acutance',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: EDesign.textSecondary,
+                          fontSize: 12,
+                        ),
+                      ),
                     ),
                   ],
                 ),
-                Row(
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
                   children: [
                     _buildCompareChip('100% Split', _splitRatio == 0.5, () {
                       setState(() => _splitRatio = 0.5);
                     }),
-                    const SizedBox(width: 6),
                     _buildCompareChip('Full Enhanced', _splitRatio == 0.05, () {
                       setState(() => _splitRatio = 0.05);
                     }),
@@ -546,7 +628,9 @@ class _EnhanceScreenState extends State<EnhanceScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         decoration: BoxDecoration(
-          color: isSelected ? EDesign.primary.withValues(alpha: 0.2) : Colors.transparent,
+          color: isSelected
+              ? EDesign.primary.withValues(alpha: 0.2)
+              : Colors.transparent,
           borderRadius: BorderRadius.circular(EDesign.r6),
           border: Border.all(
             color: isSelected ? EDesign.primary : EDesign.border,
@@ -570,7 +654,8 @@ class _EnhanceScreenState extends State<EnhanceScreen> {
     final t = _telemetry;
     final isPassed = t?.isPreflightPassed ?? true;
     final vramPct = t?.vramUsagePercent ?? 47;
-    final gpuName = t?.gpuName ?? 'Hardware Video Accelerator (DirectML / Vulkan)';
+    final gpuName =
+        t?.gpuName ?? 'Hardware Video Accelerator (DirectML / Vulkan)';
     final apiBackend = t?.apiBackend ?? 'Direct3D 11 / Vulkan 1.3';
     final fpsTarget = t?.estimatedInferenceFps.round() ?? 60;
 
@@ -602,7 +687,11 @@ class _EnhanceScreenState extends State<EnhanceScreen> {
                   color: EDesign.primary.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(EDesign.r10),
                 ),
-                child: const Icon(Icons.memory, color: EDesign.primary, size: 20),
+                child: const Icon(
+                  Icons.memory,
+                  color: EDesign.primary,
+                  size: 20,
+                ),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -611,31 +700,42 @@ class _EnhanceScreenState extends State<EnhanceScreen> {
                   children: [
                     Row(
                       children: [
-                        const Text(
-                          'GPU Pre-Flight Hardware Telemetry',
-                          style: TextStyle(
-                            color: EDesign.textPrimary,
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
+                        const Expanded(
+                          child: Text(
+                            'GPU Pre-Flight Hardware Telemetry',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: EDesign.textPrimary,
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
-                        const Spacer(),
+                        const SizedBox(width: 8),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 7,
+                            vertical: 3,
+                          ),
                           decoration: BoxDecoration(
                             color: isPassed
                                 ? EDesign.success.withValues(alpha: 0.15)
                                 : EDesign.warning.withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(4),
                             border: Border.all(
-                              color: isPassed ? EDesign.success : EDesign.warning,
+                              color: isPassed
+                                  ? EDesign.success
+                                  : EDesign.warning,
                               width: 0.6,
                             ),
                           ),
                           child: Text(
                             isPassed ? 'PASSED · 0 DROPS' : 'COMPATIBLE',
                             style: TextStyle(
-                              color: isPassed ? EDesign.success : EDesign.warning,
+                              color: isPassed
+                                  ? EDesign.success
+                                  : EDesign.warning,
                               fontSize: 9,
                               fontWeight: FontWeight.bold,
                               letterSpacing: 0.5,
@@ -669,16 +769,22 @@ class _EnhanceScreenState extends State<EnhanceScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text(
-                    'VRAM Allocation Budget',
-                    style: TextStyle(color: EDesign.textMuted, fontSize: 11),
+                  const Expanded(
+                    child: Text(
+                      'VRAM Allocation Budget',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: EDesign.textMuted, fontSize: 11),
+                    ),
                   ),
+                  const SizedBox(width: 8),
                   Text(
                     '${t?.vramUsedGb.toStringAsFixed(1) ?? "3.8"} GB / ${t?.vramTotalGb.toStringAsFixed(1) ?? "8.0"} GB ($vramPct%)',
                     style: const TextStyle(
                       color: EDesign.primary,
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
+                      fontFeatures: EDesign.tabularFigures,
                     ),
                   ),
                 ],
@@ -751,7 +857,10 @@ class _EnhanceScreenState extends State<EnhanceScreen> {
                 Expanded(
                   child: Text(
                     label,
-                    style: const TextStyle(color: EDesign.textMuted, fontSize: 10),
+                    style: const TextStyle(
+                      color: EDesign.textMuted,
+                      fontSize: 10,
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -826,7 +935,9 @@ class _EnhanceScreenState extends State<EnhanceScreen> {
           color: isActive ? EDesign.elevatedSurface : Colors.transparent,
           borderRadius: BorderRadius.circular(EDesign.r10),
           border: Border.all(
-            color: isActive ? EDesign.primary.withValues(alpha: 0.6) : Colors.transparent,
+            color: isActive
+                ? EDesign.primary.withValues(alpha: 0.6)
+                : Colors.transparent,
             width: 1,
           ),
         ),
@@ -845,7 +956,9 @@ class _EnhanceScreenState extends State<EnhanceScreen> {
                   Text(
                     title,
                     style: TextStyle(
-                      color: isActive ? EDesign.textPrimary : EDesign.textSecondary,
+                      color: isActive
+                          ? EDesign.textPrimary
+                          : EDesign.textSecondary,
                       fontWeight: isActive ? FontWeight.bold : FontWeight.w500,
                       fontSize: 12,
                     ),
@@ -854,7 +967,10 @@ class _EnhanceScreenState extends State<EnhanceScreen> {
                   ),
                   Text(
                     subtitle,
-                    style: const TextStyle(color: EDesign.textMuted, fontSize: 10),
+                    style: const TextStyle(
+                      color: EDesign.textMuted,
+                      fontSize: 10,
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -887,7 +1003,9 @@ class _EnhanceScreenState extends State<EnhanceScreen> {
                 duration: const Duration(milliseconds: 160),
                 padding: const EdgeInsets.symmetric(vertical: 10),
                 decoration: BoxDecoration(
-                  color: isSelected ? EDesign.primary.withValues(alpha: 0.18) : Colors.transparent,
+                  color: isSelected
+                      ? EDesign.primary.withValues(alpha: 0.18)
+                      : Colors.transparent,
                   borderRadius: BorderRadius.circular(EDesign.r10),
                   border: Border.all(
                     color: isSelected ? EDesign.primary : Colors.transparent,
@@ -993,17 +1111,24 @@ class _EnhanceScreenState extends State<EnhanceScreen> {
                       children: [
                         Row(
                           children: [
-                            Text(
-                              m['title'] as String,
-                              style: const TextStyle(
-                                color: EDesign.textPrimary,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 13,
+                            Flexible(
+                              child: Text(
+                                m['title'] as String,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: EDesign.textPrimary,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 13,
+                                ),
                               ),
                             ),
                             const SizedBox(width: 6),
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 2,
+                              ),
                               decoration: BoxDecoration(
                                 color: color.withValues(alpha: 0.15),
                                 borderRadius: BorderRadius.circular(4),
@@ -1022,12 +1147,18 @@ class _EnhanceScreenState extends State<EnhanceScreen> {
                         const SizedBox(height: 3),
                         Text(
                           m['subtitle'] as String,
-                          style: const TextStyle(color: EDesign.textSecondary, fontSize: 11),
+                          style: const TextStyle(
+                            color: EDesign.textSecondary,
+                            fontSize: 11,
+                          ),
                         ),
                         const SizedBox(height: 2),
                         Text(
                           m['details'] as String,
-                          style: const TextStyle(color: EDesign.textMuted, fontSize: 10),
+                          style: const TextStyle(
+                            color: EDesign.textMuted,
+                            fontSize: 10,
+                          ),
                         ),
                       ],
                     ),
@@ -1090,26 +1221,40 @@ class _EnhanceScreenState extends State<EnhanceScreen> {
                         ]
                       : null,
                 ),
-                child: Column(
-                  children: [
-                    Text(
-                      r['label'] as String,
-                      style: TextStyle(
-                        color: isSelected ? EDesign.primary : EDesign.textPrimary,
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Column(
+                    children: [
+                      Text(
+                        r['label'] as String,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: isSelected
+                              ? EDesign.primary
+                              : EDesign.textPrimary,
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                          fontFeatures: EDesign.tabularFigures,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      r['scale'] as String,
-                      style: TextStyle(
-                        color: isSelected ? EDesign.primary : EDesign.textMuted,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w500,
+                      const SizedBox(height: 2),
+                      Text(
+                        r['scale'] as String,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: isSelected
+                              ? EDesign.primary
+                              : EDesign.textMuted,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w500,
+                          fontFeatures: EDesign.tabularFigures,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -1132,7 +1277,8 @@ class _EnhanceScreenState extends State<EnhanceScreen> {
           // RIFE Frame Interpolation (60 FPS)
           _buildToggleTile(
             title: 'RIFE Frame Interpolation (60 FPS)',
-            subtitle: 'Neural bidirectional optical flow synthesis for silky panning',
+            subtitle:
+                'Neural bidirectional optical flow synthesis for silky panning',
             badge: '60 FPS',
             value: _rifeEnabled,
             onChanged: (val) {
@@ -1165,7 +1311,8 @@ class _EnhanceScreenState extends State<EnhanceScreen> {
           // Stereoscopic 3D
           _buildToggleTile(
             title: 'Stereoscopic 3D Depth Synthesis',
-            subtitle: 'Depth Anything V2 2D-to-Side-by-Side (SBS) 3D conversion',
+            subtitle:
+                'Depth Anything V2 2D-to-Side-by-Side (SBS) 3D conversion',
             badge: '3D SBS',
             value: _stereo3D,
             onChanged: (val) => setState(() => _stereo3D = val),
@@ -1192,17 +1339,24 @@ class _EnhanceScreenState extends State<EnhanceScreen> {
               children: [
                 Row(
                   children: [
-                    Text(
-                      title,
-                      style: const TextStyle(
-                        color: EDesign.textPrimary,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
+                    Flexible(
+                      child: Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: EDesign.textPrimary,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 6),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 5,
+                        vertical: 1.5,
+                      ),
                       decoration: BoxDecoration(
                         color: EDesign.primary.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(4),
@@ -1221,7 +1375,10 @@ class _EnhanceScreenState extends State<EnhanceScreen> {
                 const SizedBox(height: 3),
                 Text(
                   subtitle,
-                  style: const TextStyle(color: EDesign.textMuted, fontSize: 11),
+                  style: const TextStyle(
+                    color: EDesign.textMuted,
+                    fontSize: 11,
+                  ),
                 ),
               ],
             ),
@@ -1311,13 +1468,25 @@ class _EnhanceScreenState extends State<EnhanceScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(title, style: const TextStyle(color: EDesign.textSecondary, fontSize: 12)),
+            Expanded(
+              child: Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: EDesign.textSecondary,
+                  fontSize: 12,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
             Text(
               display,
               style: const TextStyle(
                 color: EDesign.primary,
                 fontSize: 12,
                 fontWeight: FontWeight.bold,
+                fontFeatures: EDesign.tabularFigures,
               ),
             ),
           ],
@@ -1356,12 +1525,19 @@ class _EnhanceScreenState extends State<EnhanceScreen> {
                   SnackBar(
                     content: Row(
                       children: [
-                        const Icon(Icons.check_circle, color: Colors.black, size: 20),
+                        const Icon(
+                          Icons.check_circle,
+                          color: Colors.black,
+                          size: 20,
+                        ),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
                             'Applied $_model ($_resolution · ${_rifeEnabled ? "60fps RIFE" : "30fps"}) profile.',
-                            style: const TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
+                            style: const TextStyle(
+                              color: Colors.black,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
                       ],
@@ -1425,12 +1601,16 @@ class _EnhanceScreenState extends State<EnhanceScreen> {
       children: [
         Icon(icon, color: EDesign.primary, size: 16),
         const SizedBox(width: 8),
-        Text(
-          title,
-          style: const TextStyle(
-            color: EDesign.textPrimary,
-            fontSize: 14,
-            fontWeight: FontWeight.bold,
+        Flexible(
+          child: Text(
+            title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: EDesign.textPrimary,
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
+            ),
           ),
         ),
         if (badge != null) ...[

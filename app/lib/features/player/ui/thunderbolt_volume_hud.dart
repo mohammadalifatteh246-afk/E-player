@@ -57,16 +57,16 @@ class ThunderboltClipper extends CustomClipper<Path> {
     final path = Path();
 
     // 10 mathematically crisp slender vertices (normalized 100 x 300 viewBox)
-    path.moveTo(0.72 * w, 0.0);                       // Pt 0: Top sharp needle
-    path.lineTo(0.15 * w, (132.0 / 300.0) * h);      // Pt 1: Left tooth 1
-    path.lineTo(0.40 * w, (135.0 / 300.0) * h);      // Pt 2: Left inner 1
-    path.lineTo(0.20 * w, (183.0 / 300.0) * h);      // Pt 3: Left tooth 2
-    path.lineTo(0.42 * w, (186.0 / 300.0) * h);      // Pt 4: Left inner 2
-    path.lineTo(0.22 * w, 1.00 * h);                 // Pt 5: Bottom sharp needle
-    path.lineTo(0.82 * w, (165.0 / 300.0) * h);      // Pt 6: Right tooth 2
-    path.lineTo(0.60 * w, (162.0 / 300.0) * h);      // Pt 7: Right inner 2
-    path.lineTo(0.85 * w, (114.0 / 300.0) * h);      // Pt 8: Right tooth 1
-    path.lineTo(0.58 * w, (111.0 / 300.0) * h);      // Pt 9: Right inner 1
+    path.moveTo(0.72 * w, 0.0); // Pt 0: Top sharp needle
+    path.lineTo(0.15 * w, (132.0 / 300.0) * h); // Pt 1: Left tooth 1
+    path.lineTo(0.40 * w, (135.0 / 300.0) * h); // Pt 2: Left inner 1
+    path.lineTo(0.20 * w, (183.0 / 300.0) * h); // Pt 3: Left tooth 2
+    path.lineTo(0.42 * w, (186.0 / 300.0) * h); // Pt 4: Left inner 2
+    path.lineTo(0.22 * w, 1.00 * h); // Pt 5: Bottom sharp needle
+    path.lineTo(0.82 * w, (165.0 / 300.0) * h); // Pt 6: Right tooth 2
+    path.lineTo(0.60 * w, (162.0 / 300.0) * h); // Pt 7: Right inner 2
+    path.lineTo(0.85 * w, (114.0 / 300.0) * h); // Pt 8: Right tooth 1
+    path.lineTo(0.58 * w, (111.0 / 300.0) * h); // Pt 9: Right inner 1
     path.close();
 
     return path;
@@ -174,8 +174,12 @@ class _ThunderboltVolumeHudState extends State<ThunderboltVolumeHud>
     return AnimatedBuilder(
       animation: _dangerPulseController,
       builder: (context, child) {
-        final pulseScale = isDanger ? 1.0 + (_dangerPulseController.value * 0.035) : 1.0;
-        final pulseGlow = isDanger ? 14.0 + (_dangerPulseController.value * 6.0) : 10.0;
+        final pulseScale = isDanger
+            ? 1.0 + (_dangerPulseController.value * 0.035)
+            : 1.0;
+        final pulseGlow = isDanger
+            ? 14.0 + (_dangerPulseController.value * 6.0)
+            : 10.0;
 
         return Transform.scale(
           scale: pulseScale,
@@ -262,10 +266,7 @@ class _ThunderboltVolumeHudState extends State<ThunderboltVolumeHud>
                           offset: const Offset(0, 2),
                           blurRadius: 6,
                         ),
-                        Shadow(
-                          color: glowColor,
-                          blurRadius: pulseGlow * 0.7,
-                        ),
+                        Shadow(color: glowColor, blurRadius: pulseGlow * 0.7),
                       ],
                     ),
                   ),

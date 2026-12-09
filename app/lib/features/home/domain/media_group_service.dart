@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -25,24 +26,37 @@ class MediaGroup {
   Color get color => Color(colorValue);
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'title': title,
-        'description': description,
-        'colorValue': colorValue,
-        'iconName': iconName,
-        'itemPaths': itemPaths,
-        'createdAt': createdAt.toIso8601String(),
-      };
+    'id': id,
+    'title': title,
+    'description': description,
+    'colorValue': colorValue,
+    'iconName': iconName,
+    'itemPaths': itemPaths,
+    'createdAt': createdAt.toIso8601String(),
+  };
 
-  factory MediaGroup.fromJson(Map<String, dynamic> json) => MediaGroup(
-        id: json['id'] as String,
-        title: json['title'] as String,
-        description: json['description'] as String? ?? '',
-        colorValue: json['colorValue'] as int? ?? 0xFF00E5FF,
-        iconName: json['iconName'] as String? ?? 'group',
-        itemPaths: (json['itemPaths'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? [],
-        createdAt: DateTime.tryParse(json['createdAt'] as String? ?? '') ?? DateTime.now(),
-      );
+  factory MediaGroup.fromJson(Map<String, dynamic> json) {
+    final rawColor = json['colorValue'];
+    final parsedColor = rawColor is num
+        ? rawColor.toInt()
+        : (rawColor is String ? int.tryParse(rawColor) : null);
+    final rawPaths = json['itemPaths'];
+    final parsedPaths = rawPaths is Iterable<dynamic>
+        ? rawPaths.where((e) => e != null).map((e) => e.toString()).toList()
+        : <String>[];
+    final rawCreated = json['createdAt'];
+    return MediaGroup(
+      id: json['id']?.toString() ?? '',
+      title: json['title']?.toString() ?? '',
+      description: json['description']?.toString() ?? '',
+      colorValue: parsedColor ?? 0xFF00E5FF,
+      iconName: json['iconName']?.toString() ?? 'group',
+      itemPaths: parsedPaths,
+      createdAt:
+          (rawCreated is String ? DateTime.tryParse(rawCreated) : null) ??
+          DateTime.now(),
+    );
+  }
 
   MediaGroup copyWith({
     String? title,
@@ -68,6 +82,7 @@ class MediaGroupService extends ChangeNotifier {
   static const String _storageKey = 'eplayer_custom_media_groups_v1';
   final List<MediaGroup> _groups = [];
   bool _isLoaded = false;
+  bool _isDisposed = false;
 
   List<MediaGroup> get groups => List.unmodifiable(_groups);
   bool get isLoaded => _isLoaded;
@@ -76,16 +91,33 @@ class MediaGroupService extends ChangeNotifier {
     _loadFromPrefs();
   }
 
+  @override
+  void notifyListeners() {
+    if (!_isDisposed) {
+      super.notifyListeners();
+    }
+  }
+
+  @override
+  void dispose() {
+    _isDisposed = true;
+    super.dispose();
+  }
+
   Future<void> _loadFromPrefs() async {
     try {
       final prefs = await SharedPreferences.getInstance();
       final raw = prefs.getString(_storageKey);
       if (raw != null && raw.isNotEmpty) {
-        final List<dynamic> decoded = jsonDecode(raw);
-        _groups.clear();
-        for (var item in decoded) {
-          if (item is Map<String, dynamic>) {
-            _groups.add(MediaGroup.fromJson(item));
+        final decoded = jsonDecode(raw);
+        if (decoded is List<dynamic>) {
+          _groups.clear();
+          for (var item in decoded) {
+            if (item is Map<String, dynamic>) {
+              try {
+                _groups.add(MediaGroup.fromJson(item));
+              } catch (_) {}
+            }
           }
         }
       }
@@ -180,7 +212,9 @@ class MediaGroupService extends ChangeNotifier {
       final current = _groups[idx];
       final toRemove = paths.toSet();
       final initialCount = current.itemPaths.length;
-      final updatedPaths = current.itemPaths.where((p) => !toRemove.contains(p)).toList();
+      final updatedPaths = current.itemPaths
+          .where((p) => !toRemove.contains(p))
+          .toList();
       if (updatedPaths.length != initialCount) {
         _groups[idx] = current.copyWith(itemPaths: updatedPaths);
         await _saveToPrefs();
@@ -203,7 +237,9 @@ class MediaGroupService extends ChangeNotifier {
       final toGroup = _groups[toIdx];
       final toRemove = paths.toSet();
 
-      final updatedFromPaths = fromGroup.itemPaths.where((p) => !toRemove.contains(p)).toList();
+      final updatedFromPaths = fromGroup.itemPaths
+          .where((p) => !toRemove.contains(p))
+          .toList();
       final updatedToPaths = List<String>.from(toGroup.itemPaths);
       for (final p in paths) {
         if (!updatedToPaths.contains(p)) {

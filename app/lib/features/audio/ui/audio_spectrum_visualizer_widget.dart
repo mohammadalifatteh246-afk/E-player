@@ -1,5 +1,7 @@
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+
 import '../../../ui/theme/e_design_tokens.dart';
 import '../domain/audio_visualizer_engine.dart';
 
@@ -20,10 +22,12 @@ class AudioSpectrumVisualizerWidget extends StatefulWidget {
   });
 
   @override
-  State<AudioSpectrumVisualizerWidget> createState() => _AudioSpectrumVisualizerWidgetState();
+  State<AudioSpectrumVisualizerWidget> createState() =>
+      _AudioSpectrumVisualizerWidgetState();
 }
 
-class _AudioSpectrumVisualizerWidgetState extends State<AudioSpectrumVisualizerWidget>
+class _AudioSpectrumVisualizerWidgetState
+    extends State<AudioSpectrumVisualizerWidget>
     with SingleTickerProviderStateMixin {
   late AnimationController _ticker;
   Duration _lastTick = Duration.zero;
@@ -41,11 +45,15 @@ class _AudioSpectrumVisualizerWidgetState extends State<AudioSpectrumVisualizerW
     final now = DateTime.now();
     final elapsed = _lastTick == Duration.zero
         ? const Duration(milliseconds: 16)
-        : Duration(microseconds: now.microsecondsSinceEpoch - _lastTick.inMicroseconds);
+        : Duration(
+            microseconds: now.microsecondsSinceEpoch - _lastTick.inMicroseconds,
+          );
     _lastTick = Duration(microseconds: now.microsecondsSinceEpoch);
 
     // Limit delta time to prevent physics explosions on backgrounding
-    final clampedDt = Duration(microseconds: elapsed.inMicroseconds.clamp(5000, 50000));
+    final clampedDt = Duration(
+      microseconds: elapsed.inMicroseconds.clamp(5000, 50000),
+    );
     widget.engine.tick(clampedDt);
   }
 
@@ -89,10 +97,7 @@ class _VisualizerPainter extends CustomPainter {
   final AudioVisualizerEngine engine;
   final VisualizerStyle style;
 
-  _VisualizerPainter({
-    required this.engine,
-    required this.style,
-  });
+  _VisualizerPainter({required this.engine, required this.style});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -157,7 +162,10 @@ class _VisualizerPainter extends CustomPainter {
         final peakY = size.height - 12.0 - peak * (size.height - 24.0);
         final peakRect = Rect.fromLTWH(x, peakY - 3.0, barWidth, 2.0);
         final peakPaint = Paint()..color = Colors.amberAccent;
-        canvas.drawRRect(RRect.fromRectAndRadius(peakRect, const Radius.circular(1.0)), peakPaint);
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(peakRect, const Radius.circular(1.0)),
+          peakPaint,
+        );
       }
     }
   }
@@ -186,8 +194,16 @@ class _VisualizerPainter extends CustomPainter {
       ..color = const Color(0xFF00695C)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.2;
-    canvas.drawLine(Offset(0, size.height / 2), Offset(size.width, size.height / 2), centerCrosshair);
-    canvas.drawLine(Offset(size.width / 2, 0), Offset(size.width / 2, size.height), centerCrosshair);
+    canvas.drawLine(
+      Offset(0, size.height / 2),
+      Offset(size.width, size.height / 2),
+      centerCrosshair,
+    );
+    canvas.drawLine(
+      Offset(size.width / 2, 0),
+      Offset(size.width / 2, size.height),
+      centerCrosshair,
+    );
 
     // 3. Trace analog green phosphor waveform
     final waveform = engine.waveform;
@@ -222,9 +238,14 @@ class _VisualizerPainter extends CustomPainter {
     canvas.drawPath(wavePath, beamPaint);
 
     // Scope HUD Legend
-    const textStyle = TextStyle(color: Color(0xFF00897B), fontSize: 9, fontWeight: FontWeight.bold);
+    const textStyle = TextStyle(
+      color: Color(0xFF00897B),
+      fontSize: 9,
+      fontWeight: FontWeight.bold,
+    );
     const span1 = TextSpan(text: 'CH1: 50mV/DIV  TIME: 5ms', style: textStyle);
-    final tp1 = TextPainter(text: span1, textDirection: TextDirection.ltr)..layout();
+    final tp1 = TextPainter(text: span1, textDirection: TextDirection.ltr)
+      ..layout();
     tp1.paint(canvas, const Offset(8, 6));
   }
 
@@ -254,13 +275,29 @@ class _VisualizerPainter extends CustomPainter {
         // Thermal color map: Low=Dark Violet -> Mid=Cyan/Green -> High=Yellow/Red
         Color cellColor;
         if (mag < 0.25) {
-          cellColor = Color.lerp(const Color(0xFF0D0B24), const Color(0xFF1E3C72), mag / 0.25)!;
+          cellColor = Color.lerp(
+            const Color(0xFF0D0B24),
+            const Color(0xFF1E3C72),
+            mag / 0.25,
+          )!;
         } else if (mag < 0.65) {
-          cellColor = Color.lerp(const Color(0xFF1E3C72), const Color(0xFF00E5FF), (mag - 0.25) / 0.40)!;
+          cellColor = Color.lerp(
+            const Color(0xFF1E3C72),
+            const Color(0xFF00E5FF),
+            (mag - 0.25) / 0.40,
+          )!;
         } else if (mag < 0.85) {
-          cellColor = Color.lerp(const Color(0xFF00E5FF), const Color(0xFFFFD600), (mag - 0.65) / 0.20)!;
+          cellColor = Color.lerp(
+            const Color(0xFF00E5FF),
+            const Color(0xFFFFD600),
+            (mag - 0.65) / 0.20,
+          )!;
         } else {
-          cellColor = Color.lerp(const Color(0xFFFFD600), const Color(0xFFFF2A6D), (mag - 0.85) / 0.15)!;
+          cellColor = Color.lerp(
+            const Color(0xFFFFD600),
+            const Color(0xFFFF2A6D),
+            (mag - 0.85) / 0.15,
+          )!;
         }
 
         cellColor = cellColor.withValues(alpha: depthFactor);
@@ -308,8 +345,15 @@ class _VisualizerPainter extends CustomPainter {
     required double peakDb,
   }) {
     // Channel Label
-    final labelStyle = const TextStyle(color: EDesign.textSecondary, fontSize: 12, fontWeight: FontWeight.bold);
-    final tp = TextPainter(text: TextSpan(text: label, style: labelStyle), textDirection: TextDirection.ltr)..layout();
+    final labelStyle = const TextStyle(
+      color: EDesign.textSecondary,
+      fontSize: 12,
+      fontWeight: FontWeight.bold,
+    );
+    final tp = TextPainter(
+      text: TextSpan(text: label, style: labelStyle),
+      textDirection: TextDirection.ltr,
+    )..layout();
     tp.paint(canvas, Offset(12, y + (height - tp.height) / 2));
 
     const startX = 36.0;
@@ -349,7 +393,10 @@ class _VisualizerPainter extends CustomPainter {
       if (s == peakIndex && normPeak > 0.05) {
         final peakPaint = Paint()..color = Colors.white;
         canvas.drawRRect(
-          RRect.fromRectAndRadius(Rect.fromLTWH(sx, y, segmentWidth, height), const Radius.circular(2)),
+          RRect.fromRectAndRadius(
+            Rect.fromLTWH(sx, y, segmentWidth, height),
+            const Radius.circular(2),
+          ),
           peakPaint,
         );
       }
@@ -399,10 +446,7 @@ class _VisualizerPainter extends CustomPainter {
 
     final paint = Paint()
       ..shader = RadialGradient(
-        colors: [
-          EDesign.primaryCyan.withValues(alpha: 0.8),
-          EDesign.aiAccent,
-        ],
+        colors: [EDesign.primaryCyan.withValues(alpha: 0.8), EDesign.aiAccent],
       ).createShader(Rect.fromCircle(center: center, radius: baseRadius * 1.8))
       ..style = PaintingStyle.stroke
       ..strokeWidth = 3.0

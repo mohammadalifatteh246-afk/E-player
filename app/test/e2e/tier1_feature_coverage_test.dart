@@ -1,10 +1,12 @@
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:app/features/player/domain/decoder_models.dart';
 import 'package:app/features/video_effects/models/video_effects_config.dart';
 import 'package:app/features/casting/domain/cast_service.dart';
+
 import '../helpers/eplayer_test_harness.dart';
 
 void main() {
@@ -70,13 +72,16 @@ void main() {
     // Feature 2: Dynamic Fallback Pipeline
     // -------------------------------------------------------------------------
     group('Feature 2: Dynamic Fallback Pipeline', () {
-      test('2.1: Frame drop threshold (>10 in 2s) triggers fallback condition', () {
-        final trigger = DecoderModeValidator.shouldTriggerFallback(
-          droppedFrames: 12,
-          window: const Duration(milliseconds: 1800),
-        );
-        expect(trigger, isTrue);
-      });
+      test(
+        '2.1: Frame drop threshold (>10 in 2s) triggers fallback condition',
+        () {
+          final trigger = DecoderModeValidator.shouldTriggerFallback(
+            droppedFrames: 12,
+            window: const Duration(milliseconds: 1800),
+          );
+          expect(trigger, isTrue);
+        },
+      );
 
       test('2.2: Low frame drop rate (<=10) does not trigger fallback', () {
         final trigger = DecoderModeValidator.shouldTriggerFallback(
@@ -109,33 +114,42 @@ void main() {
     // Feature 3: Hardware Acceleration Invariant
     // -------------------------------------------------------------------------
     group('Feature 3: Hardware Acceleration Invariant', () {
-      test('3.1: Video color grading default configuration is strictly neutral', () {
-        final config = VideoEffectsConfig();
-        expect(config.isNeutral, isTrue);
-        expect(config.contrast, 0.0);
-        expect(config.brightness, 0.0);
-        expect(config.saturation, 0.0);
-        expect(config.gamma, 0.0);
-        expect(config.hue, 0.0);
-      });
+      test(
+        '3.1: Video color grading default configuration is strictly neutral',
+        () {
+          final config = VideoEffectsConfig();
+          expect(config.isNeutral, isTrue);
+          expect(config.contrast, 0.0);
+          expect(config.brightness, 0.0);
+          expect(config.saturation, 0.0);
+          expect(config.gamma, 0.0);
+          expect(config.hue, 0.0);
+        },
+      );
 
-      test('3.2: Geometric transforms generate valid native libmpv vf strings', () {
-        final config = VideoEffectsConfig();
-        config.flipHorizontal = true;
-        config.flipVertical = true;
-        final vf = config.buildMpvVfString();
-        expect(vf.contains('hflip'), isTrue);
-        expect(vf.contains('vflip'), isTrue);
-      });
+      test(
+        '3.2: Geometric transforms generate valid native libmpv vf strings',
+        () {
+          final config = VideoEffectsConfig();
+          config.flipHorizontal = true;
+          config.flipVertical = true;
+          final vf = config.buildMpvVfString();
+          expect(vf.contains('hflip'), isTrue);
+          expect(vf.contains('vflip'), isTrue);
+        },
+      );
 
-      test('3.3: Master bypass switch disables all hardware filter outputs', () {
-        final config = VideoEffectsConfig();
-        config.contrast = 25.0;
-        config.brightness = 15.0;
-        config.masterEnabled = false;
-        final vf = config.buildMpvVfString();
-        expect(vf, '');
-      });
+      test(
+        '3.3: Master bypass switch disables all hardware filter outputs',
+        () {
+          final config = VideoEffectsConfig();
+          config.contrast = 25.0;
+          config.brightness = 15.0;
+          config.masterEnabled = false;
+          final vf = config.buildMpvVfString();
+          expect(vf, '');
+        },
+      );
 
       test('3.4: Reset essentials restores default contrast, brightness, and sharpen', () {
         final config = VideoEffectsConfig(
@@ -148,7 +162,10 @@ void main() {
         expect(config.contrast, 0.0);
         expect(config.brightness, 0.0);
         expect(config.sharpen, isFalse);
-        expect(config.flipHorizontal, isTrue); // Geometry remains untouched by resetEssential
+        expect(
+          config.flipHorizontal,
+          isTrue,
+        ); // Geometry remains untouched by resetEssential
 
         config.resetGeometry();
         expect(config.flipHorizontal, isFalse);
@@ -206,42 +223,51 @@ void main() {
         expect(telemetry.droppedFrames, 14);
       });
 
-      test('4.4: DecoderSwitchResult captures transition status and reason', () {
-        const result = DecoderSwitchResult(
-          success: true,
-          activeMode: DecoderMode.hwPlus,
-          backend: 'd3d11va-copy',
-          fallbackReason: 'High frame drop rate in HW mode',
-        );
-        expect(result.success, isTrue);
-        expect(result.activeMode, DecoderMode.hwPlus);
-        expect(result.fallbackReason, contains('High frame drop'));
-      });
+      test(
+        '4.4: DecoderSwitchResult captures transition status and reason',
+        () {
+          const result = DecoderSwitchResult(
+            success: true,
+            activeMode: DecoderMode.hwPlus,
+            backend: 'd3d11va-copy',
+            fallbackReason: 'High frame drop rate in HW mode',
+          );
+          expect(result.success, isTrue);
+          expect(result.activeMode, DecoderMode.hwPlus);
+          expect(result.fallbackReason, contains('High frame drop'));
+        },
+      );
 
-      test('4.5: DecoderSwitchResult handles failed mode switch gracefully', () {
-        const result = DecoderSwitchResult(
-          success: false,
-          activeMode: DecoderMode.sw,
-          backend: 'ffmpeg-sw',
-          fallbackReason: 'Hardware decoder initialization failed',
-        );
-        expect(result.success, isFalse);
-        expect(result.activeMode, DecoderMode.sw);
-      });
+      test(
+        '4.5: DecoderSwitchResult handles failed mode switch gracefully',
+        () {
+          const result = DecoderSwitchResult(
+            success: false,
+            activeMode: DecoderMode.sw,
+            backend: 'ffmpeg-sw',
+            fallbackReason: 'Hardware decoder initialization failed',
+          );
+          expect(result.success, isFalse);
+          expect(result.activeMode, DecoderMode.sw);
+        },
+      );
     });
 
     // -------------------------------------------------------------------------
     // Feature 5: Horizontal Precision Scrub
     // -------------------------------------------------------------------------
     group('Feature 5: Horizontal Precision Scrub', () {
-      test('5.1: Center horizontal drag calculates proportional seek duration', () {
-        const duration = Duration(minutes: 10);
-        const startPos = Duration(minutes: 2);
-        const dx = 120.0; // 120 pixels * 0.5 sec/px = 60s
-        final target = startPos + Duration(seconds: (dx * 0.5).toInt());
-        final clamped = GestureArbitratorMath.clampDuration(target, duration);
-        expect(clamped, const Duration(minutes: 3));
-      });
+      test(
+        '5.1: Center horizontal drag calculates proportional seek duration',
+        () {
+          const duration = Duration(minutes: 10);
+          const startPos = Duration(minutes: 2);
+          const dx = 120.0; // 120 pixels * 0.5 sec/px = 60s
+          final target = startPos + Duration(seconds: (dx * 0.5).toInt());
+          final clamped = GestureArbitratorMath.clampDuration(target, duration);
+          expect(clamped, const Duration(minutes: 3));
+        },
+      );
 
       test('5.2: Forward horizontal scrub clamps target to media duration', () {
         const duration = Duration(seconds: 100);
@@ -261,10 +287,13 @@ void main() {
         expect(clamped, Duration.zero);
       });
 
-      test('5.4: Dead-zone math rejects center movements smaller than 12px', () {
-        expect(GestureArbitratorMath.hasExceededDeadZone(8.0, 4.0), isFalse);
-        expect(GestureArbitratorMath.hasExceededDeadZone(13.0, 0.0), isTrue);
-      });
+      test(
+        '5.4: Dead-zone math rejects center movements smaller than 12px',
+        () {
+          expect(GestureArbitratorMath.hasExceededDeadZone(8.0, 4.0), isFalse);
+          expect(GestureArbitratorMath.hasExceededDeadZone(13.0, 0.0), isTrue);
+        },
+      );
 
       test('5.5: Dominant horizontal gesture satisfies 1.5x primary/secondary ratio', () {
         expect(GestureArbitratorMath.isHorizontalDominant(30.0, 15.0), isTrue);
@@ -276,26 +305,36 @@ void main() {
     // Feature 6: Split Brightness/Volume Sliders
     // -------------------------------------------------------------------------
     group('Feature 6: Split Brightness/Volume Sliders', () {
-      test('6.1: Left vertical drag adjusts brightness with clamping [0.0, 1.0]', () {
-        var brightness = 0.5;
-        const dy = -40.0; // swipe up
-        brightness = GestureArbitratorMath.clampBrightness(brightness - (dy * 0.005));
-        expect(brightness, 0.7);
-      });
+      test(
+        '6.1: Left vertical drag adjusts brightness with clamping [0.0, 1.0]',
+        () {
+          var brightness = 0.5;
+          const dy = -40.0; // swipe up
+          brightness = GestureArbitratorMath.clampBrightness(
+            brightness - (dy * 0.005),
+          );
+          expect(brightness, 0.7);
+        },
+      );
 
       test('6.2: Left vertical drag downward clamps brightness at 0.0', () {
         var brightness = 0.2;
         const dy = 100.0; // swipe down
-        brightness = GestureArbitratorMath.clampBrightness(brightness - (dy * 0.005));
+        brightness = GestureArbitratorMath.clampBrightness(
+          brightness - (dy * 0.005),
+        );
         expect(brightness, 0.0);
       });
 
-      test('6.3: Right vertical drag adjusts volume with clamping [0.0, 100.0]', () {
-        var volume = 50.0;
-        const dy = -60.0; // swipe up
-        volume = GestureArbitratorMath.clampVolume(volume - (dy * 0.5));
-        expect(volume, 80.0);
-      });
+      test(
+        '6.3: Right vertical drag adjusts volume with clamping [0.0, 100.0]',
+        () {
+          var volume = 50.0;
+          const dy = -60.0; // swipe up
+          volume = GestureArbitratorMath.clampVolume(volume - (dy * 0.5));
+          expect(volume, 80.0);
+        },
+      );
 
       test('6.4: Right vertical drag downward clamps volume at 0.0', () {
         var volume = 20.0;
@@ -304,12 +343,15 @@ void main() {
         expect(volume, 0.0);
       });
 
-      test('6.5: Right vertical drag upward clamps volume at maximum 100.0', () {
-        var volume = 90.0;
-        const dy = -100.0; // swipe up
-        volume = GestureArbitratorMath.clampVolume(volume - (dy * 0.5));
-        expect(volume, 100.0);
-      });
+      test(
+        '6.5: Right vertical drag upward clamps volume at maximum 100.0',
+        () {
+          var volume = 90.0;
+          const dy = -100.0; // swipe up
+          volume = GestureArbitratorMath.clampVolume(volume - (dy * 0.5));
+          expect(volume, 100.0);
+        },
+      );
     });
 
     // -------------------------------------------------------------------------
@@ -329,7 +371,10 @@ void main() {
       test('7.2: Left wing double-tap clamps to Duration.zero near start', () {
         const currentPos = Duration(seconds: 5);
         final target = currentPos - const Duration(seconds: 10);
-        final clamped = GestureArbitratorMath.clampDuration(target, const Duration(minutes: 5));
+        final clamped = GestureArbitratorMath.clampDuration(
+          target,
+          const Duration(minutes: 5),
+        );
         expect(clamped, Duration.zero);
       });
 
@@ -351,17 +396,23 @@ void main() {
         expect(clamped, duration);
       });
 
-      test('7.5: Center double-tap (0.33 <= X <= 0.66) toggles play/pause state', () {
-        const viewportWidth = 1000.0;
-        const tapX = 500.0;
-        expect(tapX >= viewportWidth * 0.33 && tapX <= viewportWidth * 0.66, isTrue);
+      test(
+        '7.5: Center double-tap (0.33 <= X <= 0.66) toggles play/pause state',
+        () {
+          const viewportWidth = 1000.0;
+          const tapX = 500.0;
+          expect(
+            tapX >= viewportWidth * 0.33 && tapX <= viewportWidth * 0.66,
+            isTrue,
+          );
 
-        var isPlaying = true;
-        isPlaying = !isPlaying;
-        expect(isPlaying, isFalse);
-        isPlaying = !isPlaying;
-        expect(isPlaying, isTrue);
-      });
+          var isPlaying = true;
+          isPlaying = !isPlaying;
+          expect(isPlaying, isFalse);
+          isPlaying = !isPlaying;
+          expect(isPlaying, isTrue);
+        },
+      );
     });
 
     // -------------------------------------------------------------------------
@@ -377,7 +428,11 @@ void main() {
       test('8.2: Panning offset at 1.0x scale is strictly Offset.zero', () {
         const viewport = Size(1920, 1080);
         const pan = Offset(50, 50);
-        final clamped = GestureArbitratorMath.clampPanOffset(pan, 1.0, viewport);
+        final clamped = GestureArbitratorMath.clampPanOffset(
+          pan,
+          1.0,
+          viewport,
+        );
         expect(clamped, Offset.zero);
       });
 
@@ -386,7 +441,11 @@ void main() {
         const scale = 2.0;
         // maxTx = (2.0 - 1.0) * 1000 / 2 = 500
         final pan = const Offset(650, 0);
-        final clamped = GestureArbitratorMath.clampPanOffset(pan, scale, viewport);
+        final clamped = GestureArbitratorMath.clampPanOffset(
+          pan,
+          scale,
+          viewport,
+        );
         expect(clamped.dx, 500.0);
         expect(clamped.dy, 0.0);
       });
@@ -396,20 +455,31 @@ void main() {
         const scale = 2.0;
         // maxTy = (2.0 - 1.0) * 600 / 2 = 300
         final pan = const Offset(0, -450);
-        final clamped = GestureArbitratorMath.clampPanOffset(pan, scale, viewport);
+        final clamped = GestureArbitratorMath.clampPanOffset(
+          pan,
+          scale,
+          viewport,
+        );
         expect(clamped.dx, 0.0);
         expect(clamped.dy, -300.0);
       });
 
-      test('8.5: Pan bounds prevent black voids on both axes simultaneously', () {
-        const viewport = Size(800, 400);
-        const scale = 3.0;
-        // maxTx = (3 - 1) * 800 / 2 = 800; maxTy = (3 - 1) * 400 / 2 = 400
-        final pan = const Offset(1200, -900);
-        final clamped = GestureArbitratorMath.clampPanOffset(pan, scale, viewport);
-        expect(clamped.dx, 800.0);
-        expect(clamped.dy, -400.0);
-      });
+      test(
+        '8.5: Pan bounds prevent black voids on both axes simultaneously',
+        () {
+          const viewport = Size(800, 400);
+          const scale = 3.0;
+          // maxTx = (3 - 1) * 800 / 2 = 800; maxTy = (3 - 1) * 400 / 2 = 400
+          final pan = const Offset(1200, -900);
+          final clamped = GestureArbitratorMath.clampPanOffset(
+            pan,
+            scale,
+            viewport,
+          );
+          expect(clamped.dx, 800.0);
+          expect(clamped.dy, -400.0);
+        },
+      );
     });
 
     // -------------------------------------------------------------------------
@@ -473,10 +543,13 @@ void main() {
         expect(controlsTimerActive, isTrue);
       });
 
-      test('10.4: Gesture feedback overlay lingers for 800ms before fading', () {
-        const lingerDuration = Duration(milliseconds: 800);
-        expect(lingerDuration.inMilliseconds, 800);
-      });
+      test(
+        '10.4: Gesture feedback overlay lingers for 800ms before fading',
+        () {
+          const lingerDuration = Duration(milliseconds: 800);
+          expect(lingerDuration.inMilliseconds, 800);
+        },
+      );
 
       test('10.5: Pausing video keeps controls visible permanently', () {
         var isPlaying = false;
@@ -498,23 +571,35 @@ void main() {
       });
 
       test('11.3: Platform channel handles setAutoEnterEnabled true', () async {
-        await EPlayerTestHarness.pipChannel.invokeMethod('setAutoEnterEnabled', {'enabled': true});
+        await EPlayerTestHarness.pipChannel.invokeMethod(
+          'setAutoEnterEnabled',
+          {'enabled': true},
+        );
         expect(harness.autoEnterPipEnabled, isTrue);
       });
 
-      test('11.4: Platform channel handles setAutoEnterEnabled false', () async {
-        await EPlayerTestHarness.pipChannel.invokeMethod('setAutoEnterEnabled', {'enabled': false});
-        expect(harness.autoEnterPipEnabled, isFalse);
-      });
+      test(
+        '11.4: Platform channel handles setAutoEnterEnabled false',
+        () async {
+          await EPlayerTestHarness.pipChannel.invokeMethod(
+            'setAutoEnterEnabled',
+            {'enabled': false},
+          );
+          expect(harness.autoEnterPipEnabled, isFalse);
+        },
+      );
 
-      test('11.5: Explicit PiP entry invokes enterPictureInPictureMode', () async {
-        final result = await EPlayerTestHarness.pipChannel.invokeMethod<bool>(
-          'enterPictureInPictureMode',
-          {'videoWidth': 1920, 'videoHeight': 1080},
-        );
-        expect(result, isTrue);
-        expect(harness.isInPipMode, isTrue);
-      });
+      test(
+        '11.5: Explicit PiP entry invokes enterPictureInPictureMode',
+        () async {
+          final result = await EPlayerTestHarness.pipChannel.invokeMethod<bool>(
+            'enterPictureInPictureMode',
+            {'videoWidth': 1920, 'videoHeight': 1080},
+          );
+          expect(result, isTrue);
+          expect(harness.isInPipMode, isTrue);
+        },
+      );
     });
 
     // -------------------------------------------------------------------------
@@ -526,11 +611,14 @@ void main() {
         expect((ratio - 16.0 / 9.0).abs() < 0.01, isTrue);
       });
 
-      test('12.2: 21:9 ultra-wide video aspect ratio preserved within bounds', () {
-        final ratio = PipMath.calculateAspectRatio(2560, 1080);
-        expect((ratio - 2.37).abs() < 0.02, isTrue);
-        expect(ratio <= PipMath.maxAspectRatio, isTrue);
-      });
+      test(
+        '12.2: 21:9 ultra-wide video aspect ratio preserved within bounds',
+        () {
+          final ratio = PipMath.calculateAspectRatio(2560, 1080);
+          expect((ratio - 2.37).abs() < 0.02, isTrue);
+          expect(ratio <= PipMath.maxAspectRatio, isTrue);
+        },
+      );
 
       test('12.3: Ultra-wide video exceeding 2.39 is clamped to 2.39', () {
         final ratio = PipMath.calculateAspectRatio(3840, 1080); // 3.55
@@ -542,10 +630,13 @@ void main() {
         expect(ratio, PipMath.minAspectRatio);
       });
 
-      test('12.5: Zero or invalid dimensions fallback to safe 16:9 aspect ratio', () {
-        final ratio = PipMath.calculateAspectRatio(0, 0);
-        expect(ratio, 16.0 / 9.0);
-      });
+      test(
+        '12.5: Zero or invalid dimensions fallback to safe 16:9 aspect ratio',
+        () {
+          final ratio = PipMath.calculateAspectRatio(0, 0);
+          expect(ratio, 16.0 / 9.0);
+        },
+      );
     });
 
     // -------------------------------------------------------------------------
@@ -557,6 +648,7 @@ void main() {
         void onPipAction(String action) {
           if (action == 'play') isPlaying = true;
         }
+
         onPipAction('play');
         expect(isPlaying, isTrue);
       });
@@ -566,6 +658,7 @@ void main() {
         void onPipAction(String action) {
           if (action == 'pause') isPlaying = false;
         }
+
         onPipAction('pause');
         expect(isPlaying, isFalse);
       });
@@ -573,8 +666,11 @@ void main() {
       test('13.3: Remote seek forward 10s advances playback position', () {
         var position = const Duration(seconds: 30);
         void onPipAction(String action) {
-          if (action == 'seek_forward_10') position += const Duration(seconds: 10);
+          if (action == 'seek_forward_10') {
+            position += const Duration(seconds: 10);
+          }
         }
+
         onPipAction('seek_forward_10');
         expect(position, const Duration(seconds: 40));
       });
@@ -582,8 +678,11 @@ void main() {
       test('13.4: Remote seek rewind 10s rewinds playback position', () {
         var position = const Duration(seconds: 30);
         void onPipAction(String action) {
-          if (action == 'seek_rewind_10') position -= const Duration(seconds: 10);
+          if (action == 'seek_rewind_10') {
+            position -= const Duration(seconds: 10);
+          }
         }
+
         onPipAction('seek_rewind_10');
         expect(position, const Duration(seconds: 20));
       });
@@ -593,6 +692,7 @@ void main() {
         void onPipAction(String action) {
           if (action == 'play') state = 'played';
         }
+
         onPipAction('unknown_action_xyz');
         expect(state, 'original');
       });
@@ -607,6 +707,7 @@ void main() {
         void onPipEntered() {
           controlsVisible = false;
         }
+
         onPipEntered();
         expect(controlsVisible, isFalse);
       });
@@ -616,6 +717,7 @@ void main() {
         void onPipEntered() {
           feedbackActive = false;
         }
+
         onPipEntered();
         expect(feedbackActive, isFalse);
       });
@@ -625,6 +727,7 @@ void main() {
         void onPipExited() {
           controlsVisible = true;
         }
+
         onPipExited();
         expect(controlsVisible, isTrue);
       });
@@ -650,13 +753,16 @@ void main() {
     // Feature 15: Desktop Overlay Window Mode
     // -------------------------------------------------------------------------
     group('Feature 15: Desktop Overlay Window Mode', () {
-      test('15.1: Desktop overlay invocation via platform channel succeeds', () async {
-        final result = await EPlayerTestHarness.pipChannel.invokeMethod<bool>(
-          'toggleDesktopOverlay',
-          {'enabled': true},
-        );
-        expect(result, isTrue);
-      });
+      test(
+        '15.1: Desktop overlay invocation via platform channel succeeds',
+        () async {
+          final result = await EPlayerTestHarness.pipChannel.invokeMethod<bool>(
+            'toggleDesktopOverlay',
+            {'enabled': true},
+          );
+          expect(result, isTrue);
+        },
+      );
 
       test('15.2: Desktop overlay maintains compact aspect-ratio frame', () {
         const initialWidth = 480;
@@ -665,13 +771,16 @@ void main() {
         expect(calculatedHeight, 270);
       });
 
-      test('15.3: Disabling desktop overlay restores normal window geometry', () async {
-        final result = await EPlayerTestHarness.pipChannel.invokeMethod<bool>(
-          'toggleDesktopOverlay',
-          {'enabled': false},
-        );
-        expect(result, isTrue);
-      });
+      test(
+        '15.3: Disabling desktop overlay restores normal window geometry',
+        () async {
+          final result = await EPlayerTestHarness.pipChannel.invokeMethod<bool>(
+            'toggleDesktopOverlay',
+            {'enabled': false},
+          );
+          expect(result, isTrue);
+        },
+      );
 
       test('15.4: Desktop overlay preserves ongoing playback position', () {
         const activePos = Duration(minutes: 5, seconds: 22);
@@ -694,7 +803,9 @@ void main() {
       late CastService castService;
 
       setUp(() {
-        castService = CastService();
+        castService = EPlayerTestHarness.createTestCastService(
+          seedDefaultSinks: true,
+        );
       });
 
       tearDown(() {
@@ -737,11 +848,17 @@ void main() {
     // Feature 17: Tokenized Local Streaming Server
     // -------------------------------------------------------------------------
     group('Feature 17: Tokenized Local Streaming Server', () {
-      test('17.1: Live ephemeral HTTP server starts with loopback IP and token', () async {
-        final server = await harness.startEphemeralCastServer();
-        expect(server.host, '127.0.0.1');
-        expect(server.streamUrl, contains('/cast/${server.sessionToken}/stream'));
-      });
+      test(
+        '17.1: Live ephemeral HTTP server starts with loopback IP and token',
+        () async {
+          final server = await harness.startEphemeralCastServer();
+          expect(server.host, '127.0.0.1');
+          expect(
+            server.streamUrl,
+            contains('/cast/${server.sessionToken}/stream'),
+          );
+        },
+      );
 
       test('17.2: Request with valid session token returns 200 OK for full content', () async {
         final server = await harness.startEphemeralCastServer();
@@ -756,7 +873,8 @@ void main() {
       test('17.3: Request with invalid session token returns 403 Forbidden', () async {
         final server = await harness.startEphemeralCastServer();
         final client = HttpClient();
-        final fakeUrl = 'http://${server.host}:${server.port}/cast/invalid_token_123/stream';
+        final fakeUrl =
+            'http://${server.host}:${server.port}/cast/invalid_token_123/stream';
         final request = await client.getUrl(Uri.parse(fakeUrl));
         final response = await request.close();
         expect(response.statusCode, HttpStatus.forbidden);
@@ -766,70 +884,104 @@ void main() {
       test('17.4: Path traversal attack is rejected with 400 Bad Request', () async {
         final server = await harness.startEphemeralCastServer();
         final client = HttpClient();
-        final traversalUrl = 'http://${server.host}:${server.port}/cast/${server.sessionToken}/../secret';
+        final traversalUrl =
+            'http://${server.host}:${server.port}/cast/${server.sessionToken}/../secret';
         final request = await client.getUrl(Uri.parse(traversalUrl));
         final response = await request.close();
         expect(response.statusCode, inInclusiveRange(400, 404));
         client.close();
       });
 
-      test('17.5: Session token format validator verifies 32-character tokens', () {
-        expect(OfflineSecurityValidator.isSessionTokenValid('invalid_short_token'), false);
-        expect(OfflineSecurityValidator.isSessionTokenValid('a1b2c3d4e5f60718293a4b5c6d7e8f90'), true);
-      });
+      test(
+        '17.5: Session token format validator verifies 32-character tokens',
+        () {
+          expect(
+            OfflineSecurityValidator.isSessionTokenValid('invalid_short_token'),
+            false,
+          );
+          expect(
+            OfflineSecurityValidator.isSessionTokenValid(
+              'a1b2c3d4e5f60718293a4b5c6d7e8f90',
+            ),
+            true,
+          );
+        },
+      );
     });
 
     // -------------------------------------------------------------------------
     // Feature 18: HTTP 206 Partial Content Range
     // -------------------------------------------------------------------------
     group('Feature 18: HTTP 206 Partial Content Range', () {
-      test('18.1: Server handles range request bytes=0-1023 and returns HTTP 206', () async {
-        final server = await harness.startEphemeralCastServer();
-        final client = HttpClient();
-        final request = await client.getUrl(Uri.parse(server.streamUrl));
-        request.headers.set(HttpHeaders.rangeHeader, 'bytes=0-1023');
-        final response = await request.close();
-        expect(response.statusCode, HttpStatus.partialContent);
-        expect(response.headers.value(HttpHeaders.contentRangeHeader), startsWith('bytes 0-1023/'));
-        expect(response.contentLength, 1024);
-        client.close();
-      });
+      test(
+        '18.1: Server handles range request bytes=0-1023 and returns HTTP 206',
+        () async {
+          final server = await harness.startEphemeralCastServer();
+          final client = HttpClient();
+          final request = await client.getUrl(Uri.parse(server.streamUrl));
+          request.headers.set(HttpHeaders.rangeHeader, 'bytes=0-1023');
+          final response = await request.close();
+          expect(response.statusCode, HttpStatus.partialContent);
+          expect(
+            response.headers.value(HttpHeaders.contentRangeHeader),
+            startsWith('bytes 0-1023/'),
+          );
+          expect(response.contentLength, 1024);
+          client.close();
+        },
+      );
 
-      test('18.2: Out-of-bounds range request returns 416 Range Not Satisfiable', () async {
-        final server = await harness.startEphemeralCastServer();
-        final client = HttpClient();
-        final request = await client.getUrl(Uri.parse(server.streamUrl));
-        request.headers.set(HttpHeaders.rangeHeader, 'bytes=9999999-9999999');
-        final response = await request.close();
-        expect(response.statusCode, HttpStatus.requestedRangeNotSatisfiable);
-        client.close();
-      });
+      test(
+        '18.2: Out-of-bounds range request returns 416 Range Not Satisfiable',
+        () async {
+          final server = await harness.startEphemeralCastServer();
+          final client = HttpClient();
+          final request = await client.getUrl(Uri.parse(server.streamUrl));
+          request.headers.set(HttpHeaders.rangeHeader, 'bytes=9999999-9999999');
+          final response = await request.close();
+          expect(response.statusCode, HttpStatus.requestedRangeNotSatisfiable);
+          client.close();
+        },
+      );
 
-      test('18.3: Byte range slice accurately delivers requested segment', () async {
-        final sampleData = List<int>.generate(256, (i) => i);
-        final server = await harness.startEphemeralCastServer(mediaBytes: sampleData);
-        final client = HttpClient();
-        final request = await client.getUrl(Uri.parse(server.streamUrl));
-        request.headers.set(HttpHeaders.rangeHeader, 'bytes=10-19');
-        final response = await request.close();
-        expect(response.statusCode, HttpStatus.partialContent);
-        final receivedBytes = await response.fold<List<int>>([], (prev, chunk) => prev..addAll(chunk));
-        expect(receivedBytes.length, 10);
-        expect(receivedBytes, [10, 11, 12, 13, 14, 15, 16, 17, 18, 19]);
-        client.close();
-      });
+      test(
+        '18.3: Byte range slice accurately delivers requested segment',
+        () async {
+          final sampleData = List<int>.generate(256, (i) => i);
+          final server = await harness.startEphemeralCastServer(
+            mediaBytes: sampleData,
+          );
+          final client = HttpClient();
+          final request = await client.getUrl(Uri.parse(server.streamUrl));
+          request.headers.set(HttpHeaders.rangeHeader, 'bytes=10-19');
+          final response = await request.close();
+          expect(response.statusCode, HttpStatus.partialContent);
+          final receivedBytes = await response.fold<List<int>>(
+            [],
+            (prev, chunk) => prev..addAll(chunk),
+          );
+          expect(receivedBytes.length, 10);
+          expect(receivedBytes, [10, 11, 12, 13, 14, 15, 16, 17, 18, 19]);
+          client.close();
+        },
+      );
 
-      test('18.4: Open-ended range request bytes=100- delivers remaining data', () async {
-        final sampleData = List<int>.generate(200, (i) => i);
-        final server = await harness.startEphemeralCastServer(mediaBytes: sampleData);
-        final client = HttpClient();
-        final request = await client.getUrl(Uri.parse(server.streamUrl));
-        request.headers.set(HttpHeaders.rangeHeader, 'bytes=100-');
-        final response = await request.close();
-        expect(response.statusCode, HttpStatus.partialContent);
-        expect(response.contentLength, 100);
-        client.close();
-      });
+      test(
+        '18.4: Open-ended range request bytes=100- delivers remaining data',
+        () async {
+          final sampleData = List<int>.generate(200, (i) => i);
+          final server = await harness.startEphemeralCastServer(
+            mediaBytes: sampleData,
+          );
+          final client = HttpClient();
+          final request = await client.getUrl(Uri.parse(server.streamUrl));
+          request.headers.set(HttpHeaders.rangeHeader, 'bytes=100-');
+          final response = await request.close();
+          expect(response.statusCode, HttpStatus.partialContent);
+          expect(response.contentLength, 100);
+          client.close();
+        },
+      );
 
       test('18.5: Response headers confirm Accept-Ranges bytes', () async {
         final server = await harness.startEphemeralCastServer();
@@ -845,15 +997,18 @@ void main() {
     // Feature 19: Tokenized Subtitle Sidecar
     // -------------------------------------------------------------------------
     group('Feature 19: Tokenized Subtitle Sidecar', () {
-      test('19.1: Live server delivers WebVTT subtitle track with text/vtt type', () async {
-        final server = await harness.startEphemeralCastServer();
-        final client = HttpClient();
-        final request = await client.getUrl(Uri.parse(server.subtitleUrl));
-        final response = await request.close();
-        expect(response.statusCode, HttpStatus.ok);
-        expect(response.headers.contentType?.mimeType, 'text/vtt');
-        client.close();
-      });
+      test(
+        '19.1: Live server delivers WebVTT subtitle track with text/vtt type',
+        () async {
+          final server = await harness.startEphemeralCastServer();
+          final client = HttpClient();
+          final request = await client.getUrl(Uri.parse(server.subtitleUrl));
+          final response = await request.close();
+          expect(response.statusCode, HttpStatus.ok);
+          expect(response.headers.contentType?.mimeType, 'text/vtt');
+          client.close();
+        },
+      );
 
       test('19.2: WebVTT file starts with WEBVTT magic string', () async {
         final server = await harness.startEphemeralCastServer();
@@ -865,24 +1020,31 @@ void main() {
         client.close();
       });
 
-      test('19.3: Synthesizing SubRip (.srt) fixture writes valid timecodes', () async {
-        final file = await harness.createMockSubtitleSrt(tempDir, 'test.srt');
-        final text = await file.readAsString();
-        expect(text, contains('00:00:01,000 --> 00:00:04,500'));
-        expect(text, contains('Welcome to E-Player'));
-      });
+      test(
+        '19.3: Synthesizing SubRip (.srt) fixture writes valid timecodes',
+        () async {
+          final file = await harness.createMockSubtitleSrt(tempDir, 'test.srt');
+          final text = await file.readAsString();
+          expect(text, contains('00:00:01,000 --> 00:00:04,500'));
+          expect(text, contains('Welcome to E-Player'));
+        },
+      );
 
-      test('19.4: Synthesizing WebVTT (.vtt) fixture writes valid cue formatting', () async {
-        final file = await harness.createMockSubtitleVtt(tempDir, 'test.vtt');
-        final text = await file.readAsString();
-        expect(text, contains('WEBVTT'));
-        expect(text, contains('00:00:01.000 --> 00:00:04.500'));
-      });
+      test(
+        '19.4: Synthesizing WebVTT (.vtt) fixture writes valid cue formatting',
+        () async {
+          final file = await harness.createMockSubtitleVtt(tempDir, 'test.vtt');
+          final text = await file.readAsString();
+          expect(text, contains('WEBVTT'));
+          expect(text, contains('00:00:01.000 --> 00:00:04.500'));
+        },
+      );
 
       test('19.5: Subtitle track request with invalid session token is rejected', () async {
         final server = await harness.startEphemeralCastServer();
         final client = HttpClient();
-        final badUrl = 'http://${server.host}:${server.port}/cast/bad_token/subtitles/track_1.vtt';
+        final badUrl =
+            'http://${server.host}:${server.port}/cast/bad_token/subtitles/track_1.vtt';
         final request = await client.getUrl(Uri.parse(badUrl));
         final response = await request.close();
         expect(response.statusCode, HttpStatus.forbidden);
@@ -897,7 +1059,9 @@ void main() {
       late CastService castService;
 
       setUp(() {
-        castService = CastService();
+        castService = EPlayerTestHarness.createTestCastService(
+          seedDefaultSinks: true,
+        );
       });
 
       tearDown(() {
@@ -911,13 +1075,16 @@ void main() {
         expect(castService.connectedDevice?.id, target.id);
       });
 
-      test('20.2: Remote play/pause state synchronization mirrors user toggle', () async {
-        final target = castService.devices.first;
-        await castService.connect(target);
-        expect(castService.isRemotePlaying, isTrue);
-        castService.toggleRemotePlayPause();
-        expect(castService.isRemotePlaying, isFalse);
-      });
+      test(
+        '20.2: Remote play/pause state synchronization mirrors user toggle',
+        () async {
+          final target = castService.devices.first;
+          await castService.connect(target);
+          expect(castService.isRemotePlaying, isTrue);
+          castService.toggleRemotePlayPause();
+          expect(castService.isRemotePlaying, isFalse);
+        },
+      );
 
       test('20.3: Remote volume adjustment clamps to [0.0, 1.0]', () {
         castService.setRemoteVolume(0.75);
@@ -934,23 +1101,29 @@ void main() {
         expect(castService.audioRoute, 'device');
       });
 
-      test('20.5: Disconnecting active session clears connected state', () async {
-        final target = castService.devices.first;
-        await castService.connect(target);
-        expect(castService.connectedDevice, isNotNull);
-        await castService.disconnect();
-        expect(castService.connectedDevice, isNull);
-      });
+      test(
+        '20.5: Disconnecting active session clears connected state',
+        () async {
+          final target = castService.devices.first;
+          await castService.connect(target);
+          expect(castService.connectedDevice, isNotNull);
+          await castService.disconnect();
+          expect(castService.connectedDevice, isNull);
+        },
+      );
     });
 
     // -------------------------------------------------------------------------
     // Feature 21: Strict Offline Invariant
     // -------------------------------------------------------------------------
     group('Feature 21: Strict Offline Invariant', () {
-      test('21.1: Loopback IPv4 (127.0.0.1) is recognized as strictly offline', () {
-        final uri = Uri.parse('http://127.0.0.1:8899/cast/token/stream');
-        expect(OfflineSecurityValidator.isStrictlyOfflineUri(uri), isTrue);
-      });
+      test(
+        '21.1: Loopback IPv4 (127.0.0.1) is recognized as strictly offline',
+        () {
+          final uri = Uri.parse('http://127.0.0.1:8899/cast/token/stream');
+          expect(OfflineSecurityValidator.isStrictlyOfflineUri(uri), isTrue);
+        },
+      );
 
       test('21.2: Local LAN 192.168.x.x is recognized as strictly offline', () {
         final uri = Uri.parse('http://192.168.1.105:8899/cast/token/stream');
@@ -962,15 +1135,21 @@ void main() {
         expect(OfflineSecurityValidator.isStrictlyOfflineUri(uri), isTrue);
       });
 
-      test('21.4: Public WAN IP (e.g. 8.8.8.8) is rejected by offline validator', () {
-        final uri = Uri.parse('http://8.8.8.8:8899/cast/token/stream');
-        expect(OfflineSecurityValidator.isStrictlyOfflineUri(uri), isFalse);
-      });
+      test(
+        '21.4: Public WAN IP (e.g. 8.8.8.8) is rejected by offline validator',
+        () {
+          final uri = Uri.parse('http://8.8.8.8:8899/cast/token/stream');
+          expect(OfflineSecurityValidator.isStrictlyOfflineUri(uri), isFalse);
+        },
+      );
 
-      test('21.5: External public cloud domain is rejected by offline validator', () {
-        final uri = Uri.parse('https://api.telemetry.example.com/v1/ping');
-        expect(OfflineSecurityValidator.isStrictlyOfflineUri(uri), isFalse);
-      });
+      test(
+        '21.5: External public cloud domain is rejected by offline validator',
+        () {
+          final uri = Uri.parse('https://api.telemetry.example.com/v1/ping');
+          expect(OfflineSecurityValidator.isStrictlyOfflineUri(uri), isFalse);
+        },
+      );
     });
   });
 }

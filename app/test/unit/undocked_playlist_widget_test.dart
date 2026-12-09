@@ -40,101 +40,123 @@ void main() {
   ];
 
   group('UndockedPlaylistPanelWidget UI Tests (VLC Parity)', () {
-    testWidgets('Renders floating playlist panel with items, badges, and controls', (tester) async {
-      final controller = PlaylistController();
-      controller.setItems(testItems, activePath: 'C:/Movies/Inception.mp4');
-      MediaItem? selectedTrack;
-      bool dockToggled = false;
-      bool closed = false;
+    testWidgets(
+      'Renders floating playlist panel with items, badges, and controls',
+      (tester) async {
+        final controller = PlaylistController();
+        controller.setItems(testItems, activePath: 'C:/Movies/Inception.mp4');
+        MediaItem? selectedTrack;
+        bool dockToggled = false;
+        bool closed = false;
 
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: Center(
-              child: UndockedPlaylistPanelWidget(
-                controller: controller,
-                onSelectTrack: (item) => selectedTrack = item,
-                onClose: () => closed = true,
-                onDockToggle: () => dockToggled = true,
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: Center(
+                child: UndockedPlaylistPanelWidget(
+                  controller: controller,
+                  onSelectTrack: (item) => selectedTrack = item,
+                  onClose: () => closed = true,
+                  onDockToggle: () => dockToggled = true,
+                ),
               ),
             ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      // Check header and badge
-      expect(find.text('Playlist'), findsOneWidget);
-      expect(find.byKey(const Key('undocked_playlist_count_badge')), findsOneWidget);
-      expect(find.byKey(const Key('undocked_playlist_dock_toggle_button')), findsOneWidget);
-      expect(find.byKey(const Key('undocked_playlist_minimize_button')), findsOneWidget);
-      expect(find.byKey(const Key('undocked_playlist_close_button')), findsOneWidget);
+        // Check header and badge
+        expect(find.text('Playlist'), findsOneWidget);
+        expect(
+          find.byKey(const Key('undocked_playlist_count_badge')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const Key('undocked_playlist_dock_toggle_button')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const Key('undocked_playlist_minimize_button')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const Key('undocked_playlist_close_button')),
+          findsOneWidget,
+        );
 
-      // Check track items
-      expect(find.text('Inception.mp4'), findsOneWidget);
-      expect(find.text('Interstellar.mkv'), findsOneWidget);
-      expect(find.text('Dunkirk.mp4'), findsOneWidget);
+        // Check track items
+        expect(find.text('Inception.mp4'), findsOneWidget);
+        expect(find.text('Interstellar.mkv'), findsOneWidget);
+        expect(find.text('Dunkirk.mp4'), findsOneWidget);
 
-      // Tap on second track
-      await tester.tap(find.text('Interstellar.mkv'));
-      await tester.pumpAndSettle();
-      expect(selectedTrack?.name, 'Interstellar.mkv');
+        // Tap on second track
+        await tester.tap(find.text('Interstellar.mkv'));
+        await tester.pumpAndSettle();
+        expect(selectedTrack?.name, 'Interstellar.mkv');
 
-      // Test dock toggle button
-      await tester.tap(find.byKey(const Key('undocked_playlist_dock_toggle_button')));
-      await tester.pumpAndSettle();
-      expect(dockToggled, isTrue);
+        // Test dock toggle button
+        await tester.tap(
+          find.byKey(const Key('undocked_playlist_dock_toggle_button')),
+        );
+        await tester.pumpAndSettle();
+        expect(dockToggled, isTrue);
 
-      // Test close button
-      await tester.tap(find.byKey(const Key('undocked_playlist_close_button')));
-      await tester.pumpAndSettle();
-      expect(closed, isTrue);
-    });
+        // Test close button
+        await tester.tap(
+          find.byKey(const Key('undocked_playlist_close_button')),
+        );
+        await tester.pumpAndSettle();
+        expect(closed, isTrue);
+      },
+    );
 
-    testWidgets('Search query filters playlist items and clear button resets query', (tester) async {
-      final controller = PlaylistController();
-      controller.setItems(testItems, activePath: 'C:/Movies/Inception.mp4');
+    testWidgets(
+      'Search query filters playlist items and clear button resets query',
+      (tester) async {
+        final controller = PlaylistController();
+        controller.setItems(testItems, activePath: 'C:/Movies/Inception.mp4');
 
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: Center(
-              child: UndockedPlaylistPanelWidget(
-                controller: controller,
-                onSelectTrack: (_) {},
-                onClose: () {},
-                onDockToggle: () {},
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: Center(
+                child: UndockedPlaylistPanelWidget(
+                  controller: controller,
+                  onSelectTrack: (_) {},
+                  onClose: () {},
+                  onDockToggle: () {},
+                ),
               ),
             ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.text('Inception.mp4'), findsOneWidget);
-      expect(find.text('Interstellar.mkv'), findsOneWidget);
-      expect(find.text('Dunkirk.mp4'), findsOneWidget);
+        expect(find.text('Inception.mp4'), findsOneWidget);
+        expect(find.text('Interstellar.mkv'), findsOneWidget);
+        expect(find.text('Dunkirk.mp4'), findsOneWidget);
 
-      // Search for "Inter"
-      final searchField = find.byType(TextField);
-      expect(searchField, findsOneWidget);
-      await tester.enterText(searchField, 'Inter');
-      await tester.pumpAndSettle();
+        // Search for "Inter"
+        final searchField = find.byType(TextField);
+        expect(searchField, findsOneWidget);
+        await tester.enterText(searchField, 'Inter');
+        await tester.pumpAndSettle();
 
-      expect(find.text('Inception.mp4'), findsNothing);
-      expect(find.text('Interstellar.mkv'), findsOneWidget);
-      expect(find.text('Dunkirk.mp4'), findsNothing);
+        expect(find.text('Inception.mp4'), findsNothing);
+        expect(find.text('Interstellar.mkv'), findsOneWidget);
+        expect(find.text('Dunkirk.mp4'), findsNothing);
 
-      // Clear search
-      final clearButton = find.byIcon(Icons.clear_rounded);
-      expect(clearButton, findsOneWidget);
-      await tester.tap(clearButton);
-      await tester.pumpAndSettle();
+        // Clear search
+        final clearButton = find.byIcon(Icons.clear_rounded);
+        expect(clearButton, findsOneWidget);
+        await tester.tap(clearButton);
+        await tester.pumpAndSettle();
 
-      expect(find.text('Inception.mp4'), findsOneWidget);
-      expect(find.text('Interstellar.mkv'), findsOneWidget);
-      expect(find.text('Dunkirk.mp4'), findsOneWidget);
-    });
+        expect(find.text('Inception.mp4'), findsOneWidget);
+        expect(find.text('Interstellar.mkv'), findsOneWidget);
+        expect(find.text('Dunkirk.mp4'), findsOneWidget);
+      },
+    );
 
     testWidgets('Dragging handle updates controller position', (tester) async {
       final controller = PlaylistController();
@@ -167,7 +189,9 @@ void main() {
       expect(controller.position.dy, closeTo(initialPos.dy + 40, 0.1));
     });
 
-    testWidgets('Minimize button collapses track list and controls', (tester) async {
+    testWidgets('Minimize button collapses track list and controls', (
+      tester,
+    ) async {
       final controller = PlaylistController();
       controller.setItems(testItems);
 
@@ -190,7 +214,9 @@ void main() {
       expect(find.text('Inception.mp4'), findsOneWidget);
 
       // Tap minimize
-      final minimizeBtn = find.byKey(const Key('undocked_playlist_minimize_button'));
+      final minimizeBtn = find.byKey(
+        const Key('undocked_playlist_minimize_button'),
+      );
       await tester.tap(minimizeBtn);
       await tester.pumpAndSettle();
 
@@ -205,44 +231,51 @@ void main() {
       expect(find.text('Inception.mp4'), findsOneWidget);
     });
 
-    testWidgets('Import and Export buttons trigger onImportPlaylist and onExportPlaylist callbacks', (tester) async {
-      final controller = PlaylistController();
-      controller.setItems(testItems);
-      bool importCalled = false;
-      bool exportCalled = false;
+    testWidgets(
+      'Import and Export buttons trigger onImportPlaylist and onExportPlaylist callbacks',
+      (tester) async {
+        final controller = PlaylistController();
+        controller.setItems(testItems);
+        bool importCalled = false;
+        bool exportCalled = false;
 
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: Center(
-              child: UndockedPlaylistPanelWidget(
-                controller: controller,
-                onSelectTrack: (_) {},
-                onClose: () {},
-                onDockToggle: () {},
-                onImportPlaylist: () => importCalled = true,
-                onExportPlaylist: () => exportCalled = true,
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: Center(
+                child: UndockedPlaylistPanelWidget(
+                  controller: controller,
+                  onSelectTrack: (_) {},
+                  onClose: () {},
+                  onDockToggle: () {},
+                  onImportPlaylist: () => importCalled = true,
+                  onExportPlaylist: () => exportCalled = true,
+                ),
               ),
             ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      final importBtn = find.byKey(const Key('undocked_playlist_import_button'));
-      final exportBtn = find.byKey(const Key('undocked_playlist_export_button'));
+        final importBtn = find.byKey(
+          const Key('undocked_playlist_import_button'),
+        );
+        final exportBtn = find.byKey(
+          const Key('undocked_playlist_export_button'),
+        );
 
-      expect(importBtn, findsOneWidget);
-      expect(exportBtn, findsOneWidget);
+        expect(importBtn, findsOneWidget);
+        expect(exportBtn, findsOneWidget);
 
-      await tester.tap(importBtn);
-      await tester.pumpAndSettle();
-      expect(importCalled, isTrue);
+        await tester.tap(importBtn);
+        await tester.pumpAndSettle();
+        expect(importCalled, isTrue);
 
-      await tester.tap(exportBtn);
-      await tester.pumpAndSettle();
-      expect(exportCalled, isTrue);
-    });
+        await tester.tap(exportBtn);
+        await tester.pumpAndSettle();
+        expect(exportCalled, isTrue);
+      },
+    );
   });
 
   group('DesktopKeyboardHandler Ctrl+L Toggle Playlist Tests (VLC Parity)', () {

@@ -35,63 +35,88 @@ void main() {
 
     test('1. YouTube Video ID extraction handles all standard formats', () {
       expect(
-        service.extractYouTubeVideoId('https://www.youtube.com/watch?v=dQw4w9WgXcQ'),
+        service.extractYouTubeVideoId(
+          'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+        ),
         equals('dQw4w9WgXcQ'),
       );
       expect(
-        service.extractYouTubeVideoId('https://youtu.be/dQw4w9WgXcQ?si=abcdef123'),
+        service.extractYouTubeVideoId(
+          'https://youtu.be/dQw4w9WgXcQ?si=abcdef123',
+        ),
         equals('dQw4w9WgXcQ'),
       );
       expect(
-        service.extractYouTubeVideoId('https://www.youtube.com/shorts/dQw4w9WgXcQ'),
+        service.extractYouTubeVideoId(
+          'https://www.youtube.com/shorts/dQw4w9WgXcQ',
+        ),
         equals('dQw4w9WgXcQ'),
       );
       expect(
-        service.extractYouTubeVideoId('https://www.youtube.com/embed/dQw4w9WgXcQ'),
+        service.extractYouTubeVideoId(
+          'https://www.youtube.com/embed/dQw4w9WgXcQ',
+        ),
         equals('dQw4w9WgXcQ'),
       );
       expect(
-        service.extractYouTubeVideoId('https://www.youtube.com/live/dQw4w9WgXcQ'),
+        service.extractYouTubeVideoId(
+          'https://www.youtube.com/live/dQw4w9WgXcQ',
+        ),
         equals('dQw4w9WgXcQ'),
       );
       expect(
-        service.extractYouTubeVideoId('https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4'),
+        service.extractYouTubeVideoId(
+          'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+        ),
         isNull,
       );
     });
 
-    test('2. YouTube oEmbed metadata extraction builds stream formats accurately', () async {
-      final info = await service.extractStreamInfo('https://www.youtube.com/watch?v=dQw4w9WgXcQ');
+    test(
+      '2. YouTube oEmbed metadata extraction builds stream formats accurately',
+      () async {
+        final info = await service.extractStreamInfo(
+          'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+        );
 
-      expect(info.isYouTube, isTrue);
-      expect(info.title, equals('Never Gonna Give You Up (Official Music Video)'));
-      expect(info.author, equals('Rick Astley'));
-      expect(info.thumbnailUrl, contains('dQw4w9WgXcQ'));
-      expect(info.formats.length, equals(5));
+        expect(info.isYouTube, isTrue);
+        expect(
+          info.title,
+          equals('Never Gonna Give You Up (Official Music Video)'),
+        );
+        expect(info.author, equals('Rick Astley'));
+        expect(info.thumbnailUrl, contains('dQw4w9WgXcQ'));
+        expect(info.formats.length, equals(5));
 
-      final fhd = info.formats.firstWhere((f) => f.qualityLabel.contains('1080p'));
-      expect(fhd.resolution, equals('1920x1080'));
+        final fhd = info.formats.firstWhere(
+          (f) => f.qualityLabel.contains('1080p'),
+        );
+        expect(fhd.resolution, equals('1920x1080'));
 
-      final audio = info.formats.firstWhere((f) => f.isAudioOnly);
-      expect(audio.qualityLabel, equals('Audio Only'));
-    });
+        final audio = info.formats.firstWhere((f) => f.isAudioOnly);
+        expect(audio.qualityLabel, equals('Audio Only'));
+      },
+    );
 
-    test('3. Generic HLS and MP4 streams extract stream info cleanly', () async {
-      const hlsUrl = 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8';
-      final hlsInfo = await service.extractStreamInfo(hlsUrl);
+    test(
+      '3. Generic HLS and MP4 streams extract stream info cleanly',
+      () async {
+        const hlsUrl = 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8';
+        final hlsInfo = await service.extractStreamInfo(hlsUrl);
 
-      expect(hlsInfo.isYouTube, isFalse);
-      expect(hlsInfo.title, equals('x36xhzz.m3u8'));
-      expect(hlsInfo.formats.first.qualityLabel, contains('HLS'));
-      expect(hlsInfo.formats.first.mimeType, equals('application/x-mpegURL'));
+        expect(hlsInfo.isYouTube, isFalse);
+        expect(hlsInfo.title, equals('x36xhzz.m3u8'));
+        expect(hlsInfo.formats.first.qualityLabel, contains('HLS'));
+        expect(hlsInfo.formats.first.mimeType, equals('application/x-mpegURL'));
 
-      const mp4Url = 'https://cdn.example.com/media/anime_episode_01.mp4';
-      final mp4Info = await service.extractStreamInfo(mp4Url);
+        const mp4Url = 'https://cdn.example.com/media/anime_episode_01.mp4';
+        final mp4Info = await service.extractStreamInfo(mp4Url);
 
-      expect(mp4Info.isYouTube, isFalse);
-      expect(mp4Info.title, equals('anime_episode_01.mp4'));
-      expect(mp4Info.author, equals('cdn.example.com'));
-    });
+        expect(mp4Info.isYouTube, isFalse);
+        expect(mp4Info.title, equals('anime_episode_01.mp4'));
+        expect(mp4Info.author, equals('cdn.example.com'));
+      },
+    );
 
     test('4. Recent streams history strictly caps at maximum 5 items (FIFO eviction)', () async {
       final prefs = await SharedPreferences.getInstance();

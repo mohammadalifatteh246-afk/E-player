@@ -60,7 +60,10 @@ class MarqueeTokenFormatter {
     result = result.replaceAll('%S', time.second.toString().padLeft(2, '0'));
 
     // Playback tokens
-    result = result.replaceAll('%t', mediaTitle != null && mediaTitle.isNotEmpty ? mediaTitle : 'E-Player');
+    result = result.replaceAll(
+      '%t',
+      mediaTitle != null && mediaTitle.isNotEmpty ? mediaTitle : 'E-Player',
+    );
     result = result.replaceAll('%p', formatDuration(position));
     result = result.replaceAll('%l', formatDuration(duration));
 
